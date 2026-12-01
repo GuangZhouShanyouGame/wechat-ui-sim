@@ -37,6 +37,7 @@ PNG is rendered at the device's real scale (iPhone 11 → 828×1792). The HTML h
   "chats": [
     { "name": "小林咖啡", "avatar": "brand-coffee", "preview": "你的周报已更新", "time": "09:30", "unread": 2, "pinned": true },
     { "name": "公众号", "avatar": "oa-folder", "notice": "[3条通知]", "preview": "小林咖啡: 你的积分即将到期", "time": "09:12", "dot": true },
+    { "name": "服务号", "avatar": "service-folder", "preview": "小林咖啡: [贴图] 新品上市", "time": "08:40", "dot": true },
     { "name": "项目群", "avatar": { "group": ["王", "李", "张", "陈"] }, "preview": "王总: 收到", "time": "昨天", "unread": 5, "muted": true }
   ]
 }

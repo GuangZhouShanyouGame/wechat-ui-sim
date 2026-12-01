@@ -11,6 +11,7 @@ export const TOKENS = {
       green: '#07c160',
       red: '#fa5151',
       blue: '#1485ee', // 公众号 folder icon
+      serviceBlue: '#10aeff', // 服务号 folder icon
       bg: '#ededed', // nav bar + search strip
       surface: '#ffffff',
       pinned: '#efefef',

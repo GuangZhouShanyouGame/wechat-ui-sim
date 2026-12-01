@@ -39,7 +39,7 @@ A scene is one JSON object describing one screen.
 | field | | |
 |---|---|---|
 | `name` | | title |
-| `avatar` | `auto`: a library photo picked by name | a library id (`shiba`, `woman-cafe-selfie`, … see `avatars.md`); `auto` / `auto:<category>`; a built-in drawing (`oa-folder`, `file-helper`, `service-notice`); an image URL or data URI; `{"text","color"}` for a lettered tile; `{"group": [...]}` for a 1–9 tile group avatar |
+| `avatar` | `auto`: a library photo picked by name | a library id (`shiba`, `woman-cafe-selfie`, … see `avatars.md`); `auto` / `auto:<category>`; a built-in drawing (`oa-folder` = 「公众号」 entry, `service-folder` = 「服务号」 entry, `file-helper`, `service-notice`); an image URL or data URI; `{"text","color"}` for a lettered tile; `{"group": [...]}` for a 1–9 tile group avatar |
 | `preview` | | second line |
 | `time` | | right-aligned, e.g. `09:30`, `昨天 23:36`, `星期日` |
 | `unread` | | number → red count badge (99+ cap) |

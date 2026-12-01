@@ -27,6 +27,9 @@ const BUILTIN_AVATARS = {
   'oa-folder': (t) => `<svg viewBox="0 0 48 48" width="100%" height="100%"><rect width="48" height="48" fill="${t.color.blue}"/>
     <path d="M13.5 15.5c5.6.4 9.3 3.4 9.3 8.6V33c-5.6-.6-9.3-4.4-9.3-10.2z" fill="#fff"/>
     <path d="M34.5 15.5c-5.6.4-9.3 3.4-9.3 8.6V33c5.6-.6 9.3-4.4 9.3-10.2z" fill="#fff"/></svg>`,
+  'service-folder': (t) => `<svg viewBox="0 0 48 48" width="100%" height="100%"><rect width="48" height="48" fill="${t.color.serviceBlue}"/>
+    <path d="M17.6 14.6c.3-.4.9-.4 1.2 0l5.2 8.8c.3.4.3 1 0 1.4l-5.2 8.8c-.3.4-.9.4-1.2 0l-5.2-8.8c-.3-.4-.3-1 0-1.4z" fill="#fff"/>
+    <path d="M30.4 14.6c.3-.4.9-.4 1.2 0l5.2 8.8c.3.4.3 1 0 1.4l-5.2 8.8c-.3.4-.9.4-1.2 0l-5.2-8.8c-.3-.4-.3-1 0-1.4z" fill="#fff"/></svg>`,
   'file-helper': (t) => `<svg viewBox="0 0 48 48" width="100%" height="100%"><rect width="48" height="48" fill="${t.color.green}"/>
     <path d="M11 16.5a2 2 0 0 1 2-2h7l2.5 2.5H35a2 2 0 0 1 2 2V32a2 2 0 0 1-2 2H13a2 2 0 0 1-2-2z" fill="#fff"/>
     <path d="M18 25.5h9.5m0 0-3.2-3.2m3.2 3.2-3.2 3.2" stroke="${t.color.green}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,

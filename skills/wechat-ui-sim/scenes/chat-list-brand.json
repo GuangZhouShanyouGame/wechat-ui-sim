@@ -41,6 +41,13 @@
       "dot": true
     },
     {
+      "name": "服务号",
+      "avatar": "service-folder",
+      "preview": "小林咖啡: [贴图] 冬季新品上市",
+      "time": "08:40",
+      "dot": true
+    },
+    {
       "name": "产品讨论组",
       "tag": "wecom",
       "avatar": {
