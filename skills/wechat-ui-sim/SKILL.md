@@ -77,6 +77,16 @@ The renderer core is `renderer/core.js` (no file system; the Node host is `rende
 
 If asked for a screen that is not built yet, say so and offer the closest built one rather than improvising a lookalike.
 
+## Use it like a phone (interactive)
+
+For UX evaluation, don't stop at stills: walk the flow. The simulator keeps a world (chats, followed accounts, notices, clock, screen stack); taps and outside events change it under rules marked `verified` (seen on a device), `doc` (official docs, `references/wechat-rules-docs.md`) or `assumed`.
+
+- People: 微信试玩 https://guangzhoushanyougame.github.io/wechat-ui-sim/workbench/play.html
+- Agents: MCP server `scripts/mcp-server.mjs` (`wechat_reset/screen/tap/back/event/compare/log/rules`, PNG on request) or the shell `scripts/sim.mjs`.
+- Comparing channels for one message (template notice vs customer-service vs subscribe message vs group card): `scripts/compare-plans.mjs plans.json --png dir` or `wechat_compare`. Report the 「未验证」 rules it lists alongside any conclusion.
+
+Details and the world/plan formats: `references/interactive.md`.
+
 ## Responsible use
 
 Output carries a small 「效果图 · mockup」 mark by default. Keep it on anything that leaves the team. Set `"watermark": false` only for internal pixel comparison. Never use this to fabricate chat records, payment screens or notifications presented as real.

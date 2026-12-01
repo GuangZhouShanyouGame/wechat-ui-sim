@@ -93,6 +93,9 @@ function draw() {
   };
   f.srcdoc = html;
   fit();
+  // The real splash lasts about a second, then the page appears.
+  clearTimeout(window.__splash);
+  if (scene.screen === 'miniprogram' && scene.splash) window.__splash = setTimeout(() => step({ type: 'tap', target: 'mp:continue' }), 1100);
   drawTargets();
   drawLog();
   $('screen-note').textContent = noteFor(scene.screen);

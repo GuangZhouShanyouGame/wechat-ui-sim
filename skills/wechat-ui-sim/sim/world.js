@@ -49,6 +49,7 @@ export function createWorld(seed = {}) {
       pinned: !!c.pinned,
       muted: !!c.muted,
       tag: c.tag,
+      members: c.members,
       followed: c.kind === 'service' || c.kind === 'subscription' ? c.followed !== false : undefined,
       lastUserActionAt: c.lastUserActionAt ? Date.parse(c.lastUserActionAt) : now - 1 * H,
       readAt: c.readAt ? Date.parse(c.readAt) : now,
@@ -64,6 +65,7 @@ export function createWorld(seed = {}) {
       { title: '今晚的星空', author: '夜行者', likes: '2.1万', image: 'starry-tent', authorAvatar: 'man-mountain-back' },
     ],
     serviceNotifications: (seed.serviceNotifications || []).map((n, i) => ({ id: n.id || `sn${i}`, read: false, ...n, at: Date.parse(n.at || seed.now) })),
+    pages: seed.pages || {},
     stack: [{ screen: 'chat-list' }],
     sheet: null,
     log: [],
@@ -217,7 +219,7 @@ export function chatScene(w, id) {
   return {
     screen: 'chat', version: w.version, device: w.device,
     statusBar: { time: fmtTime(w, w.now) },
-    title: c.name, right: c.kind === 'service' ? ['person'] : ['more'],
+    title: c.kind === 'group' ? `${c.name}(${c.members || new Set(c.messages.map((m) => m.from)).size + 1})` : c.name, right: c.kind === 'service' ? ['person'] : ['more'],
     input: { placeholder: '可按住 转文字' },
     messages: out,
   };
@@ -232,9 +234,15 @@ function toRendered(w, c, m) {
   const avatar = mine ? (w.me.avatar || 'auto') : m.avatar || (c.kind === 'group' ? `auto` : c.avatar);
   const base = { simId, from: mine ? 'me' : 'them', avatar: avatar === 'auto' ? undefined : avatar, sender, seed: m.from };
   if (m.kind === 'link') return { ...base, type: 'link', title: m.title, desc: m.desc, thumb: m.thumb, source: m.source };
-  if (m.kind === 'miniprogram') return { ...base, type: 'miniprogram', appName: m.appName, appIcon: m.appIcon, title: m.title, cover: m.cover };
+  if (m.kind === 'miniprogram') return { ...base, type: 'miniprogram', appName: m.appName, appIcon: m.appIcon, title: m.title, cover: m.cover || { page: { tag: '页面', text: m.desc || m.title } } };
   if (m.kind === 'image') return { ...base, type: 'text', text: '[图片]' };
   return { ...base, type: 'text', text: m.text || '' };
+}
+
+// What a mini program shows is the plan's own page; until one is given, say so.
+function placeholderPage(t) {
+  const esc = (x) => String(x || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  return `<div style="padding:28px 20px;font:15px -apple-system,'PingFang SC',sans-serif;color:#555;line-height:1.6"><div style="font-size:20px;font-weight:600;color:#191919;margin-bottom:10px">${esc(t.title || t.appName)}</div>这里是「${esc(t.appName)}」自己的页面。<br>把方案的页面截图或 HTML 放进 world 的 <code>pages</code>，这里就会显示它。</div>`;
 }
 
 export function view(w) {
@@ -244,7 +252,7 @@ export function view(w) {
     : t.screen === 'service-folder' ? serviceFolderScene(w)
     : t.screen === 'chat' ? chatScene(w, t.chat)
     : t.screen === 'webview' ? { screen: 'webview', url: t.url, title: t.title, version: w.version, device: w.device }
-    : t.screen === 'miniprogram' ? { screen: 'miniprogram', appName: t.appName, title: t.title, page: t.page, company: t.company, cover: t.cover, version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) } }
+    : t.screen === 'miniprogram' ? { screen: 'miniprogram', splash: !!t.splash, appName: t.appName, appIcon: t.appIcon, title: t.title || t.appName, content: (w.pages || {})[t.appName] ?? placeholderPage(t), version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) } }
     : { screen: t.screen };
   if (w.sheet) scene.sheet = w.sheet;
   return scene;
@@ -291,11 +299,14 @@ export function act(w0, a) {
         const c = t.screen === 'chat' ? chat(w, t.chat) : null;
         const m = c?.messages.find((x) => x.id === id) || w.notices.find((x) => x.id === id);
         if (!m) throw new Error(`no message ${id}`);
-        if (m.kind === 'miniprogram') { w.stack.push({ screen: 'miniprogram', appName: m.appName || m.title, title: m.title, page: m.page, company: m.company, cover: m.cover }); log(`打开小程序「${m.appName || m.title}」：先显示启动页，再进入页面`, 'mpCardOpens'); }
+        if (m.kind === 'miniprogram') { w.stack.push({ screen: 'miniprogram', splash: true, appName: m.appName || m.title, appIcon: m.appIcon, title: m.title, page: m.page, company: m.company }); log(`打开小程序「${m.appName || m.title}」：先显示启动页`, 'mpCardOpens'); }
         else if (m.kind === 'link' || m.link || m.kind === 'template' || m.title) { w.stack.push({ screen: 'webview', url: m.link || m.url, title: m.title }); log(`打开链接「${m.title || m.url}」`); }
+      } else if (kind === 'mp' && t.screen === 'miniprogram') {
+        if (id === 'continue') { t.splash = false; log('启动页结束，进入小程序页面', 'mpCardOpens'); }
+        else if (id === 'home') { t.splash = false; log('点「回到首页」'); }
       } else if (kind === 'capsule' && t.screen === 'miniprogram') {
         if (id === 'close') { w.stack.pop(); log('点胶囊 ⦿：关闭小程序，回到原会话', 'mpCapsuleClose'); }
-        else if (id === 'more') { w.sheet = { kind: 'capsule-menu', appName: t.appName, company: t.company, simId: 'sheet:cancel', button: '取消' }; log('点胶囊 ···：弹出菜单', 'mpCapsuleMenu'); }
+        else if (id === 'more') { w.sheet = { kind: 'capsule-menu', appName: t.appName, company: t.company, appIcon: t.appIcon, simId: 'sheet:cancel', button: '取消' }; log('点胶囊 ···：弹出菜单', 'mpCapsuleMenu'); }
         else throw new Error(`unknown capsule button ${id}`);
       } else throw new Error(`unknown target ${a.target}`);
       break;
@@ -371,7 +382,7 @@ export function act(w0, a) {
     case 'follow': {
       const acc = chat(w, a.account); if (!acc) throw new Error(`no account ${a.account}`);
       acc.followed = true; acc.lastUserActionAt = w.now; acc.kfWindow = { until: w.now + 60e3, quota: 3, left: 3 };
-      w.sheet = { kind: 'follow-reddot', title: '公众号消息将用小红点提醒', text: '可在对应公众号「设置 > 消息免打扰」中进行调整', button: '我知道了', simId: 'sheet:ok' };
+      w.sheet = { kind: 'follow-reddot', title: '公众号消息将用小红点提醒', text: '可在对应公众号「设置 > 消息免打扰」中进行调整', button: '我知道了', appIcon: acc.avatar, simId: 'sheet:ok' };
       log(`关注「${acc.name}」`, 'followSheet');
       break;
     }
@@ -393,7 +404,7 @@ export function targets(w) {
   if (s.sheet) return [{ id: s.sheet.simId, label: s.sheet.button }];
   if (s.screen === 'chat-list') return s.chats.map((c) => ({ id: c.simId, label: c.name }));
   if (s.screen === 'service-folder') return [{ id: 'nav:back', label: '返回' }, ...s.notices.map((n) => ({ id: n.simId, label: `${n.account}: ${n.title}` }))];
-  if (s.screen === 'miniprogram') return [{ id: 'capsule:more', label: '···' }, { id: 'capsule:close', label: '关闭' }];
+  if (s.screen === 'miniprogram') return s.splash ? [{ id: 'mp:continue', label: '等待加载完成' }, { id: 'capsule:close', label: '关闭' }] : [{ id: 'capsule:more', label: '···' }, { id: 'capsule:close', label: '关闭' }];
   if (s.screen === 'chat') return [{ id: 'nav:back', label: '返回' }, ...s.messages.filter((m) => ['link', 'miniprogram', 'template'].includes(m.type)).map((m) => ({ id: m.simId, label: m.title || m.text }))];
   return [];
 }
