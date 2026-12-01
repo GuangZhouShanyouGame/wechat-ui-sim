@@ -1,0 +1,154 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=414">
+<title>服务号 · 三项菜单 + 子菜单</title><style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:414px;height:896px;overflow:hidden}
+  body{font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;-webkit-font-smoothing:antialiased;background:#ffffff;color:#191919;position:relative}
+  .sb{position:relative;display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 30px}
+  .sb-time{font-size:17px;font-weight:600;letter-spacing:-.3px;width:56px;text-align:center;margin-top:-4px}
+  .sb-right{display:flex;gap:5px;align-items:center;margin-top:-4px}
+  .sb-batt{position:relative;width:25px;height:12px;border:1px solid;border-radius:4px;padding:1px}
+  .sb-batt>div{height:100%;border-radius:2px}
+  .sb-batt>span{position:absolute;inset:0;font-size:9px;font-weight:700;text-align:center;line-height:10px}
+  .sb-batt::after{content:"";position:absolute;right:-3px;top:3.5px;width:1.5px;height:4px;background:currentColor;border-radius:0 1px 1px 0;opacity:.4}
+  .top{background:#ededed}
+  .nav{height:44px;display:flex;align-items:center;justify-content:center;position:relative}
+  .nav-title{font-size:17px;font-weight:500;color:#181818}
+  .nav-right{position:absolute;right:16px;top:0;height:100%;display:flex;align-items:center}
+  .plus{width:20px;height:20px;border:1.3px solid #181818;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .search{height:52px;padding:8px 8px}
+  .search-f{height:36px;background:#ffffff;border-radius:6px;display:flex;align-items:center;justify-content:center;gap:6px;color:#b2b2b2;font-size:17px}
+  .list{background:#ffffff}
+  .row{position:relative;height:72px;display:flex;background:#ffffff}
+  .row.pinned{background:#efefef}
+  .av-wrap{position:absolute;left:16px;top:12px;width:48px;height:48px}
+  .av{width:100%;height:100%;border-radius:6px;overflow:hidden;background:#eee}
+  .badge{position:absolute;right:-5px;top:-7px;min-width:18px;height:18px;padding:0 6px;border-radius:9px;background:#fa5151;color:#fff;font-size:12px;line-height:18px;text-align:center;font-weight:500}
+  .dot{position:absolute;right:-3px;top:-3px;width:10px;height:10px;border-radius:50%;background:#fa5151}
+  .row-main{position:absolute;left:76px;right:16px;top:0;height:100%}
+  .row-top{position:absolute;left:0;right:0;top:12px;height:25px;display:flex;align-items:center}
+  .name{font-size:17px;color:#191919;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .tag,.tag-wecom{flex:none;margin-left:4px;font-size:12px;color:#4a82c9}
+  .time{margin-left:auto;padding-left:8px;flex:none;font-size:12px;color:#cccccc;align-self:flex-start;margin-top:2px}
+  .row-bottom{position:absolute;left:0;right:0;top:38px;height:22px;display:flex;align-items:center}
+  .preview{margin-right:12px;font-size:14px;color:#b2b2b2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+  .muted{flex:none;margin-left:6px}
+  .divider{position:absolute;left:76px;right:0;bottom:0;height:.5px;background:#e5e5e5}
+  .tabbar{position:absolute;left:0;right:0;bottom:0;background:#f7f7f7;border-top:.5px solid #dedede;display:flex;align-items:flex-start;padding-top:7px}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center}
+  .tab-ic{position:relative;height:28px}
+  .tab-l{font-size:10px;margin-top:1px}
+  .home-ind{position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:#000}
+  .wm{position:absolute;right:8px;bottom:98px;font-size:10px;color:rgba(0,0,0,.25);border:1px solid rgba(0,0,0,.12);border-radius:3px;padding:1px 4px;background:rgba(255,255,255,.6)}
+  
+  body{background:#ededed}
+  .nav.inner{justify-content:center}
+  .nav.inner.div{border-bottom:.5px solid #d6d6d6}
+  .back{position:absolute;left:16px;top:0;height:100%;display:flex;align-items:center;gap:8px}
+  .nb{min-width:30px;height:30px;padding:0 9px;border-radius:15px;background:#dcdcdc;font-size:17px;line-height:30px;text-align:center;color:#181818}
+  .nav-right2{position:absolute;right:0;top:0;height:100%;display:flex;align-items:center;padding-right:8px}
+  .ni{display:flex;justify-content:center}
+  .msgs{position:absolute;left:0;right:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+  .msgs-in{margin-bottom:auto;padding-bottom:12px}
+  .m-time{height:44px;line-height:44px;text-align:center;font-size:14px;color:#b2b2b2}
+  .msg{position:relative;display:flex;padding:0 12px;min-height:40px}
+  .msg.me{flex-direction:row-reverse}
+  .m-av{flex:none;width:40px;height:40px;border-radius:4px;overflow:hidden;background:#ddd}
+  .m-body{position:relative;margin:0 13px;max-width:285px;min-width:0}
+  .m-name{position:absolute;left:0;top:-3px;height:13px;line-height:13px;font-size:12px;color:#7f7f7f;white-space:nowrap}
+  .bubble{position:relative;background:#ffffff;border-radius:4px}
+  .bubble.named{margin-top:13px}
+  .bubble::before{content:"";position:absolute;left:-5px;top:14.5px;border:5px solid transparent;border-left:0;border-right-color:#ffffff}
+  .bubble.me{background:#95ec69}
+  .msg.me .bubble::before{left:auto;right:-5px;border:5px solid transparent;border-right:0;border-left-color:#95ec69}
+  .tx{padding:11px 12px 9px 12px;letter-spacing:-0.41px;font-size:17px;line-height:21px;color:#191919;word-break:break-word}
+  .tx{display:flex;justify-content:center;min-width:45px}.tx-in{min-width:0}
+  .po{margin-left:-4.5px}.pc{margin-right:-4.5px}.cp.hang{display:inline-block;width:0;white-space:nowrap}.cp.adj{margin-right:-4.5px}.nw{white-space:nowrap}.ph{display:inline-block;width:0;white-space:nowrap}
+  .lc{width:258px;height:122px;padding:0 10px}
+  .lc-title{padding-top:9px;letter-spacing:-0.41px;font-size:17px;line-height:24px;color:#191919;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lc-mid{display:flex;gap:10px;margin-top:1px}
+  .lc-desc{flex:1;min-width:0;letter-spacing:-0.5px;font-size:14px;line-height:20px;color:#737373;overflow:hidden;max-height:60px}
+  .lc-thumb{flex:none;width:56px;height:56px;margin-top:1px;margin-right:-0.5px;overflow:hidden}
+  .lc-src{position:absolute;left:10px;right:10px;bottom:8px;height:14px;display:flex;align-items:center;gap:3px;margin-left:-1px;font-size:12px;color:#737373}
+  .m-sys{padding:0 32px;text-align:center;font-size:14px;line-height:23px;color:#a5a5a5;letter-spacing:-0.3px;line-break:strict}
+  .m-sys-l{color:#576b95}
+  .m-link{color:#576b95}
+  .m-img{border-radius:4px;overflow:hidden;background:#f2f2f2}
+  .m-img.named{margin-top:13px}
+  .m-img>img,.m-img>div,.m-img>svg{width:100%!important;height:100%!important}
+  .m-ai{margin-top:5px;padding-left:1px;font-size:12px;line-height:16px;color:#a5a5a5;white-space:nowrap}
+  .mpc{width:258px;padding:10px 6px 0}
+  .mpc-h{display:flex;align-items:center;gap:4px;height:20px;padding:0 4px}
+  .mpc-ic{flex:none;width:20px;height:20px;border-radius:50%;overflow:hidden;background:#f2f3ee}
+  .mpc-an{font-size:13px;color:#7f7f7f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mpc-t{padding:0 4px;margin-top:7.5px;font-size:17px;line-height:24px;letter-spacing:-0.41px;color:#191919;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mpc-cv{width:246px;height:196.8px;margin-top:5px;overflow:hidden;border-radius:2px;background:#f2f2f2}
+  .mpc-cv>img,.mpc-cv>div,.mpc-cv>svg{width:100%!important;height:100%!important}
+  .mpc-page{position:relative;background:#18201b;color:#e8ebe8;overflow:hidden}
+  .mpc-pg-glow{position:absolute;left:-60px;top:-75px;width:125px;height:125px;border-radius:50%;background:rgba(255,255,255,.05)}
+  .mpc-pg-tag{position:absolute;left:20.5px;top:19.5px;height:15px;line-height:13px;padding:0 6px;border:1px solid rgba(232,235,232,.6);border-radius:8px;font-size:9px}
+  .mpc-pg-t{position:absolute;left:21px;right:40px;top:47px;font-size:15px;line-height:28px;font-weight:600}
+  .mpc-pg-f{position:absolute;left:21px;bottom:19px;display:flex;align-items:center;gap:5px;font-size:7.5px;color:rgba(232,235,232,.55)}
+  .mpc-pg-dot{width:12px;height:12px;border-radius:50%;background:rgba(232,235,232,.25)}
+  .mpc-f{height:32px;display:flex;align-items:center;gap:4px;padding:0 4px;font-size:12px;color:#7f7f7f}
+  .tc{margin-left:14px;margin-right:14px;background:#fff;border-radius:5px;padding-top:22px}
+  .tc-head{position:relative;height:24px;padding:0 19px}
+  .tc-title{letter-spacing:-0.41px;font-size:17px;line-height:24px;color:#191919}
+  .tc-ic{position:absolute;top:50%;transform:translateY(-50%)}
+  .tc-rows{padding:17.5px 19px 17.5px}
+  .tc-row{display:flex;height:30px;align-items:center;font-size:15px;letter-spacing:-0.24px}
+  .tc-k{flex:none;width:99.5px;color:#888888}
+  .tc-v{flex:1;min-width:0;color:#000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tc-act{position:relative;margin:0 19px;height:44px;border-top:.5px solid #e5e5e5;display:flex;align-items:center;justify-content:space-between;padding-left:0;padding-bottom:1px;font-size:14px;letter-spacing:-0.15px;color:#000}
+  .tc-chev{margin-right:0}
+  .kb{position:absolute;left:0;right:0;bottom:0;background:#d1d4d9}
+  .ib{position:absolute;left:0;right:0;bottom:0;background:#f6f6f6;border-top:.5px solid #dddddd}
+  .mb{position:absolute;left:0;right:0;bottom:0;background:#f6f6f6;border-top:.5px solid #dddddd}
+  .mb-kb{position:absolute;left:10.75px;top:15.25px}
+  .mb-div0{position:absolute;left:48px;top:8px;width:.5px;height:40px;background:#dedede}
+  .mb-items{position:absolute;left:48.5px;right:0;top:0;height:56px;display:flex}
+  .mb-it{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;letter-spacing:-0.4px;color:#191919}
+  .mb-div{position:absolute;left:0;top:8px;width:.5px;height:40px;background:#dedede}
+  .mb-mk{display:flex;margin-top:1px}
+  .mb-sub{display:flex;margin-left:4px;margin-top:1px}
+  .sm-shade{position:absolute;inset:0;z-index:8}
+  .sm{position:absolute;z-index:9;background:#f7f7f7;border-radius:8px;padding:2.5px 0 3px;box-shadow:0 0 0 .5px rgba(0,0,0,.02)}
+  .sm-r{position:relative;height:43.5px;display:flex;align-items:center;padding:0 12px;white-space:nowrap;font-size:15px;letter-spacing:-0.2px;color:#191919}
+  .sm-l{position:absolute;left:12px;right:12px;top:0;height:.5px;background:#dedede}
+  .sm-m{display:flex;margin-left:6px;margin-top:1px}
+  .sm-ar{position:absolute;bottom:-5px;width:0;height:0;border-left:5.5px solid transparent;border-right:5.5px solid transparent;border-top:5px solid #f7f7f7}
+  .ib-menu .ib-f{left:96px!important}
+  .ib-mdiv{position:absolute;left:48px;top:8px;width:.5px;height:40px;background:#dedede}
+  .m-lmk{display:inline-block;vertical-align:-3px;margin-right:3px}
+  .ib-ic{position:absolute;top:10.5px}
+  .ib-mic{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:flex}
+  .ib-f{position:absolute;left:48.5px;right:89px;top:7px;height:39px;background:#fff;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:15px;letter-spacing:-0.24px}
+  .ib-ph{color:#b2b2b2}.ib-text{color:#191919;align-self:center;margin-right:auto;padding-left:10px}
+  </style></head>
+<body><div class="top" style="background:#ededed"><div class="sb" style="height:48px">
+    <div class="sb-time" style="color:#000">9:41</div>
+    <div class="sb-right">
+      <svg width="18" height="12" viewBox="0 0 18 12"><g fill="#000"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8" opacity="1"/></g></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12"><path fill="#000" d="M8 2.2c2.3 0 4.4.9 6 2.4l1.2-1.2A10.2 10.2 0 0 0 8 .5 10.2 10.2 0 0 0 .8 3.4L2 4.6a8.5 8.5 0 0 1 6-2.4zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.2-1.2A6.8 6.8 0 0 0 8 3.9a6.8 6.8 0 0 0-4.8 1.9L4.4 7c1-.9 2.2-1.4 3.6-1.4zM8 9l2.4-1.2A3.4 3.4 0 0 0 8 7.1c-.9 0-1.8.3-2.4.7z"/></svg>
+      <div class="sb-batt" style="border-color:#00055"><div style="width:82%;background:#000"></div><span style="color:#fff"></span></div>
+    </div></div>
+    <div class="nav inner"><span class="back" data-sim="nav:back"><svg style="color:#181818;display:block" xmlns="http://www.w3.org/2000/svg" width="12" height="24" viewBox="0 0 12 24"><path fill="currentColor" fill-rule="evenodd" d="M10 19.438L8.955 20.5l-7.666-7.79a1.02 1.02 0 0 1 0-1.42L8.955 3.5L10 4.563L2.682 12z"/></svg></span>
+      <div class="nav-title">小林学习</div><div class="nav-right2"><span class="ni" style="width:40px;position:relative"><svg style="color:#181818;display:block" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M20.3 19.8v-.485c0-.229-.235-.605-.44-.705l-5.66-2.76c-1.527-.745-1.904-2.546-.81-3.843l.36-.428c.552-.654 1.05-2.014 1.05-2.868V7c0-1.545-1.254-2.8-2.8-2.8A2.803 2.803 0 0 0 9.2 7v1.71c0 .856.496 2.21 1.05 2.866l.36.429c1.097 1.299.715 3.099-.81 3.843L4.14 18.61c-.203.099-.44.479-.44.705v.485zM2.5 20v-.685c0-.685.498-1.483 1.114-1.784l5.66-2.762c.821-.4 1.012-1.288.42-1.99l-.362-.429C8.596 11.478 8 9.85 8 8.71V7a4 4 0 0 1 8 0v1.71c0 1.14-.6 2.773-1.332 3.642l-.361.428c-.59.699-.406 1.588.419 1.99l5.66 2.762c.615.3 1.114 1.093 1.114 1.783V20a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1"/></svg></span></div></div></div>
+    <div class="msgs" style="top:92px;bottom:90px"><div class="msgs-in"><div class="m-time" style="margin-top:0px">09:30</div><div class="msg" style="margin-top:5px">
+    <div class="m-av"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQEAwUEBAQGBQUGCA0ICAcHCBALDAkNExAUExIQEhIUFx0ZFBYcFhISGiMaHB4fISEhFBkkJyQgJh0gISD/2wBDAQUGBggHCA8ICA8gFRIVICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICD/wAARCACQAJADASIAAhEBAxEB/8QAHAABAQACAwEBAAAAAAAAAAAAAAEHAgUGBAgD/8QARhAAAQMCAwIICgYJBAMAAAAAAQACAwQFEQYHIbIxdBJBgXOREzaxs3E3OFFVYdEXchQik9IoNFJUFiMmMmQIFTVDRKHB/8QAGgEAAgMBAQAAAAAAAAAAAAAAAAUEAwECBv/EADARAAEEAAIGCQQDAAAAAAAAAAABAgMRBBMxUnIhwUSREoKhMzQUU4EFIzJBQ2Jx/9oADAMBAAIRAxEAPwDlOZMVMUXjzxhUxURAFxUREAEREAEREAVREQAVwTFMVoDApgiIMIqFFQgCIiLDQiLZjXSPbGxpc9xwa0DEknmAQBqi55uTM1vGLcvV3THh41+UuUs0QAuly/XgDnEJd4sVZlP1V6FLMqTVXoU4ZF+ksE1PJ3dRE+F/7MjS09hWmGC4qisiJiiwAic6mI9qAKibMOFc6cnZqDOX/D9cW4Y4iLHxLpGOd+KHTWud+KWcEi2ex8b3MkaWvacC1wwIPsK1XJyEHCiIAIiIAnOAOErn8mswz5ZA5u37U3YR512jSGnhmzVWSyRNe+GlxjLhjySXAEjoX63QfpBwcZh8kFMjhprZb0rRNjhprJb0uRO8zYOAK4IOBF6Q9MfhVUVJWwmGspYqiM8LZWBw/wDa6HftKbHcI3y2hxtdTwhrcXRE/Fp4Og9CyGiqkiZIlOSyqSFkiU9LPlq92C65duP2K603dOO1kjTiyQe1p5/GF+tjy/dMw132S2U5kI2vkdsZGPa483m4Ss0apxxuyBVPfG1zmSxFpIxLTywMR7NmKaVsYMgUzmsaHPmlLiB/ceWRt6Eo9G3Py73VYmTBNTEZd7qs8dj0oslAGTXZzrnUDaWOxbED9UbT0noXDavUdLR2iyw0dNFTxNmkwZEwNA+6OYLLqxTrP/x9m66TdCm4iJkcDkYlE3ExMjw7kYlGG8CAV9aU36nF9RviXyaf7T5l9ZU36nF1bfEo307S74I30zS/4PmzOx/r+9RsH/knYB8AuACyVQN/SGmP+TL5ErTV6nghzRRSxRMY+amJkLRhyyHEAn44KJJDbXy3oWiHLDbXy3oWjHCIihEIIiLQMl6OeEtx4oN8Le6esFBxmHyQWmjnhNceKDfC2unrBQcZh8kE0Z4DNoas8vHtcTNY4EQcCJ2PgiIgDpOqXo9rOsi3wppZ6PqTrZt8q6pej2s6yLfCmlno+pOtl3yoXNdkgc32eJ3dYp1nI+wWbE/90m6FlZcFfMs0GYK+2z3EGSGge6UQEfdkcQAOV8Bhjhzq7ERrJGrG/svxEayRKxulT5mqaaqpWxGoppYWzM5cZkYWh7faMeEL6wpv1OHq2+JcVmPLVuzNZ3W+uZySNsMzR96F2HCP/o4CuYiZ3cDIyceS0DHzBU4bDLA52+0WijC4ZYHO32i0YWoT+kJLxmTyJU1j8I7ZxV2+lB6wsvGpfIlNYvCO28VdvqC/wJNogv8ALybXExoiJ0JUKQiqLTDJWjvhNceKDfCt09YKDjMPkgpo74TXHig3wrdPWCg4zD5IJozwGbQ2Z5ePa4mbOZFBwKp2PgiIgDpOqXo8rOti3wppZ6PaTrZd8q6p+jys6yLfCmlno9pOtm3yoXNdkg832eJ3dERTScEPAiHgQBhK3+sJLxqXyJTWPwjtnFXb6W/1hZeNS+RKax+Edt4q7fSR/gSbQif5eTa4mNERErFJURRBzRkrRzwmuXFBvhbXT1g6fjMPkgpo74S3Hig3wvPmWthtmt/+41OIgp54XvIGJA7toJw6U0atYdirrDZq1ho1/sZ1HAi6q7UTJjOG+xH6sbz4mqx6hZNlIDb9A3H9trm+MJtnR6ydI5zo9HWTpQ7Si8NFeLVcgDb7jTVXP/Jla49gK9ysRUXQWoqLvQ6Tql6PazrYt8KaV+j2k62bfKapnDT2s62LfCaVnHT2k62bfKh818EHm+yd3RF4q27Wy2t5VwuFNSjh/nStb41MVUTepOVUTep7UPAuqyaiZMjcWuv0DiP2Gvd4go3UXJj9gvkQ+tG8eNqrzo9ZOkqzotZOkx/QjD/UNLxmTyJWusfhHbeKu31+GX66G6a3tuNMSYJ55XMJGGLe6cAcOhejWPwjtvFXb6UuW8O9U1hO5bw8iprGNERRKxSQLZahbLQUyVo74S3Hig3wuM1Ioq05+r5W0c7mSNjLHMic4OHIA2ED2grjcnZpOVL0+tdSmphliMUjGuwdhiCCCefELIn0x2f3RX9rPmmMaxPgSN7qVFGkToX4dI3upUUw8aGvO00NT+C75LQ0Vf8AuNT+C75LMf0yWb3RX9rPmqNY7N7pr+1nzXGRB7nccenw/u9xh2Ogr2PEjKKpa8cDmwvBHTgu0W3PObsvNYZZp56YHDuq5ji0/AOO0dq739Mdl901/az8y9dv1HyrmOZ1quFO+lZN90NrWtMUnwJxIB86sZFG1fty0payKNq1HNSnWcz5+tOatPaulYHUlxD4iaaQ48oB4xLHc47CplbP1pyrp9S0sjX1dx7yUimj2ckF5wLncw7SuYuej9sqKp1RaLi+gjft7l8fesb9U4ggfDapbtHrZBUtnu1ykro2nHuY2d0131jiTh5sFb1MVmdakuqssy8XmdekuqvidLuWfs3Zh5YgklpabHDuqFjh0F42ntHmXV5KK4SPMklFVPeeFzonknpIWbbhqJlTLMzbRQU7qhsA5JZQtaI4vhjiAT5sV5Ppisvuqv7WfmVb4o3L9yW1K3xRuWpZrUwx9hrv3Gp/Bf8AJbNoq/8Acqn8F3yWZPpisvumv7WfmUOsdm90V/az8yqyIPc7ir0+HT+XuOmac0NcM/26R1FUNjjEjnPdE4Bo5DhtJHtIXLaxj+obaf8AFdvrm/pks/uiv7WfNY9znmr+K7zHVspTTQwxd1GxzsXHbiScNi7e6JkCxsdaqp3I6FmHWNjrVVOsoqolwrAVUAVWApEVUQAwV8wURaAK15II2rZEAcrRZjv9uhENDeayniHAxsp5I8wOxK7MV/uUJhrbzWTxnhY6Y8k+cDYVxai767qqzvMfVWtf6ahoC3BTmRcHAxQ7UUQARVMEBREVwU6EAFeZQIgC7FERaaXYonQiDAqogQaVERYAUV6EWgRERAFREWGBQomC0D//2Q==" style="width:100%;height:100%;object-fit:cover;display:block"></div>
+    <div class="m-body"><div class="bubble tx"><span class="tx-in">欢迎关注小林学<span class="nw">习<span class="ph">！</span></span><br><br><span class="m-link"><span class="m-lmk"><svg width="18" height="18" viewBox="0 0 18 18" style="display:block"><circle cx="9" cy="9" r="9" fill="#ebebf3"/><path d="M8 10 10 8M7.3 8.7 6.2 9.8a1.6 1.6 0 0 0 2.3 2.3l1.1-1.1M10.7 9.3l1.1-1.1a1.6 1.6 0 0 0-2.3-2.3L8.4 7" stroke="#576b95" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg></span>点这里，查看今天的作业</span><br><br>每周五晚 8 点家长课堂<span class="cp">，</span>记得来听</span></div></div></div></div></div>
+    
+    <div class="mb" style="height:90px"><span class="mb-kb" data-sim="menu:keyboard"><svg width="26" height="26" viewBox="0 0 26 26" style="display:block"><circle cx="13" cy="14" r="11" fill="none" stroke="#191919" stroke-width="1.4"/><path d="M11.4 2.6 13 1l1.6 1.6z" fill="#191919"/><g fill="#191919"><rect x="7" y="9.6" width="2.3" height="2" rx=".3"/><rect x="10.3" y="9.6" width="2.3" height="2" rx=".3"/><rect x="13.6" y="9.6" width="2.3" height="2" rx=".3"/><rect x="16.9" y="9.6" width="2.3" height="2" rx=".3"/><rect x="7" y="12.8" width="2.3" height="2" rx=".3"/><rect x="10.3" y="12.8" width="2.3" height="2" rx=".3"/><rect x="13.6" y="12.8" width="2.3" height="2" rx=".3"/><rect x="16.9" y="12.8" width="2.3" height="2" rx=".3"/><rect x="9" y="16.6" width="8.2" height="2" rx=".3"/></g></svg></span><span class="mb-div0"></span><div class="mb-items"><div class="mb-it" data-sim="menu:0"><span class="mb-t">今日作业</span><span class="mb-mk"><svg width="11" height="11" viewBox="0 0 11 11" style="display:block"><circle cx="5.5" cy="5.5" r="4.9" fill="none" stroke="#b2b2b2" stroke-width=".9"/><path d="M4.6 6.4 6.4 4.6M4 5.4 3.4 6a1.1 1.1 0 0 0 1.6 1.6l.6-.6M7 5.6l.6-.6A1.1 1.1 0 0 0 6 3.4l-.6.6" stroke="#b2b2b2" stroke-width=".8" fill="none" stroke-linecap="round"/></svg></span></div><div class="mb-it has-sub" data-sim="menu:1"><span class="mb-div"></span><span class="mb-t">家长课堂</span><span class="mb-sub"><svg width="6" height="8" viewBox="0 0 6 8" style="display:block"><path d="M0 1h6M0 4h6M0 7h6" stroke="#b2b2b2" stroke-width=".9"/></svg></span></div><div class="mb-it has-sub" data-sim="menu:2"><span class="mb-div"></span><span class="mb-t">联系我们</span><span class="mb-sub"><svg width="6" height="8" viewBox="0 0 6 8" style="display:block"><path d="M0 1h6M0 4h6M0 7h6" stroke="#b2b2b2" stroke-width=".9"/></svg></span></div></div></div><div class="sm-shade" data-sim="submenu:close"></div><div class="sm" data-center="231.25" style="bottom:102px"><div class="sm-r" data-sim="submenu:0"><span class="sm-t">本周课程</span><span class="sm-m"><svg width="11" height="11" viewBox="0 0 11 11" style="display:block"><path d="M4.6 6.4 6.4 4.6M3.9 5.3 2.9 6.3a1.6 1.6 0 0 0 2.3 2.3l1-1M7.1 5.7l1-1A1.6 1.6 0 0 0 5.8 2.4l-1 1" stroke="#b2b2b2" stroke-width="1" fill="none" stroke-linecap="round"/></svg></span></div><div class="sm-r" data-sim="submenu:1"><span class="sm-l"></span><span class="sm-t">往期回顾</span><span class="sm-m"><svg width="11" height="11" viewBox="0 0 11 11" style="display:block"><path d="M4.6 6.4 6.4 4.6M3.9 5.3 2.9 6.3a1.6 1.6 0 0 0 2.3 2.3l1-1M7.1 5.7l1-1A1.6 1.6 0 0 0 5.8 2.4l-1 1" stroke="#b2b2b2" stroke-width="1" fill="none" stroke-linecap="round"/></svg></span></div><div class="sm-r" data-sim="submenu:2"><span class="sm-l"></span><span class="sm-t">小程序课表</span><span class="sm-m"><svg width="11" height="11" viewBox="0 0 11 11" style="display:block"><circle cx="5.5" cy="5.5" r="4.9" fill="none" stroke="#b2b2b2" stroke-width=".9"/><path d="M4.6 6.4 6.4 4.6M4 5.4 3.4 6a1.1 1.1 0 0 0 1.6 1.6l.6-.6M7 5.6l.6-.6A1.1 1.1 0 0 0 6 3.4l-.6.6" stroke="#b2b2b2" stroke-width=".8" fill="none" stroke-linecap="round"/></svg></span></div><span class="sm-ar" style="left:0"></span></div>
+  <script>(function(){var m=document.querySelector('.sm'),c=+m.dataset.center,w=m.offsetWidth,W=414;var l=Math.min(Math.max(c-w/2,8.5),W-8.5-w);m.style.left=l+'px';m.querySelector('.sm-ar').style.left=(c-l-5.5)+'px'})();</script><script>(function(){
+  var R=document.createRange();
+  function top(n,i){R.setStart(n,i);R.setEnd(n,i+1);var b=R.getClientRects();return b.length?b[b.length-1].top:null}
+  function chars(el){var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),out=[],t;while(t=w.nextNode())for(var i=0;i<t.length;i++)out.push([t,i]);return out}
+  var bubbles=document.querySelectorAll('.tx');
+  for(var k=0;k<bubbles.length;k++){var cps=bubbles[k].querySelectorAll('.cp');
+    for(var j=0;j<cps.length;j++){var cp=cps[j],cs=chars(bubbles[k]),idx=-1;
+      for(var q=0;q<cs.length;q++)if(cs[q][0].parentNode===cp){idx=q;break}
+      if(idx<2||'，、。'.indexOf(cp.textContent)<0)continue;var p1=cs[idx-1],p2=cs[idx-2];
+      var t1=top(p1[0],p1[1]),t2=top(p2[0],p2[1]);if(t1===null||t2===null||Math.abs(t1-t2)<2)continue;
+      cp.className='cp hang';var n1=top(p1[0],p1[1]),n2=top(p2[0],p2[1]),own=top(cp.firstChild,0);
+      if(Math.abs(n1-n2)>=2||Math.abs(own-n1)>=2)cp.className='cp'}}
+})();</script><div class="wm">效果图 · mockup</div></body></html>

@@ -118,7 +118,15 @@ TOKENS['android-8.0.79'] = {
   // Chat page, measured from service-chat-template-cards.png (Android golden).
   chat: { ...IOS.chat, beforeTime: 14, afterTime: 14, cardAfterTime: 6, namedTop: 16 },
   inputBar: { ...IOS.inputBar, height: 56.3, bg: '#f7f7f7', line: '#d2d2d2', fieldTop: 9, fieldHeight: 39, fieldLeft: 48.7, fieldRight: 88.7, iconSize: 32, voiceX: 24, emojiX: 336, plusX: 376, mic: 20, micRight: 12 },
-  sheets: { ...IOS.sheets, menu: { ...IOS.sheets.menu, top: 335.7, headH: 73.6, iconTop: 23.6, iconLeft: 12, nameLeft: 48.7, nameTop: 20.3, companyTop: 41.8, nameSize: 16.5, companySize: 13, recentsLabelTop: 14, recentsTileTop: 42.7, recentsNameGap: 8, recentsDivider: 136.7, rowTop: 161.4, rowPitch: 110, gridH: 387.4, cancelTop: 461, cancelPad: 18.6, tileX: 12, tilePitch: 68, labelGap: 7.6, labelSize: 11, labelLine: 14 } },
+  sheets: { ...IOS.sheets,
+    // mp-subscribe-auth-popup.png / mp-privacy-sheet.png (Android): sheets sit higher, 24dp side padding, buttons 117dp / 132dp.
+    auth: { ...IOS.sheets.auth, top: 509.3, x: 24, headTop: 533.5, icon: 18, titleTop: 595.2, rowTop: 633.3, rowH: 57, keepGap: 25, ck: 13, btnGap: 83, btnW: 117.4, denyX: 72.3, allowX: 210.3, green: '#58be6a', denyColor: '#58be6a' },
+    // mp-share-image-sheet.png (Android): image 51–349 × 188.3–551.7, tiles every 75dp from 22dp.
+    shareImage: { ...IOS.sheets.shareImage, imgX: 51, imgY: 188.3, imgW: 298, imgH: 363.4, tileTop: 675, tileX: 22, pitch: 75, closeTop: 797.8, closeX: 183.8 },
+    // mp-share-confirm.png (Android): 「发送给：」, 40dp avatar, 174.6×208.3 card, 312dp field, 119.7dp buttons.
+    confirm: { ...IOS.sheets.confirm, top: 330.3, headTop: 355, toTop: 396.3, cardX: 112.7, cardTop: 452.7, inTop: 673.3, btnTop: 741.3 },
+    privacy: { ...IOS.sheets.privacy, top: 546, x: 24, titleTop: 585.5, bodyTop: 624.2, btnTop: 742, btnW: 131, denyX: 60.3, okX: 208.7, green: '#58be6a', denyBg: '#f3f3f3' },
+    menu: { ...IOS.sheets.menu, top: 335.7, headH: 73.6, iconTop: 23.6, iconLeft: 12, nameLeft: 48.7, nameTop: 20.3, companyTop: 41.8, nameSize: 16.5, companySize: 13, recentsLabelTop: 14, recentsTileTop: 42.7, recentsNameGap: 8, recentsDivider: 136.7, rowTop: 161.4, rowPitch: 110, gridH: 387.4, cancelTop: 461, cancelPad: 18.6, tileX: 12, tilePitch: 68, labelGap: 7.6, labelSize: 11, labelLine: 14 } },
   miniProgram: { ...IOS.miniProgram, capX: 294.7, capY: 56, capW: 96, capH: 32, homeX: 12, titleWeight: 500 },
   templateCard: { ...IOS.templateCard, x: 16, radius: 8, padTop: 15.7, padX: 16.7, titleSize: 16.5, rowSize: 15, rowHeight: 31, valueX: 87.3, actionHeight: 44.3, rowsTop: 18.5, rowsBottom: 20.5, actionSize: 15 },
 };

@@ -362,9 +362,15 @@ function message(m, t, prev) {
     const w = m.w || 128, h = m.h || Math.round(w * 1.6);
     body = `<div class="m-img${name ? ' named' : ''}"${sim(m)} style="width:${w}px;height:${h}px">${avatarInner(m.src ?? 'auto:scenery', m.title || 'img', t)}</div>`;
   } else {
-    let text = cjkText(m.text || '');
-    // Inline links (keyword replies like 「点这里进群」) are drawn in WeChat link blue.
-    for (const l of m.links || []) text = text.split(esc(l)).join(`<span class="m-link"${sim({ simId: m.linkSimId ? `${m.linkSimId}` : undefined })}>${esc(l)}</span>`);
+    // Inline links (keyword replies like 「点这里进群」) are drawn in WeChat link blue. They are
+    // swapped for placeholders first so punctuation handling cannot split them.
+    const links = (m.links || []).map((l0) => (typeof l0 === 'string' ? { text: l0, mark: m.linkMark, simId: m.linkSimId } : { mark: false, simId: m.linkSimId, ...l0 }));
+    let raw = m.text || '';
+    links.forEach((l, i) => { raw = raw.split(l.text).join(`\u0001${i}\u0002`); });
+    let text = cjkText(raw);
+    links.forEach((l, i) => {
+      text = text.split(`\u0001${i}\u0002`).join(`<span class="m-link"${sim({ simId: l.simId })}>${l.mark ? `<span class="m-lmk">${MP_LINK_MARK}</span>` : ''}${esc(l.text)}</span>`);
+    });
     body = `<div class="bubble tx${me ? ' me' : ''}${name ? ' named' : ''}"${sim(m)}><span class="tx-in">${text}</span></div>`;
   }
   const ai = m.aiLabel ? `<div class="m-ai">${esc(m.aiLabel === true ? '内容由第三方 AI 生成' : m.aiLabel)}</div>` : '';
@@ -372,6 +378,11 @@ function message(m, t, prev) {
     <div class="m-av">${avatarInner(m.avatar, m.sender || m.from || 'them', t)}</div>
     <div class="m-body">${name}${body}${ai}</div></div>`;
 }
+// Keyboard-mode bar of an account with a menu (service-chat-menu-keyboard.png):
+// a list-in-circle icon with a small caret switches back to the menu.
+// Mini-program text link glyph (service-chat-menu-3.png): a chain link in a pale circle.
+const MP_LINK_MARK = `<svg width="18" height="18" viewBox="0 0 18 18" style="display:block"><circle cx="9" cy="9" r="9" fill="#ebebf3"/><path d="M8 10 10 8M7.3 8.7 6.2 9.8a1.6 1.6 0 0 0 2.3 2.3l1.1-1.1M10.7 9.3l1.1-1.1a1.6 1.6 0 0 0-2.3-2.3L8.4 7" stroke="#576b95" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>`;
+const MENU_TOGGLE = `<svg width="23" height="26.5" viewBox="0 0 23 26.5" style="display:block"><circle cx="11.5" cy="11.5" r="10.8" fill="none" stroke="#191919" stroke-width="1.4"/><g fill="#191919"><circle cx="7.2" cy="7.9" r=".95"/><circle cx="7.2" cy="11.5" r=".95"/><circle cx="7.2" cy="15.1" r=".95"/></g><path d="M9.6 7.9h6.8M9.6 11.5h6.8M9.6 15.1h6.8" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/><path d="M9.8 24h3.4l-1.7 2.2z" fill="#191919"/></svg>`;
 function chatPage(scene, t, dev) {
   const ib = t.inputBar;
   const msgs = scene.messages || [];
@@ -382,8 +393,8 @@ function chatPage(scene, t, dev) {
   return `${innerNav({ title: scene.typing ? '对方正在输入...' : scene.title, backBadge: scene.backBadge, right: scene.right || ['person'], bg: t.chat.bg, divider: scene.navDivider, sb: scene.statusBar }, t, dev)}
     <div class="msgs" style="top:${dev.statusBar + t.nav.height}px;bottom:${ib.height + (scene.keyboard ? ib.keyboard : dev.homeIndicator)}px"><div class="msgs-in">${html}</div></div>
     ${scene.keyboard ? `<div class="kb" style="height:${ib.keyboard}px"></div>` : ''}
-    ${scene.menu && scene.menu.length ? menuBar(scene.menu, ib, dev) : `<div class="ib" style="height:${ib.height + (scene.keyboard ? 0 : dev.homeIndicator)}px;bottom:${scene.keyboard ? ib.keyboard : 0}px">
-      <span class="ib-ic" style="left:${(ib.voiceX ?? 24) - ib.iconSize / 2}px">${icon('voice-outlined', ib.iconSize, t.color.navText)}</span>
+    ${scene.menu && scene.menu.length && scene.menuMode !== 'keyboard' ? menuBar(scene.menu, ib, dev, scene.submenu) : `<div class="ib${scene.menu && scene.menu.length ? ' ib-menu' : ''}" style="height:${ib.height + (scene.keyboard ? 0 : dev.homeIndicator)}px;bottom:${scene.keyboard ? ib.keyboard : 0}px">
+      ${scene.menu && scene.menu.length ? `<span class="ib-ic ib-mt" data-sim="menu:toggle" style="left:12.5px;top:15px">${MENU_TOGGLE}</span><span class="ib-mdiv"></span>` : ''}<span class="ib-ic" style="left:${(scene.menu && scene.menu.length ? 72 : (ib.voiceX ?? 24)) - ib.iconSize / 2}px">${icon('voice-outlined', ib.iconSize, t.color.navText)}</span>
       <div class="ib-f">${field}${ib.mic ? `<span class="ib-mic">${icon('mike-outlined', ib.mic, '#737373')}</span>` : ''}</div>
       <span class="ib-ic" style="left:${(ib.emojiX ?? 350) - ib.iconSize / 2}px">${icon('sticker-outlined', ib.iconSize, t.color.navText)}</span>
       <span class="ib-ic" style="left:${(ib.plusX ?? 390) - ib.iconSize / 2}px">${icon('add2-outlined', ib.iconSize, t.color.navText)}</span>
@@ -392,12 +403,31 @@ function chatPage(scene, t, dev) {
 
 // Service-account custom menu (1–3 items) instead of the input bar: keyboard
 // toggle on the left, items share the rest. Calibrated on iOS 8.0.80 (腾讯客服).
-function menuBar(items, ib, dev) {
+function menuBar(items, ib, dev, sub) {
   const kbd = `<svg width="26" height="26" viewBox="0 0 26 26" style="display:block"><circle cx="13" cy="14" r="11" fill="none" stroke="#191919" stroke-width="1.4"/><path d="M11.4 2.6 13 1l1.6 1.6z" fill="#191919"/><g fill="#191919"><rect x="7" y="9.6" width="2.3" height="2" rx=".3"/><rect x="10.3" y="9.6" width="2.3" height="2" rx=".3"/><rect x="13.6" y="9.6" width="2.3" height="2" rx=".3"/><rect x="16.9" y="9.6" width="2.3" height="2" rx=".3"/><rect x="7" y="12.8" width="2.3" height="2" rx=".3"/><rect x="10.3" y="12.8" width="2.3" height="2" rx=".3"/><rect x="13.6" y="12.8" width="2.3" height="2" rx=".3"/><rect x="16.9" y="12.8" width="2.3" height="2" rx=".3"/><rect x="9" y="16.6" width="8.2" height="2" rx=".3"/></g></svg>`;
   const mark = `<svg width="11" height="11" viewBox="0 0 11 11" style="display:block"><circle cx="5.5" cy="5.5" r="4.9" fill="none" stroke="#b2b2b2" stroke-width=".9"/><path d="M4.6 6.4 6.4 4.6M4 5.4 3.4 6a1.1 1.1 0 0 0 1.6 1.6l.6-.6M7 5.6l.6-.6A1.1 1.1 0 0 0 6 3.4l-.6.6" stroke="#b2b2b2" stroke-width=".8" fill="none" stroke-linecap="round"/></svg>`;
-  const cells = items.slice(0, 3).map((it, i) =>
-    `<div class="mb-it" data-sim="menu:${i}">${i ? '<span class="mb-div"></span>' : ''}<span class="mb-t">${esc(it.title)}</span>${it.mini ? `<span class="mb-mk">${mark}</span>` : ''}${it.sub ? '<span class="mb-sub"></span>' : ''}</div>`).join('');
-  return `<div class="mb" style="height:${56 + dev.homeIndicator}px"><span class="mb-kb" data-sim="menu:keyboard">${kbd}</span><span class="mb-div0"></span><div class="mb-items">${cells}</div></div>`;
+  // ≡ after a title that opens a sub-menu (service-chat-menu-3.png, 招商银行).
+  const lines = `<svg width="6" height="8" viewBox="0 0 6 8" style="display:block"><path d="M0 1h6M0 4h6M0 7h6" stroke="#b2b2b2" stroke-width=".9"/></svg>`;
+  const shown = items.slice(0, 3);
+  const cells = shown.map((it, i) =>
+    `<div class="mb-it${it.sub ? ' has-sub' : ''}" data-sim="menu:${i}">${i ? '<span class="mb-div"></span>' : ''}<span class="mb-t">${esc(it.title)}</span>${it.mini ? `<span class="mb-mk">${mark}</span>` : ''}${it.sub ? `<span class="mb-sub">${lines}</span>` : ''}</div>`).join('');
+  return `<div class="mb" style="height:${56 + dev.homeIndicator}px"><span class="mb-kb" data-sim="menu:keyboard">${kbd}</span><span class="mb-div0"></span><div class="mb-items">${cells}</div></div>${sub != null && shown[sub]?.sub ? subMenu(shown[sub].sub, sub, shown.length, dev) : ''}`;
+}
+
+// Sub-menu popup above its parent item (service-chat-submenu.png): #f7f7f7 card,
+// rows 43.5pt with hairlines, a grey mark after each title (link / mini program /
+// chat), a small arrow pointing at the parent, kept 8.5pt from the screen edge.
+function subMenu(items, parent, count, dev) {
+  const itemW = (dev.width - 48.5) / count;
+  const center = 48.5 + itemW * (parent + 0.5);
+  const marks = {
+    link: `<svg width="11" height="11" viewBox="0 0 11 11" style="display:block"><path d="M4.6 6.4 6.4 4.6M3.9 5.3 2.9 6.3a1.6 1.6 0 0 0 2.3 2.3l1-1M7.1 5.7l1-1A1.6 1.6 0 0 0 5.8 2.4l-1 1" stroke="#b2b2b2" stroke-width="1" fill="none" stroke-linecap="round"/></svg>`,
+    mini: `<svg width="11" height="11" viewBox="0 0 11 11" style="display:block"><circle cx="5.5" cy="5.5" r="4.9" fill="none" stroke="#b2b2b2" stroke-width=".9"/><path d="M4.6 6.4 6.4 4.6M4 5.4 3.4 6a1.1 1.1 0 0 0 1.6 1.6l.6-.6M7 5.6l.6-.6A1.1 1.1 0 0 0 6 3.4l-.6.6" stroke="#b2b2b2" stroke-width=".8" fill="none" stroke-linecap="round"/></svg>`,
+    chat: `<svg width="12" height="11" viewBox="0 0 12 11" style="display:block"><path d="M6 1.2C3 1.2.8 3 .8 5.2c0 1.2.7 2.3 1.8 3L2.2 9.8l2-1c.6.2 1.2.3 1.8.3 3 0 5.2-1.8 5.2-4S9 1.2 6 1.2z" fill="none" stroke="#b2b2b2" stroke-width=".9"/></svg>`,
+  };
+  const rows = items.map((it, i) => `<div class="sm-r" data-sim="submenu:${i}">${i ? '<span class="sm-l"></span>' : ''}<span class="sm-t">${esc(it.title)}</span>${it.mark !== 'none' ? `<span class="sm-m">${marks[it.mark || 'link'] || ''}</span>` : ''}</div>`).join('');
+  return `<div class="sm-shade" data-sim="submenu:close"></div><div class="sm" data-center="${center}" style="bottom:${dev.height - 794}px">${rows}<span class="sm-ar" style="left:0"></span></div>
+  <script>(function(){var m=document.querySelector('.sm'),c=+m.dataset.center,w=m.offsetWidth,W=${dev.width};var l=Math.min(Math.max(c-w/2,8.5),W-8.5-w);m.style.left=l+'px';m.querySelector('.sm-ar').style.left=(c-l-5.5)+'px'})();</script>`;
 }
 
 // iOS lets a full-width comma / stop at the end of a line hang past the text
@@ -449,11 +479,17 @@ function miniProgram(scene, t, dev) {
   const c = scene.content;
   if (typeof c === 'string' && /^\s*</.test(c)) content = c; // mini-program HTML supplied by the designer
   else if (c) content = `<div class="mp-img">${avatarInner(c, scene.title, t)}</div>`;
+  // Custom navigation (navigationStyle: custom): the page draws its own top bar; WeChat keeps only the capsule.
+  if (scene.customNav) {
+    return `<div class="mp-top" style="background:${scene.navBg || 'transparent'};z-index:3">${statusBar({ ...(scene.statusBar || {}), dark }, dev, t)}</div>
+    ${capsule(dark)}
+    <div class="mp-body" style="top:${top}px;background:${scene.bodyBg || '#fff'}">${content}</div>${t.platform === 'android' ? '<div class="gesture" style="z-index:12"></div>' : ''}`;
+  }
   return `<div class="mp-top" style="background:${scene.navBg || (dark ? '#000' : '#fff')}">${statusBar({ ...(scene.statusBar || {}), dark }, dev, t)}
       <div class="nav mp-nav">${scene.back ? `<span class="mp-home" data-sim="mp:back">${icon('back-outlined', 24, fg)}</span>` : scene.home === false ? '' : `<span class="mp-home" data-sim="mp:home">${homeIcon(fg)}</span>`}
         <div class="nav-title" style="color:${fg};font-weight:${mp.titleWeight}">${esc(scene.title || '')}</div></div></div>
     ${capsule(dark)}
-    <div class="mp-body" style="top:${top + t.nav.height}px;background:${scene.bodyBg || '#fff'}">${content}</div>${t.platform === 'android' ? '<div class="gesture" style="z-index:12"></div>' : ''}`;
+    <div class="mp-body" style="top:${top + t.nav.height}px;background:${scene.bodyBg || '#fff'}">${content}</div>${scene.loading ? `<div style="position:absolute;left:0;top:${top + t.nav.height}px;height:3px;width:${scene.loading === true ? 83 : scene.loading}px;background:${t.platform === 'android' ? '#58be6a' : t.color.green};z-index:6"></div>` : ''}${t.platform === 'android' ? '<div class="gesture" style="z-index:12"></div>' : ''}`;
 }
 
 // ---------- inside the 「公众号」 entry ----------
@@ -576,6 +612,16 @@ const SCREEN_CSS = {
   .mb-it{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;letter-spacing:-0.4px;color:#191919}
   .mb-div{position:absolute;left:0;top:8px;width:.5px;height:40px;background:#dedede}
   .mb-mk{display:flex;margin-top:1px}
+  .mb-sub{display:flex;margin-left:4px;margin-top:1px}
+  .sm-shade{position:absolute;inset:0;z-index:8}
+  .sm{position:absolute;z-index:9;background:#f7f7f7;border-radius:8px;padding:2.5px 0 3px;box-shadow:0 0 0 .5px rgba(0,0,0,.02)}
+  .sm-r{position:relative;height:43.5px;display:flex;align-items:center;padding:0 12px;white-space:nowrap;font-size:15px;letter-spacing:-0.2px;color:#191919}
+  .sm-l{position:absolute;left:12px;right:12px;top:0;height:.5px;background:#dedede}
+  .sm-m{display:flex;margin-left:6px;margin-top:1px}
+  .sm-ar{position:absolute;bottom:-5px;width:0;height:0;border-left:5.5px solid transparent;border-right:5.5px solid transparent;border-top:5px solid #f7f7f7}
+  .ib-menu .ib-f{left:96px!important}
+  .ib-mdiv{position:absolute;left:48px;top:8px;width:.5px;height:40px;background:#dedede}
+  .m-lmk{display:inline-block;vertical-align:-3px;margin-right:3px}
   .ib-ic{position:absolute;top:${ib.fieldTop + ib.fieldHeight / 2 - ib.iconSize / 2}px}
   .ib-mic{position:absolute;right:${ib.micRight ?? 14}px;top:50%;transform:translateY(-50%);display:flex}
   .ib-f{position:absolute;left:${ib.fieldLeft}px;right:${ib.fieldRight}px;top:${ib.fieldTop}px;height:${ib.fieldHeight}px;background:#fff;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:15px;letter-spacing:-0.24px}
@@ -764,7 +810,7 @@ function sheetHTML(sh, t, dev) {
   if (sh.kind === 'share-confirm') {
     const c = k.confirm;
     return `<div class="sh-dim light"></div><div class="shx"><div class="shx-bg sc" style="top:${c.top}px"></div>
-      <div class="sc-h">发送给</div>
+      <div class="sc-h">${t.platform === 'android' ? '发送给：' : '发送给'}</div>
       <div class="sc-to"><span class="sc-av">${avatarInner(sh.toAvatar, sh.to, t)}</span><span class="sc-n">${esc(sh.to || '')}</span><span class="sc-chev">${icon('arrow-outlined', 24, '#b2b2b2')}</span></div>
       <div class="sc-card">${sh.card ? miniCard(sh.card, t) : ''}</div>
       <div class="sc-in"><span class="sc-ph">${esc(sh.message || '发消息')}</span><span class="sc-mic">${icon('mike-outlined', 24, '#1a1a1a')}</span></div>
@@ -778,7 +824,7 @@ function sheetHTML(sh, t, dev) {
       .map(([l, ic], i) => `<div class="si-t" data-sim="share-image:${i}" style="left:${g.tileX + i * g.pitch}px"><div class="si-i">${tileIcon(ic)}</div><div class="si-l">${l}</div></div>`).join('');
     return `<div class="si-dim"></div>${sh.image ? `<div class="si-img" style="left:${g.imgX}px;top:${g.imgY}px;width:${g.imgW}px;height:${g.imgH}px">${avatarInner(sh.image, 'poster', t)}</div>` : ''}
       <div class="si-row" style="top:${g.tileTop}px">${tiles}</div>
-      <div class="si-x" data-sim="sheet:cancel" style="top:${g.closeTop}px"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2 2 12" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></div>`;
+      <div class="si-x" data-sim="sheet:cancel" style="top:${g.closeTop}px${g.closeX != null ? `;left:${g.closeX}px` : ''}"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2 2 12" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></div>`;
   }
   return '';
 }
@@ -831,29 +877,29 @@ const SHEET_CSS = (t) => {
     .shx{position:absolute;left:0;right:0;top:0;bottom:0;z-index:11}
   .shx-bg{position:absolute;left:0;right:0;bottom:-400px;background:#fff}
   .sa{border-radius:${k.auth.radius}px ${k.auth.radius}px 0 0}
-  .sa-h{position:absolute;left:20px;top:${k.auth.headTop}px;height:18px;display:flex;align-items:center;gap:6px;font-size:15px;color:#1a1a1a;letter-spacing:-0.2px}
+  .sa-h{position:absolute;left:${k.auth.x ?? 20}px;top:${k.auth.headTop}px;height:18px;display:flex;align-items:center;gap:6px;font-size:15px;color:#1a1a1a;letter-spacing:-0.2px}
   .sa-ic{width:${k.auth.icon}px;height:${k.auth.icon}px;border-radius:50%;overflow:hidden;margin-right:3px}
   .sa-req{margin-left:-1px}
-  .sa-t{position:absolute;left:20px;top:${k.auth.titleTop}px;font-size:17px;line-height:20px;font-weight:600;color:#1a1a1a;letter-spacing:-0.3px}
-  .sa-row{position:absolute;left:20px;right:20px;height:${k.auth.rowH}px;border-top:.5px solid #e5e5e5;border-bottom:.5px solid #e5e5e5;display:flex;align-items:center;justify-content:space-between;font-size:17px;color:#1a1a1a;letter-spacing:-0.3px}
+  .sa-t{position:absolute;left:${k.auth.x ?? 20}px;top:${k.auth.titleTop}px;font-size:${k.auth.titleSize ?? 17}px;line-height:20px;font-weight:600;color:#1a1a1a;letter-spacing:-0.3px}
+  .sa-row{position:absolute;left:${k.auth.x ?? 20}px;right:${k.auth.x ?? 20}px;height:${k.auth.rowH}px;border-top:.5px solid #e5e5e5;border-bottom:.5px solid #e5e5e5;display:flex;align-items:center;justify-content:space-between;font-size:17px;color:#1a1a1a;letter-spacing:-0.3px}
   .sa-row+.sa-row{border-top:0}
   .sa-sw{position:relative;width:${k.auth.swW}px;height:${k.auth.swH}px;border-radius:${k.auth.swH / 2}px;background:#e9e9ea}
   .sa-sw>span{position:absolute;left:2px;top:2px;width:${k.auth.swH - 4}px;height:${k.auth.swH - 4}px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.15)}
   .sa-sw.on{background:${t.color.green}}.sa-sw.on>span{left:auto;right:2px}
-  .sa-keep{position:absolute;left:20px;height:17px;display:flex;align-items:center;gap:6px;font-size:14px;color:#7f7f7f}
-  .sa-ck{width:16px;height:16px;border-radius:50%;background:${t.color.green};display:flex;align-items:center;justify-content:center}
+  .sa-keep{position:absolute;left:${k.auth.x ?? 20}px;height:17px;display:flex;align-items:center;gap:6px;font-size:${k.auth.keepSize ?? 14}px;color:#7f7f7f}
+  .sa-ck{width:${k.auth.ck ?? 16}px;height:${k.auth.ck ?? 16}px;border-radius:50%;background:${t.color.green};display:flex;align-items:center;justify-content:center}
   .sa-ck.off{background:#fff;border:1px solid #c7c7c7;box-sizing:border-box}
-  .sa-b{position:absolute;width:120px;height:48px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;letter-spacing:-0.3px}
-  .sa-b.deny{left:79px;background:#f2f2f2;color:${t.color.green}}
-  .sa-b.allow{left:215px;background:${t.color.green};color:#fff}
+  .sa-b{position:absolute;width:${k.auth.btnW ?? 120}px;height:48px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;letter-spacing:-0.3px}
+  .sa-b.deny{left:${k.auth.denyX ?? 79}px;background:#f2f2f2;color:${k.auth.denyColor ?? t.color.green}}
+  .sa-b.allow{left:${k.auth.allowX ?? 215}px;background:${k.auth.green ?? t.color.green};color:#fff}
   .sa-b.allow.off{background:#f2f2f2;color:#c4c4c4}
   .pv{border-radius:${k.privacy.radius}px ${k.privacy.radius}px 0 0}
-  .pv-t{position:absolute;left:24px;top:${k.privacy.titleTop}px;font-size:17px;line-height:24px;font-weight:600;color:#1a1a1a;letter-spacing:-0.3px}
-  .pv-b{position:absolute;left:24px;right:24px;top:${k.privacy.bodyTop}px;font-size:14px;line-height:20px;color:#7f7f7f;letter-spacing:-0.2px}
+  .pv-t{position:absolute;left:${k.privacy.x ?? 24}px;top:${k.privacy.titleTop}px;font-size:17px;line-height:24px;font-weight:600;color:#1a1a1a;letter-spacing:-0.3px}
+  .pv-b{position:absolute;left:${k.privacy.x ?? 24}px;right:${k.privacy.x ?? 24}px;top:${k.privacy.bodyTop}px;font-size:14px;line-height:20px;color:#7f7f7f;letter-spacing:-0.2px}
   .pv-l{color:#576b95}
-  .pv-btn{position:absolute;top:${k.privacy.btnTop}px;width:135px;height:48px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600}
-  .pv-btn.deny{left:63.5px;background:#f2f2f2;color:#1a1a1a}
-  .pv-btn.ok{left:215.5px;background:${t.color.green};color:#fff}
+  .pv-btn{position:absolute;top:${k.privacy.btnTop}px;width:${k.privacy.btnW ?? 135}px;height:48px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600}
+  .pv-btn.deny{left:${k.privacy.denyX ?? 63.5}px;background:${k.privacy.denyBg ?? '#f2f2f2'};color:#1a1a1a}
+  .pv-btn.ok{left:${k.privacy.okX ?? 215.5}px;background:${k.privacy.green ?? t.color.green};color:#fff}
   .sc{background:#ededed;border-radius:${k.confirm.radius}px ${k.confirm.radius}px 0 0}
   .sc-h{position:absolute;left:24px;top:${k.confirm.headTop}px;font-size:15px;line-height:20px;font-weight:600;color:#1a1a1a}
   .sc-to{position:absolute;left:24px;right:24px;top:${k.confirm.toTop}px;height:48px;display:flex;align-items:center}
@@ -879,6 +925,13 @@ const SHEET_CSS = (t) => {
   .sc-ph{font-size:17px;color:#b2b2b2}
   .sc-mic{position:absolute;right:10px;top:10px;display:flex}
   .sc-emo{position:absolute;left:358px;top:${k.confirm.inTop + 6}px;display:flex}
+  ${t.platform === 'android' ? `
+  .sc-h{top:${k.confirm.headTop}px}
+  .sc-to{height:40px}.sc-av{width:40px;height:40px}.sc-n{margin-left:17px;font-size:16.5px}
+  .sc-card{width:174.6px;height:208.3px}
+  .sc-in{width:312px;height:43.7px}
+  .sc-emo{left:343px}
+  .sa-b.sc-b{width:119.7px}.sa-b.deny.sc-b{left:72.3px;background:#e1e1e1}.sa-b.allow.sc-b{left:208.3px;background:#58be6a}` : ''}
   .si-dim{position:absolute;inset:0;background:rgba(0,0,0,.8);z-index:10}
   .si-img{position:absolute;z-index:11;overflow:hidden}
   .si-row{position:absolute;left:0;right:0;z-index:11;height:80px}
@@ -1018,6 +1071,7 @@ SCREEN_CSS.webview = (t) => {
 
 // ---------- 「选择聊天」 share picker (mp-share-picker.png) ----------
 function sharePicker(scene, t, dev) {
+  if (t.platform === 'android') return sharePickerAndroid(scene, t, dev);
   const p = t.picker;
   const rows = (scene.chats || []).map((c) => `<div class="sp-row"${sim(c)}><span class="sp-av">${avatarInner(c.avatar, c.name, t)}</span>
       <span class="sp-n">${esc(c.name || '')}</span>${c.count ? `<span class="sp-c">(${esc(c.count)})</span>` : ''}${c.tag === 'wecom' ? '<span class="sp-wc"><svg width="18" height="15" viewBox="0 0 18 15"><path d="M8 1C4.1 1 1 3.6 1 6.8c0 1.8 1 3.4 2.6 4.5L3 13.5l2.7-1.4c.7.2 1.5.3 2.3.3 3.9 0 7-2.6 7-5.8S11.9 1 8 1z" fill="none" stroke="#1677ff" stroke-width="1.6"/><circle cx="14.5" cy="11" r="1.6" fill="#fa9d3b"/><circle cx="12.3" cy="13" r="1.3" fill="#07c160"/><circle cx="16.4" cy="13.4" r="1.2" fill="#f25643"/></svg></span>' : ''}${c.current ? '<span class="sp-cur">当前聊天</span>' : ''}</div>`).join('');
@@ -1026,7 +1080,50 @@ function sharePicker(scene, t, dev) {
     <div class="sp-s"><div class="search-f">${icon('search-outlined', 22, t.color.placeholder)}<span>搜索</span></div></div></div>
     <div class="sp-list" style="top:${p.listTop}px"><div class="sp-sec"><span>最近聊天</span><span class="sp-links"><span>创建聊天</span><span class="sp-sep"></span><span>转到其他应用</span></span></div>${rows}</div>`;
 }
+// Android 8.0.79 「选择聊天」 (mp-share-picker.png, Xiaomi): white header with a ⌄ close
+// button, a grey 「最近转发」 strip of 56dp tiles, then a rounded list sheet whose
+// header links read 创建聊天 | 转到WeCom; rows are 56dp.
+function sharePickerAndroid(scene, t, dev) {
+  const wc = '<span class="sp-wc"><svg width="18" height="15" viewBox="0 0 18 15"><path d="M8 1C4.1 1 1 3.6 1 6.8c0 1.8 1 3.4 2.6 4.5L3 13.5l2.7-1.4c.7.2 1.5.3 2.3.3 3.9 0 7-2.6 7-5.8S11.9 1 8 1z" fill="none" stroke="#1677ff" stroke-width="1.6"/><circle cx="14.5" cy="11" r="1.6" fill="#fa9d3b"/><circle cx="12.3" cy="13" r="1.3" fill="#07c160"/><circle cx="16.4" cy="13.4" r="1.2" fill="#f25643"/></svg></span>';
+  const rows = (scene.chats || []).map((c) => `<div class="apk-row"${sim(c)}><span class="apk-av">${avatarInner(c.avatar, c.name, t)}</span><span class="apk-n">${esc(c.name || '')}</span>${c.count ? `<span class="apk-c">(${esc(c.count)})</span>` : ''}${c.tag === 'wecom' ? wc : ''}${c.folder ? `<span class="apk-chev">${icon('arrow-outlined', 22, '#b2b2b2')}</span>` : ''}</div>`).join('');
+  const recents = (scene.recents || []).map((r, i) => `<div class="apk-t" data-sim="recent:${i}" style="left:${16 + i * 72}px"><span class="apk-ti">${avatarInner(r.avatar, r.name, t)}</span><span class="apk-tn">${esc(r.name || '')}</span></div>`).join('');
+  const more = scene.recents ? `<div class="apk-t" style="left:${16 + scene.recents.length * 72}px"><span class="apk-ti apk-more"><span></span></span></div>` : '';
+  return `<div class="apk-top">${statusBar(scene.statusBar || {}, dev, t)}
+    <div class="nav apk-nav"><span class="apk-x" data-sim="picker:close"><svg width="12" height="8" viewBox="0 0 12 8"><path d="M1 1.5l5 5 5-5" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="nav-title">${esc(scene.title || '选择聊天')}</div><span class="apk-multi">多选</span></div>
+    <div class="apk-s"><div class="apk-f">${icon('search-outlined', 18, '#b2b2b2')}<span>搜索</span></div></div></div>
+    ${scene.recents ? `<div class="apk-rec"><div class="apk-rl">最近转发</div>${recents}${more}</div>` : ''}
+    <div class="apk-list" style="top:${scene.recents ? 328.7 : 152}px"><div class="apk-sec"><span>最近聊天</span><span class="apk-links"><span>创建聊天</span><span class="apk-sep"></span><span>转到WeCom</span></span></div>${rows}</div>${'<div class="gesture"></div>'}`;
+}
+SCREEN_CSS['share-picker-android'] = () => `
+  body{background:#ededed}
+  .apk-top{position:absolute;left:0;right:0;top:0;height:152px;background:#fff}
+  .apk-nav{position:relative;height:48px;display:flex;align-items:center;justify-content:center}
+  .apk-nav .nav-title{font-size:17px;font-weight:500;color:#1a1a1a}
+  .apk-x{position:absolute;left:8px;top:12px;width:24px;height:24px;border-radius:50%;background:#f8f8f8;display:flex;align-items:center;justify-content:center}
+  .apk-multi{position:absolute;right:17px;top:0;height:100%;display:flex;align-items:center;font-size:16.5px;color:#1a1a1a}
+  .apk-s{position:absolute;left:16px;right:16px;top:106px;height:36px}
+  .apk-f{height:100%;border-radius:6px;background:#f7f7f7;display:flex;align-items:center;gap:8px;padding-left:15px;font-size:16px;color:#b2b2b2}
+  .apk-rec{position:absolute;left:0;right:0;top:152px;height:177px;background:#ededed}
+  .apk-rl{position:absolute;left:16px;top:16px;font-size:14px;line-height:20px;font-weight:500;color:#181818}
+  .apk-t{position:absolute;top:50.7px;width:56px}
+  .apk-ti{display:block;width:56px;height:56px;border-radius:6px;overflow:hidden}
+  .apk-more{box-sizing:border-box;border:1.2px dashed #b9b9b9;display:flex;align-items:center;justify-content:center}
+  .apk-more>span{width:14px;height:1.4px;background:#b9b9b9}
+  .apk-tn{display:block;width:64px;margin-left:-4px;margin-top:8px;text-align:center;font-size:12px;line-height:17px;color:#6b6b6b}
+  .apk-list{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:12px 12px 0 0;overflow:hidden}
+  .apk-sec{height:43.6px;background:#f7f7f7;display:flex;align-items:center;justify-content:space-between;padding:0 17px 0 16px;font-size:14px;font-weight:500;color:#181818}
+  .apk-links{display:flex;align-items:center;font-weight:400;color:#5b6a92}
+  .apk-sep{width:1px;height:14px;background:#d9d9d9;margin:0 10px}
+  .apk-row{position:relative;height:56px;display:flex;align-items:center;padding-left:16px}
+  .apk-row::after{content:"";position:absolute;left:73px;right:0;bottom:0;height:1px;transform:scaleY(.34);transform-origin:bottom;background:#e5e5e5}
+  .apk-av{flex:none;width:40px;height:40px;border-radius:4px;overflow:hidden;margin-right:17px}
+  .apk-n{font-size:16.5px;color:#191919;white-space:nowrap}
+  .apk-c{margin-left:4px;font-size:15px;color:#acacac}
+  .apk-chev{position:absolute;right:12px;display:flex}
+  .sp-wc{margin-left:4px;display:flex}
+`;
 SCREEN_CSS['share-picker'] = (t) => {
+  if (t.platform === 'android') return SCREEN_CSS['share-picker-android'](t);
   const p = t.picker;
   return `
   body{background:${t.color.bg}}
