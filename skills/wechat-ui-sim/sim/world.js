@@ -18,7 +18,7 @@ export const RULES = {
   servicePin: { source: 'verified', note: 'A service account is pinned from its profile: ··· → 置顶服务号 (取消置顶 once pinned); the sheet also has 推荐给朋友 / 更多信息 / 设置 / 投诉 / 不再关注 on Android 8.0.79, with 投诉 before 设置 on iOS 8.0.80 (both 2026-12-01).' },
   servicePinnedRow: { source: 'verified', note: 'A pinned service account gets its own pinned row at the top (blue-grey name, muted bell, preview = its latest message of any kind without the account prefix: a template notice title, or a free-form kf link card such as 「[链接] …」 that never shows in 「服务号」); it still appears in 「服务号」 too (Android 8.0.79 and iOS 8.0.80, 2026-12-01).' },
   servicePinnedNotice: { source: 'verified', note: 'A new message to a pinned, muted service account updates its own row (preview and time) with a red dot and no count; 微信 (N) does not change, and a free-form kf message leaves the folded 「服务号」 entry untouched (iOS 8.0.80, 2026-12-01, a kf link card inside the 48h window).' },
-  servicePinnedTemplate: { source: 'assumed', note: 'A template notice (rather than a kf message) to a pinned account is assumed to update its row the same way, besides lifting 「服务号」; not yet observed on a device.' },
+  servicePinnedTemplate: { source: 'verified', note: 'A template notice to a pinned account lands in that account\'s own chat and pinned row; the folded 「服务号」 entry does not change (Android 8.0.79, 2026-12-01: 「公文已生成通知 V4」 arrived while 「服务号」 kept showing the previous day\'s notice).' },
   serviceMuteOff: { source: 'assumed', note: 'Turning 消息免打扰 off in the account settings is assumed to make its pinned row show a count instead of the muted bell.' },
   serviceSettings: { source: 'verified', note: 'The account 设置 page: 消息免打扰, 接收文章推送 (with a note that notices still arrive), 在聊天中使用位置信息, 添加到桌面, 清空内容, 通知消息管理, 个人信息与权限使用记录; there is no pin switch there (Android 8.0.79).' },
   listOrder: { source: 'verified', note: 'Pinned first, then by latest message time.' },
@@ -198,8 +198,10 @@ export function listScene(w) {
     } });
   }
   if (w.chats.some((c) => c.kind === 'service' && c.followed)) {
-    const unreadN = w.notices.filter((n) => !n.read && !n.folderSeen);
-    const last = [...w.notices].sort((a, b) => b.at - a.at)[0];
+    // Notices sent while their account was pinned stay out of the folder (rule servicePinnedTemplate).
+    const inFolder = w.notices.filter((n) => !n.pinnedAtSend);
+    const unreadN = inFolder.filter((n) => !n.read && !n.folderSeen);
+    const last = [...inFolder].sort((a, b) => b.at - a.at)[0];
     rows.push({
       id: 'service-folder', at: last?.at || 0,
       row: {
@@ -579,9 +581,9 @@ export function act(w0, a) {
       const acc = chat(w, a.account); if (!acc || acc.kind !== 'service') throw new Error(`${a.account} is not a service account`);
       if (!acc.followed) { log('未关注，收不到模板消息'); break; }
       if (a.purpose === 'marketing') { log('模板消息不允许营销、推广、红包或券类内容', 'templateAllowed'); break; }
-      w.notices.push({ id: a.id || `n${w.notices.length}`, account: a.account, title: a.title, fields: a.fields || [], link: a.link, at: w.now, read: false });
-      log(`「${acc.name}」推送模板消息「${a.title}」：「服务号」入口上浮，标 [N条通知] 和红点，不计入未读数`, 'serviceNoticeLifts');
-      if (acc.pinned) log(`「${acc.name}」已置顶：它自己的置顶行也换成「${a.title}」和新时间${svcMuted(acc) ? '（免打扰，只有红点）' : '，显示未读数'}`, 'servicePinnedTemplate');
+      w.notices.push({ id: a.id || `n${w.notices.length}`, account: a.account, title: a.title, fields: a.fields || [], link: a.link, at: w.now, read: false, pinnedAtSend: !!acc.pinned });
+      if (acc.pinned) log(`「${acc.name}」已置顶：模板消息「${a.title}」进它自己的置顶行和会话${svcMuted(acc) ? '（免打扰，只有红点）' : '，显示未读数'}，「服务号」入口不变`, 'servicePinnedTemplate');
+      else log(`「${acc.name}」推送模板消息「${a.title}」：「服务号」入口上浮，标 [N条通知] 和红点，不计入未读数`, 'serviceNoticeLifts');
       break;
     }
 
