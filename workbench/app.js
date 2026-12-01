@@ -15,15 +15,21 @@ const PRESETS = [
   { file: 'miniprogram-splash.json', label: '小程序启动页' },
   { file: 'miniprogram-menu.json', label: '小程序页面 + 胶囊菜单半屏' },
   { file: 'service-follow-sheet.json', label: '关注后：小红点提醒半屏' },
+  { file: 'android-chat-list.json', label: '安卓 · 会话列表（服务通知 / 服务号 / 客服消息）' },
+  { file: 'android-service-folder.json', label: '安卓 · 「服务号」入口内页' },
+  { file: 'android-service-notifications.json', label: '安卓 · 「服务通知」页' },
   { file: null, label: '空白会话列表' },
 ];
 const DEVICE_LABEL = {
   iphone11: 'iPhone 11（414×896 @2x，已校准）',
   iphone15pro: 'iPhone 15 Pro（393×852 @3x）',
   'iphone-se': 'iPhone SE（375×667 @2x）',
+  xiaomi17promax: '安卓 · 小米 17 Pro Max（400×869 @3x，已校准）',
 };
+// Android devices need the Android token set and vice versa.
+const ANDROID_VERSION = 'android-8.0.79';
 const CAT_LABEL = { all: '全部', person: '人像', pet: '宠物', scenery: '风景美食', cartoon: '卡通', brand: '店铺 logo' };
-const BUILTIN_LABEL = { 'oa-folder': '「公众号」入口', 'service-folder': '「服务号」入口', 'file-helper': '文件传输助手', 'service-notice': '服务通知' };
+const BUILTIN_LABEL = { 'oa-folder': '「公众号」入口', 'service-folder': '「服务号」入口', 'file-helper': '文件传输助手', 'service-notice': '服务通知', 'kf-folder': '客服消息' };
 const LETTER_COLORS = ['#7aa5d2', '#f2a65a', '#8cc084', '#d98cb3', '#9a8cd9', '#e07a5f', '#5fb3b3', '#c9a227', '#8b5e3c', '#2a7de1'];
 
 const $ = (id) => document.getElementById(id);
@@ -84,7 +90,7 @@ async function loadPreset(file) {
 
 // ---------- state helpers ----------
 // Each screen keeps its content in its own array; make sure the one in use exists.
-const SCREEN_ARRAYS = { 'chat-list': ['chats'], chat: ['messages'], 'service-folder': ['notices', 'feed'], miniprogram: [] };
+const SCREEN_ARRAYS = { 'chat-list': ['chats'], chat: ['messages'], 'service-folder': ['notices', 'feed'], miniprogram: [], 'service-notifications': ['items'] };
 function validScene(s) {
   if (!s || typeof s !== 'object') return false;
   const scr = s.screen || 'chat-list';
@@ -139,6 +145,9 @@ function paintScreenParts() {
 function readForm() {
   scene.screen = $('screen').value;
   scene.device = $('device').value;
+  const wantAndroid = !!DEVICES[scene.device]?.android;
+  if (wantAndroid && scene.version !== ANDROID_VERSION) scene.version = ANDROID_VERSION;
+  if (!wantAndroid && scene.version === ANDROID_VERSION) delete scene.version;
   scene.statusBar = {
     ...(scene.statusBar || {}),
     time: $('sb-time').value,
@@ -172,13 +181,14 @@ function clampNum(v, lo, hi, dflt) { const n = Number(v); return Number.isFinite
 function paintCalibration() {
   const box = $('calib');
   box.replaceChildren();
-  const st = SCREEN_STATUS[scene.screen || 'chat-list'];
   const version = scene.version || DEFAULT_VERSION;
+  const base = SCREEN_STATUS[scene.screen || 'chat-list'];
+  const st = TOKENS[version]?.platform === 'android' ? base?.android || { calibrated: false } : base;
   if (st?.calibrated) box.append(el('span', { class: 'pill ok', text: `已校准：${st.against}` }));
   else box.append(el('span', { class: 'pill warn', text: '未校准：此界面还没有和真机对过' }));
   if (st?.uncalibrated) box.append(el('span', { class: 'pill warn', text: `未校准部分：${st.uncalibrated}` }));
   box.append(el('span', { class: 'pill', text: `数值版本 ${version}` }));
-  if ((scene.device || DEFAULT_DEVICE) !== 'iphone11')
+  if (!['iphone11', 'xiaomi17promax'].includes(scene.device || DEFAULT_DEVICE))
     box.append(el('span', { class: 'pill warn', text: '未校准机型：尺寸按 iPhone 11 实测数值套用' }));
 }
 
