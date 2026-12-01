@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>微信效果图工作台</title>
+<meta name="description" content="编辑微信会话列表场景，实时预览按真机校准的效果图，导出 PNG / HTML / 场景 JSON。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand">
+    <b>微信效果图工作台</b>
+    <span class="muted">wechat-ui-sim</span>
+  </div>
+  <div class="calib" id="calib"></div>
+  <a class="gh" href="https://github.com/GuangZhouShanyouGame/wechat-ui-sim" target="_blank" rel="noopener">GitHub</a>
+</header>
+
+<main class="layout">
+  <section class="editor" aria-label="编辑">
+    <div class="card">
+      <div class="row-between">
+        <h2>场景</h2>
+        <select id="preset" aria-label="套用预设">
+          <option value="">套用预设…</option>
+        </select>
+      </div>
+      <div class="grid2">
+        <label>界面
+          <select id="screen"><option value="chat-list">会话列表</option></select>
+        </label>
+        <label>机型
+          <select id="device"></select>
+        </label>
+        <label>状态栏时间 <input id="sb-time" type="text" value="9:41"></label>
+        <label>电量 % <input id="sb-battery" type="number" min="0" max="100" value="100"></label>
+        <label class="check"><input id="sb-charging" type="checkbox"> 充电中（绿色电池）</label>
+        <label class="check"><input id="sb-percent" type="checkbox"> 电池内显示数字</label>
+        <label>标题未读数
+          <input id="unread-total" type="number" min="0" placeholder="自动（不含免打扰）">
+        </label>
+        <label>通讯录角标 <input id="tab-contacts" type="number" min="0" placeholder="无"></label>
+        <label class="check"><input id="tab-discover" type="checkbox"> 「发现」红点</label>
+        <label class="check"><input id="tab-me" type="checkbox"> 「我」红点</label>
+        <label class="check"><input id="wm-on" type="checkbox" checked> 效果图角标</label>
+        <label>角标文字 <input id="wm-text" type="text" value="效果图 · mockup"></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row-between">
+        <h2>会话 <span class="muted" id="row-count"></span></h2>
+        <div class="add">
+          <select id="add-kind" aria-label="新增会话类型">
+            <option value="chat">普通聊天</option>
+            <option value="group">群聊</option>
+            <option value="wecom">企业微信群</option>
+            <option value="oa">「公众号」入口</option>
+            <option value="service">「服务号」入口</option>
+            <option value="file">文件传输助手</option>
+            <option value="brand">品牌号 / 店铺</option>
+          </select>
+          <button id="add-row" type="button" class="primary">＋ 新增</button>
+        </div>
+      </div>
+      <p class="hint">置顶的会话会自动排到最上面并显示灰底。免打扰会话有未读时显示红点而不是数字。</p>
+      <ol id="rows" class="rows"></ol>
+    </div>
+
+    <div class="card">
+      <h2>交给 Agent / 导入</h2>
+      <p class="hint">场景 JSON 可以直接交给装了 wechat-ui-sim 技能的 Agent 继续修改或做成多屏流程。</p>
+      <div class="btns">
+        <button id="copy-json" type="button">复制场景 JSON</button>
+        <button id="dl-json" type="button">下载 JSON</button>
+        <label class="filebtn">导入 JSON 文件<input id="import-file" type="file" accept="application/json,.json"></label>
+      </div>
+      <details>
+        <summary>粘贴 JSON 导入</summary>
+        <textarea id="import-text" rows="6" placeholder='{"screen":"chat-list","chats":[...]}'></textarea>
+        <button id="import-apply" type="button">导入</button>
+      </details>
+    </div>
+  </section>
+
+  <section class="preview" aria-label="预览">
+    <div class="stage" id="stage">
+      <div class="phone" id="phone"><iframe id="frame" title="效果图预览" scrolling="no"></iframe></div>
+    </div>
+    <div class="actions">
+      <button id="dl-png" type="button" class="primary">导出 PNG</button>
+      <button id="dl-html" type="button">导出 HTML</button>
+    </div>
+    <p class="muted small" id="export-note"></p>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+  </section>
+</main>
+
+<dialog id="picker">
+  <form method="dialog" class="picker">
+    <div class="row-between">
+      <h2>选头像</h2>
+      <button value="cancel" type="submit" class="ghost">关闭</button>
+    </div>
+    <div class="tabs" id="picker-tabs" role="tablist"></div>
+    <div id="picker-body" class="picker-body"></div>
+  </form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

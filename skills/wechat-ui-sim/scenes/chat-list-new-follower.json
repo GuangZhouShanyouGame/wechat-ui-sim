@@ -1,0 +1,15 @@
+{
+  "name": "会话列表 · 刚关注服务号（两个折叠入口）",
+  "screen": "chat-list",
+  "device": "iphone11",
+  "statusBar": { "time": "10:24", "battery": 64 },
+  "tabBadges": { "discover": "dot" },
+  "chats": [
+    { "name": "公众号", "avatar": "oa-folder", "preview": "城市早报: 今天起地铁 3 号线延长运营", "time": "10:20", "dot": true },
+    { "name": "文件传输助手", "avatar": "file-helper", "preview": "[文件] 方案 v3.pdf", "time": "09:58" },
+    { "name": "妈妈", "avatar": "auntie-park", "preview": "[语音] 8\"", "time": "09:40", "unread": 2 },
+    { "name": "设计评审群", "tag": "wecom", "avatar": { "group": ["photographer", "woman-cafe-selfie", "businessman", "hiker"] }, "preview": "小周: 第二版我放群文件了", "time": "09:12" },
+    { "name": "阿杰", "avatar": "cartoon-boy", "preview": "周末打球吗", "time": "昨天" },
+    { "name": "服务号", "avatar": "service-folder", "preview": "小林咖啡: [贴图] 冬季新品上市", "time": "" }
+  ]
+}
