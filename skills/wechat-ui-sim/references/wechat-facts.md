@@ -17,7 +17,11 @@ Use this when a mockup or UX argument depends on how WeChat behaves. Each item s
 | Group chats that are WeCom (企业微信) groups show a blue bubble mark after the name. | Verified, 8.0.80, 2026-12-01 |
 | The nav title shows the total unread count `微信 (N)`; the 微信 tab shows the same number. | Verified, 8.0.80, 2026-12-01 |
 | A service account the user has pinned stays out of the fold and shows as its own row. | **Unverified.** Reported in 2023–2024 articles; check on a device before relying on it. |
-| Where a service account's own chat (with its welcome or customer-service messages) is reached from the chat list on 8.0.80. | **Open question.** Reached it from the profile right after following; not yet found inside the 「服务号」 folder. |
+| Customer-service and other free-form messages from a service account (welcome text, link cards) do **not** move the 「服务号」 entry or add an unread mark. | Verified, 8.0.80, 2026-12-01 (two messages at 02:28 left the list unchanged) |
+| A template message moves the 「服务号」 entry to the top by time, with a red `[N条通知]` prefix, `<account>: <template title>` as preview and a red dot. The total unread count in `微信 (N)` does not change. | Verified, 8.0.80, 2026-12-01 |
+| Inside 「服务号」 a template message shows under 「N条通知」 as a compact card: account avatar + `<account>: <template title>`, relative time (「1分钟前」), the key/value rows, then 「全部通知 >」. Tapping it opens that account's chat. | Verified, 8.0.80, 2026-12-01 |
+| In the account's chat a template message is a full-width white card: title, bell and ··· icons, grey labels with black values, a divider and 「查看详情 >」. Free-form messages show the customer-service agent's name and avatar above the bubble; the account's own replies show the account avatar without a name. | Verified, 8.0.80, 2026-12-01 |
+| Scanning a service-account parameter QR as an existing follower opens that account's chat directly. | Verified, 8.0.80, 2026-12-01 |
 | Folded-entry layout on Android | **Not captured yet.** |
 
 ## Layout constants (iOS, iPhone 11, 8.0.80)
