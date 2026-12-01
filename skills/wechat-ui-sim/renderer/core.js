@@ -268,10 +268,10 @@ function chatList(scene, t, dev) {
 }
 
 // ---------- shared nav for inner pages ----------
-function innerNav({ title = '', backBadge, right = [], bg, divider, sb }, t, dev) {
+function innerNav({ title = '', backBadge, right = [], bg, divider, sb, personBadge }, t, dev) {
   const rightIcons = right
     .map((r) => {
-      if (r === 'person') return `<span class="ni" style="width:40px">${icon('me-outlined', 24, t.color.navText)}</span>`;
+      if (r === 'person') return `<span class="ni" style="width:40px;position:relative">${icon('me-outlined', 24, t.color.navText)}${personBadge ? `<span class="badge" style="right:-2px;top:-8px">${esc(personBadge)}</span>` : ''}</span>`;
       if (r === 'search') return `<span class="ni" style="width:40px">${icon('search-outlined', 24, t.color.navText)}</span>`;
       if (r === 'more') return `<span class="ni" style="width:40px">${icon('more-outlined', 24, t.color.navText)}</span>`;
       if (r === 'gear') return `<span class="ni" style="width:32px">${icon('setting-outlined', 24, t.color.navText)}</span>`;
@@ -295,7 +295,12 @@ function cjkText(raw) {
       esc(para)
         .replace(/[「『（【]/g, (ch) => `<span class="po">${ch}</span>`)
         .replace(/[」』）】]/g, (ch) => `<span class="pc">${ch}</span>`)
-        .replace(/([^>])([。！？])$/, '<span class="nw">$1<span class="ph">$2</span></span>'),
+        .replace(/([^>])([。！？])$/, '<span class="nw">$1<span class="ph">$2</span></span>')
+        // Mid-paragraph closing punctuation may be squeezed to half width at a line end
+        // (iOS CoreText does this; Chrome cannot): marked here, fitted by FIT_PUNCT.
+        .replace(/([，、。；：！？])(?!<\/span>)/g, '<span class="cp">$1</span>')
+        // Two punctuation marks in a row: iOS sets the second one half width (」， ）： ）。).
+        .replace(/(<span class="pc">[」』）】]<\/span>)<span class="cp">([，、；：])<\/span>/g, '$1<span class="cp adj">$2</span>'),
     )
     .join('<br>');
 }
@@ -327,7 +332,7 @@ function message(m, t, prev) {
     const rows = (m.rows || [])
       .map(([k, v]) => `<div class="tc-row"><span class="tc-k">${esc(k)}</span><span class="tc-v">${esc(v)}</span></div>`)
       .join('');
-    const top = prev ? (prev.type === 'time' ? c.afterTime : c.cardGap) : 0;
+    const top = prev ? (prev.type === 'time' ? (c.cardAfterTime ?? c.afterTime) : c.cardGap) : 0;
     return `<div class="tc"${sim(m)} style="margin-top:${top}px">
       <div class="tc-head"><span class="tc-title">${esc(m.title || '')}</span>
         <span class="tc-ic" style="right:55px">${icon('bellring-on-outlined', 18, tc.iconColor)}</span>
@@ -377,13 +382,43 @@ function chatPage(scene, t, dev) {
   return `${innerNav({ title: scene.typing ? '对方正在输入...' : scene.title, backBadge: scene.backBadge, right: scene.right || ['person'], bg: t.chat.bg, divider: scene.navDivider, sb: scene.statusBar }, t, dev)}
     <div class="msgs" style="top:${dev.statusBar + t.nav.height}px;bottom:${ib.height + (scene.keyboard ? ib.keyboard : dev.homeIndicator)}px"><div class="msgs-in">${html}</div></div>
     ${scene.keyboard ? `<div class="kb" style="height:${ib.keyboard}px"></div>` : ''}
-    <div class="ib" style="height:${ib.height + (scene.keyboard ? 0 : dev.homeIndicator)}px;bottom:${scene.keyboard ? ib.keyboard : 0}px">
-      <span class="ib-ic" style="left:${24 - ib.iconSize / 2}px">${icon('voice-outlined', ib.iconSize, t.color.navText)}</span>
-      <div class="ib-f">${field}</div>
-      <span class="ib-ic" style="left:${350 - ib.iconSize / 2}px">${icon('sticker-outlined', ib.iconSize, t.color.navText)}</span>
-      <span class="ib-ic" style="left:${390 - ib.iconSize / 2}px">${icon('add2-outlined', ib.iconSize, t.color.navText)}</span>
-    </div>`;
+    ${scene.menu && scene.menu.length ? menuBar(scene.menu, ib, dev) : `<div class="ib" style="height:${ib.height + (scene.keyboard ? 0 : dev.homeIndicator)}px;bottom:${scene.keyboard ? ib.keyboard : 0}px">
+      <span class="ib-ic" style="left:${(ib.voiceX ?? 24) - ib.iconSize / 2}px">${icon('voice-outlined', ib.iconSize, t.color.navText)}</span>
+      <div class="ib-f">${field}${ib.mic ? `<span class="ib-mic">${icon('mike-outlined', ib.mic, '#737373')}</span>` : ''}</div>
+      <span class="ib-ic" style="left:${(ib.emojiX ?? 350) - ib.iconSize / 2}px">${icon('sticker-outlined', ib.iconSize, t.color.navText)}</span>
+      <span class="ib-ic" style="left:${(ib.plusX ?? 390) - ib.iconSize / 2}px">${icon('add2-outlined', ib.iconSize, t.color.navText)}</span>
+    </div>`}${t.platform === 'android' ? '<div class="gesture"></div>' : ''}${html.includes('class="cp"') ? FIT_PUNCT : ''}`;
 }
+
+// Service-account custom menu (1–3 items) instead of the input bar: keyboard
+// toggle on the left, items share the rest. Calibrated on iOS 8.0.80 (腾讯客服).
+function menuBar(items, ib, dev) {
+  const kbd = `<svg width="26" height="26" viewBox="0 0 26 26" style="display:block"><circle cx="13" cy="14" r="11" fill="none" stroke="#191919" stroke-width="1.4"/><path d="M11.4 2.6 13 1l1.6 1.6z" fill="#191919"/><g fill="#191919"><rect x="7" y="9.6" width="2.3" height="2" rx=".3"/><rect x="10.3" y="9.6" width="2.3" height="2" rx=".3"/><rect x="13.6" y="9.6" width="2.3" height="2" rx=".3"/><rect x="16.9" y="9.6" width="2.3" height="2" rx=".3"/><rect x="7" y="12.8" width="2.3" height="2" rx=".3"/><rect x="10.3" y="12.8" width="2.3" height="2" rx=".3"/><rect x="13.6" y="12.8" width="2.3" height="2" rx=".3"/><rect x="16.9" y="12.8" width="2.3" height="2" rx=".3"/><rect x="9" y="16.6" width="8.2" height="2" rx=".3"/></g></svg>`;
+  const mark = `<svg width="11" height="11" viewBox="0 0 11 11" style="display:block"><circle cx="5.5" cy="5.5" r="4.9" fill="none" stroke="#b2b2b2" stroke-width=".9"/><path d="M4.6 6.4 6.4 4.6M4 5.4 3.4 6a1.1 1.1 0 0 0 1.6 1.6l.6-.6M7 5.6l.6-.6A1.1 1.1 0 0 0 6 3.4l-.6.6" stroke="#b2b2b2" stroke-width=".8" fill="none" stroke-linecap="round"/></svg>`;
+  const cells = items.slice(0, 3).map((it, i) =>
+    `<div class="mb-it" data-sim="menu:${i}">${i ? '<span class="mb-div"></span>' : ''}<span class="mb-t">${esc(it.title)}</span>${it.mini ? `<span class="mb-mk">${mark}</span>` : ''}${it.sub ? '<span class="mb-sub"></span>' : ''}</div>`).join('');
+  return `<div class="mb" style="height:${56 + dev.homeIndicator}px"><span class="mb-kb" data-sim="menu:keyboard">${kbd}</span><span class="mb-div0"></span><div class="mb-items">${cells}</div></div>`;
+}
+
+// iOS lets a full-width comma / stop at the end of a line hang past the text
+// edge so the character before it can stay on that line (CSS "allow-end" /
+// hanging punctuation; Chrome has neither). After layout, for each marked
+// punctuation whose preceding character was pushed to a new line, let it hang
+// (zero-width inline box) and keep that only if the character comes back up
+// and the punctuation stays on the same line.
+const FIT_PUNCT = `<script>(function(){
+  var R=document.createRange();
+  function top(n,i){R.setStart(n,i);R.setEnd(n,i+1);var b=R.getClientRects();return b.length?b[b.length-1].top:null}
+  function chars(el){var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),out=[],t;while(t=w.nextNode())for(var i=0;i<t.length;i++)out.push([t,i]);return out}
+  var bubbles=document.querySelectorAll('.tx');
+  for(var k=0;k<bubbles.length;k++){var cps=bubbles[k].querySelectorAll('.cp');
+    for(var j=0;j<cps.length;j++){var cp=cps[j],cs=chars(bubbles[k]),idx=-1;
+      for(var q=0;q<cs.length;q++)if(cs[q][0].parentNode===cp){idx=q;break}
+      if(idx<2||'，、。'.indexOf(cp.textContent)<0)continue;var p1=cs[idx-1],p2=cs[idx-2];
+      var t1=top(p1[0],p1[1]),t2=top(p2[0],p2[1]);if(t1===null||t2===null||Math.abs(t1-t2)<2)continue;
+      cp.className='cp hang';var n1=top(p1[0],p1[1]),n2=top(p2[0],p2[1]),own=top(cp.firstChild,0);
+      if(Math.abs(n1-n2)>=2||Math.abs(own-n1)>=2)cp.className='cp'}}
+})();</script>`;
 
 // ---------- mini program ----------
 // The capsule (··· and ⦿) is drawn by WeChat on every mini-program page at a
@@ -418,7 +453,22 @@ function miniProgram(scene, t, dev) {
       <div class="nav mp-nav">${scene.back ? `<span class="mp-home" data-sim="mp:back">${icon('back-outlined', 24, fg)}</span>` : scene.home === false ? '' : `<span class="mp-home" data-sim="mp:home">${homeIcon(fg)}</span>`}
         <div class="nav-title" style="color:${fg};font-weight:${mp.titleWeight}">${esc(scene.title || '')}</div></div></div>
     ${capsule(dark)}
-    <div class="mp-body" style="top:${top + t.nav.height}px;background:${scene.bodyBg || '#fff'}">${content}</div>`;
+    <div class="mp-body" style="top:${top + t.nav.height}px;background:${scene.bodyBg || '#fff'}">${content}</div>${t.platform === 'android' ? '<div class="gesture" style="z-index:12"></div>' : ''}`;
+}
+
+// ---------- inside the 「公众号」 entry ----------
+// The newest item as a card (source, headline, thumbnail, 查看余下), then
+// 「更多消息」 and the 「看一看」 header. Calibrated on iOS 8.0.80.
+function oaFolder(scene, t, dev) {
+  const c = scene.card;
+  const card = c ? `<div class="of-card"${sim(c)}>
+      <div class="of-src"><span class="of-si">${avatarInner(c.sourceIcon ?? { text: (c.source || '?').slice(0, 1), color: '#fa5151' }, c.source, t)}</span><span class="of-sn">${esc(c.source || '')}</span><span class="of-x"><svg width="20" height="14" viewBox="0 0 20 14" style="display:block"><rect x=".5" y=".5" width="19" height="13" rx="6.5" fill="none" stroke="#d5d5d5"/><path d="M7.6 4.6l4.8 4.8M12.4 4.6 7.6 9.4" stroke="#b2b2b2" stroke-width="1"/></svg></span></div>
+      <div class="of-body"><div class="of-txt"><div class="of-h">${esc(c.title || '')}</div><div class="of-m">${esc(c.meta || '')}</div></div><div class="of-th">${c.thumb ? avatarInner(c.thumb, c.title, t) : ''}</div></div>
+      <div class="of-more"${sim({ simId: c.moreSimId })}><span>${esc(c.more || '查看余下')}</span>${icon('arrow-outlined', 24, '#b2b2b2')}</div></div>` : '';
+  return `${innerNav({ title: scene.title || '公众号', right: ['search', 'person'], bg: '#ededed', sb: scene.statusBar, personBadge: scene.personBadge }, t, dev)}
+    <div class="of" style="top:${dev.statusBar + t.nav.height}px">${card}
+      <div class="of-ms"${sim({ simId: scene.moreSimId })}>${esc(scene.moreLabel || '更多消息')} ${icon('arrow-outlined', 18, '#9a9a9a')}</div>
+      <div class="of-feed">${esc(scene.feedTitle || '看一看')}</div></div>`;
 }
 
 // ---------- inside the 「服务号」 entry ----------
@@ -473,13 +523,13 @@ const SCREEN_CSS = {
   .m-body{position:relative;margin:0 ${c.gap}px;max-width:${c.maxBubble}px;min-width:0}
   .m-name{position:absolute;left:0;top:-3px;height:13px;line-height:13px;font-size:${c.nameSize}px;color:${c.nameColor};white-space:nowrap}
   .bubble{position:relative;background:${c.bubble};border-radius:${c.bubbleRadius}px}
-  .bubble.named{margin-top:13px}
+  .bubble.named{margin-top:${c.namedTop ?? 13}px}
   .bubble::before{content:"";position:absolute;left:-5px;top:14.5px;border:5px solid transparent;border-left:0;border-right-color:${c.bubble}}
   .bubble.me{background:${c.meBubble}}
   .msg.me .bubble::before{left:auto;right:-5px;border:5px solid transparent;border-right:0;border-left-color:${c.meBubble}}
   .tx{padding:${c.padV + 1}px ${c.padH}px ${c.padV - 1}px ${c.padH}px;letter-spacing:-0.41px;font-size:${c.textSize}px;line-height:${c.lineHeight}px;color:${t.color.text};word-break:break-word}
   .tx{display:flex;justify-content:center;min-width:${c.minBubble}px}.tx-in{min-width:0}
-  .po{margin-left:-4.5px}.pc{margin-right:-4.5px}.nw{white-space:nowrap}.ph{display:inline-block;width:0;white-space:nowrap}
+  .po{margin-left:-4.5px}.pc{margin-right:-4.5px}.cp.hang{display:inline-block;width:0;white-space:nowrap}.cp.adj{margin-right:-4.5px}.nw{white-space:nowrap}.ph{display:inline-block;width:0;white-space:nowrap}
   .lc{width:${lc.width}px;height:${lc.height}px;padding:0 ${lc.padX}px}
   .lc-title{padding-top:9px;letter-spacing:-0.41px;font-size:${lc.titleSize}px;line-height:24px;color:${t.color.text};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .lc-mid{display:flex;gap:10px;margin-top:1px}
@@ -511,7 +561,7 @@ const SCREEN_CSS = {
   .tc-head{position:relative;height:24px;padding:0 ${tc.padX}px}
   .tc-title{letter-spacing:-0.41px;font-size:${tc.titleSize}px;line-height:24px;color:${t.color.text}}
   .tc-ic{position:absolute;top:50%;transform:translateY(-50%)}
-  .tc-rows{padding:17.5px ${tc.padX}px 17.5px}
+  .tc-rows{padding:${tc.rowsTop ?? 17.5}px ${tc.padX}px ${tc.rowsBottom ?? 17.5}px}
   .tc-row{display:flex;height:${tc.rowHeight}px;align-items:center;font-size:${tc.rowSize}px;letter-spacing:-0.24px}
   .tc-k{flex:none;width:${tc.valueX}px;color:${tc.labelColor}}
   .tc-v{flex:1;min-width:0;color:#000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -519,7 +569,15 @@ const SCREEN_CSS = {
   .tc-chev{margin-right:0}
   .kb{position:absolute;left:0;right:0;bottom:0;background:#d1d4d9}
   .ib{position:absolute;left:0;right:0;bottom:0;background:${ib.bg};border-top:.5px solid ${ib.line}}
+  .mb{position:absolute;left:0;right:0;bottom:0;background:${ib.bg};border-top:.5px solid ${ib.line}}
+  .mb-kb{position:absolute;left:10.75px;top:15.25px}
+  .mb-div0{position:absolute;left:48px;top:8px;width:.5px;height:40px;background:#dedede}
+  .mb-items{position:absolute;left:48.5px;right:0;top:0;height:56px;display:flex}
+  .mb-it{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;letter-spacing:-0.4px;color:#191919}
+  .mb-div{position:absolute;left:0;top:8px;width:.5px;height:40px;background:#dedede}
+  .mb-mk{display:flex;margin-top:1px}
   .ib-ic{position:absolute;top:${ib.fieldTop + ib.fieldHeight / 2 - ib.iconSize / 2}px}
+  .ib-mic{position:absolute;right:${ib.micRight ?? 14}px;top:50%;transform:translateY(-50%);display:flex}
   .ib-f{position:absolute;left:${ib.fieldLeft}px;right:${ib.fieldRight}px;top:${ib.fieldTop}px;height:${ib.fieldHeight}px;background:#fff;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:15px;letter-spacing:-0.24px}
   .ib-ph{color:#b2b2b2}.ib-text{color:${t.color.text};align-self:center;margin-right:auto;padding-left:10px}
   `;
@@ -545,6 +603,26 @@ const SCREEN_CSS = {
   .mps-name{margin-top:${mp.nameGap}px;font-size:${mp.nameSize}px;font-weight:600;color:${t.color.text};letter-spacing:-0.3px}
   `;
   },
+  'oa-folder': (t, dev) => `
+  body{background:#ededed}
+  .back{position:absolute;left:16px;top:0;height:100%;display:flex;align-items:center}
+  .nav-right2{position:absolute;right:0;top:0;height:100%;display:flex;align-items:center;padding-right:8px}
+  .ni{display:flex;justify-content:center}
+  .of{position:absolute;left:0;right:0;bottom:0;overflow:hidden}
+  .of-card{position:relative;margin:12px 8px 0;background:#fff;border-radius:8px;height:187px}
+  .of-src{position:absolute;left:16px;right:16px;top:16px;height:16px;display:flex;align-items:center;gap:7px}
+  .of-si{width:16px;height:16px;border-radius:50%;overflow:hidden;flex:none}
+  .of-sn{font-size:15px;font-weight:600;color:#576b95;letter-spacing:-0.24px}
+  .of-x{margin-left:auto}
+  .of-body{position:absolute;left:16px;right:16px;top:53px;display:flex;gap:20px}
+  .of-txt{flex:1;min-width:0}
+  .of-h{font-size:17px;line-height:25.5px;letter-spacing:-0.41px;color:#1a1a1a;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .of-m{margin-top:2px;font-size:14px;letter-spacing:-0.24px;color:#b2b2b2}
+  .of-th{flex:none;width:64px;height:64px;background:#f2f2f2;overflow:hidden;margin-top:-1px}
+  .of-more{position:absolute;left:16px;right:16px;top:139px;height:48px;border-top:.5px solid #e5e5e5;display:flex;align-items:center;justify-content:space-between;font-size:14px;letter-spacing:-0.24px;color:#576b95}
+  .of-ms{height:85px;display:flex;align-items:center;justify-content:center;gap:2px;font-size:14px;letter-spacing:-0.24px;color:#9a9a9a}
+  .of-feed{padding:0 16px;font-size:17px;font-weight:600;letter-spacing:-0.41px;color:#1a1a1a;line-height:24px}
+  `,
   'service-folder': (t, dev) => {
     const sf = t.serviceFolder;
     return `
@@ -592,6 +670,12 @@ const MENU_TILES = [
   ['转发给朋友', 'share'], ['当前页面不可分享', 'moments', true], ['星标', 'star'], ['收藏', 'fav'], ['添加到\n我的小程序', 'mine'], ['添加到桌面', 'desktop'],
   ['浮窗', 'float', false, 'NEW'], ['设置', 'gear'], ['反馈与投诉', 'warn'], ['重新进入\n小程序', 'reload'], ['复制链接', 'link'], ['翻译', 'translate'],
 ];
+// Android 8.0.79 (miniprogram-capsule-menu.png, Xiaomi): no 星标, 浮窗 without NEW,
+// rows of 5 and 6, and a 「转发给」 row of recent chats above them.
+const MENU_TILES_ANDROID = [
+  [['转发给朋友', 'share'], ['分享到朋友圈', 'moments', true], ['收藏', 'fav'], ['添加到\n我的小程序', 'mine'], ['添加到桌面', 'desktop']],
+  [['浮窗', 'dots'], ['设置', 'gear'], ['反馈与投诉', 'warn'], ['重新进入\n小程序', 'reload'], ['复制链接', 'link'], ['翻译', 'translate']],
+];
 function tileIcon(k) {
   const s = (d) => `<svg width="28" height="28" viewBox="0 0 28 28">${d}</svg>`;
   const line = 'fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"';
@@ -602,6 +686,7 @@ function tileIcon(k) {
     case 'fav': return s('<path d="M14 3 24 8.5 14 14 4 8.5z" fill="#2f8bf5"/><path d="M4 8.5 14 14v11L4 19.5z" fill="#ffc300"/><path d="M24 8.5 14 14v11l10-5.5z" fill="#fa5151"/>');
     case 'mine': return s('<circle cx="8" cy="8" r="4.5" fill="#ffc300"/><circle cx="19" cy="8" r="4.5" fill="#ffc300"/><circle cx="8" cy="19" r="4.5" fill="#ffc300"/><path d="M17 17l7 7M17 17h5M17 17v5" stroke="#ffc300" stroke-width="2" stroke-linecap="round"/>');
     case 'desktop': return s('<rect x="7" y="2" width="14" height="24" rx="1.5" fill="#91d300"/><circle cx="14" cy="22" r="1" fill="#fff"/>');
+    case 'dots': return s('<circle cx="9.5" cy="14" r="2" fill="#1a1a1a"/><circle cx="18.5" cy="14" r="2" fill="#1a1a1a"/>');
     case 'float': return s(`<rect x="5" y="5" width="13" height="18" rx="2" ${line}/><path d="M22 7v14" ${line}/>`);
     case 'gear': return s(`<circle cx="14" cy="14" r="4" ${line}/><path d="M12 3h4l.7 3 2.6 1.5 3-1 2 3.4-2.3 2.1v3l2.3 2.1-2 3.4-3-1-2.6 1.5-.7 3h-4l-.7-3-2.6-1.5-3 1-2-3.4 2.3-2.1v-3L3.7 10l2-3.4 3 1 2.6-1.5z" ${line}/>`);
     case 'warn': return s(`<path d="M14 4 25 23H3z" ${line}/><path d="M14 11v6M14 20v.5" ${line}/>`);
@@ -623,6 +708,20 @@ function sheetHTML(sh, t, dev) {
       <div class="shf-s" style="top:${f.subTop}px">${esc(sh.text || '可在对应公众号「设置 > 消息免打扰」中进行调整')}</div>
       <div class="shf-ill" style="top:${f.illTop}px">${followIllustration(sh.appIcon, t)}</div>
       <div class="shf-b" data-sim="${esc(sh.simId || 'sheet:ok')}" style="top:${f.btnTop}px">${esc(sh.button || '我知道了')}</div></div>`;
+  }
+  if (sh.kind === 'capsule-menu' && t.platform === 'android') {
+    const m = k.menu;
+    const tile = (label, ic, disabled, x, y) => `<div class="smt" style="left:${x}px;top:${y}px"><div class="smt-i">${tileIcon(ic)}</div><div class="smt-l${disabled ? ' off' : ''}">${esc(label).replace('\n', '<br>')}</div></div>`;
+    const tiles = MENU_TILES_ANDROID.map((row, r) => row.map(([l, ic, off], c) => tile(l, ic, off, m.tileX + c * m.tilePitch, m.rowTop + r * m.rowPitch)).join('')).join('');
+    const rec = (sh.recents || [{ name: '文件传输助手', avatar: 'file-helper' }]).slice(0, 4);
+    const recents = rec.map((x, i) => `<div class="smr" style="left:${m.tileX + i * m.tilePitch}px"><div class="smr-a">${avatarInner(x.avatar, x.name, t)}</div><div class="smr-n">${esc(x.name)}</div></div>`).join('')
+      + `<div class="smr" style="left:${m.tileX + rec.length * m.tilePitch}px"><div class="smr-a more"><span></span></div></div>`;
+    return `<div class="sh-dim"></div><div class="sh sm" style="top:${m.top}px">
+      <div class="sm-h"><span class="sm-ic">${avatarInner(sh.appIcon ?? { text: (sh.appName || '?').slice(0, 1), color: '#07c160' }, sh.appName, t)}</span>
+        <span class="sm-n">${esc(sh.appName || '')}<svg width="8" height="14" viewBox="0 0 8 14" style="margin-left:7px"><path d="M1.5 1.5 6.5 7l-5 5.5" fill="none" stroke="#b2b2b2" stroke-width="1.4"/></svg></span>
+        <span class="sm-c">${esc(sh.company || '')}</span></div>
+      <div class="sm-g"><div class="smr-l">转发给</div>${recents}<div class="smr-d"></div>${tiles}</div>
+      <div class="sm-x" data-sim="${esc(sh.simId || 'sheet:cancel')}">取消</div></div>`;
   }
   if (sh.kind === 'capsule-menu') {
     const m = k.menu;
@@ -711,14 +810,21 @@ const SHEET_CSS = (t) => {
   .shf-b{position:absolute;left:${f.btnLeft}px;width:${f.btnW}px;height:${f.btnH}px;border-radius:8px;background:#f2f2f2;color:${t.color.green};font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center}
   .sm{background:#f7f7f7;overflow:hidden}
   .sm-h{position:relative;height:${m.headH}px;background:#fff}
-  .sm-ic{position:absolute;left:16px;top:${m.iconTop}px;width:28px;height:28px;border-radius:50%;overflow:hidden}
-  .sm-n{position:absolute;left:52px;top:${m.nameTop}px;display:flex;align-items:center;font-size:15px;line-height:20px;color:#1a1a1a;letter-spacing:-0.2px}
-  .sm-c{position:absolute;left:52px;top:${m.companyTop}px;font-size:11.5px;line-height:15px;color:#b2b2b2}
+  .sm-ic{position:absolute;left:${m.iconLeft ?? 16}px;top:${m.iconTop}px;width:28px;height:28px;border-radius:50%;overflow:hidden}
+  .sm-n{position:absolute;left:${m.nameLeft ?? 52}px;top:${m.nameTop}px;display:flex;align-items:center;font-size:${m.nameSize ?? 15}px;line-height:20px;color:#1a1a1a;letter-spacing:-0.2px}
+  .sm-c{position:absolute;left:${m.nameLeft ?? 52}px;top:${m.companyTop}px;font-size:${m.companySize ?? 11.5}px;line-height:15px;color:#b2b2b2}
   .sm-g{position:relative;height:${m.gridH}px}
   .smt{position:absolute;width:56px}
   .smt-i{width:56px;height:56px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center}
   .smt-new{position:absolute;left:32px;top:-6px;height:16px;padding:0 6px;border-radius:8px;background:#fa5151;color:#fff;font-size:11px;line-height:16px;font-weight:600}
-  .smt-l{margin:${m.labelGap}px -8px 0;text-align:center;font-size:10px;line-height:12px;color:#6f6f6f}
+  .smt-l{margin:${m.labelGap}px -8px 0;text-align:center;font-size:${m.labelSize ?? 10}px;line-height:${m.labelLine ?? 12}px;color:#6f6f6f}
+  .smr-l{position:absolute;left:${m.tileX}px;top:${m.recentsLabelTop ?? 0}px;font-size:14px;line-height:20px;color:#1a1a1a}
+  .smr{position:absolute;top:${m.recentsTileTop ?? 0}px;width:56px}
+  .smr-a{width:56px;height:56px;border-radius:6px;overflow:hidden}
+  .smr-a.more{box-sizing:border-box;border:1.3px dashed #b8b8b8;display:flex;align-items:center;justify-content:center}
+  .smr-a.more span{width:16px;height:1.3px;background:#b8b8b8}
+  .smr-n{margin:${m.recentsNameGap ?? 8}px -10px 0;text-align:center;font-size:${m.labelSize ?? 10}px;line-height:${m.labelLine ?? 12}px;color:#6f6f6f;white-space:nowrap}
+  .smr-d{position:absolute;left:${m.tileX}px;right:${m.tileX}px;top:${m.recentsDivider ?? 0}px;height:.5px;background:#dedede}
   .smt-l.off{color:#b3b3b3}
   .sm-x{position:absolute;left:0;right:0;top:${m.cancelTop}px;bottom:0;border-top:.5px solid #dedede;text-align:center;padding-top:${m.cancelPad}px;font-size:15px;line-height:20px;color:#576b95}
   .sh-dim.light{background:rgba(0,0,0,.45)}
@@ -793,12 +899,12 @@ function serviceNotifications(scene, t, dev) {
       if (it.type === 'time') return `<div class="sn-time">${esc(it.text)}</div>`;
       const rows = (it.rows || []).map(([k, v]) => `<div class="sn-row"><span class="sn-k">${esc(k)}</span><span class="sn-v">${esc(v)}</span></div>`).join('');
       const acts = (it.actions || ['查看详情']).map((a, i) => `<div class="sn-act"${i === 0 && it.simId ? sim(it) : ''}><span>${esc(a)}</span>${icon('arrow-outlined', 18, n.chevron)}</div>`).join('');
-      return `<div class="sn-card"><div class="sn-app"><span class="sn-ic">${avatarInner(it.appIcon ?? 'auto:brand', it.appName, t)}</span><span class="sn-an">${esc(it.appName || '')}</span><span class="sn-more">${icon('more-outlined', 20, n.more)}</span></div>
-        <div class="sn-title">${esc(it.title || '')}</div><div class="sn-rows">${rows}</div>${acts}</div>`;
+      return `<div class="sn-card${it.divider ? ' sa' : ''}"><div class="sn-app${it.divider ? ' div' : ''}"><span class="sn-ic">${avatarInner(it.appIcon ?? 'auto:brand', it.appName, t)}</span><span class="sn-an">${esc(it.appName || '')}</span><span class="sn-more">${icon('more-outlined', 20, n.more)}</span></div>
+        <div class="sn-title">${esc(it.title || '')}${it.bell ? `<span class="sn-bell">${icon('bellring-on-outlined', 20, n.more)}</span>` : ''}</div><div class="sn-rows">${rows}</div>${acts}</div>`;
     })
     .join('');
   return `${innerNav({ title: scene.title || '服务通知', right: scene.right || ['search', 'menu'], bg: t.color.bg, divider: true, sb: scene.statusBar }, t, dev)}
-    <div class="sn" style="top:${dev.statusBar + t.nav.height}px">${items}</div>`;
+    <div class="sn" style="top:${dev.statusBar + t.nav.height}px">${scene.banner ? `<div class="sn-ban"${sim(scene.banner)}><span class="sn-bi">${avatarInner(scene.banner.avatar ?? 'auto:brand', scene.banner.text, t)}</span><span class="sn-bt">${esc(scene.banner.text || '')}</span><span class="sn-ba">${esc(scene.banner.action || '查看')}</span></div>` : ''}${items}</div>${t.platform === 'android' ? '<div class="gesture"></div>' : ''}`;
 }
 SCREEN_CSS['service-notifications'] = (t, dev) => {
   const n = t.notifCard;
@@ -816,7 +922,18 @@ SCREEN_CSS['service-notifications'] = (t, dev) => {
   .sn-ic{flex:none;width:${n.icon}px;height:${n.icon}px;border-radius:50%;overflow:hidden;margin-right:${n.iconGap}px}
   .sn-an{flex:1;font-size:${n.appSize}px;color:${t.color.text}}
   .sn-more{position:absolute;right:${n.moreRight}px;top:50%;transform:translateY(-50%)}
-  .sn-title{padding:${n.titleTop}px ${n.padX}px 0 ${n.textX}px;font-size:${n.titleSize}px;line-height:${n.titleLine}px;color:#000}
+  .sn-title{padding:${n.titleTop}px ${n.padX}px 0 ${n.textX}px;font-size:${n.titleSize}px;line-height:${n.titleLine}px;color:#000;position:relative}
+  .sn-bell{position:absolute;right:${n.moreRight + 2}px;bottom:2px;display:flex}
+  .sn-app.div{border-bottom:.5px solid #e5e5e5}
+  .sn-card.sa{margin-bottom:${n.gap - 5.5}px}
+  .sn-card.sa .sn-act{height:44px}
+  .sn-card.sa .sn-title{padding-top:13.3px}
+  .sn-card.sa .sn-k{width:86.6px}
+  .sn-card.sa .sn-rows{padding-bottom:${n.rowsBottom + 3}px}
+  .sn-ban{position:relative;margin:12px ${n.x}px 8px;height:56px;background:#fff;border-radius:${n.radius}px;display:flex;align-items:center;padding:0 17px 0 16px}
+  .sn-bi{flex:none;width:32px;height:32px;border-radius:50%;overflow:hidden;margin-right:8.7px}
+  .sn-bt{flex:1;font-size:16px;color:${t.color.text}}
+  .sn-ba{flex:none;font-size:16px;color:#576b95}
   .sn-rows{padding:${n.rowsTop}px ${n.padX}px ${n.rowsBottom}px ${n.textX}px}
   .sn-row{display:flex;height:${n.rowH}px;align-items:center;font-size:${n.rowSize}px}
   .sn-k{flex:none;width:${n.valueX - n.textX}px;color:${n.label}}
@@ -967,7 +1084,7 @@ function androidCss(t, dev) {
   `;
 }
 
-const SCREENS = { webview, 'share-picker': sharePicker, 'service-notifications': serviceNotifications, 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder, miniprogram: miniProgram };
+const SCREENS = { 'oa-folder': oaFolder, webview, 'share-picker': sharePicker, 'service-notifications': serviceNotifications, 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder, miniprogram: miniProgram };
 
 function renderHTML(scene) {
   const t = TOKENS[scene.version || DEFAULT_VERSION];
@@ -996,7 +1113,7 @@ export const SCREEN_STATUS = {
   'chat-list': { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01' },
   chat: {
     calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（服务号会话、群聊、小程序卡片、两种半屏）',
-    uncalibrated: '服务号自定义菜单栏、语音消息还没和真机对过；图片消息、蓝色文字链接、「对方正在输入...」、键盘、「内容由第三方 AI 生成」已对过',
+    uncalibrated: '语音消息、多于一个菜单项的菜单栏还没和真机对过；自定义菜单栏（1 项，腾讯客服）、图片消息、蓝色文字链接、「对方正在输入...」、键盘、「内容由第三方 AI 生成」已对过',
   },
   miniprogram: {
     calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（启动页、页面导航栏和胶囊）',
@@ -1010,13 +1127,17 @@ export const SCREEN_STATUS = {
   'service-notifications': {
     calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（「服务号通知」列表，1 张模板通知卡片）',
     uncalibrated: '小程序订阅消息在 iOS「服务通知」里的卡片还没截到真机图；多张卡片的间距按安卓推算',
-    android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（企业微信通知卡片）', uncalibrated: '多张卡片、小程序订阅消息卡片还没和真机对过' },
+    android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（企业微信「服务通知」卡片；服务号「通知」列表 + 顶部链接行）', uncalibrated: '小程序订阅消息卡片还没和真机对过' },
+  },
+  'oa-folder': {
+    calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（最新一篇的卡片、更多消息、看一看）',
+    uncalibrated: '「看一看」下面的推荐流、「更多消息」点进去的列表还没做',
   },
 };
 SCREEN_STATUS.webview = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（微信内置浏览器外壳：× 、标题和域名、···）', uncalibrated: '网页本身是方案自己的内容；进度条样式还没和真机对过' };
 SCREEN_STATUS['share-picker'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（「选择聊天」+「发送给」半屏）', uncalibrated: '多选模式、搜索结果还没做' };
 SCREEN_STATUS['chat-list'].android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01', uncalibrated: '状态栏图标是简化画法；字体按 MiSans 的位置对齐，Mac 上用苹方显示' };
-SCREEN_STATUS.chat.android = { calibrated: false, uncalibrated: '安卓会话页还没和真机对过，套用的是 iOS 数值' };
-SCREEN_STATUS.miniprogram.android = { calibrated: false, uncalibrated: '安卓小程序页还没和真机对过，套用的是 iOS 数值' };
+SCREEN_STATUS.chat.android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（服务号模板卡片、群聊小程序卡片、输入栏）', uncalibrated: '自己发的绿色气泡、菜单栏、半屏在安卓上还没和真机对过' };
+SCREEN_STATUS.miniprogram.android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（页面导航栏、胶囊、胶囊菜单含「转发给」）', uncalibrated: '安卓冷启动的启动页还没截到（热启动直接进页面）' };
 
 export { TOKENS, DEVICES, DEFAULT_VERSION, DEFAULT_DEVICE };
