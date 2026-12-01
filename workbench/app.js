@@ -11,6 +11,10 @@ const PRESETS = [
   { file: 'chat-list-new-follower.json', label: '刚关注服务号（两个折叠入口）' },
   { file: 'service-chat-notice.json', label: '服务号会话：客服 + 链接卡片 + 模板通知' },
   { file: 'service-folder.json', label: '「服务号」入口内页：1 条通知' },
+  { file: 'group-chat-miniprogram.json', label: '群聊：小程序卡片' },
+  { file: 'miniprogram-splash.json', label: '小程序启动页' },
+  { file: 'miniprogram-menu.json', label: '小程序页面 + 胶囊菜单半屏' },
+  { file: 'service-follow-sheet.json', label: '关注后：小红点提醒半屏' },
   { file: null, label: '空白会话列表' },
 ];
 const DEVICE_LABEL = {
@@ -80,11 +84,11 @@ async function loadPreset(file) {
 
 // ---------- state helpers ----------
 // Each screen keeps its content in its own array; make sure the one in use exists.
-const SCREEN_ARRAYS = { 'chat-list': ['chats'], chat: ['messages'], 'service-folder': ['notices', 'feed'] };
+const SCREEN_ARRAYS = { 'chat-list': ['chats'], chat: ['messages'], 'service-folder': ['notices', 'feed'], miniprogram: [] };
 function validScene(s) {
   if (!s || typeof s !== 'object') return false;
   const scr = s.screen || 'chat-list';
-  return !!SCREEN_ARRAYS[scr] && SCREEN_ARRAYS[scr].some((k) => Array.isArray(s[k]));
+  return !!SCREEN_ARRAYS[scr] && (SCREEN_ARRAYS[scr].length === 0 || SCREEN_ARRAYS[scr].some((k) => Array.isArray(s[k])));
 }
 function ensureArrays() {
   for (const k of SCREEN_ARRAYS[scene.screen || 'chat-list'] || []) if (!Array.isArray(scene[k])) scene[k] = [];
@@ -217,6 +221,7 @@ function renderRows() {
   const scr = scene.screen || 'chat-list';
   if (scr === 'chat') return renderMessages();
   if (scr === 'service-folder') return renderNotices();
+  if (!Array.isArray(scene.chats)) return; // e.g. miniprogram: edited as JSON
   const list = $('rows');
   const open = new Set([...list.querySelectorAll('details[open]')].map((d) => d.dataset.i));
   list.replaceChildren();
@@ -290,8 +295,11 @@ const MSG_TEMPLATES = {
   me: () => ({ type: 'text', from: 'me', avatar: 'auto:person', text: '好的，谢谢' }),
   link: () => ({ type: 'link', from: 'them', sender: '客服小林', avatar: 'woman-cafe-selfie', title: '页面标题', desc: '一句话描述', thumb: 'latte', source: 'example.com' }),
   template: () => ({ type: 'template', title: '订单状态通知', rows: [['订单号', '2026120100231'], ['状态', '已出餐，请到柜台取餐']] }),
+  group: () => ({ type: 'text', from: 'them', sender: '阿杰', avatar: 'boy-basketball', text: '这周六下午 3 点，老地方' }),
+  system: () => ({ type: 'system', text: '"阿杰"邀请你加入了群聊', links: ['阿杰'] }),
+  miniprogram: () => ({ type: 'miniprogram', from: 'them', sender: '陈晓', avatar: 'woman-cafe-selfie', appName: '场馆预约', appIcon: 'brand-gym', title: '周六 15:00 · 2 号场已订好', cover: 'sunflowers' }),
 };
-const MSG_LABEL = { time: '时间', text: '文字', link: '链接卡片', template: '模板通知', system: '系统提示' };
+const MSG_LABEL = { time: '时间', text: '文字', link: '链接卡片', template: '模板通知', system: '系统提示', miniprogram: '小程序卡片' };
 function rowsToText(rows = []) { return rows.map(([k, v]) => `${k}: ${v}`).join('\n'); }
 function textToRows(t) {
   return t.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => {
@@ -319,7 +327,7 @@ function fieldFactory(obj, prefix, onChange) {
 function msgSummary(m) {
   if (m.type === 'time') return m.text || '';
   if (m.type === 'template') return `${m.title || ''}（${(m.rows || []).length} 行）`;
-  if (m.type === 'link') return m.title || '';
+  if (m.type === 'link' || m.type === 'miniprogram') return m.title || '';
   return (m.text || '').split('\n')[0];
 }
 function renderMessages() {
@@ -333,7 +341,7 @@ function renderMessages() {
     const sumText = el('span', { text: msgSummary(m) || ' ' });
     const kind = m.type === 'text' ? (m.from === 'me' ? '我' : m.sender ? '客服' : '对方') : MSG_LABEL[m.type] || m.type;
     const head = [el('span', { class: 'flag', text: kind })];
-    if ((m.type === 'text' || m.type === 'link')) {
+    if ((m.type === 'text' || m.type === 'link' || m.type === 'miniprogram')) {
       const avBtn = el('button', { type: 'button', class: 'thumb', title: '换头像', onclick: (e) => { e.preventDefault(); openPickerFor({ get: () => m.avatar, set: (v) => { m.avatar = v; }, name: m.sender || '' }); } });
       avBtn.append(...thumb(m.avatar, m.sender || '').childNodes);
       head.unshift(avBtn);
@@ -344,7 +352,12 @@ function renderMessages() {
     else if (m.type === 'template') fields = el('div', { class: 'grid2' }, f.text('title', '通知标题'), f.text('action', '底部按钮', '查看详情'), f.rows('rows', '内容行'));
     else if (m.type === 'link') fields = el('div', { class: 'grid2' }, f.text('sender', '客服名字（可空）'), f.text('title', '卡片标题'), f.text('desc', '描述'), f.text('source', '来源（域名 / 公众号名）'),
       el('div', { class: 'wide' }, el('button', { type: 'button', text: '换卡片缩略图', onclick: () => openPickerFor({ get: () => m.thumb, set: (v) => { m.thumb = v; }, name: m.title || '' }) })));
-    else fields = el('div', { class: 'grid2' }, f.select('from', '谁发的', [['them', '对方 / 服务号'], ['me', '我（未校准）']]), f.text('sender', '客服名字（可空）', '服务号自己的回复不带名字'), f.area('text', '内容（回车换行）'));
+    else if (m.type === 'system') fields = el('div', { class: 'grid2' }, f.area('text', '提示文字'),
+      el('label', { for: `m${i}-links` }, '蓝色名字（逗号分隔）', el('input', { id: `m${i}-links`, type: 'text', value: (m.links || []).join('，'), oninput: (e) => { const v = e.target.value.split(/[,，]/).map((x) => x.trim()).filter(Boolean); if (v.length) m.links = v; else delete m.links; changed(); } })));
+    else if (m.type === 'miniprogram') fields = el('div', { class: 'grid2' }, f.text('sender', '发送人名字（群聊）'), f.text('appName', '小程序名称'), f.text('title', '卡片标题'),
+      el('div', { class: 'wide' }, el('button', { type: 'button', text: '换小程序图标', onclick: () => openPickerFor({ get: () => m.appIcon, set: (v) => { m.appIcon = v; }, name: m.appName || '' }) }),
+        el('button', { type: 'button', text: '换卡片封面', onclick: () => openPickerFor({ get: () => m.cover, set: (v) => { m.cover = v; }, name: m.title || '' }) })));
+    else fields = el('div', { class: 'grid2' }, f.select('from', '谁发的', [['them', '对方 / 服务号'], ['me', '我']]), f.text('sender', '名字（客服 / 群成员，可空）', '服务号自己的回复不带名字'), f.area('text', '内容（回车换行）'));
     const body = el('div', { class: 'rowbody' }, fields, listTools(arr, i, rerender));
     list.append(el('li', {}, el('details', { class: 'rowc', 'data-i': String(i), open: open.has(String(i)) },
       el('summary', {}, ...head, el('span', { class: 'sumtext' }, sumText)), body)));

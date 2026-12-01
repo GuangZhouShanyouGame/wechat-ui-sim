@@ -28,7 +28,7 @@
       </div>
       <div class="grid2">
         <label>界面
-          <select id="screen"><option value="chat-list">会话列表</option><option value="chat">聊天 / 服务号会话页</option><option value="service-folder">「服务号」入口内页</option></select>
+          <select id="screen"><option value="chat-list">会话列表</option><option value="chat">聊天 / 服务号会话页</option><option value="service-folder">「服务号」入口内页</option><option value="miniprogram">小程序页面 / 启动页</option></select>
         </label>
         <label>机型
           <select id="device"></select>
@@ -80,14 +80,17 @@
             <option value="time">时间分隔</option>
             <option value="kf">客服消息（带名字）</option>
             <option value="text">对方文字</option>
-            <option value="me">我发的文字（未校准）</option>
+            <option value="me">我发的文字</option>
+            <option value="group">群成员文字（带名字）</option>
+            <option value="system">系统提示（灰字居中）</option>
+            <option value="miniprogram">小程序卡片</option>
             <option value="link">链接卡片</option>
             <option value="template">模板通知卡片</option>
           </select>
           <button id="add-msg" type="button" class="primary">＋ 新增</button>
         </div>
       </div>
-      <p class="hint">消息按顺序从上往下排；超过一屏时像真机一样停在最底部。客服消息上方显示客服名字；服务号自己的回复不带名字。</p>
+      <p class="hint">消息按顺序从上往下排；超过一屏时像真机一样停在最底部。客服消息和群成员消息上方显示名字；服务号自己的回复不带名字。群聊：标题写成「群名(人数)」。底部可加半屏（sheet），在 JSON 里编辑。</p>
       <ol id="msgs" class="rows"></ol>
     </div>
 
