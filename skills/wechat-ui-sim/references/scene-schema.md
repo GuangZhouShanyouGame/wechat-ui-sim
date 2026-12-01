@@ -70,6 +70,10 @@ Message kinds (`type`):
 | `text` | `from` (`them` \| `me`), `avatar`, `sender`, `text` | `sender` draws the grey name above the bubble (customer-service messages); the account's own replies have no name. `\n` breaks lines. `from: "me"` (green, right side) is not calibrated yet |
 | `link` | `from`, `avatar`, `sender`, `title`, `desc`, `thumb` (any avatar value), `source` | article / page card in a bubble, 258×122pt |
 | `template` | `title`, `rows` (`[[label, value], …]`), `action` (default `查看详情`) | full-width template-message card with bell and ··· icons |
+| `system` | `text`, `links` (substrings drawn in link blue) | grey centred notice, 14pt, e.g. 「"阿杰"邀请你加入了群聊…」 or the safety notice |
+| `miniprogram` | `from`, `avatar`, `sender`, `appName`, `appIcon` (any avatar value), `title`, `cover` (any avatar/image value, or `{page:{tag,text,footer}}` for a dark page card) | mini-program card, 258pt wide, cover 246×196.8 (5:4), footer 「小程序」 |
+
+Group chats: set `title` to `名称(人数)`, `right: ["more"]`, and give others' messages a `sender` — it draws the grey name above the bubble. Every message may carry `simId`; it is written as `data-sim` on the tappable element (cards, bubbles, notices) for the interactive simulator.
 
 Text wraps like iOS: 17pt body tracking, compressed 「」, and a paragraph-final 。！？ may hang past the line end.
 
@@ -81,3 +85,26 @@ Text wraps like iOS: 17pt body tracking, compressed 「」, and a paragraph-fina
 | `noticeCount` | `notices.length` | the N in 「N条通知」 |
 | `feed` | [] | 贴图 tiles, first four drawn: `{title, author, likes, image, authorAvatar}`; without `image` the tile shows the grey loading placeholder seen on the phone |
 | `feedTab` | `recommend` | `following` underlines 关注 instead of 推荐 |
+
+## `miniprogram` — a mini program's own screen
+
+| field | | |
+|---|---|---|
+| `splash` | false | the launch screen: centred icon in a ring with the green loading dot, name below, capsule only |
+| `appName`, `appIcon` | | splash name and icon (any avatar value) |
+| `title` | | nav title (page) |
+| `home` | true | the 回到首页 house icon left of the title (`data-sim="mp:home"`) |
+| `navStyle` | `light` | `dark` draws white title/icons and a dark capsule (not calibrated) |
+| `navBg`, `bodyBg` | white | nav bar and page background |
+| `content` | | what the mini program shows under the 44pt nav bar: an HTML string (starts with `<`) or any image value (data URI, URL, library id), top-aligned |
+
+The capsule sits at x 321, y 54, 87×32pt on every page: ··· (`data-sim="capsule:more"`) and ⦿ (`data-sim="capsule:close"`).
+
+## `sheet` — half-screen overlay on any screen
+
+Add `"sheet": {…}` to any scene; the screen underneath is dimmed.
+
+| kind | fields | |
+|---|---|---|
+| `follow-reddot` | `title`, `text`, `button`, `appIcon` | shown right after following an account: 「公众号消息将用小红点提醒」; button `data-sim="sheet:ok"` |
+| `capsule-menu` | `appName`, `company`, `appIcon` | the capsule ··· menu: header, 12 tiles (转发给朋友 … 翻译; 当前页面不可分享 greyed, NEW on 浮窗), 取消 (`data-sim="sheet:cancel"`) |

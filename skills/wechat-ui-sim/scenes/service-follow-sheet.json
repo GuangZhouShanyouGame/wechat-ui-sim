@@ -1,0 +1,3 @@
+{"name":"关注后的小红点提醒半屏","screen":"chat","device":"iphone11","statusBar":{"time":"9:41","battery":82},"title":"小林咖啡","right":["person"],
+ "messages":[{"type":"time","text":"09:41"},{"type":"text","from":"them","sender":"店长小林","avatar":"brand-coffee","text":"欢迎关注小林咖啡～"}],
+ "sheet":{"kind":"follow-reddot","appIcon":"brand-coffee"}}

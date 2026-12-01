@@ -266,13 +266,29 @@ function cjkText(raw) {
     )
     .join('<br>');
 }
-function linkIcon(color) {
-  return `<svg width="12" height="12" viewBox="0 0 12 12" style="display:block"><path d="M5 7l2-2M4.2 5.6 3 6.8a1.8 1.8 0 0 0 2.5 2.5l1.2-1.2M7.8 6.4 9 5.2a1.8 1.8 0 0 0-2.5-2.5L5.3 3.9" stroke="${color}" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>`;
+// Mini-program card cover: any avatar/image value, or {page:{tag,text,footer}} for a
+// dark "page" card like LivePage shares (5:4, drawn by the mini program, not WeChat).
+function mpCover(cv, seed, t) {
+  if (cv && cv.page) {
+    const p = cv.page;
+    return `<div class="mpc-page"><div class="mpc-pg-glow"></div>${p.tag ? `<span class="mpc-pg-tag">${esc(p.tag)}</span>` : ''}
+      <div class="mpc-pg-t">${esc(p.text || '')}</div>${p.footer ? `<div class="mpc-pg-f"><span class="mpc-pg-dot"></span>${esc(p.footer)}</div>` : ''}</div>`;
+  }
+  return avatarInner(cv ?? 'auto:scenery', seed, t);
+}
+function linkIcon(color, size = 12) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 12 12" style="display:block"><path d="M5 7l2-2M4.2 5.6 3 6.8a1.8 1.8 0 0 0 2.5 2.5l1.2-1.2M7.8 6.4 9 5.2a1.8 1.8 0 0 0-2.5-2.5L5.3 3.9" stroke="${color}" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>`;
 }
 function message(m, t, prev) {
   const c = t.chat;
   if (m.type === 'time') return `<div class="m-time" style="margin-top:${prev ? c.beforeTime : 0}px">${esc(m.text)}</div>`;
-  if (m.type === 'system') return `<div class="m-time" style="margin-top:${prev ? c.beforeTime : 0}px">${esc(m.text)}</div>`;
+  if (m.type === 'system') {
+    // Grey centred notice (邀请入群 / 安全提示); names in `links` are drawn in link blue.
+    let txt = esc(m.text || '');
+    for (const l of m.links || []) txt = txt.split(esc(l)).join(`<span class="m-sys-l">${esc(l)}</span>`);
+    const top = prev ? (prev.type === 'system' ? c.sysGap : prev.type === 'time' ? c.sysAfterTime : c.beforeTime) : 0;
+    return `<div class="m-sys"${sim(m)} style="margin-top:${top}px">${txt}</div>`;
+  }
   if (m.type === 'template') {
     const tc = t.templateCard;
     const rows = (m.rows || [])
@@ -291,7 +307,14 @@ function message(m, t, prev) {
   const top = prev ? (prev.type === 'time' ? c.afterTime : c.msgGap) : c.msgGap;
   const name = m.sender && !me ? `<div class="m-name">${esc(m.sender)}</div>` : '';
   let body;
-  if (m.type === 'link') {
+  if (m.type === 'miniprogram') {
+    const mp = t.mpCard;
+    body = `<div class="bubble mpc${name ? ' named' : ''}"${sim(m)}>
+      <div class="mpc-h"><span class="mpc-ic">${avatarInner(m.appIcon ?? { text: (m.appName || '?').slice(0, 1), color: '#07c160' }, m.appName, t)}</span><span class="mpc-an">${esc(m.appName || '')}</span></div>
+      <div class="mpc-t">${esc(m.title || '')}</div>
+      <div class="mpc-cv">${mpCover(m.cover, m.title, t)}</div>
+      <div class="mpc-f">${linkIcon('#7f7f7f', 14)}<span>小程序</span></div></div>`;
+  } else if (m.type === 'link') {
     body = `<div class="bubble lc${name ? ' named' : ''}"${sim(m)}>
       <div class="lc-title">${esc(m.title || '')}</div>
       <div class="lc-mid"><div class="lc-desc">${esc(m.desc || '')}</div><div class="lc-thumb">${avatarInner(m.thumb ?? 'auto:scenery', m.title, t)}</div></div>
@@ -319,6 +342,42 @@ function chatPage(scene, t, dev) {
       <span class="ib-ic" style="left:${350 - ib.iconSize / 2}px">${icon('sticker-outlined', ib.iconSize, t.color.navText)}</span>
       <span class="ib-ic" style="left:${390 - ib.iconSize / 2}px">${icon('add2-outlined', ib.iconSize, t.color.navText)}</span>
     </div>`;
+}
+
+// ---------- mini program ----------
+// The capsule (··· and ⦿) is drawn by WeChat on every mini-program page at a
+// fixed place; everything under the 44pt nav bar belongs to the mini program.
+function capsule(dark) {
+  const fg = dark ? '#ffffff' : '#1a1a1a';
+  const line = dark ? 'rgba(255,255,255,.25)' : '#e5e5e5';
+  return `<div class="cap${dark ? ' dark' : ''}">
+    <span class="cap-b" data-sim="capsule:more"><svg width="24" height="12" viewBox="0 0 24 12"><circle cx="3.75" cy="6" r="1.75" fill="${fg}"/><circle cx="11" cy="6" r="3" fill="${fg}"/><circle cx="18.25" cy="6" r="1.75" fill="${fg}"/></svg></span>
+    <span class="cap-d" style="background:${line}"></span>
+    <span class="cap-b" data-sim="capsule:close"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7.4" fill="none" stroke="${fg}" stroke-width="1.7"/><circle cx="9" cy="9" r="2.8" fill="${fg}"/></svg></span></div>`;
+}
+function homeIcon(color) {
+  return `<svg width="20" height="20" viewBox="0 0 20 20"><path d="M2.3 9.2 10 2.4l7.7 6.8M4.6 7.6v10h4v-5.2h2.8v5.2h4v-10" fill="none" stroke="${color}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+function miniProgram(scene, t, dev) {
+  const mp = t.miniProgram;
+  const top = dev.statusBar;
+  if (scene.splash) {
+    return `${statusBar(scene.statusBar || {}, dev, t)}${capsule(false)}
+      <div class="mps" style="top:${mp.splashCenter - mp.ring / 2}px">
+        <div class="mps-ring"><span class="mps-dot"></span><div class="mps-ic">${avatarInner(scene.appIcon ?? { text: (scene.appName || '?').slice(0, 1), color: '#07c160' }, scene.appName, t)}</div></div>
+        <div class="mps-name">${esc(scene.appName || '')}</div></div>`;
+  }
+  const dark = scene.navStyle === 'dark';
+  const fg = dark ? '#ffffff' : t.color.navText;
+  let content = '';
+  const c = scene.content;
+  if (typeof c === 'string' && /^\s*</.test(c)) content = c; // mini-program HTML supplied by the designer
+  else if (c) content = `<div class="mp-img">${avatarInner(c, scene.title, t)}</div>`;
+  return `<div class="mp-top" style="background:${scene.navBg || (dark ? '#000' : '#fff')}">${statusBar({ ...(scene.statusBar || {}), dark }, dev, t)}
+      <div class="nav mp-nav">${scene.home === false ? '' : `<span class="mp-home" data-sim="mp:home">${homeIcon(fg)}</span>`}
+        <div class="nav-title" style="color:${fg};font-weight:${mp.titleWeight}">${esc(scene.title || '')}</div></div></div>
+    ${capsule(dark)}
+    <div class="mp-body" style="top:${top + t.nav.height}px;background:${scene.bodyBg || '#fff'}">${content}</div>`;
 }
 
 // ---------- inside the 「服务号」 entry ----------
@@ -355,7 +414,7 @@ function serviceFolder(scene, t, dev) {
 
 const SCREEN_CSS = {
   chat: (t, dev) => {
-    const c = t.chat, ib = t.inputBar, tc = t.templateCard, lc = t.linkCard;
+    const c = t.chat, ib = t.inputBar, tc = t.templateCard, lc = t.linkCard, mp = t.mpCard;
     return `
   body{background:${c.bg}}
   .nav.inner{justify-content:center}
@@ -385,6 +444,22 @@ const SCREEN_CSS = {
   .lc-desc{flex:1;min-width:0;letter-spacing:-0.5px;font-size:${lc.descSize}px;line-height:20px;color:${lc.descColor};overflow:hidden;max-height:60px}
   .lc-thumb{flex:none;width:${lc.thumb}px;height:${lc.thumb}px;margin-top:1px;margin-right:-0.5px;overflow:hidden}
   .lc-src{position:absolute;left:${lc.padX}px;right:${lc.padX}px;bottom:8px;height:14px;display:flex;align-items:center;gap:3px;margin-left:-1px;font-size:${lc.sourceSize}px;color:${lc.descColor}}
+  .m-sys{padding:0 ${c.sysPadX}px;text-align:center;font-size:${c.sysSize}px;line-height:${c.sysLine}px;color:${c.sysColor};letter-spacing:-0.3px;line-break:strict}
+  .m-sys-l{color:${c.sysLink}}
+  .mpc{width:${mp.width}px;padding:${mp.headTop}px ${mp.padX}px 0}
+  .mpc-h{display:flex;align-items:center;gap:4px;height:${mp.icon}px;padding:0 ${mp.headPadX - mp.padX}px}
+  .mpc-ic{flex:none;width:${mp.icon}px;height:${mp.icon}px;border-radius:50%;overflow:hidden;background:#f2f3ee}
+  .mpc-an{font-size:${mp.appNameSize}px;color:${mp.appNameColor};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mpc-t{padding:0 ${mp.headPadX - mp.padX}px;margin-top:7.5px;font-size:${mp.titleSize}px;line-height:24px;letter-spacing:-0.41px;color:${t.color.text};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mpc-cv{width:${mp.cover}px;height:${mp.coverH}px;margin-top:5px;overflow:hidden;border-radius:2px;background:#f2f2f2}
+  .mpc-cv>img,.mpc-cv>div,.mpc-cv>svg{width:100%!important;height:100%!important}
+  .mpc-page{position:relative;background:#18201b;color:#e8ebe8;overflow:hidden}
+  .mpc-pg-glow{position:absolute;left:-60px;top:-75px;width:125px;height:125px;border-radius:50%;background:rgba(255,255,255,.05)}
+  .mpc-pg-tag{position:absolute;left:20.5px;top:19.5px;height:15px;line-height:13px;padding:0 6px;border:1px solid rgba(232,235,232,.6);border-radius:8px;font-size:9px}
+  .mpc-pg-t{position:absolute;left:21px;right:40px;top:47px;font-size:15px;line-height:28px;font-weight:600}
+  .mpc-pg-f{position:absolute;left:21px;bottom:19px;display:flex;align-items:center;gap:5px;font-size:7.5px;color:rgba(232,235,232,.55)}
+  .mpc-pg-dot{width:12px;height:12px;border-radius:50%;background:rgba(232,235,232,.25)}
+  .mpc-f{height:${mp.footer}px;display:flex;align-items:center;gap:4px;padding:0 ${mp.headPadX - mp.padX}px;font-size:${mp.footerSize}px;color:${mp.footerColor}}
   .tc{margin-left:${tc.x}px;margin-right:${tc.x}px;background:#fff;border-radius:${tc.radius}px;padding-top:${tc.padTop}px}
   .tc-head{position:relative;height:24px;padding:0 ${tc.padX}px}
   .tc-title{letter-spacing:-0.41px;font-size:${tc.titleSize}px;line-height:24px;color:${t.color.text}}
@@ -399,6 +474,27 @@ const SCREEN_CSS = {
   .ib-ic{position:absolute;top:${ib.fieldTop + ib.fieldHeight / 2 - ib.iconSize / 2}px}
   .ib-f{position:absolute;left:${ib.fieldLeft}px;right:${ib.fieldRight}px;top:${ib.fieldTop}px;height:${ib.fieldHeight}px;background:#fff;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:15px;letter-spacing:-0.24px}
   .ib-ph{color:#b2b2b2}.ib-text{color:${t.color.text};align-self:center;margin-right:auto;padding-left:10px}
+  `;
+  },
+  miniprogram: (t, dev) => {
+    const mp = t.miniProgram;
+    return `
+  body{background:#fff}
+  .mp-top{position:relative;z-index:2}
+  .mp-nav{justify-content:center}
+  .mp-home{position:absolute;left:${mp.homeX}px;top:0;height:100%;display:flex;align-items:center}
+  .cap{position:absolute;z-index:3;left:${mp.capX}px;top:${mp.capY}px;width:${mp.capW}px;height:${mp.capH}px;border-radius:${mp.capH / 2}px;border:1px solid #f4f4f4;background:rgba(255,255,255,.6);display:flex;align-items:center;box-sizing:border-box}
+  .cap.dark{border-color:rgba(255,255,255,.2);background:rgba(0,0,0,.15)}
+  .cap-b{flex:1;height:100%;display:flex;align-items:center;justify-content:center}
+  .cap-d{flex:none;width:.5px;height:20px}
+  .mp-body{position:absolute;left:0;right:0;bottom:0;overflow:hidden}
+  .mp-img{width:100%;height:100%}
+  .mp-img>img{object-position:top}
+  .mps{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center}
+  .mps-ring{position:relative;width:${mp.ring}px;height:${mp.ring}px;border-radius:50%;border:1px solid #e8e8e8;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+  .mps-ic{width:${mp.splashIcon}px;height:${mp.splashIcon}px;border-radius:50%;overflow:hidden}
+  .mps-dot{position:absolute;right:1px;top:21px;width:3.5px;height:3.5px;border-radius:50%;background:${t.color.green}}
+  .mps-name{margin-top:${mp.nameGap}px;font-size:${mp.nameSize}px;font-weight:600;color:${t.color.text};letter-spacing:-0.3px}
   `;
   },
   'service-folder': (t, dev) => {
@@ -436,7 +532,93 @@ const SCREEN_CSS = {
   },
 };
 
-const SCREENS = { 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder };
+// ---------- half-screen sheets (over any screen) ----------
+const MENU_TILES = [
+  ['转发给朋友', 'share'], ['当前页面不可分享', 'moments', true], ['星标', 'star'], ['收藏', 'fav'], ['添加到\n我的小程序', 'mine'], ['添加到桌面', 'desktop'],
+  ['浮窗', 'float', false, 'NEW'], ['设置', 'gear'], ['反馈与投诉', 'warn'], ['重新进入\n小程序', 'reload'], ['复制链接', 'link'], ['翻译', 'translate'],
+];
+function tileIcon(k) {
+  const s = (d) => `<svg width="28" height="28" viewBox="0 0 28 28">${d}</svg>`;
+  const line = 'fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"';
+  switch (k) {
+    case 'share': return s('<path d="M15 5.5v5C8 11 4.5 15 3.5 22.5 6.5 18 10 16.5 15 16.5v5l9.5-8z" fill="#07c160"/>');
+    case 'moments': return s('<circle cx="14" cy="14" r="10" fill="none" stroke="#d6d6d6" stroke-width="2.4"/><path d="M14 4v10M24 14H14M14 24v-10M4 14h10M7 7l7 7M21 7l-7 7M21 21l-7-7M7 21l7-7" stroke="#d6d6d6" stroke-width="2"/>');
+    case 'star': return s('<path d="M14 3.5l3.2 6.6 7.2 1-5.2 5 1.3 7.2L14 19.9l-6.5 3.4 1.3-7.2-5.2-5 7.2-1z" fill="none" stroke="#2aaeff" stroke-width="2" stroke-linejoin="round"/>');
+    case 'fav': return s('<path d="M14 3 24 8.5 14 14 4 8.5z" fill="#2f8bf5"/><path d="M4 8.5 14 14v11L4 19.5z" fill="#ffc300"/><path d="M24 8.5 14 14v11l10-5.5z" fill="#fa5151"/>');
+    case 'mine': return s('<circle cx="8" cy="8" r="4.5" fill="#ffc300"/><circle cx="19" cy="8" r="4.5" fill="#ffc300"/><circle cx="8" cy="19" r="4.5" fill="#ffc300"/><path d="M17 17l7 7M17 17h5M17 17v5" stroke="#ffc300" stroke-width="2" stroke-linecap="round"/>');
+    case 'desktop': return s('<rect x="7" y="2" width="14" height="24" rx="1.5" fill="#91d300"/><circle cx="14" cy="22" r="1" fill="#fff"/>');
+    case 'float': return s(`<rect x="5" y="5" width="13" height="18" rx="2" ${line}/><path d="M22 7v14" ${line}/>`);
+    case 'gear': return s(`<circle cx="14" cy="14" r="4" ${line}/><path d="M12 3h4l.7 3 2.6 1.5 3-1 2 3.4-2.3 2.1v3l2.3 2.1-2 3.4-3-1-2.6 1.5-.7 3h-4l-.7-3-2.6-1.5-3 1-2-3.4 2.3-2.1v-3L3.7 10l2-3.4 3 1 2.6-1.5z" ${line}/>`);
+    case 'warn': return s(`<path d="M14 4 25 23H3z" ${line}/><path d="M14 11v6M14 20v.5" ${line}/>`);
+    case 'reload': return s(`<path d="M21.5 9A9 9 0 1 0 23 14" ${line}/><path d="M17 3.5l3.5 2.5-2.5 3.5" ${line}/>`);
+    case 'link': return s(`<path d="M12 16l4-4M10 13l-3 3a3.5 3.5 0 0 0 5 5l3-3M18 15l3-3a3.5 3.5 0 0 0-5-5l-3 3" ${line}/>`);
+    case 'translate': return s(`<rect x="13" y="3" width="11" height="11" ${line}/><rect x="4" y="13" width="11" height="11" fill="#fff" stroke="#1a1a1a" stroke-width="1.6"/><path d="M16 11.5l2.5-6 2.5 6M17 9.5h3M6.5 16h6M9.5 15v1.5M7 22c2.5-1 4-3 4.5-5.5M8 18.5c1 2 2.5 3.5 4.5 4" fill="none" stroke="#1a1a1a" stroke-width="1.2"/>`);
+  }
+  return '';
+}
+function sheetHTML(sh, t, dev) {
+  const k = t.sheets;
+  if (sh.kind === 'follow-reddot') {
+    const f = k.follow;
+    return `<div class="sh-dim"></div><div class="sh" style="top:${f.top}px">
+      <div class="shf-t" style="top:${f.titleTop}px">${esc(sh.title || '公众号消息将用小红点提醒')}</div>
+      <div class="shf-s" style="top:${f.subTop}px">${esc(sh.text || '可在对应公众号「设置 > 消息免打扰」中进行调整')}</div>
+      <div class="shf-ill" style="top:${f.illTop}px">${followIllustration(sh.appIcon, t)}</div>
+      <div class="shf-b" data-sim="${esc(sh.simId || 'sheet:ok')}" style="top:${f.btnTop}px">${esc(sh.button || '我知道了')}</div></div>`;
+  }
+  if (sh.kind === 'capsule-menu') {
+    const m = k.menu;
+    const tiles = MENU_TILES.map(([label, ic, disabled, badge], i) => {
+      const x = m.tileX + (i % 6) * m.tilePitch, y = m.rowTop + Math.floor(i / 6) * m.rowPitch;
+      return `<div class="smt" style="left:${x}px;top:${y}px"><div class="smt-i">${tileIcon(ic)}</div>${badge ? `<span class="smt-new">${badge}</span>` : ''}
+        <div class="smt-l${disabled ? ' off' : ''}">${esc(label).replace('\n', '<br>')}</div></div>`;
+    }).join('');
+    return `<div class="sh-dim"></div><div class="sh sm" style="top:${m.top}px">
+      <div class="sm-h"><span class="sm-ic">${avatarInner(sh.appIcon ?? { text: (sh.appName || '?').slice(0, 1), color: '#07c160' }, sh.appName, t)}</span>
+        <span class="sm-n">${esc(sh.appName || '')}<svg width="8" height="14" viewBox="0 0 8 14" style="margin-left:7px"><path d="M1.5 1.5 6.5 7l-5 5.5" fill="none" stroke="#b2b2b2" stroke-width="1.4"/></svg></span>
+        <span class="sm-c">${esc(sh.company || '')}</span></div>
+      <div class="sm-g">${tiles}</div>
+      <div class="sm-x" data-sim="${esc(sh.simId || 'sheet:cancel')}">取消</div></div>`;
+  }
+  return '';
+}
+function followIllustration(appIcon, t) {
+  const sq = (x, fill, dot) => `<rect x="${x}" y="78" width="32" height="32" rx="3" fill="${fill}"/>${dot ? `<circle cx="${x + 30}" cy="80" r="5" fill="#fa5151"/>` : ''}`;
+  return `<div style="position:relative;width:198px;height:115px">
+    <svg width="198" height="115" viewBox="0 0 198 115" style="position:absolute;left:0;top:0">
+      ${sq(4, '#f2f2f2')}${sq(44, '#3eb535')}${sq(84, '#f7f7f7', 1)}${sq(124, '#f7f7f7', 1)}${sq(164, '#f7f7f7', 1)}
+      <defs><filter id="shf" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="7" flood-opacity=".13"/></filter></defs>
+      <circle cx="53" cy="51" r="51" fill="#fff" filter="url(#shf)"/></svg>
+    <div style="position:absolute;left:3px;top:42px;width:46px;height:58px;border-radius:0 0 0 46px;overflow:hidden;background:#f0f1ec"></div>
+    <div style="position:absolute;left:12px;top:42px;width:44px;height:44px">${avatarInner(appIcon ?? 'brand-leaf', 'app', t)}</div>
+    <span style="position:absolute;left:47px;top:35px;width:20px;height:20px;border-radius:50%;background:#fa5151"></span></div>`;
+}
+const SHEET_CSS = (t) => {
+  const k = t.sheets, f = k.follow, m = k.menu;
+  return `
+  .sh-dim{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:10}
+  .sh{position:absolute;left:0;right:0;bottom:0;z-index:11;background:#fff;border-radius:${k.radius}px ${k.radius}px 0 0}
+  .shf-t,.shf-s{position:absolute;left:0;right:0;text-align:center}
+  .shf-t{font-size:${f.titleSize}px;line-height:24px;font-weight:600;color:#1a1a1a;letter-spacing:-0.3px}
+  .shf-s{font-size:${f.subSize}px;line-height:22px;color:#737373;letter-spacing:-0.2px}
+  .shf-ill{position:absolute;left:${f.illLeft}px}
+  .shf-b{position:absolute;left:${f.btnLeft}px;width:${f.btnW}px;height:${f.btnH}px;border-radius:8px;background:#f2f2f2;color:${t.color.green};font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center}
+  .sm{background:#f7f7f7;overflow:hidden}
+  .sm-h{position:relative;height:${m.headH}px;background:#fff}
+  .sm-ic{position:absolute;left:16px;top:${m.iconTop}px;width:28px;height:28px;border-radius:50%;overflow:hidden}
+  .sm-n{position:absolute;left:52px;top:${m.nameTop}px;display:flex;align-items:center;font-size:15px;line-height:20px;color:#1a1a1a;letter-spacing:-0.2px}
+  .sm-c{position:absolute;left:52px;top:${m.companyTop}px;font-size:11.5px;line-height:15px;color:#b2b2b2}
+  .sm-g{position:relative;height:${m.gridH}px}
+  .smt{position:absolute;width:56px}
+  .smt-i{width:56px;height:56px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center}
+  .smt-new{position:absolute;left:32px;top:-6px;height:16px;padding:0 6px;border-radius:8px;background:#fa5151;color:#fff;font-size:11px;line-height:16px;font-weight:600}
+  .smt-l{margin:${m.labelGap}px -8px 0;text-align:center;font-size:10px;line-height:12px;color:#6f6f6f}
+  .smt-l.off{color:#b3b3b3}
+  .sm-x{position:absolute;left:0;right:0;top:${m.cancelTop}px;bottom:0;border-top:.5px solid #dedede;text-align:center;padding-top:${m.cancelPad}px;font-size:15px;line-height:20px;color:#576b95}
+  `;
+};
+
+const SCREENS = { 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder, miniprogram: miniProgram };
 
 function renderHTML(scene) {
   const t = TOKENS[scene.version || DEFAULT_VERSION];
@@ -449,8 +631,8 @@ function renderHTML(scene) {
   const homeInd = dev.homeIndicator && scene.homeIndicator ? '<div class="home-ind"></div>' : '';
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=${dev.width}">
-<title>${esc(scene.name || 'WeChat mockup')}</title><style>${css(t, dev)}${SCREEN_CSS[scene.screen] ? SCREEN_CSS[scene.screen](t, dev) : ''}</style></head>
-<body>${screen(scene, t, dev)}${wm}${homeInd}</body></html>`;
+<title>${esc(scene.name || 'WeChat mockup')}</title><style>${css(t, dev)}${SCREEN_CSS[scene.screen] ? SCREEN_CSS[scene.screen](t, dev) : ''}${scene.sheet ? SHEET_CSS(t) : ''}</style></head>
+<body>${screen(scene, t, dev)}${wm}${homeInd}${scene.sheet ? sheetHTML(scene.sheet, t, dev) : ''}</body></html>`;
 }
 
 // One avatar's inner markup (48pt box), for editor thumbnails.
@@ -464,8 +646,12 @@ return { renderHTML, avatarHTML, AVATARS, BUILTIN_AVATAR_NAMES: Object.keys(BUIL
 export const SCREEN_STATUS = {
   'chat-list': { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01' },
   chat: {
-    calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（服务号会话）',
-    uncalibrated: '自己发的绿色气泡、群聊里别人的名字、自定义菜单栏还没和真机对过',
+    calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（服务号会话、群聊、小程序卡片、两种半屏）',
+    uncalibrated: '服务号自定义菜单栏、图片和语音消息还没和真机对过',
+  },
+  miniprogram: {
+    calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（启动页、页面导航栏和胶囊）',
+    uncalibrated: '导航栏以下是小程序自己的内容，由你提供图片或 HTML；深色导航栏和胶囊深色样式还没和真机对过',
   },
   'service-folder': {
     calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（1 条通知）',

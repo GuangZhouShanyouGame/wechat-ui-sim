@@ -62,10 +62,14 @@ Rules the renderer applies for you, matching the client:
 | screen | status |
 |---|---|
 | `chat-list` | calibrated: iOS · WeChat 8.0.80 (4 states) |
-| `chat` — service-account / 1:1 chat: time separators, customer-service text with agent name, the account's own text, link card, full-width template-message card, input bar | calibrated: iOS · WeChat 8.0.80. Not calibrated: your own green bubbles (`from: "me"`), group sender names, a custom menu bar instead of the input bar |
+| `chat` — service-account, 1:1 or group chat: time separators, grey system notices (邀请入群 / 安全提示), customer-service text with agent name, group sender names, your own green bubbles, link card, mini-program card, full-width template-message card, input bar | calibrated: iOS · WeChat 8.0.80 (service chat and group chat). Not calibrated: a custom menu bar instead of the input bar |
 | `service-folder` — inside the 「服务号」 entry: 「N条通知」 card(s), 全部通知, 贴图 feed | calibrated for one notice. Not calibrated: how several notices stack |
-| inside 「公众号」, mini program page with capsule, auth half-screens, the follow red-dot sheet | planned; goldens for the first and last are captured |
+| `miniprogram` — launch splash, or a page: home button, title, the capsule ··· ⦿; everything below the nav bar is your own image or HTML | calibrated (splash, light nav + capsule). Not calibrated: dark nav / dark capsule |
+| `sheet` overlay on any screen: `follow-reddot` (「公众号消息将用小红点提醒」 after following), `capsule-menu` (the capsule ··· menu) | calibrated: iOS · WeChat 8.0.80 |
+| inside 「公众号」, authorisation half-screens (订阅消息 / 手机号) | planned; the 「公众号」 golden is captured |
 | Android | planned |
+
+A typical mini-program path: `chat` (a `miniprogram` card in a group) → `miniprogram` with `splash: true` → `miniprogram` page; the capsule ⦿ returns to the chat, ··· opens `sheet: {kind: "capsule-menu"}`.
 
 A typical reach path takes three screens: `chat-list` (the 「服务号」 entry lifts with `[1条通知]`), `service-folder` (the notice card), `chat` (the full template card in the account's chat). `references/wechat-facts.md` says which of these transitions are verified.
 

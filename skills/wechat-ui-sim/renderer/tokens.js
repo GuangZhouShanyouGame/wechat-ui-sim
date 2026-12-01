@@ -50,7 +50,18 @@ export const TOKENS = {
       textSize: 17, lineHeight: 21, padV: 10, padH: 12, bubbleRadius: 4,
       nameSize: 12, nameColor: '#7f7f7f', timeSize: 14, timeColor: '#b2b2b2',
       timeBlock: 44, msgGap: 18, afterTime: 5, beforeTime: 12, cardGap: 12, bottomPad: 12,
+      sysSize: 14, sysLine: 23, sysColor: '#a5a5a5', sysLink: '#576b95', sysPadX: 32, sysGap: 9.5, sysAfterTime: -1,
     },
+    // Half-screen sheets (oa-follow-reddot-sheet.png, miniprogram-capsule-menu.png); sheet-relative pt.
+    sheets: {
+      radius: 12,
+      follow: { top: 452, titleTop: 39, subTop: 68, titleSize: 16.5, subSize: 14.5, illTop: 125, illLeft: 107.5, btnTop: 301, btnLeft: 121, btnW: 171.5, btnH: 44.5 },
+      menu: { top: 505.5, headH: 72, iconTop: 24, nameTop: 19, companyTop: 40.5, gridH: 228, tileX: 12, tilePitch: 68, rowTop: 20, rowPitch: 104, labelGap: 8, cancelTop: 300, cancelPad: 14 },
+    },
+    // Mini-program page chrome (miniprogram-page.png, miniprogram-launch-1.png).
+    miniProgram: { capX: 321, capY: 54, capW: 87, capH: 32, homeX: 18, titleWeight: 600, ring: 64.5, splashIcon: 48, splashCenter: 330.5, nameGap: 15, nameSize: 17 },
+    // Mini-program card in a chat (group-chat-miniprogram-card.png).
+    mpCard: { width: 258, padX: 6, headPadX: 10, headTop: 10, icon: 20, appNameSize: 13, appNameColor: '#7f7f7f', titleSize: 17, cover: 246, coverH: 196.8, footer: 32, footerSize: 12, footerColor: '#7f7f7f' },
     inputBar: { height: 56, bg: '#f6f6f6', line: '#dddddd', fieldTop: 7, fieldHeight: 39, fieldLeft: 48.5, fieldRight: 89, iconSize: 32 },
     // Full-width template-message card inside a service chat.
     templateCard: { x: 14, radius: 5, padTop: 22, padX: 19, titleSize: 17, rowSize: 15, rowHeight: 30, valueX: 99.5, labelColor: '#888888', iconColor: '#b2b2b2', actionHeight: 44, actionSize: 14 },

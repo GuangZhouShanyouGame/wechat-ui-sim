@@ -1,0 +1,11 @@
+{"name":"群聊 · 小程序卡片","screen":"chat","device":"iphone11","statusBar":{"time":"9:41","battery":82},
+ "title":"周末羽毛球(6)","right":["more"],"backBadge":3,"input":{"placeholder":"可按住 转文字"},
+ "messages":[
+  {"type":"time","text":"昨天 20:15"},
+  {"type":"system","text":"\"阿杰\"邀请你加入了群聊，群聊参与人还有：小周、陈晓、老王、小林","links":["阿杰"]},
+  {"type":"time","text":"09:12"},
+  {"type":"text","from":"them","sender":"阿杰","avatar":"boy-basketball","text":"这周六下午 3 点，老地方"},
+  {"type":"text","from":"me","avatar":"photographer","text":"收到，我带球拍"},
+  {"type":"time","text":"09:30"},
+  {"type":"miniprogram","simId":"msg:mp1","from":"them","sender":"陈晓","avatar":"woman-cafe-selfie","appName":"场馆预约","appIcon":"brand-gym","title":"周六 15:00 · 2 号场已订好","cover":"sunflowers"}
+ ]}
