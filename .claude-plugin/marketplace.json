@@ -1,0 +1,17 @@
+{
+  "name": "wechat-ui-sim",
+  "owner": { "name": "24haowan", "url": "https://github.com/GuangZhouShanyouGame" },
+  "metadata": {
+    "description": "Render WeChat native screens (chat list, folded 公众号 entry, pinned chats, badges) as calibrated mockups.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "wechat-ui-sim",
+      "source": "./",
+      "description": "Render WeChat native screens (chat list, folded 公众号 entry, pinned chats, badges) as mockups calibrated against real iOS WeChat screenshots.",
+      "category": "design",
+      "tags": ["wechat", "mockup", "ui", "ux", "prototype", "微信", "效果图", "服务号", "公众号", "会话列表"]
+    }
+  ]
+}

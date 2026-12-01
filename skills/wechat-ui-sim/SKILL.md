@@ -1,0 +1,69 @@
+---
+name: wechat-ui-sim
+description: Render WeChat native screens (chat list with pinned chats, folded 公众号/服务号 entry, unread badges, muted chats) as pixel-accurate mockup PNGs or standalone HTML, calibrated against real iOS WeChat screenshots. Use when a proposal, UX review or design needs to show what a user sees inside WeChat itself — 会话列表、服务号折叠/置顶、订阅号消息、红点角标 — instead of taking real-device screenshots, or when comparing reach paths (服务号 vs 小程序订阅消息 vs 群) for a UX decision.
+---
+
+# WeChat UI simulator
+
+Native WeChat screens have no web source, so mockups usually mean taking a real phone screenshot and editing it. This skill renders them from a small JSON scene instead. Values come from measured real-device screenshots (see `references/versions.md`), so the output matches what users actually see on that WeChat version.
+
+## When to use it
+
+- A proposal or plan has to show where a message lands in WeChat: does it show in the chat list, inside the folded 「公众号」 entry, with a red dot or a count.
+- A UX review compares reach paths and needs the screens side by side.
+- A design needs a realistic WeChat frame around our content.
+
+Before claiming how WeChat behaves, read `references/wechat-facts.md`. It separates what was verified on a real device (with version and date) from what is reported but unverified. Do not present an unverified behaviour as fact.
+
+## Render
+
+```sh
+npm install            # once, in the repo root: playwright + chromium
+npx playwright install chromium
+node skills/wechat-ui-sim/scripts/render.mjs scene.json -o out.png
+node skills/wechat-ui-sim/scripts/render.mjs scene.json --html out.html   # self-contained, embeddable
+```
+
+PNG is rendered at the device's real scale (iPhone 11 → 828×1792). The HTML has inline CSS and SVG and no external requests, so it can be embedded in a page or deck.
+
+## Scene format
+
+```json
+{
+  "screen": "chat-list",
+  "device": "iphone11",
+  "version": "ios-8.0.80",
+  "statusBar": { "time": "9:41", "battery": 80 },
+  "chats": [
+    { "name": "活页", "avatar": { "text": "活", "color": "#07c160" }, "preview": "你的周报已更新", "time": "09:30", "unread": 2, "pinned": true },
+    { "name": "公众号", "avatar": "oa-folder", "notice": "[3条通知]", "preview": "活页: 本周阅读 128 次", "time": "09:12", "dot": true },
+    { "name": "项目群", "avatar": { "group": ["王", "李", "张", "陈"] }, "preview": "王总: 收到", "time": "昨天", "unread": 5, "muted": true }
+  ]
+}
+```
+
+Full field list: `references/scene-schema.md`. Ready-made examples: `scenes/`.
+
+Rules the renderer applies for you, matching the client:
+- Pinned chats are drawn first, on the grey pinned background.
+- The title shows the total unread count, `微信 (23)`, counting unmuted chats only (override with `unreadTotal`).
+- Muted chats show a red dot instead of a count, plus the muted bell.
+- The 微信 tab carries the same count; pass `tabBadges` for other tabs (`{"discover": "dot"}`).
+
+## Screens
+
+| screen | status |
+|---|---|
+| `chat-list` | calibrated: iOS · WeChat 8.0.80 |
+| `oa-folder` (inside 公众号), `chat` (1:1 / group / service account with menu), mini program page with capsule, auth half-screens | planned; goldens for the first two are captured |
+| Android | planned |
+
+If asked for a screen that is not built yet, say so and offer the closest built one rather than improvising a lookalike.
+
+## Responsible use
+
+Output carries a small 「效果图 · mockup」 mark by default. Keep it on anything that leaves the team. Set `"watermark": false` only for internal pixel comparison. Never use this to fabricate chat records, payment screens or notifications presented as real.
+
+## Keeping it current
+
+`calibration/RUNBOOK.md` explains how to capture goldens from real phones and diff the renderer against them (`calibration/compare.mjs`). Each WeChat version gets its own token set in `renderer/tokens.js`, so older mockups keep rendering as they looked.

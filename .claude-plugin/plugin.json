@@ -1,0 +1,10 @@
+{
+  "name": "wechat-ui-sim",
+  "displayName": "WeChat UI Simulator",
+  "version": "0.1.0",
+  "description": "Render WeChat native screens (chat list, folded 公众号 entry, pinned chats, badges) as mockups calibrated against real iOS WeChat screenshots.",
+  "author": { "name": "24haowan", "url": "https://github.com/GuangZhouShanyouGame" },
+  "repository": "https://github.com/GuangZhouShanyouGame/wechat-ui-sim",
+  "license": "MIT",
+  "keywords": ["WeChat", "mockup", "UI", "UX", "prototype", "微信", "效果图", "模拟器", "服务号", "公众号", "会话列表", "小程序"]
+}

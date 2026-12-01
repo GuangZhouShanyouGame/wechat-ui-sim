@@ -1,0 +1,4 @@
+node_modules/
+*.diff.png
+golden/
+.DS_Store
