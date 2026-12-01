@@ -1,0 +1,18 @@
+{
+  "name": "服务号推送一条模板消息",
+  "now": "2026-12-01T09:41:00+08:00",
+  "chats": [
+    {"id": "family", "kind": "group", "name": "家人群", "avatar": {"group": ["auntie-park", "grandpa-tea", "mom-baby", "toddler-ball"]},
+     "readAt": "2026-12-01T09:00:00+08:00",
+     "messages": [{"from": "妈妈", "text": "周末回来吃饭吗", "at": "2026-12-01T09:12:00+08:00"}]},
+    {"id": "files", "kind": "file-helper", "name": "文件传输助手", "avatar": "file-helper", "pinned": true,
+     "messages": [{"from": "me", "kind": "image", "at": "2026-11-30T20:00:00+08:00"}]},
+    {"id": "chen", "name": "陈晓", "avatar": "woman-cafe-selfie",
+     "messages": [{"from": "陈晓", "text": "好的，明天见", "at": "2026-11-30T21:30:00+08:00"}]},
+    {"id": "team", "kind": "group", "name": "产品讨论组", "tag": "wecom", "muted": true, "readAt": "2026-12-01T07:00:00+08:00",
+     "messages": [{"from": "王总", "text": "方案我看了，下午过一下", "at": "2026-12-01T08:02:00+08:00"}]},
+    {"id": "coffee", "kind": "service", "name": "小林咖啡", "avatar": "brand-coffee",
+     "lastUserActionAt": "2026-12-01T08:00:00+08:00", "messages": [{"from": "小林咖啡", "kind": "kf", "agent": "店长小林", "text": "欢迎关注小林咖啡～", "at": "2026-12-01T08:00:00+08:00"}]}
+  ],
+  "serviceFeedPreview": "城市漫游: [贴图] 周末去哪儿"
+}
