@@ -1,0 +1,52 @@
+{
+ "name": "安卓 · 服务号会话：模板通知",
+ "screen": "chat",
+ "device": "xiaomi17promax",
+ "version": "android-8.0.79",
+ "title": "小林学习",
+ "right": [
+  "person"
+ ],
+ "statusBar": {
+  "time": "9:41",
+  "battery": 82
+ },
+ "input": {
+  "placeholder": ""
+ },
+ "messages": [
+  {
+   "type": "time",
+   "text": "昨天 18:47"
+  },
+  {
+   "type": "template",
+   "title": "作业提交提醒",
+   "rows": [
+    [
+     "作业名称",
+     "水果英语小练习"
+    ],
+    [
+     "截止时间",
+     "12月1日 21:00"
+    ],
+    [
+     "提交情况",
+     "已交 18 人"
+    ]
+   ]
+  },
+  {
+   "type": "time",
+   "text": "09:30"
+  },
+  {
+   "type": "text",
+   "from": "them",
+   "sender": "小林助手",
+   "avatar": "cartoon-girl",
+   "text": "今天的作业已经发布，点上面的卡片就能做。"
+  }
+ ]
+}

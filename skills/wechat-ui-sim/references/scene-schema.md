@@ -64,6 +64,9 @@ Android (`version: android-8.0.79`): the title has no space before the count (`�
 | `navDivider` | false | hairline under the nav bar (WeChat shows it once messages scroll under it) |
 | `input` | | `{"placeholder": "可按住 转文字"}` or `{"text": "…"}` for the input bar |
 | `messages` | [] | top to bottom; when they overflow, the page sticks to the bottom like the phone |
+| `menu` | | service-account custom menu instead of the input bar: `[{"title": "在线咨询", "mini": true}]`, 1–3 items; `mini` draws the mini-program mark. Keyboard toggle is `data-sim="menu:keyboard"`, items `menu:<i>`. Calibrated with one item (iOS 8.0.80) |
+
+Text bubbles wrap like iOS: a line-end 「，、。」 may hang past the text edge when that keeps the previous character on the line, and a closing bracket followed by 「，、；：」 squeezes the second mark (both done by a small script in the page, so keep JavaScript on when screenshotting).
 
 Message kinds (`type`):
 
@@ -118,6 +121,10 @@ Mini-program subscribe messages, WeCom notices and subscription notices to non-f
 
 The capsule sits at x 321, y 54, 87×32pt on every page: ··· (`data-sim="capsule:more"`) and ⦿ (`data-sim="capsule:close"`).
 
+### Android 「通知」 list (service account)
+
+`banner: {avatar, text, action}` adds the top white row (「二四 活页: [链接]  查看」). Cards with `divider: true` get the header hairline and the tighter service-account spacing; `bell: true` puts the bell at the end of the title row. Calibrated on Android 8.0.79.
+
 ## `service-notifications` on iOS — 「服务号通知」
 
 Same `items` as above (`{type:"time"}` and `{type:"card", appName, appIcon, title, rows, actions, simId, bell}`); on iOS cards have the account header with a divider, a bell next to the title and 查看详情 >. `title` defaults to 「服务号通知」; nav icons ≡ and ⚙.
@@ -125,6 +132,14 @@ Same `items` as above (`{type:"time"}` and `{type:"card", appName, appIcon, titl
 ## `service-folder` read state
 
 `read: true` with one entry in `notices` draws the compact 「通知 … 账号 : 标题 >」 row instead of the cards (`notificationsSimId` makes it tappable).
+
+## `oa-folder` — inside the 「公众号」 entry
+
+| field | | |
+|---|---|---|
+| `card` | | `{source, sourceIcon, title, meta, thumb, more}` — the newest article: source line, two-line headline, grey meta (`来源  7小时前`), 64pt thumbnail, `查看余下N条` row |
+| `personBadge` | | red count on the person icon (the notification count) |
+| `moreLabel`, `feedTitle` | `更多消息`, `看一看` | |
 
 ## `webview` — WeChat's in-app browser
 

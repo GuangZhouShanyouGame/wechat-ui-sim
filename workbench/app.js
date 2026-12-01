@@ -25,6 +25,10 @@ const PRESETS = [
   { file: 'android-chat-list.json', label: '安卓 · 会话列表（服务通知 / 服务号 / 客服消息）' },
   { file: 'android-service-folder.json', label: '安卓 · 「服务号」入口内页' },
   { file: 'android-service-notifications.json', label: '安卓 · 「服务通知」页' },
+  { file: 'service-chat-menu.json', label: '服务号会话：自定义菜单栏' },
+  { file: 'oa-folder.json', label: '「公众号」入口内页' },
+  { file: 'android-service-chat.json', label: '安卓 · 服务号会话：模板通知' },
+  { file: 'android-miniprogram-menu.json', label: '安卓 · 小程序胶囊菜单（含「转发给」）' },
   { file: null, label: '空白会话列表' },
 ];
 const DEVICE_LABEL = {
@@ -97,7 +101,7 @@ async function loadPreset(file) {
 
 // ---------- state helpers ----------
 // Each screen keeps its content in its own array; make sure the one in use exists.
-const SCREEN_ARRAYS = { 'chat-list': ['chats'], chat: ['messages'], 'service-folder': ['notices', 'feed'], miniprogram: [], 'service-notifications': ['items'], webview: [], 'share-picker': ['chats'] };
+const SCREEN_ARRAYS = { 'oa-folder': [], 'chat-list': ['chats'], chat: ['messages'], 'service-folder': ['notices', 'feed'], miniprogram: [], 'service-notifications': ['items'], webview: [], 'share-picker': ['chats'] };
 function validScene(s) {
   if (!s || typeof s !== 'object') return false;
   const scr = s.screen || 'chat-list';

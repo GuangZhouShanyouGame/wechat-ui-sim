@@ -1,0 +1,21 @@
+{
+ "name": "「公众号」入口内页",
+ "screen": "oa-folder",
+ "device": "iphone11",
+ "statusBar": {
+  "time": "9:41",
+  "battery": 82
+ },
+ "personBadge": 3,
+ "card": {
+  "source": "城市晚报",
+  "sourceIcon": {
+   "text": "城",
+   "color": "#fa5151"
+  },
+  "title": "周末去哪儿：五条适合带孩子的城市漫游路线，地铁都能到",
+  "meta": "城市晚报  2小时前",
+  "thumb": "mountain-mist",
+  "more": "查看余下2条"
+ }
+}

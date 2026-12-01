@@ -26,7 +26,7 @@ Three ways in, one engine (`sim/world.js`):
 
 ## Targets (what can be tapped)
 
-`chat:<id>` · `folder:service` · `folder:notifications` · `folder:oa` · `notice:<id>` · `notices:list` · `detail:<id>` · `msg:<id>` · `wait:replies` · `nav:back` · `web:close` · `mp:back` · `mp:continue` · `hot:<i>` · `capsule:more` · `capsule:close` · `picker:close` · `pick:<chatId>` · `switch:<i>` · `sheet:keep|allow|deny|ok|cancel|send`. `wechat_screen` lists the ones on screen now.
+`chat:<id>` · `folder:service` · `folder:notifications` · `folder:oa` · `oa:<article id>` · `menu:<i>` · `menu:keyboard` · `notice:<id>` · `notices:list` · `detail:<id>` · `msg:<id>` · `wait:replies` · `nav:back` · `web:close` · `mp:back` · `mp:continue` · `hot:<i>` · `capsule:more` · `capsule:close` · `picker:close` · `pick:<chatId>` · `switch:<i>` · `sheet:keep|allow|deny|ok|cancel|send`. `wechat_screen` lists the ones on screen now.
 
 ## Events
 
@@ -45,3 +45,7 @@ A plan is `{name, channel, send:[events], watch:<row id>, open:[taps]}`; all pla
 
 - `xiaolin-full-flow.json` — a fictional brand (小林学习) with every flow shape: follow → welcome; scan a subscribe code → link card + 回1/回2/退订; keywords 1 / 小程序 / 海报 / 我的关注; template notice → 「服务号」 → card → chat, or 「通知」 → 「服务号通知」 → 查看详情 → passcode page; group mini-program card → splash → page → 🔔 → subscribe page → popup (allow/deny) → back; 转发 → coach mark → 分享 → 发给朋友 → 「选择聊天」 → 「发送给」 (cancel / send: the card lands in that chat) / 生成海报 → 分享图片 / 复制链接 → privacy sheet → toast / 朋友圈.
 - `service-notice.json`, `group-miniprogram.json` — the two smaller worlds.
+
+## Custom menus and 「公众号」 articles
+
+An account in a world may carry `menu: [{title, type: "miniprogram" | "view" | "click", appName, url, pageTitle, replies}]`. Tapping an item follows WeChat's documented menu types (`doc`): a mini-program item opens it (splash, or on Android straight to the page when it is still warm), a view item opens the web page, a click item opens a 1-minute, 3-message customer-service window and delivers its `replies`. The keyboard toggle swaps the menu for the input bar (`assumed`). Worlds may also carry `oaItems: [{id, source, sourceIcon, title, thumb, url, at}]`; `folder:oa` opens the 「公众号」 page and `oa:<id>` opens the article.

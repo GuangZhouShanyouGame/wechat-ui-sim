@@ -31,7 +31,13 @@ Use this when a mockup or UX argument depends on how WeChat behaves. Each item s
 | Inside 「服务号」 a template message shows under 「N条通知」 as a compact card: account avatar + `<account>: <template title>`, relative time (「1分钟前」), the key/value rows, then 「全部通知 >」. Tapping it opens that account's chat. | Verified, 8.0.80, 2026-12-01 |
 | In the account's chat a template message is a full-width white card: title, bell and ··· icons, grey labels with black values, a divider and 「查看详情 >」. Free-form messages show the customer-service agent's name and avatar above the bubble; the account's own replies show the account avatar without a name. | Verified, 8.0.80, 2026-12-01 |
 | Scanning a service-account parameter QR as an existing follower opens that account's chat directly. | Verified, 8.0.80, 2026-12-01 |
-| Folded-entry layout on Android | **Not captured yet.** |
+| Keyword replies from 二四 活页 (seen 03:50): 「主页」 without an account → explains workspaces have a home page and links 「接入方法」; 「进群」 → group invite text with 「👉 点这里进群」 link; 「退订」 → numbered list of subscribed pages and 「回「退订 1」就停掉第 1 页」; 「撤回」 when nothing was cancelled → 小叶同学 (AI label) explains there is nothing to undo. Account replies show the account avatar without a name; agent replies show 小叶同学's name. | Verified, 8.0.80, 2026-12-01 |
+| A service account with a custom menu (腾讯客服) shows, instead of the input bar, a keyboard toggle (left, with a vertical divider) and its menu items; a mini-program item carries a small grey link mark. 二四 活页 has no menu. | Verified, 8.0.80, 2026-12-01 |
+| Inside 「公众号」: the newest article as a card (source with icon, two-line headline, grey source + 「7小时前」, 64pt thumbnail, 「查看余下」), then 「更多消息 >」 and 「看一看」; the person icon carries the notification count. | Verified, 8.0.80, 2026-12-01 |
+| Android: opening 「服务号」 also clears its dot and [N条通知]. | Verified, Android 8.0.79, 2026-12-01 |
+| Android 「通知」 list (from a notice): a top row 「二四 活页: [链接]  查看」, then per notice a card with the account header (avatar, name, ···), hairline, title + bell, rows, 查看详情. | Verified, Android 8.0.79, 2026-12-01 |
+| Android mini program: a warm start opens straight to the page (no splash); the capsule sits at x294.7 y56, 96×32dp; ⦿ returns to the group chat; the ··· menu starts with 「转发给」 recent chats and has no 星标 tile. | Verified, Android 8.0.79, 2026-12-01 |
+| Android service chat: template cards are 16dp from the edges (iOS 14pt), rows 31dp apart; the input bar has a mic inside the field. | Verified, Android 8.0.79, 2026-12-01 |
 
 ## Layout constants (iOS, iPhone 11, 8.0.80)
 

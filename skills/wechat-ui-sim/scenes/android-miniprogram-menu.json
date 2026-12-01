@@ -1,0 +1,27 @@
+{
+ "name": "安卓 · 小程序胶囊菜单",
+ "screen": "miniprogram",
+ "device": "xiaomi17promax",
+ "version": "android-8.0.79",
+ "title": "水果英语小练习",
+ "statusBar": {
+  "time": "9:41",
+  "battery": 82
+ },
+ "sheet": {
+  "kind": "capsule-menu",
+  "appName": "小林学习",
+  "company": "示例教育科技有限公司",
+  "appIcon": "brand-books",
+  "recents": [
+   {
+    "name": "文件传输助手",
+    "avatar": "file-helper"
+   },
+   {
+    "name": "陈晓",
+    "avatar": "woman-cafe-selfie"
+   }
+  ]
+ }
+}
