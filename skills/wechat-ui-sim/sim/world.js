@@ -19,8 +19,12 @@ export const RULES = {
   serviceFolderClears: { source: 'assumed', note: 'Opening 「服务号」 clears its dot and [N条通知] (verified for 「公众号」, not yet for 「服务号」).' },
   noticeOpensChat: { source: 'verified', note: 'Tapping a notice card inside 「服务号」 opens that account chat.' },
   followSheet: { source: 'verified', note: 'Following shows 「公众号消息将用小红点提醒」.' },
-  kfWindow: { source: 'doc', note: 'Customer-service messages can only be sent within 48 hours of the user’s last interaction.' },
-  subscribeOnce: { source: 'doc', note: 'A one-time subscription message needs one user authorisation per message.' },
+  kfWindow: { source: 'doc', note: 'Customer-service messages: a user message opens 48 h for 5 messages; follow, scan or a click/scan menu tap opens 1 min for 3. Menu taps never open the 48 h window.' },
+  subscribeOnce: { source: 'doc', note: 'One-time subscription: each user authorisation allows exactly one message, no expiry.' },
+  subscriptionWhere: { source: 'doc', note: 'Subscription notices go into the account for followers, into 「服务通知」 for non-followers.' },
+  mpSubscribe: { source: 'doc', note: 'Mini-program subscribe messages land in 「服务通知」; 查看详情 opens the mini program.' },
+  templateAllowed: { source: 'doc', note: 'Template messages: certified service accounts only, user-triggered service notices only; no marketing, promotion, red packets or coupons.' },
+  serviceNotificationsCount: { source: 'verified', note: '「服务通知」 shows a red count and adds to 微信 (N) (Android 8.0.79, 2026-12-01).' },
   oaFolder: { source: 'verified', note: 'Subscription-account content lives in the 「公众号」 entry, red [N条通知] prefix and dot, no count.' },
 };
 
@@ -50,6 +54,7 @@ export function createWorld(seed = {}) {
     notices: (seed.notices || []).map((n, i) => ({ id: n.id || `n${i}`, read: false, ...n, at: Date.parse(n.at || seed.now) })),
     oaItems: (seed.oaItems || []).map((n, i) => ({ id: n.id || `oa${i}`, read: false, ...n, at: Date.parse(n.at || seed.now) })),
     serviceFeedPreview: seed.serviceFeedPreview || '',
+    serviceNotifications: (seed.serviceNotifications || []).map((n, i) => ({ id: n.id || `sn${i}`, read: false, ...n, at: Date.parse(n.at || seed.now) })),
     stack: [{ screen: 'chat-list' }],
     sheet: null,
     log: [],
@@ -134,6 +139,15 @@ export function listScene(w) {
         time: fmtTime(w, last?.at), dot: unreadN.length > 0,
       },
     });
+  }
+  if (w.serviceNotifications.length) {
+    const unread = w.serviceNotifications.filter((n) => !n.read).length;
+    const last = [...w.serviceNotifications].sort((a, b) => b.at - a.at)[0];
+    rows.push({ id: 'service-notifications', at: last.at, row: {
+      simId: 'folder:notifications', name: '服务通知', avatar: 'service-notice',
+      preview: `${last.from}: ${last.title}`, time: fmtTime(w, last.at), unread: unread || undefined,
+    } });
+    total += unread; // rule serviceNotificationsCount
   }
   if (w.oaItems.length) {
     const unreadN = w.oaItems.filter((n) => !n.read);
@@ -239,6 +253,9 @@ export function act(w0, a) {
       } else if (kind === 'folder' && id === 'oa') {
         for (const n of w.oaItems) n.read = true;
         w.stack.push({ screen: 'oa-folder' }); log('打开「公众号」入口，红点清除', 'oaFolder');
+      } else if (kind === 'folder' && id === 'notifications') {
+        for (const n of w.serviceNotifications) n.read = true;
+        w.stack.push({ screen: 'service-notifications' }); log('打开「服务通知」', 'mpSubscribe');
       } else if (kind === 'notice') {
         const n = w.notices.find((x) => x.id === id); if (!n) throw new Error(`no notice ${id}`);
         n.read = true; chat(w, n.account).lastUserActionAt = w.now;
@@ -265,6 +282,7 @@ export function act(w0, a) {
     case 'notice': {
       const acc = chat(w, a.account); if (!acc || acc.kind !== 'service') throw new Error(`${a.account} is not a service account`);
       if (!acc.followed) { log('未关注，收不到模板消息'); break; }
+      if (a.purpose === 'marketing') { log('模板消息不允许营销、推广、红包或券类内容', 'templateAllowed'); break; }
       w.notices.push({ id: a.id || `n${w.notices.length}`, account: a.account, title: a.title, fields: a.fields || [], link: a.link, at: w.now, read: false });
       log(`「${acc.name}」推送模板消息「${a.title}」：「服务号」入口上浮，标 [N条通知] 和红点，不计入未读数`, 'serviceNoticeLifts');
       break;
@@ -272,15 +290,56 @@ export function act(w0, a) {
 
     case 'kf': {
       const acc = chat(w, a.account); if (!acc) throw new Error(`no account ${a.account}`);
-      if (w.now - acc.lastUserActionAt > 48 * H) { log(`客服消息发送失败：距用户上次互动已超过 48 小时`, 'kfWindow'); break; }
-      acc.messages.push({ id: `k${acc.messages.length}`, kind: 'kf', from: a.agent || acc.name, agent: a.agent, text: a.text, at: w.now });
-      log(`「${acc.name}」发来客服消息：列表不变`, 'serviceFreeformSilent');
+      const win = acc.kfWindow;
+      if (!win || w.now > win.until || win.left <= 0) {
+        log(win && win.left <= 0 ? `客服消息发送失败：本窗口的 ${win.quota} 条已用完` : '客服消息发送失败：用户没有可用的互动窗口（用户发消息后 48 小时内 5 条；关注、扫码、点菜单后 1 分钟内 3 条）', 'kfWindow');
+        break;
+      }
+      win.left -= 1;
+      acc.messages.push({ id: `k${acc.messages.length}`, kind: a.kind || 'kf', from: a.agent || acc.name, agent: a.agent, text: a.text, title: a.title, appName: a.appName, at: w.now });
+      log(`「${acc.name}」发来客服消息（窗口剩 ${win.left} 条）：列表不变`, 'serviceFreeformSilent');
+      break;
+    }
+
+    case 'user-message': {
+      const acc = chat(w, a.chat); if (!acc) throw new Error(`no chat ${a.chat}`);
+      acc.messages.push({ id: `u${acc.messages.length}`, from: 'me', text: a.text, at: w.now });
+      acc.readAt = w.now; acc.lastUserActionAt = w.now;
+      if (acc.kind === 'service') { acc.kfWindow = { until: w.now + 48 * H, quota: 5, left: 5 }; log(`用户给「${acc.name}」发消息：打开 48 小时、5 条的客服窗口`, 'kfWindow'); }
+      else log(`用户给「${acc.name}」发消息`);
+      break;
+    }
+
+    case 'subscribe-auth': {
+      const acc = chat(w, a.account); if (!acc) throw new Error(`no account ${a.account}`);
+      acc.subQuota = (acc.subQuota || 0) + (a.count || 1);
+      log(`用户授权「${acc.name}」一次性订阅（可发 ${acc.subQuota} 条）`, 'subscribeOnce');
+      break;
+    }
+
+    case 'subscription-notice': {
+      const acc = chat(w, a.account); if (!acc) throw new Error(`no account ${a.account}`);
+      if (!acc.subQuota) { log(`「${acc.name}」订阅通知发送失败：用户没有可用的订阅授权`, 'subscribeOnce'); break; }
+      acc.subQuota -= 1;
+      if (acc.followed) {
+        w.notices.push({ id: a.id || `n${w.notices.length}`, account: acc.id, title: a.title, fields: a.fields || [], link: a.link, at: w.now, read: false });
+        log(`「${acc.name}」订阅通知送达号内（已关注）`, 'subscriptionWhere');
+      } else {
+        w.serviceNotifications.push({ id: a.id || `sn${w.serviceNotifications.length}`, from: acc.name, avatar: acc.avatar, title: a.title, fields: a.fields || [], link: a.link, at: w.now, read: false });
+        log(`「${acc.name}」订阅通知送达「服务通知」（未关注）`, 'subscriptionWhere');
+      }
+      break;
+    }
+
+    case 'mp-subscribe-message': {
+      w.serviceNotifications.push({ id: a.id || `sn${w.serviceNotifications.length}`, from: a.appName, avatar: a.avatar, title: a.title, fields: a.fields || [], appName: a.appName, page: a.page, at: w.now, read: false });
+      log(`小程序「${a.appName}」订阅消息送达「服务通知」`, 'mpSubscribe');
       break;
     }
 
     case 'follow': {
       const acc = chat(w, a.account); if (!acc) throw new Error(`no account ${a.account}`);
-      acc.followed = true; acc.lastUserActionAt = w.now;
+      acc.followed = true; acc.lastUserActionAt = w.now; acc.kfWindow = { until: w.now + 60e3, quota: 3, left: 3 };
       w.sheet = { kind: 'follow-reddot', title: '公众号消息将用小红点提醒', text: '可在对应公众号「设置 > 消息免打扰」中进行调整', button: '我知道了', simId: 'sheet:ok' };
       log(`关注「${acc.name}」`, 'followSheet');
       break;
