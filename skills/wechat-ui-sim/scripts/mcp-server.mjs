@@ -12,6 +12,7 @@ import { createInterface } from 'node:readline';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const { createWorld, act, view, targets, RULES } = await import(join(here, '..', 'sim', 'world.js'));
+const { comparePlans, toMarkdown } = await import(join(here, '..', 'sim', 'compare.js'));
 const WORLDS = join(here, '..', 'sim', 'worlds');
 
 let world = createWorld(JSON.parse(readFileSync(join(WORLDS, 'service-notice.json'), 'utf8')));
@@ -58,6 +59,8 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: { event: { type: 'object' }, screenshot: { type: 'boolean' } }, required: ['event'] } },
   { name: 'wechat_log', description: 'Every step so far, each with the rule applied and whether it was verified on a device, taken from docs, or assumed.',
     inputSchema: { type: 'object', properties: {} } },
+  { name: 'wechat_compare', description: 'Compare reach plans: each plan = {name, channel, send:[events], watch:<list row id>, open:[taps]}. Runs every plan from the same starting world and reports delivered or not (and why), what the chat list shows (count / red dot / nothing), position, change in the 微信 (N) count, taps to the content, and which rules were not verified on a device. Pass `world` (object) or `worldName`.',
+    inputSchema: { type: 'object', properties: { title: { type: 'string' }, world: { type: 'object' }, worldName: { type: 'string' }, plans: { type: 'array' } }, required: ['plans'] } },
   { name: 'wechat_rules', description: 'All behaviour rules the simulator applies, with their source (verified / doc / assumed).',
     inputSchema: { type: 'object', properties: {} } },
 ];
@@ -73,6 +76,11 @@ async function call(name, args = {}) {
     case 'wechat_back': world = act(world, { type: 'back' }); return reply(args.screenshot);
     case 'wechat_event': world = act(world, args.event); return reply(args.screenshot);
     case 'wechat_log': return { content: [{ type: 'text', text: JSON.stringify(world.log, null, 2) }] };
+    case 'wechat_compare': {
+      const seed = args.world || JSON.parse(readFileSync(join(WORLDS, `${(args.worldName || 'service-notice').replace(/[^\w-]/g, '')}.json`), 'utf8'));
+      const results = comparePlans(seed, args.plans);
+      return { content: [{ type: 'text', text: toMarkdown(args.title || '方案对比', results) }, { type: 'text', text: JSON.stringify(results) }] };
+    }
     case 'wechat_rules': return { content: [{ type: 'text', text: JSON.stringify(RULES, null, 2) }] };
     default: throw new Error(`unknown tool ${name}`);
   }

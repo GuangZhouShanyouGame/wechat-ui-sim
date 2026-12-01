@@ -1,0 +1,40 @@
+{
+  "title": "积分到期提醒：五种触达方案对比",
+  "world": "service-notice.json",
+  "plans": [
+    {
+      "name": "服务号模板消息",
+      "channel": "服务号 · 模板消息",
+      "send": [{ "type": "advance", "minutes": 5 }, { "type": "notice", "account": "coffee", "title": "积分到期提醒", "fields": [["到期积分", "320"], ["到期时间", "12月31日"]] }],
+      "watch": "folder:service",
+      "open": [{ "type": "tap", "target": "folder:service" }, { "type": "tap", "target": "notice:n0" }]
+    },
+    {
+      "name": "服务号客服消息（用户 2 天没互动）",
+      "channel": "服务号 · 客服消息",
+      "send": [{ "type": "advance", "hours": 49 }, { "type": "kf", "account": "coffee", "agent": "店长小林", "text": "你的 320 积分 12月31日 到期" }],
+      "open": []
+    },
+    {
+      "name": "服务号客服消息（用户刚发过消息）",
+      "channel": "服务号 · 客服消息",
+      "send": [{ "type": "user-message", "chat": "coffee", "text": "我的积分还有多少" }, { "type": "kf", "account": "coffee", "agent": "店长小林", "text": "你的 320 积分 12月31日 到期" }],
+      "watch": "folder:service",
+      "open": []
+    },
+    {
+      "name": "小程序订阅消息（用户授权过一次）",
+      "channel": "小程序 · 订阅消息",
+      "send": [{ "type": "mp-subscribe-message", "appName": "小林咖啡点单", "title": "积分到期提醒", "fields": [["到期积分", "320"]] }],
+      "watch": "folder:notifications",
+      "open": [{ "type": "tap", "target": "folder:notifications" }]
+    },
+    {
+      "name": "家人群里转发小程序卡片",
+      "channel": "群 · 小程序卡片",
+      "send": [{ "type": "receive", "chat": "family", "message": { "from": "妈妈", "kind": "miniprogram", "appName": "小林咖啡点单", "appIcon": "brand-coffee", "title": "积分快到期了，帮我看看" } }],
+      "watch": "chat:family",
+      "open": [{ "type": "tap", "target": "chat:family" }]
+    }
+  ]
+}
