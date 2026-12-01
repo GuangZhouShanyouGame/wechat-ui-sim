@@ -535,9 +535,11 @@ function oaFolder(scene, t, dev) {
       <div class="of-body"><div class="of-txt"><div class="of-h">${esc(c.title || '')}</div><div class="of-m">${esc(c.meta || '')}</div></div><div class="of-th">${c.thumb ? avatarInner(c.thumb, c.title, t) : ''}</div></div>
       <div class="of-more"${sim({ simId: c.moreSimId })}><span>${esc(c.more || '查看余下')}</span>${icon('arrow-outlined', 24, '#b2b2b2')}</div></div>` : '';
   return `${innerNav({ title: scene.title || '公众号', right: ['search', 'person'], bg: '#ededed', sb: scene.statusBar, personBadge: scene.personBadge }, t, dev)}
-    <div class="of" style="top:${dev.statusBar + t.nav.height}px">${card}
+    <div class="of" style="top:${dev.statusBar + t.nav.height}px"><div style="transform:translateY(${-(scene.scrollY || 0)}px)">${card}
       <div class="of-ms"${sim({ simId: scene.moreSimId })}>${esc(scene.moreLabel || '更多消息')} ${icon('arrow-outlined', 18, '#9a9a9a')}</div>
-      <div class="of-feed">${esc(scene.feedTitle || '看一看')}</div></div>`;
+      <div class="of-feed">${esc(scene.feedTitle || '看一看')}</div>${(scene.feed || []).map((f) => `<div class="of-k"${sim(f)}>
+        ${f.title ? `<div class="of-kh">${esc(f.title)}</div>` : ''}<div class="of-ki" style="height:${f.imageHeight || 155}px">${f.image ? avatarInner(f.image, f.title, t) : ''}</div>
+        <div class="of-ks">${esc(f.source || '')}</div></div>`).join('')}</div></div>`;
 }
 
 // ---------- inside the 「服务号」 entry ----------
@@ -719,6 +721,11 @@ const SCREEN_CSS = {
   .of-more{position:absolute;left:16px;right:16px;top:139px;height:48px;border-top:.5px solid #e5e5e5;display:flex;align-items:center;justify-content:space-between;font-size:14px;letter-spacing:-0.24px;color:#576b95}
   .of-ms{height:85px;display:flex;align-items:center;justify-content:center;gap:2px;font-size:14px;letter-spacing:-0.24px;color:#9a9a9a}
   .of-feed{padding:0 16px;font-size:17px;font-weight:600;letter-spacing:-0.41px;color:#1a1a1a;line-height:24px}
+  .of-k{margin:13px 8px 0;background:#fff;border-radius:8px;padding:14px 16px 10.5px}
+  .of-kh{font-size:17px;line-height:24.5px;color:#1a1a1a;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .of-ki{margin-top:10.25px;border-radius:6px;overflow:hidden;background:#f2f2f2}
+  .of-ki>*{width:100%;height:100%;object-fit:cover;display:block}
+  .of-ks{margin-top:7.5px;font-size:15px;line-height:24px;color:#b2b2b2}
   `,
   'service-folder': (t, dev) => {
     const sf = t.serviceFolder;
@@ -1415,6 +1422,6 @@ SCREEN_STATUS.chat.android = { calibrated: true, against: '小米 17 Pro Max · 
 SCREEN_STATUS['kf-folder'] = { calibrated: false, against: 'iOS 未截到真机', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（「客服消息」入口内页）' } };
 SCREEN_STATUS.miniprogram.android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（页面导航栏、胶囊、胶囊菜单含「转发给」）', uncalibrated: '安卓冷启动的启动页还没截到（热启动直接进页面）' };
 
-SCREEN_STATUS['service-profile'] = { calibrated: false, against: 'iOS 未截到真机（按安卓画）', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（服务号资料页、「···」置顶菜单）', uncalibrated: '文章卡片里的图片没有比对' } };
+SCREEN_STATUS['service-profile'] = { calibrated: false, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01：只比对了「···」菜单（投诉在设置之前）；资料页本身按安卓画',  android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（服务号资料页、「···」置顶菜单）', uncalibrated: '文章卡片里的图片没有比对' } };
 SCREEN_STATUS['service-settings'] = { calibrated: false, against: 'iOS 未截到真机（按安卓画）', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（服务号「设置」页）', uncalibrated: '关闭状态开关的灰边略浅' } };
 export { TOKENS, DEVICES, DEFAULT_VERSION, DEFAULT_DEVICE };

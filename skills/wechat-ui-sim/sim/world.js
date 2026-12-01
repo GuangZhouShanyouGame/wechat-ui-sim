@@ -15,9 +15,10 @@ export const RULES = {
   kfMenu: { source: 'doc', note: 'A msgmenu (blue 「选：…」 / 「确认执行」 lines) sends the chosen option as the user\'s message; the bot answers it. From our code (core/space/src/kf/pipeline.ts); the visual style is verified on Android.' },
   kfMenuExpired: { source: 'doc', note: 'Choosing an option after the menu has expired gets 「已过期，没有执行任何操作。」 (our code: core/space/src/kf/pipeline.ts).' },
   kfMenuResult: { source: 'assumed', note: 'What the bot actually does after 「确认执行」 is not triggered on a device (it would really change the account).' },
-  servicePin: { source: 'verified', note: 'A service account is pinned from its profile: ··· → 置顶服务号 (取消置顶 once pinned); the sheet also has 推荐给朋友 / 更多信息 / 设置 / 投诉 / 不再关注 (Android 8.0.79, 2026-12-01; iOS not checked).' },
-  servicePinnedRow: { source: 'verified', note: 'A pinned service account gets its own pinned row at the top (blue-grey name, the latest notice title as preview without the account prefix, muted bell); it still appears in 「服务号」 too (Android 8.0.79, 2026-12-01; iOS not checked).' },
-  servicePinnedNotice: { source: 'assumed', note: 'When a pinned service account receives a template notice, its own row is assumed to update to that title and time (with a red dot while muted); not yet observed on a device.' },
+  servicePin: { source: 'verified', note: 'A service account is pinned from its profile: ··· → 置顶服务号 (取消置顶 once pinned); the sheet also has 推荐给朋友 / 更多信息 / 设置 / 投诉 / 不再关注 on Android 8.0.79, with 投诉 before 设置 on iOS 8.0.80 (both 2026-12-01).' },
+  servicePinnedRow: { source: 'verified', note: 'A pinned service account gets its own pinned row at the top (blue-grey name, muted bell, preview = its latest message of any kind without the account prefix: a template notice title, or a free-form kf link card such as 「[链接] …」 that never shows in 「服务号」); it still appears in 「服务号」 too (Android 8.0.79 and iOS 8.0.80, 2026-12-01).' },
+  servicePinnedNotice: { source: 'verified', note: 'A new message to a pinned, muted service account updates its own row (preview and time) with a red dot and no count; 微信 (N) does not change, and a free-form kf message leaves the folded 「服务号」 entry untouched (iOS 8.0.80, 2026-12-01, a kf link card inside the 48h window).' },
+  servicePinnedTemplate: { source: 'assumed', note: 'A template notice (rather than a kf message) to a pinned account is assumed to update its row the same way, besides lifting 「服务号」; not yet observed on a device.' },
   serviceMuteOff: { source: 'assumed', note: 'Turning 消息免打扰 off in the account settings is assumed to make its pinned row show a count instead of the muted bell.' },
   serviceSettings: { source: 'verified', note: 'The account 设置 page: 消息免打扰, 接收文章推送 (with a note that notices still arrive), 在聊天中使用位置信息, 添加到桌面, 清空内容, 通知消息管理, 个人信息与权限使用记录; there is no pin switch there (Android 8.0.79).' },
   listOrder: { source: 'verified', note: 'Pinned first, then by latest message time.' },
@@ -188,7 +189,7 @@ export function listScene(w) {
     const useNotice = lastN && (!lastMsg || lastN.at >= lastMsg.at);
     const at = useNotice ? lastN.at : lastMsg?.at || 0;
     const muted = svcMuted(c);
-    const unreadN = ns.filter((n) => !n.read && !n.pinSeen && n.at > (c.readAt || 0)).length;
+    const unreadN = ns.filter((n) => !n.read && !n.pinSeen && n.at > (c.readAt || 0)).length + unreadOf(w, c);
     if (!muted) total += unreadN;
     rows.push({ id: c.id, at, pinned: true, row: {
       simId: `chat:${c.id}`, name: c.name, nameColor: 'link', avatar: c.avatar, pinned: true, muted,
@@ -450,7 +451,8 @@ export function act(w0, a) {
         const c = chat(w, t.account);
         w.sheet = { kind: 'actions', simId: 'sheet:cancel', button: '取消', items: [
           { text: c.pinned ? '取消置顶' : '置顶服务号', simId: c.pinned ? 'sheet:unpin' : 'sheet:pin' }, { text: '推荐给朋友', simId: 'sheet:recommend' }, { text: '更多信息', simId: 'sheet:info' },
-          { text: '设置', simId: 'sheet:settings' }, { text: '投诉', simId: 'sheet:complain' }, { text: '不再关注', red: true, simId: 'sheet:unfollow' }] };
+          ...(String(w.version).startsWith('ios') ? [{ text: '投诉', simId: 'sheet:complain' }, { text: '设置', simId: 'sheet:settings' }] : [{ text: '设置', simId: 'sheet:settings' }, { text: '投诉', simId: 'sheet:complain' }]),
+          { text: '不再关注', red: true, simId: 'sheet:unfollow' }] };
         log('资料页「···」：弹出操作菜单', 'servicePin'); break;
       }
       if (kind === 'profile' && t.screen === 'service-profile') {
@@ -579,7 +581,7 @@ export function act(w0, a) {
       if (a.purpose === 'marketing') { log('模板消息不允许营销、推广、红包或券类内容', 'templateAllowed'); break; }
       w.notices.push({ id: a.id || `n${w.notices.length}`, account: a.account, title: a.title, fields: a.fields || [], link: a.link, at: w.now, read: false });
       log(`「${acc.name}」推送模板消息「${a.title}」：「服务号」入口上浮，标 [N条通知] 和红点，不计入未读数`, 'serviceNoticeLifts');
-      if (acc.pinned) log(`「${acc.name}」已置顶：它自己的置顶行也换成「${a.title}」和新时间${svcMuted(acc) ? '（免打扰，只有红点）' : '，显示未读数'}`, 'servicePinnedNotice');
+      if (acc.pinned) log(`「${acc.name}」已置顶：它自己的置顶行也换成「${a.title}」和新时间${svcMuted(acc) ? '（免打扰，只有红点）' : '，显示未读数'}`, 'servicePinnedTemplate');
       break;
     }
 
@@ -592,7 +594,9 @@ export function act(w0, a) {
       }
       win.left -= 1;
       acc.messages.push({ id: `k${acc.messages.length}`, kind: a.kind || 'kf', from: a.agent || acc.name, agent: a.agent, text: a.text, title: a.title, appName: a.appName, at: w.now });
-      log(`「${acc.name}」发来客服消息（窗口剩 ${win.left} 条）：列表不变`, 'serviceFreeformSilent');
+      if (top(w).screen === 'chat' && top(w).chat === acc.id) acc.readAt = w.now;
+      if (acc.pinned && acc.followed) log(`「${acc.name}」发来客服消息（窗口剩 ${win.left} 条）：它的置顶行换成这条和新时间${svcMuted(acc) ? '，免打扰只有红点，微信 (N) 不变' : '，显示未读数'}；「服务号」入口不变`, 'servicePinnedNotice');
+      else log(`「${acc.name}」发来客服消息（窗口剩 ${win.left} 条）：列表不变`, 'serviceFreeformSilent');
       break;
     }
 

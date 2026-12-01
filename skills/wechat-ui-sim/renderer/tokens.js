@@ -142,7 +142,7 @@ const ACTIONS = { bottom: 869, rowH: 56.67, gap: 8, gapBg: '#f7f7f7', cancelH: 7
 for (const k of Object.keys(TOKENS)) {
   TOKENS[k].profile = { ...PROFILE, ...(TOKENS[k].profile || {}) };
   TOKENS[k].settings = { ...SETTINGS, ...(TOKENS[k].settings || {}) };
-  TOKENS[k].sheets = { ...TOKENS[k].sheets, actions: { ...ACTIONS, ...((TOKENS[k].sheets || {}).actions || {}), ...(k.startsWith('ios') ? { bottom: 896, cancelH: 90 } : {}) } };
+  TOKENS[k].sheets = { ...TOKENS[k].sheets, actions: { ...ACTIONS, ...((TOKENS[k].sheets || {}).actions || {}), ...(k.startsWith('ios') ? { bottom: 896, cancelH: 90, rowH: 53.6, gap: 6.4 } : {}) } };
 }
 export const DEVICES = {
   iphone11: { width: 414, height: 896, scale: 2, statusBar: 48, homeIndicator: 34, notch: true },
