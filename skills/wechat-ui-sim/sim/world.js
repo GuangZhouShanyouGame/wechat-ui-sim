@@ -10,6 +10,11 @@
 //   assumed   — our best guess; shown with a 「未验证」 mark
 
 export const RULES = {
+  kfFolder: { source: 'verified', note: 'Customer-service conversations (mini programs, WeCom 微信客服) are folded into a 「客服消息」 entry; opening it lists each conversation (Android 8.0.79, 2026-12-01).' },
+  kfChatShape: { source: 'verified', note: 'A customer-service chat shows the agent name with 「>」 and the company under it; unsent messages carry a red 「!」; 「已接入智能助手」 appears as a grey system line (Android 8.0.79).' },
+  kfMenu: { source: 'doc', note: 'A msgmenu (blue 「选：…」 / 「确认执行」 lines) sends the chosen option as the user\'s message; the bot answers it. From our code (core/space/src/kf/pipeline.ts); the visual style is verified on Android.' },
+  kfMenuExpired: { source: 'doc', note: 'Choosing an option after the menu has expired gets 「已过期，没有执行任何操作。」 (our code: core/space/src/kf/pipeline.ts).' },
+  kfMenuResult: { source: 'assumed', note: 'What the bot actually does after 「确认执行」 is not triggered on a device (it would really change the account).' },
   listOrder: { source: 'verified', note: 'Pinned first, then by latest message time.' },
   titleCount: { source: 'verified', note: '微信 (N) counts unread messages in unmuted chats only.' },
   mutedDot: { source: 'verified', note: 'Muted chats show a dot instead of a count.' },
@@ -74,6 +79,7 @@ export function createWorld(seed = {}) {
       muted: !!c.muted,
       tag: c.tag,
       members: c.members,
+      company: c.company,
       agent: c.agent, agentAvatar: c.agentAvatar, welcome: c.welcome, keywords: c.keywords, codes: c.codes, menu: c.menu,
       followed: c.kind === 'service' || c.kind === 'subscription' ? c.followed !== false : undefined,
       lastUserActionAt: c.lastUserActionAt ? Date.parse(c.lastUserActionAt) : now - 1 * H,
@@ -151,7 +157,7 @@ export function listScene(w) {
   const rows = [];
   let total = 0;
   for (const c of w.chats) {
-    if (c.kind === 'service' || c.kind === 'subscription') continue; // folded (rule serviceFolder / oaFolder)
+    if (c.kind === 'service' || c.kind === 'subscription' || c.kind === 'kf') continue; // folded (rules serviceFolder / oaFolder / kfFolder)
     const last = c.messages[c.messages.length - 1];
     const unread = unreadOf(w, c);
     if (!c.muted) total += unread;
@@ -177,6 +183,17 @@ export function listScene(w) {
         time: fmtTime(w, last?.at), dot: unreadN.length > 0,
       },
     });
+  }
+  const kfs = w.chats.filter((c) => c.kind === 'kf' && c.messages.length);
+  if (kfs.length) {
+    const lastOf = (c) => c.messages[c.messages.length - 1];
+    const latest = [...kfs].sort((a, b) => lastOf(b).at - lastOf(a).at)[0];
+    const unread = kfs.reduce((n, c) => n + unreadOf(w, c), 0);
+    rows.push({ id: 'kf-folder', at: lastOf(latest).at, row: {
+      simId: 'folder:kf', name: '客服消息', avatar: 'kf-folder',
+      preview: `${latest.name}: ${previewOf(lastOf(latest), latest)}`, time: fmtTime(w, lastOf(latest).at), unread: unread || undefined,
+    } });
+    total += unread;
   }
   if (w.serviceNotifications.length) {
     const unread = w.serviceNotifications.filter((n) => !n.read).length;
@@ -254,6 +271,7 @@ export function chatScene(w, id) {
     menuMode: c.menu && c.menu.length && c.menuKeyboard ? 'keyboard' : undefined,
     submenu: c.menu && c.menu.length && !c.menuKeyboard && c.openSub != null ? c.openSub : undefined,
     typing: !!c.pending,
+    ...(c.kind === 'kf' ? { subtitle: c.company, titleArrow: true, right: ['more'], inputFlush: String(w.version).startsWith('android') } : {}),
     messages: out,
   };
 }
@@ -262,14 +280,16 @@ export function chatScene(w, id) {
 function toRendered(w, c, m) {
   const simId = `msg:${m.id}`;
   if (m.kind === 'template') return { type: 'template', simId, title: m.title, rows: m.fields || [], action: '查看详情' };
+  if (m.kind === 'system') return { type: 'system', text: m.text || '' };
   const mine = m.from === 'me';
-  const sender = c.kind === 'group' && !mine ? m.from : m.kind === 'kf' ? m.agent : undefined;
+  const sender = c.kind === 'group' && !mine ? m.from : m.kind === 'kf' && c.kind !== 'kf' ? m.agent : undefined;
   const avatar = mine ? (w.me.avatar || 'auto') : m.avatar || (m.agent && c.agentAvatar) || (c.kind === 'group' ? `auto` : c.avatar);
   const base = { simId, from: mine ? 'me' : 'them', avatar: avatar === 'auto' ? undefined : avatar, sender, seed: m.from, aiLabel: m.aiLabel, links: m.links };
   if (m.kind === 'link') return { ...base, type: 'link', title: m.title, desc: m.desc, thumb: m.thumb, source: m.source };
   if (m.kind === 'miniprogram') return { ...base, type: 'miniprogram', appName: m.appName, appIcon: m.appIcon, title: m.title, cover: m.cover || { page: { tag: '页面', text: m.desc || m.title } } };
   if (m.kind === 'image') return { ...base, type: 'image', src: m.src, w: m.w, h: m.h };
-  return { ...base, type: 'text', text: m.text || '' };
+  return { ...base, type: 'text', text: m.text || '', failed: mine && m.failed ? true : undefined,
+    menu: m.menu && m.menu.length ? m.menu.map((o) => ({ id: o.id, text: o.text, prefix: o.prefix, simId: `msgmenu:${m.id}.${o.id}` })) : undefined };
 }
 
 // What a mini program shows is the plan's own page; until one is given, say so.
@@ -289,6 +309,7 @@ export function view(w) {
     : t.screen === 'service-notifications' ? notificationsScene(w, t)
     : t.screen === 'share-picker' ? pickerScene(w, t)
     : t.screen === 'oa-folder' ? oaFolderScene(w)
+    : t.screen === 'kf-folder' ? kfFolderScene(w)
     : { screen: t.screen };
   if (w.sheet) scene.sheet = w.sheet;
   if (w.toast) scene.toast = w.toast;
@@ -296,6 +317,14 @@ export function view(w) {
 }
 
 // Inside 「公众号」: the newest article as a card, then 更多消息 / 看一看 (iOS 8.0.80).
+function kfFolderScene(w) {
+  const lastOf = (c) => c.messages[c.messages.length - 1];
+  const kfs = w.chats.filter((c) => c.kind === 'kf' && c.messages.length).sort((a, b) => lastOf(b).at - lastOf(a).at);
+  return {
+    screen: 'kf-folder', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) },
+    chats: kfs.map((c) => ({ simId: `chat:${c.id}`, name: c.name, avatar: c.avatar, preview: previewOf(lastOf(c), c), time: fmtTime(w, lastOf(c).at), unread: unreadOf(w, c) || undefined })),
+  };
+}
 function oaFolderScene(w) {
   const items = [...w.oaItems].sort((a, b) => b.at - a.at);
   const n = items[0];
@@ -375,6 +404,22 @@ export function act(w0, a) {
       } else if (kind === 'folder' && id === 'oa') {
         for (const n of w.oaItems) n.read = true;
         w.stack.push({ screen: 'oa-folder' }); log('打开「公众号」入口，红点清除', 'oaFolder');
+      } else if (kind === 'folder' && id === 'kf') {
+        w.stack.push({ screen: 'kf-folder' }); log('打开「客服消息」：列出每个客服会话', 'kfFolder');
+      } else if (kind === 'msgmenu' && t.screen === 'chat') {
+        const c = chat(w, t.chat);
+        const [mid, oid] = String(id).split('.');
+        const m = c.messages.find((x) => x.id === mid); const o = m?.menu?.find((x) => String(x.id) === oid);
+        if (!o) throw new Error(`no menu option ${id}`);
+        c.messages.push({ id: `u${c.messages.length}_${w.log.length}`, from: 'me', text: o.send || o.text, at: w.now });
+        c.readAt = w.now; c.lastUserActionAt = w.now; c.kfWindow = { until: w.now + 48 * H, quota: 5, left: 5 };
+        log(`点「${o.prefix ?? '选：'}${o.text}」：作为你的消息发出`, 'kfMenu');
+        const expired = m.menuExpired || (m.menuExpiresAt && w.now > Date.parse(m.menuExpiresAt));
+        if (expired) { addReply(w, c, { agent: m.agent || m.from, text: '已过期，没有执行任何操作。', aiLabel: m.aiLabel }); log('菜单已过期：回「已过期，没有执行任何操作。」', 'kfMenuExpired'); }
+        else for (const r of [].concat(o.reply || [])) { addReply(w, c, typeof r === 'string' ? { agent: m.agent || m.from, text: r, aiLabel: m.aiLabel } : r); }
+        if (!expired && o.reply) log('对方按你的选择回复（执行结果未在真机触发）', 'kfMenuResult');
+      } else if (kind === 'resend') {
+        log('点红色「!」：重新发送（未建模）', 'kfChatShape');
       } else if (kind === 'folder' && id === 'notifications') {
         for (const n of w.serviceNotifications) n.read = true;
         w.stack.push({ screen: 'service-notifications' }); log('打开「服务通知」', 'mpSubscribe');
@@ -629,8 +674,9 @@ export function targets(w) {
   if (s.screen === 'service-notifications') return [{ id: 'nav:back', label: '返回' }, ...s.items.filter((x) => x.simId).map((x) => ({ id: x.simId, label: `查看详情：${x.title}` }))];
   if (s.screen === 'chat-list') return s.chats.map((c) => ({ id: c.simId, label: c.name }));
   if (s.screen === 'oa-folder') return [{ id: 'nav:back', label: '返回' }, ...(s.card ? [{ id: s.card.simId, label: s.card.title }] : [])];
+  if (s.screen === 'kf-folder') return [{ id: 'nav:back', label: '返回' }, ...s.chats.map((c) => ({ id: c.simId, label: c.name }))];
   if (s.screen === 'service-folder') return [{ id: 'nav:back', label: '返回' }, ...(s.read ? [{ id: 'notices:list', label: '通知' }] : s.notices.map((n) => ({ id: n.simId, label: `${n.account}: ${n.title}` })))];
   if (s.screen === 'miniprogram') return s.splash || s.loading ? [{ id: 'mp:continue', label: '等待加载完成' }, { id: 'capsule:close', label: '关闭' }] : [...(s.back ? [{ id: 'mp:back', label: '返回' }] : !s.customNav ? [{ id: 'mp:home', label: '回到首页' }] : []), ...hot, { id: 'capsule:more', label: '···' }, { id: 'capsule:close', label: '关闭' }];
-  if (s.screen === 'chat') return [{ id: 'nav:back', label: '返回' }, ...(s.typing ? [{ id: 'wait:replies', label: '等对方回复' }] : []), ...(s.submenu != null ? [...s.menu[s.submenu].sub.map((m, i) => ({ id: `submenu:${i}`, label: `子菜单「${m.title}」` })), { id: 'submenu:close', label: '收起子菜单' }] : s.menu && s.menuMode !== 'keyboard' ? [...s.menu.map((m, i) => ({ id: `menu:${i}`, label: `菜单「${m.title}」` })), { id: 'menu:keyboard', label: '切换到输入框' }] : s.menu ? [{ id: 'menu:toggle', label: '切回菜单' }] : []), ...s.messages.filter((m) => ['link', 'miniprogram', 'template'].includes(m.type)).map((m) => ({ id: m.simId, label: m.title || m.text }))];
+  if (s.screen === 'chat') return [{ id: 'nav:back', label: '返回' }, ...(s.typing ? [{ id: 'wait:replies', label: '等对方回复' }] : []), ...(s.submenu != null ? [...s.menu[s.submenu].sub.map((m, i) => ({ id: `submenu:${i}`, label: `子菜单「${m.title}」` })), { id: 'submenu:close', label: '收起子菜单' }] : s.menu && s.menuMode !== 'keyboard' ? [...s.menu.map((m, i) => ({ id: `menu:${i}`, label: `菜单「${m.title}」` })), { id: 'menu:keyboard', label: '切换到输入框' }] : s.menu ? [{ id: 'menu:toggle', label: '切回菜单' }] : []), ...s.messages.filter((m) => ['link', 'miniprogram', 'template'].includes(m.type)).map((m) => ({ id: m.simId, label: m.title || m.text })), ...s.messages.flatMap((m) => (m.menu || []).map((o) => ({ id: o.simId, label: `${o.prefix ?? '选：'}${o.text}` })))];
   return [];
 }

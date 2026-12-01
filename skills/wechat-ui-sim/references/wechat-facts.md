@@ -46,6 +46,9 @@ Use this when a mockup or UX argument depends on how WeChat behaves. Each item s
 | Android: no icon splash even on a cold start (WeChat force-stopped): the page shell appears with an empty nav bar, the capsule and a green (#58be6a) progress line under the nav. | Verified, Android 8.0.79, 2026-12-01 |
 | Android subscribe popup: same content as iOS, sheet at 509dp, 24dp padding, 拒绝 / 允许 117dp wide; 拒绝 returns to the page with no message. | Verified, Android 8.0.79, 2026-12-01 |
 | Android privacy prompt: 拒绝 does nothing at all (no copy, no message). | Verified, Android 8.0.79, 2026-12-01 |
+| Customer-service conversations (mini programs, WeCom 微信客服 such as 小叶同学) are folded under a 「客服消息」 entry (blue bubble icon); opening it lists one row per conversation, with search on the right. | Verified, Android 8.0.79, 2026-12-01 |
+| A customer-service chat's title is the agent name followed by 「>」 with the company (e.g. 「二四网络」) under it; there are no sender names over the bubbles; messages that failed to send carry a red round 「!」 left of the bubble; 「已接入智能助手」 is a grey centred system line; the input bar sits on the bottom edge. | Verified, Android 8.0.79, 2026-12-01 |
+| msgmenu choices appear as blue lines inside the bot's bubble, e.g. 「选：Probe 海报」「选：每日作业」. Tapping one sends it as your message (our code; not tapped on the device). After expiry the bot answers 「已过期，没有执行任何操作。」 (our code: core/space/src/kf/pipeline.ts). The result of 「确认执行」 was not triggered on a device. | Visual verified, Android 8.0.79; behaviour doc / assumed |
 | Android 「选择聊天」: ⌄ close button, a 「最近转发」 row of recent targets above the list, header links 创建聊天 \| 转到WeCom; 「发送给：」 sheet with a 40dp avatar. | Verified, Android 8.0.79, 2026-12-01 |
 
 ## Layout constants (iOS, iPhone 11, 8.0.80)

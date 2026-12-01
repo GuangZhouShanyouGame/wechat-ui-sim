@@ -56,6 +56,8 @@ Android (`version: android-8.0.79`): the title has no space before the count (`�
 
 ## `chat` — service-account or 1:1 chat page
 
+Customer-service chats (微信客服 / 小程序客服, kf-chat.png on Android) add: `subtitle` (the company under the title), `titleArrow: true` (「>」 after the name, `data-sim="nav:profile"`), and on Android `inputFlush: true` (the input bar sits on the bottom edge). On a text message, `failed: true` draws the red round 「!」 left of my bubble (`data-sim="resend…"`), and `menu: [{id, text, prefix?, simId?}]` adds one blue line per choice under the text — prefix defaults to 「选：」, use `"prefix": ""` for 「确认执行」 / 「取消」 — each with `data-sim="msgmenu:<id>"` (or its `simId`). Calibrated on Android 8.0.79; on iOS these are drawn the same way but not calibrated.
+
 | field | | |
 |---|---|---|
 | `title` | | nav title (the account or contact name) |
@@ -75,7 +77,7 @@ Message kinds (`type`):
 | type | fields | notes |
 |---|---|---|
 | `time` | `text` | centred time separator, e.g. `02:28`, `昨天 20:15` |
-| `text` | `from` (`them` \| `me`), `avatar`, `sender`, `text` | `sender` draws the grey name above the bubble (customer-service messages); the account's own replies have no name. `\n` breaks lines. `from: "me"` (green, right side) is not calibrated yet |
+| `text` | `from` (`them` \| `me`), `avatar`, `sender`, `text`, `failed`, `menu` | `sender` draws the grey name above the bubble (customer-service messages); the account's own replies have no name. `\n` breaks lines. `from: "me"` (green, right side) is not calibrated yet |
 | `link` | `from`, `avatar`, `sender`, `title`, `desc`, `thumb` (any avatar value), `source` | article / page card in a bubble, 258×122pt |
 | `image` | `from`, `avatar`, `sender`, `src` (any avatar/image value), `w`, `h` | picture message, no bubble, 4pt corners; default 128×205 (a portrait poster) |
 
@@ -134,6 +136,15 @@ Same `items` as above (`{type:"time"}` and `{type:"card", appName, appIcon, titl
 ## `service-folder` read state
 
 `read: true` with one entry in `notices` draws the compact 「通知 … 账号 : 标题 >」 row instead of the cards (`notificationsSimId` makes it tappable).
+
+## `kf-folder` — inside the 「客服消息」 entry
+
+| field | | |
+|---|---|---|
+| `title` | `客服消息` | nav title (with search on the right) |
+| `chats` | [] | ordinary chat rows (same fields as chat-list rows), one per customer-service conversation |
+
+Calibrated on Android 8.0.79 (0.18%).
 
 ## `oa-folder` — inside the 「公众号」 entry
 

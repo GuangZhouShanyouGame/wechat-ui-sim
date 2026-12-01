@@ -26,7 +26,7 @@ Three ways in, one engine (`sim/world.js`):
 
 ## Targets (what can be tapped)
 
-`chat:<id>` · `folder:service` · `folder:notifications` · `folder:oa` · `oa:<article id>` · `menu:<i>` · `menu:keyboard` · `notice:<id>` · `notices:list` · `detail:<id>` · `msg:<id>` · `wait:replies` · `nav:back` · `web:close` · `mp:back` · `mp:continue` · `hot:<i>` · `capsule:more` · `capsule:close` · `picker:close` · `pick:<chatId>` · `switch:<i>` · `sheet:keep|allow|deny|ok|cancel|send`. `wechat_screen` lists the ones on screen now.
+`chat:<id>` · `folder:service` · `folder:notifications` · `folder:oa` · `folder:kf` · `msgmenu:<msgId>.<optionId>` · `oa:<article id>` · `menu:<i>` · `menu:keyboard` · `notice:<id>` · `notices:list` · `detail:<id>` · `msg:<id>` · `wait:replies` · `nav:back` · `web:close` · `mp:back` · `mp:continue` · `hot:<i>` · `capsule:more` · `capsule:close` · `picker:close` · `pick:<chatId>` · `switch:<i>` · `sheet:keep|allow|deny|ok|cancel|send`. `wechat_screen` lists the ones on screen now.
 
 ## Events
 
@@ -56,3 +56,7 @@ A plan is `{name, channel, send:[events], watch:<row id>, open:[taps]}`; all pla
 ## Custom menus and 「公众号」 articles
 
 An account in a world may carry `menu: [{title, type: "miniprogram" | "view" | "click", appName, url, pageTitle, replies}]`. Tapping an item follows WeChat's documented menu types (`doc`): a mini-program item opens it (splash, or on Android straight to the page when it is still warm), a view item opens the web page, a click item opens a 1-minute, 3-message customer-service window and delivers its `replies`. The keyboard toggle swaps the menu for the input bar (`assumed`). Worlds may also carry `oaItems: [{id, source, sourceIcon, title, thumb, url, at}]`; `folder:oa` opens the 「公众号」 page and `oa:<id>` opens the article.
+
+## Customer-service chats and msgmenu
+
+A chat with `kind: "kf"` (and `company`) is a customer-service conversation: it does not get its own row but is folded under 「客服消息」 (`folder:kf`, verified on Android), and its chat shows the agent name with 「>」 and the company. Messages may carry `failed: true` and `menu: [{id, text, prefix, reply, send}]`; tapping `msgmenu:<msgId>.<optionId>` sends the option as your message (opens the 48 h window) and delivers `reply` (string or messages). A message with `menuExpired: true` (or `menuExpiresAt` in the past) answers 「已过期，没有执行任何操作。」 instead. The reply after 「确认执行」 is marked `assumed`: we have not triggered a real action on a device.

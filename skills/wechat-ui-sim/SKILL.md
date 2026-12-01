@@ -66,6 +66,7 @@ Rules the renderer applies for you, matching the client:
 | `service-folder` — inside the 「服务号」 entry: 「N条通知」 card(s), 全部通知, 贴图 feed; on Android also the bell and the 「轻触可设置重要通知」 tip (`tip: true`) | calibrated for one notice on iOS and Android. Not calibrated: how several notices stack |
 | `service-notifications` — the 「服务号通知」 / 「服务通知」 page: time separators and notice cards (app icon + name, title + bell, key/value rows, 查看详情); Android 「通知」 list with a top `banner` row (「二四 活页: [链接]  查看」) and service-account cards (`divider: true, bell: true`) | calibrated: iOS · 8.0.80 (「服务号通知」, one template card); Android · 8.0.79 (WeCom card; service-account list with banner) |
 | `service-folder` with `read: true` — the compact 「通知」 row shown once notices are read | calibrated: iOS · 8.0.80 |
+| `kf-folder` — inside the 「客服消息」 entry: one row per customer-service conversation; the chat itself is `chat` with `subtitle`, `titleArrow`, `failed` and `menu` (msgmenu choice lines) | calibrated: Android · 8.0.79 (folder 0.2%, chat 3.3%); iOS drawn the same, not calibrated |
 | `oa-folder` — inside the 「公众号」 entry: the newest article as a card (source, headline, thumbnail, 查看余下N条), 更多消息, 看一看 | calibrated: iOS · 8.0.80 |
 | `webview` — WeChat's in-app browser around your page: × close, title over domain, ··· | calibrated: iOS · 8.0.80 (shell only; the page is yours) |
 | `share-picker` — 「选择聊天」 opened by 发给朋友 | calibrated: iOS · 8.0.80; Android · 8.0.79 (⌄ close, 「最近转发」 `recents`, 创建聊天 \| 转到WeCom) |

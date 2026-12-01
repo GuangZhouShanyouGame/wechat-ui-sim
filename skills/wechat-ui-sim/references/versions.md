@@ -17,6 +17,7 @@
 | `android-8.0.79` | Xiaomi 17 Pro Max | Android 16 | 8.0.79 | 2026-12-01 | chat (service account: two template cards; group chat: system notice, sender names, mini-program card); 「通知」 list with banner row; miniprogram page nav + capsule; capsule ··· menu with 「转发给」 | 1.7%, 1.0%; 2.3%; 0.2%; 1.5% |
 | `ios-8.0.80` | iPhone 11 | iOS 26.7.3 | 8.0.80 | 2026-12-01 | chat: three-item menu with ≡ marks + welcome text with mini-program link glyph (招商银行); sub-menu popup; keyboard mode with menu toggle; miniprogram `customNav` page (活页 微信读者) and back-nav page (活页案例)‡‡ | 1.1%, 1.4%, 1.0%; 0.01%, 0.1% |
 | `android-8.0.79` | Xiaomi 17 Pro Max | Android 16 | 8.0.79 | 2026-12-01 | miniprogram cold start (no splash: nav + green progress line); back-nav pages (subscribe, share, poster)‡‡; sheets: subscribe-auth, privacy, share-confirm (「发送给：」), share-image; share-picker (「最近转发」, 转到WeCom) | 0.2%; 0.1%, 0.04%, 0.1%; 0.5%, 1.0%, 0.4%, 0.8%; 1.3% |
+| `android-8.0.79` | Xiaomi 17 Pro Max | Android 16 | 8.0.79 | 2026-12-01 | chat: customer-service chat (小叶同学 · 二四网络: title + 「>」 + company, failed 「!」, 「已接入智能助手」, msgmenu 「选：…」 lines, input bar flush with the bottom); kf-folder (「客服消息」) ¶¶ | 3.3%; 0.2% |
 
 \* Share of differing pixels with status bar and photo avatars masked. Almost all of it is glyph anti-aliasing (headless Chromium vs iOS CoreText); element positions match to within 1pt.
 
@@ -35,3 +36,6 @@
 ‡‡ The page under the nav bar is the mini program's own content (fed from the phone's pixels), so these numbers measure the WeChat chrome, sheets and toast only.
 
 §§ These two frames are long text replies with mixed Latin, 「」 and 「 · 」. Element positions match, but iOS fits slightly more on some lines: it hangs a line-end 「，」/「。」 past the text edge and squeezes adjacent punctuation. The renderer now emulates both (a line-end 「，、。」 may hang when that keeps the previous character on its line; 「」，」-style pairs are squeezed), which also improved 「我的关注」 and the typing frame; the remaining 3.9–4.1% is spacing around Latin words and 「 · 」.
+
+
+¶¶ Android text bubbles: 24dp lines with 8.3dp padding, un-named bubbles 12dp apart, 9dp after a time stamp, at most 278dp wide, and no hanging of a sentence-final 「？」 (iOS hangs it). Photo avatars masked. The rest is glyph shapes (MiSans on the phone, PingFang here).
