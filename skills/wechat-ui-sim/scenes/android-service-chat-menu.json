@@ -1,0 +1,65 @@
+{
+ "name": "安卓 · 服务号菜单栏 + 子菜单（示例）",
+ "screen": "chat",
+ "device": "xiaomi17promax",
+ "version": "android-8.0.79",
+ "title": "小林学习",
+ "right": [
+  "person"
+ ],
+ "statusBar": {
+  "time": "9:41",
+  "battery": 82
+ },
+ "menu": [
+  {
+   "title": "今日作业",
+   "mini": true
+  },
+  {
+   "title": "家长课堂",
+   "sub": [
+    {
+     "title": "本周课表"
+    },
+    {
+     "title": "往期回顾"
+    }
+   ]
+  },
+  {
+   "title": "联系我们",
+   "sub": [
+    {
+     "title": "官方App"
+    },
+    {
+     "title": "在线客服",
+     "mark": "chat"
+    },
+    {
+     "title": "投诉渠道"
+    }
+   ]
+  }
+ ],
+ "submenu": 2,
+ "messages": [
+  {
+   "type": "time",
+   "text": "09:40"
+  },
+  {
+   "type": "text",
+   "from": "them",
+   "avatar": "brand-books",
+   "text": "欢迎关注小林学习！\n\n今天的作业已经发布\n\n点这里查看今日作业",
+   "links": [
+    {
+     "text": "点这里查看今日作业",
+     "mark": true
+    }
+   ]
+  }
+ ]
+}

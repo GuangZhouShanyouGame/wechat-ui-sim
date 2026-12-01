@@ -390,7 +390,25 @@ function message(m, t, prev) {
 // a list-in-circle icon with a small caret switches back to the menu.
 // Mini-program text link glyph (service-chat-menu-3.png): a chain link in a pale circle.
 const MP_LINK_MARK = `<svg width="18" height="18" viewBox="0 0 18 18" style="display:block"><circle cx="9" cy="9" r="9" fill="#ebebf3"/><path d="M8 10 10 8M7.3 8.7 6.2 9.8a1.6 1.6 0 0 0 2.3 2.3l1.1-1.1M10.7 9.3l1.1-1.1a1.6 1.6 0 0 0-2.3-2.3L8.4 7" stroke="#576b95" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>`;
+// Android 8.0.79 (service-chat-menu-3 / -keyboard.png, Xiaomi): same toggles in a 26.3dp
+// circle without the caret, keys and list measured from the phone.
+const ANDROID_KBD = `<svg width="26.3" height="26.3" viewBox="0 0 26.3 26.3" style="display:block"><circle cx="13.15" cy="13.15" r="12.45" fill="none" stroke="#191919" stroke-width="1.33"/><g fill="#191919"><rect x="6" y="7.9" width="2.6" height="2.5"/><rect x="10" y="7.9" width="2.6" height="2.5"/><rect x="14" y="7.9" width="2.6" height="2.5"/><rect x="18" y="7.9" width="2.6" height="2.5"/><rect x="6" y="11.9" width="2.6" height="2.5"/><rect x="10" y="11.9" width="2.6" height="2.5"/><rect x="14" y="11.9" width="2.6" height="2.5"/><rect x="18" y="11.9" width="2.6" height="2.5"/><rect x="9.3" y="17.2" width="8" height="2.6"/></g></svg>`;
+const ANDROID_MENU_TOGGLE = `<svg width="26.3" height="26.3" viewBox="0 0 26.3 26.3" style="display:block"><circle cx="13.15" cy="13.15" r="12.45" fill="none" stroke="#191919" stroke-width="1.33"/><g fill="#191919"><rect x="6.5" y="7.6" width="2.2" height="2.2"/><rect x="6.5" y="12" width="2.2" height="2.2"/><rect x="6.5" y="16.3" width="2.2" height="2.2"/><rect x="10.2" y="7.7" width="9.8" height="2"/><rect x="10.2" y="12.1" width="9.8" height="2"/><rect x="10.2" y="16.4" width="9.8" height="2"/></g></svg>`;
 const MENU_TOGGLE = `<svg width="23" height="26.5" viewBox="0 0 23 26.5" style="display:block"><circle cx="11.5" cy="11.5" r="10.8" fill="none" stroke="#191919" stroke-width="1.4"/><g fill="#191919"><circle cx="7.2" cy="7.9" r=".95"/><circle cx="7.2" cy="11.5" r=".95"/><circle cx="7.2" cy="15.1" r=".95"/></g><path d="M9.6 7.9h6.8M9.6 11.5h6.8M9.6 15.1h6.8" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/><path d="M9.8 24h3.4l-1.7 2.2z" fill="#191919"/></svg>`;
+// 「N条新消息」 pill at the screen's right edge. Bottom (new arrivals below, double
+// chevron down): Android golden service-chat-menu-3.png. Top (unread above, chevron
+// up): iOS golden chat-group.png. `newMessages: N` = bottom; `{count, at:'top'}`.
+function newMessagesPill(v, t, dev) {
+  const o = typeof v === 'object' ? v : { count: v };
+  const top = o.at === 'top';
+  const android = t.platform === 'android';
+  const col = android ? '#58be6a' : t.color.green;
+  const chev = top
+    ? `<svg width="8.5" height="10" viewBox="0 0 8.5 10" style="display:block"><path d="M.8 4.6 4.25 1.4 7.7 4.6M.8 8.6 4.25 5.4 7.7 8.6" fill="none" stroke="${col}" stroke-width="1.15"/></svg>`
+    : `<svg width="7" height="10" viewBox="0 0 7 10" style="display:block"><path d="M.6 1 3.5 3.9 6.4 1M.6 5.4 3.5 8.3 6.4 5.4" fill="none" stroke="${col}" stroke-width="1.1"/></svg>`;
+  const pos = top ? `top:${dev.statusBar + t.nav.height + 15}px` : `bottom:${t.inputBar.height + dev.homeIndicator + (android ? 44.3 : 44)}px`;
+  return `<div class="nmp${android ? ' nmp-a' : ''}" style="${pos}" data-sim="pill:new-messages"><span class="nmp-c">${chev}</span><span class="nmp-t"><span class="nmp-n">${esc(String(o.count))}</span>条新消息</span></div>`;
+}
 function chatPage(scene, t, dev) {
   const ib = t.inputBar;
   const msgs = scene.messages || [];
@@ -401,31 +419,34 @@ function chatPage(scene, t, dev) {
   return `${innerNav({ title: scene.typing ? '对方正在输入...' : scene.title, subtitle: scene.typing ? undefined : scene.subtitle, titleArrow: !scene.typing && scene.titleArrow, backBadge: scene.backBadge, right: scene.right || ['person'], bg: t.chat.bg, divider: scene.navDivider, sb: scene.statusBar }, t, dev)}
     <div class="msgs" style="top:${dev.statusBar + t.nav.height}px;bottom:${ib.height + (scene.keyboard ? ib.keyboard : (scene.inputFlush ? 0 : dev.homeIndicator))}px"><div class="msgs-in">${html}</div></div>
     ${scene.keyboard ? `<div class="kb" style="height:${ib.keyboard}px"></div>` : ''}
-    ${scene.menu && scene.menu.length && scene.menuMode !== 'keyboard' ? menuBar(scene.menu, ib, dev, scene.submenu) : `<div class="ib${scene.menu && scene.menu.length ? ' ib-menu' : ''}" style="height:${ib.height + (scene.keyboard ? 0 : (scene.inputFlush ? 0 : dev.homeIndicator))}px;bottom:${scene.keyboard ? ib.keyboard : 0}px">
-      ${scene.menu && scene.menu.length ? `<span class="ib-ic ib-mt" data-sim="menu:toggle" style="left:12.5px;top:15px">${MENU_TOGGLE}</span><span class="ib-mdiv"></span>` : ''}<span class="ib-ic" style="left:${(scene.menu && scene.menu.length ? 72 : (ib.voiceX ?? 24)) - ib.iconSize / 2}px">${icon('voice-outlined', ib.iconSize, t.color.navText)}</span>
+    ${scene.menu && scene.menu.length && scene.menuMode !== 'keyboard' ? menuBar(scene.menu, ib, dev, scene.submenu, t) : `<div class="ib${scene.menu && scene.menu.length ? ' ib-menu' : ''}" style="height:${ib.height + (scene.keyboard ? 0 : (scene.inputFlush ? 0 : dev.homeIndicator))}px;bottom:${scene.keyboard ? ib.keyboard : 0}px">
+      ${scene.menu && scene.menu.length ? (t.platform === 'android' ? `<span class="ib-ic ib-mt" data-sim="menu:toggle" style="left:10.7px;top:14.7px">${ANDROID_MENU_TOGGLE}</span><span class="ib-mdiv"></span>` : `<span class="ib-ic ib-mt" data-sim="menu:toggle" style="left:12.5px;top:15px">${MENU_TOGGLE}</span><span class="ib-mdiv"></span>`) : ''}<span class="ib-ic" style="left:${(scene.menu && scene.menu.length ? 72 : (ib.voiceX ?? 24)) - ib.iconSize / 2}px">${icon('voice-outlined', ib.iconSize, t.color.navText)}</span>
       <div class="ib-f">${field}${ib.mic ? `<span class="ib-mic">${icon('mike-outlined', ib.mic, '#737373')}</span>` : ''}</div>
       <span class="ib-ic" style="left:${(ib.emojiX ?? 350) - ib.iconSize / 2}px">${icon('sticker-outlined', ib.iconSize, t.color.navText)}</span>
       <span class="ib-ic" style="left:${(ib.plusX ?? 390) - ib.iconSize / 2}px">${icon('add2-outlined', ib.iconSize, t.color.navText)}</span>
-    </div>`}${t.platform === 'android' ? '<div class="gesture"></div>' : ''}${html.includes('class="cp"') ? FIT_PUNCT : ''}`;
+    </div>`}${scene.newMessages ? newMessagesPill(scene.newMessages, t, dev) : ''}${t.platform === 'android' ? '<div class="gesture"></div>' : ''}${html.includes('class="cp"') ? FIT_PUNCT : ''}`;
 }
 
 // Service-account custom menu (1–3 items) instead of the input bar: keyboard
 // toggle on the left, items share the rest. Calibrated on iOS 8.0.80 (腾讯客服).
-function menuBar(items, ib, dev, sub) {
-  const kbd = `<svg width="26" height="26" viewBox="0 0 26 26" style="display:block"><circle cx="13" cy="14" r="11" fill="none" stroke="#191919" stroke-width="1.4"/><path d="M11.4 2.6 13 1l1.6 1.6z" fill="#191919"/><g fill="#191919"><rect x="7" y="9.6" width="2.3" height="2" rx=".3"/><rect x="10.3" y="9.6" width="2.3" height="2" rx=".3"/><rect x="13.6" y="9.6" width="2.3" height="2" rx=".3"/><rect x="16.9" y="9.6" width="2.3" height="2" rx=".3"/><rect x="7" y="12.8" width="2.3" height="2" rx=".3"/><rect x="10.3" y="12.8" width="2.3" height="2" rx=".3"/><rect x="13.6" y="12.8" width="2.3" height="2" rx=".3"/><rect x="16.9" y="12.8" width="2.3" height="2" rx=".3"/><rect x="9" y="16.6" width="8.2" height="2" rx=".3"/></g></svg>`;
+function menuBar(items, ib, dev, sub, t) {
+  const android = t && t.platform === 'android';
+  const kbd = android ? ANDROID_KBD : `<svg width="26" height="26" viewBox="0 0 26 26" style="display:block"><circle cx="13" cy="14" r="11" fill="none" stroke="#191919" stroke-width="1.4"/><path d="M11.4 2.6 13 1l1.6 1.6z" fill="#191919"/><g fill="#191919"><rect x="7" y="9.6" width="2.3" height="2" rx=".3"/><rect x="10.3" y="9.6" width="2.3" height="2" rx=".3"/><rect x="13.6" y="9.6" width="2.3" height="2" rx=".3"/><rect x="16.9" y="9.6" width="2.3" height="2" rx=".3"/><rect x="7" y="12.8" width="2.3" height="2" rx=".3"/><rect x="10.3" y="12.8" width="2.3" height="2" rx=".3"/><rect x="13.6" y="12.8" width="2.3" height="2" rx=".3"/><rect x="16.9" y="12.8" width="2.3" height="2" rx=".3"/><rect x="9" y="16.6" width="8.2" height="2" rx=".3"/></g></svg>`;
   const mark = `<svg width="11" height="11" viewBox="0 0 11 11" style="display:block"><circle cx="5.5" cy="5.5" r="4.9" fill="none" stroke="#b2b2b2" stroke-width=".9"/><path d="M4.6 6.4 6.4 4.6M4 5.4 3.4 6a1.1 1.1 0 0 0 1.6 1.6l.6-.6M7 5.6l.6-.6A1.1 1.1 0 0 0 6 3.4l-.6.6" stroke="#b2b2b2" stroke-width=".8" fill="none" stroke-linecap="round"/></svg>`;
   // ≡ after a title that opens a sub-menu (service-chat-menu-3.png, 招商银行).
-  const lines = `<svg width="6" height="8" viewBox="0 0 6 8" style="display:block"><path d="M0 1h6M0 4h6M0 7h6" stroke="#b2b2b2" stroke-width=".9"/></svg>`;
+  const lines = android
+    ? `<svg width="5.8" height="6" viewBox="0 0 5.8 6" style="display:block"><path d="M0 .35h5.8M0 3h5.8M0 5.65h5.8" stroke="#acacac" stroke-width=".67"/></svg>`
+    : `<svg width="6" height="8" viewBox="0 0 6 8" style="display:block"><path d="M0 1h6M0 4h6M0 7h6" stroke="#b2b2b2" stroke-width=".9"/></svg>`;
   const shown = items.slice(0, 3);
   const cells = shown.map((it, i) =>
     `<div class="mb-it${it.sub ? ' has-sub' : ''}" data-sim="menu:${i}">${i ? '<span class="mb-div"></span>' : ''}<span class="mb-t">${esc(it.title)}</span>${it.mini ? `<span class="mb-mk">${mark}</span>` : ''}${it.sub ? `<span class="mb-sub">${lines}</span>` : ''}</div>`).join('');
-  return `<div class="mb" style="height:${56 + dev.homeIndicator}px"><span class="mb-kb" data-sim="menu:keyboard">${kbd}</span><span class="mb-div0"></span><div class="mb-items">${cells}</div></div>${sub != null && shown[sub]?.sub ? subMenu(shown[sub].sub, sub, shown.length, dev) : ''}`;
+  return `<div class="mb" style="height:${56 + dev.homeIndicator}px"><span class="mb-kb" data-sim="menu:keyboard">${kbd}</span><span class="mb-div0"></span><div class="mb-items">${cells}</div></div>${sub != null && shown[sub]?.sub ? subMenu(shown[sub].sub, sub, shown.length, dev, android) : ''}`;
 }
 
 // Sub-menu popup above its parent item (service-chat-submenu.png): #f7f7f7 card,
 // rows 43.5pt with hairlines, a grey mark after each title (link / mini program /
 // chat), a small arrow pointing at the parent, kept 8.5pt from the screen edge.
-function subMenu(items, parent, count, dev) {
+function subMenu(items, parent, count, dev, android) {
   const itemW = (dev.width - 48.5) / count;
   const center = 48.5 + itemW * (parent + 0.5);
   const marks = {
@@ -434,6 +455,9 @@ function subMenu(items, parent, count, dev) {
     chat: `<svg width="12" height="11" viewBox="0 0 12 11" style="display:block"><path d="M6 1.2C3 1.2.8 3 .8 5.2c0 1.2.7 2.3 1.8 3L2.2 9.8l2-1c.6.2 1.2.3 1.8.3 3 0 5.2-1.8 5.2-4S9 1.2 6 1.2z" fill="none" stroke="#b2b2b2" stroke-width=".9"/></svg>`,
   };
   const rows = items.map((it, i) => `<div class="sm-r" data-sim="submenu:${i}">${i ? '<span class="sm-l"></span>' : ''}<span class="sm-t">${esc(it.title)}</span>${it.mark !== 'none' ? `<span class="sm-m">${marks[it.mark || 'link'] || ''}</span>` : ''}</div>`).join('');
+  // Android: square white card sitting on the menu bar, no arrow, 11dp from the edge.
+  if (android) return `<div class="sm-shade" data-sim="submenu:close"></div><div class="sm sm-a" data-center="${center}" style="bottom:${56 + dev.homeIndicator}px">${rows}</div>
+  <script>(function(){var m=document.querySelector('.sm'),c=+m.dataset.center,w=m.offsetWidth,W=${dev.width};var l=Math.min(Math.max(c-w/2,11),W-11-w);m.style.left=l+'px'})();</script>`;
   return `<div class="sm-shade" data-sim="submenu:close"></div><div class="sm" data-center="${center}" style="bottom:${dev.height - 794}px">${rows}<span class="sm-ar" style="left:0"></span></div>
   <script>(function(){var m=document.querySelector('.sm'),c=+m.dataset.center,w=m.offsetWidth,W=${dev.width};var l=Math.min(Math.max(c-w/2,8.5),W-8.5-w);m.style.left=l+'px';m.querySelector('.sm-ar').style.left=(c-l-5.5)+'px'})();</script>`;
 }
@@ -631,6 +655,21 @@ const SCREEN_CSS = {
   .sm-m{display:flex;margin-left:6px;margin-top:1px}
   .sm-ar{position:absolute;bottom:-5px;width:0;height:0;border-left:5.5px solid transparent;border-right:5.5px solid transparent;border-top:5px solid #f7f7f7}
   .ib-menu .ib-f{left:96px!important}
+  .nmp{position:absolute;right:0;z-index:7;height:40px;display:flex;align-items:center;padding:0 18.5px 0 15.5px;gap:7px;background:#fff;border-radius:20px 0 0 20px;box-shadow:0 0 6px rgba(0,0,0,.08);font-size:14px;color:${t.color.green}}
+  .nmp-c{display:flex}
+  .nmp-n{margin-right:3px}
+  ${t.platform === 'android' ? `
+  .nmp-a{height:39.7px;padding:0 15px 0 20px;gap:9px;background:#fcfcfc;box-shadow:none;border:.34px solid #cdcdcd;border-right:0;color:#58be6a;font-size:13.6px;letter-spacing:-0.3px}
+  .nmp-a .nmp-n{margin-right:0}
+  .mb .mb-kb{left:10.7px;top:14.7px}
+  .mb .mb-div0,.mb .mb-div{top:12px;height:31.7px;width:.67px}
+  .mb .mb-it{font-size:16px;letter-spacing:-0.1px;gap:0}
+  .mb .mb-sub{margin-left:9.7px;margin-top:0}
+  .sm.sm-a{background:#fff;border-radius:0;padding:0;box-shadow:0 0 7px rgba(0,0,0,.13)}
+  .sm-a .sm-r{height:56.2px;padding:0 17px 0 17px;font-size:17px;letter-spacing:-0.3px}
+  .sm-a .sm-l{left:0;right:0;height:.33px;background:#e5e5e5}
+  .sm-a .sm-m{margin-left:8.7px;transform:scale(.8);transform-origin:left center}
+  .msgs-in{padding-top:10px}` : ''}
   .ib-mdiv{position:absolute;left:48px;top:8px;width:.5px;height:40px;background:#dedede}
   .m-lmk{display:inline-block;vertical-align:-3px;margin-right:3px}
   .ib-ic{position:absolute;top:${ib.fieldTop + ib.fieldHeight / 2 - ib.iconSize / 2}px}
@@ -1258,7 +1297,7 @@ export const SCREEN_STATUS = {
 SCREEN_STATUS.webview = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（微信内置浏览器外壳：× 、标题和域名、···）', uncalibrated: '网页本身是方案自己的内容；进度条样式还没和真机对过' };
 SCREEN_STATUS['share-picker'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（「选择聊天」+「发送给」半屏）', uncalibrated: '多选模式、搜索结果还没做' };
 SCREEN_STATUS['chat-list'].android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01', uncalibrated: '状态栏图标是简化画法；字体按 MiSans 的位置对齐，Mac 上用苹方显示' };
-SCREEN_STATUS.chat.android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（服务号模板卡片、群聊小程序卡片、输入栏；客服会话：标题+「>」+主体名、自己的绿色气泡、发送失败「!」、「已接入智能助手」、蓝色选项行 msgmenu）', uncalibrated: '菜单栏在安卓上还没和真机对过；iOS 的客服会话样式（副标题、发送失败、选项行）按安卓画，未校准' };
+SCREEN_STATUS.chat.android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（服务号模板卡片、群聊小程序卡片、输入栏；服务号三项菜单栏、子菜单、键盘模式切换、「1条新消息」；客服会话：标题+「>」+主体名、自己的绿色气泡、发送失败「!」、「已接入智能助手」、蓝色选项行 msgmenu）', uncalibrated: 'iOS 的客服会话样式（副标题、发送失败、选项行）按安卓画，未校准；「N条新消息」：安卓只校准了底部（↓），iOS 只量了顶部（↑，chat-group.png 局部），另外两种未校准' };
 SCREEN_STATUS['kf-folder'] = { calibrated: false, against: 'iOS 未截到真机', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（「客服消息」入口内页）' } };
 SCREEN_STATUS.miniprogram.android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（页面导航栏、胶囊、胶囊菜单含「转发给」）', uncalibrated: '安卓冷启动的启动页还没截到（热启动直接进页面）' };
 
