@@ -6,6 +6,14 @@ Render WeChat's own screens (the ones with no web source) as mockups: the chat l
 
 ![example](skills/wechat-ui-sim/scenes/chat-list-brand.png)
 
+## 设计师工作台 · Designer workbench
+
+**https://guangzhoushanyougame.github.io/wechat-ui-sim/workbench/**
+
+浏览器里直接用，不用安装：表单编辑会话（置顶、未读、红点、免打扰、@我、企业微信群…），从头像库点选头像，实时预览，导出 PNG（设备原始分辨率）/ 单文件 HTML / 场景 JSON（交给 Agent 继续改）。预览和技能用的是同一套渲染代码，页面顶部写明当前界面按哪台真机、哪个微信版本校准；没校准的机型和界面会明确标出来。
+
+Open it in any browser: edit a chat-list scene, pick avatars, preview live, export PNG / HTML / scene JSON. Same renderer as the skill.
+
 ## Use as an agent skill
 
 Claude Code:
@@ -32,6 +40,7 @@ Scene format: [`references/scene-schema.md`](skills/wechat-ui-sim/references/sce
 | | |
 |---|---|
 | Chat list, iOS, WeChat 8.0.80 | calibrated (iPhone 11, 2026-12-01) |
+| Designer workbench (browser) | live, chat list only |
 | Inside 「公众号」, chat page, service-account menu, mini program page, auth half-screens | planned |
 | Android | planned |
 

@@ -26,6 +26,10 @@ node skills/wechat-ui-sim/scripts/render.mjs scene.json --html out.html   # self
 
 PNG is rendered at the device's real scale (iPhone 11 → 828×1792). The HTML has inline CSS and SVG and no external requests, so it can be embedded in a page or deck.
 
+## Designer workbench
+
+Designers and reviewers can edit and export the same scenes in a browser, no install: https://guangzhoushanyougame.github.io/wechat-ui-sim/workbench/ . A scene JSON they copy from there renders identically here, and a scene you write can be imported there for them to adjust. When you hand a mockup to a human who will iterate on it, give them the scene JSON and this link.
+
 ## Scene format
 
 ```json
@@ -60,6 +64,8 @@ Rules the renderer applies for you, matching the client:
 | `chat-list` | calibrated: iOS · WeChat 8.0.80 |
 | `oa-folder` (inside 公众号), `chat` (1:1 / group / service account with menu), mini program page with capsule, auth half-screens | planned; goldens for the first two are captured |
 | Android | planned |
+
+The renderer core is `renderer/core.js` (no file system; the Node host is `renderer/components.js`, the browser host is `workbench/app.js`).
 
 If asked for a screen that is not built yet, say so and offer the closest built one rather than improvising a lookalike.
 
