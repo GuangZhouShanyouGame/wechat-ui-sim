@@ -1,0 +1,16 @@
+{
+  "name": "群里的小程序卡片",
+  "now": "2026-12-01T19:30:00+08:00",
+  "chats": [
+    {"id": "class", "kind": "group", "name": "三年二班家长群", "readAt": "2026-12-01T18:00:00+08:00",
+     "messages": [
+       {"from": "王老师", "avatar": "auntie-park", "text": "各位家长好，今天的英语作业已发布，请督促孩子在 9 点前完成。", "at": "2026-12-01T19:02:00+08:00"},
+       {"from": "王老师", "avatar": "auntie-park", "kind": "miniprogram", "appName": "小林学习", "appIcon": "brand-books", "title": "水果英语小练习", "company": "示例教育科技有限公司", "at": "2026-12-01T19:03:00+08:00"},
+       {"from": "朵朵妈妈", "avatar": "mom-baby", "text": "收到，谢谢王老师", "at": "2026-12-01T19:10:00+08:00"}
+     ]},
+    {"id": "files", "kind": "file-helper", "name": "文件传输助手", "avatar": "file-helper", "pinned": true,
+     "messages": [{"from": "me", "kind": "image", "at": "2026-12-01T12:00:00+08:00"}]},
+    {"id": "chen", "name": "陈晓", "avatar": "woman-cafe-selfie",
+     "messages": [{"from": "陈晓", "text": "明天几点到？", "at": "2026-12-01T17:30:00+08:00"}]}
+  ]
+}

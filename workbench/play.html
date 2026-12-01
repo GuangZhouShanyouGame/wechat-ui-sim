@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>微信试玩</title>
+<meta name="description" content="像真实用户一样点一遍微信：会话列表、服务号入口、通知卡片、小程序唤起；同时模拟服务号推送、客服消息、时间流逝，每一步标明规则来源。">
+<link rel="stylesheet" href="play.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><b>微信试玩</b><span class="muted">wechat-ui-sim · 交互模式</span></div>
+  <nav class="links"><a href="./">效果图工作台</a><a href="https://github.com/GuangZhouShanyouGame/wechat-ui-sim" target="_blank" rel="noopener">GitHub</a></nav>
+</header>
+
+<main class="layout">
+  <section class="phone-col" aria-label="手机">
+    <div class="phone-wrap">
+      <iframe id="phone" title="模拟的微信界面" width="414" height="896"></iframe>
+    </div>
+    <div class="phone-ctl">
+      <button id="btn-back" type="button">返回</button>
+      <button id="btn-undo" type="button">撤销一步</button>
+      <button id="btn-reset" type="button">重来</button>
+    </div>
+    <p class="muted small" id="screen-note"></p>
+  </section>
+
+  <section class="side" aria-label="控制">
+    <div class="card">
+      <div class="row-between"><h2>场景</h2>
+        <select id="world" aria-label="选择场景"></select></div>
+      <p class="muted small">直接点手机里的会话、卡片、胶囊按钮；或者点下面「现在能点的」。</p>
+    </div>
+
+    <div class="card">
+      <h2>现在能点的</h2>
+      <div id="targets" class="chips"></div>
+    </div>
+
+    <div class="card">
+      <h2>外面发生的事</h2>
+      <div class="ev-grid">
+        <label>对象<select id="ev-chat"></select></label>
+        <label>标题 / 内容<input id="ev-text" type="text" value="积分到期提醒"></label>
+      </div>
+      <div class="ev-btns" id="ev-btns"></div>
+      <div class="ev-btns">
+        <button type="button" data-adv="1">过 1 小时</button>
+        <button type="button" data-adv="48">过 48 小时</button>
+        <button type="button" data-adv="49">过 49 小时</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row-between"><h2>步骤记录</h2>
+        <button id="btn-copy" type="button" class="ghost">复制回放脚本</button></div>
+      <p class="legend small"><span class="src verified">已验证</span> 真机上看到过 · <span class="src doc">文档</span> 官方文档写的 · <span class="src assumed">推测</span> 还没验证</p>
+      <ol id="log" class="log"></ol>
+    </div>
+  </section>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="play.js"></script>
+</body>
+</html>

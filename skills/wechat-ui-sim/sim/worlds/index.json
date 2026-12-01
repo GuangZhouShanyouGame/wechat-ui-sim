@@ -1,0 +1,4 @@
+[
+  {"file": "service-notice.json", "label": "服务号推送：从会话列表到模板卡片"},
+  {"file": "group-miniprogram.json", "label": "群里的小程序卡片：唤起小程序"}
+]
