@@ -1,0 +1,24 @@
+{
+ "name": "mp-subscribe-auth",
+ "device": "iphone11",
+ "screen": "miniprogram",
+ "back": true,
+ "title": "水果英语小练习",
+ "bodyBg": "#f5f6f3",
+ "content": "<div style=\"padding:24px 20px;font:15px -apple-system,'PingFang SC',sans-serif\"><div style=\"font-size:22px;font-weight:700\">水果英语小练习</div><div style=\"color:#888;margin-top:6px\">小林学习 · 最近更新 11月29日</div></div>",
+ "statusBar": {
+  "time": "9:41",
+  "battery": 82
+ },
+ "sheet": {
+  "kind": "subscribe-auth",
+  "appName": "小林学习",
+  "appIcon": "brand-books",
+  "items": [
+   {
+    "title": "更新提醒",
+    "on": true
+   }
+  ]
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "name": "webview-passcode",
+ "device": "iphone11",
+ "screen": "webview",
+ "title": "水果英语小练习 · 输入访问口令",
+ "domain": "xiaolin.example",
+ "statusBar": {
+  "time": "9:41",
+  "battery": 82
+ },
+ "bodyBg": "#f3f5f7",
+ "content": "<div style=\"font:15px -apple-system,'PingFang SC',sans-serif;padding:20px 18px\"><div style=\"background:#fff;border-radius:12px;padding:22px\"><div style=\"font-size:18px;font-weight:700;margin-bottom:14px\">这个页面需要访问口令</div><div style=\"border:1px solid #ddd;border-radius:8px;height:44px;color:#aaa;display:flex;align-items:center;padding-left:12px\">请输入分享者告知的口令</div></div></div>"
+}

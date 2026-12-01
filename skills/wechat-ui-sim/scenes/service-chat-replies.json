@@ -1,0 +1,59 @@
+{
+ "name": "service-chat-replies",
+ "device": "iphone11",
+ "screen": "chat",
+ "title": "小林学习",
+ "right": [
+  "person"
+ ],
+ "statusBar": {
+  "time": "9:41",
+  "battery": 82
+ },
+ "input": {
+  "placeholder": "可按住 转文字"
+ },
+ "messages": [
+  {
+   "type": "time",
+   "text": "09:30"
+  },
+  {
+   "type": "text",
+   "from": "me",
+   "avatar": "photographer",
+   "text": "海报"
+  },
+  {
+   "type": "image",
+   "from": "them",
+   "avatar": "brand-books",
+   "src": "sea",
+   "w": 128,
+   "h": 205
+  },
+  {
+   "type": "text",
+   "from": "me",
+   "avatar": "photographer",
+   "text": "我的关注"
+  },
+  {
+   "type": "text",
+   "from": "them",
+   "avatar": "brand-books",
+   "links": [
+    "点这里进群"
+   ],
+   "text": "你在订 1 页：\n1. 水果英语小练习 (12-01 更新)\n回「退订 1」停掉第 1 页\n👉 点这里进群"
+  },
+  {
+   "type": "text",
+   "from": "them",
+   "sender": "小林助手",
+   "avatar": "cartoon-girl",
+   "aiLabel": true,
+   "text": "已把「水果英语小练习」的卡片发给你，点开就能看。"
+  }
+ ]
+}

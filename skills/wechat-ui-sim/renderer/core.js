@@ -980,8 +980,8 @@ function renderHTML(scene) {
   const homeInd = dev.homeIndicator && scene.homeIndicator ? '<div class="home-ind"></div>' : '';
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=${dev.width}">
-<title>${esc(scene.name || 'WeChat mockup')}</title><style>${css(t, dev)}${SCREEN_CSS[scene.screen] ? SCREEN_CSS[scene.screen](t, dev) : ''}${scene.screen === 'service-notifications' && t.platform !== 'android' ? SCREEN_CSS['service-notifications-ios'](t, dev) : ''}${scene.sheet ? SHEET_CSS(t) : ''}${scene.toast ? `.toast{position:absolute;z-index:20;left:50%;transform:translateX(-50%);max-width:${t.toast.maxW}px;padding:${t.toast.padV}px ${t.toast.padH}px;border-radius:8px;background:rgba(76,76,76,.92);color:#fff;font-size:${t.toast.size}px;line-height:${t.toast.line}px;text-align:center;letter-spacing:-0.2px}` : ''}${t.platform === 'android' ? androidCss(t, dev) : ''}</style></head>
-<body>${screen(scene, t, dev)}${wm}${homeInd}${scene.sheet ? sheetHTML(scene.sheet, t, dev) : ''}${scene.toast ? `<div class="toast" style="top:${scene.toastTop ?? 420}px">${esc(scene.toast).replace(/\n/g, '<br>')}</div>` : ''}</body></html>`;
+<title>${esc(scene.name || 'WeChat mockup')}</title><style>${css(t, dev)}${SCREEN_CSS[scene.screen] ? SCREEN_CSS[scene.screen](t, dev) : ''}${scene.screen === 'service-notifications' && t.platform !== 'android' ? SCREEN_CSS['service-notifications-ios'](t, dev) : ''}${scene.sheet ? SHEET_CSS(t) : ''}${scene.hotspots ? '.hot{position:absolute;z-index:5}' : ''}${scene.toast ? `.toast{position:absolute;z-index:20;left:50%;transform:translateX(-50%);max-width:${t.toast.maxW}px;padding:${t.toast.padV}px ${t.toast.padH}px;border-radius:8px;background:rgba(76,76,76,.92);color:#fff;font-size:${t.toast.size}px;line-height:${t.toast.line}px;text-align:center;letter-spacing:-0.2px}` : ''}${t.platform === 'android' ? androidCss(t, dev) : ''}</style></head>
+<body>${screen(scene, t, dev)}${(scene.hotspots || []).map((h) => `<div class="hot" data-sim="${esc(h.target)}" title="${esc(h.label || '')}" style="left:${h.x}px;top:${h.y}px;width:${h.w}px;height:${h.h}px"></div>`).join('')}${wm}${homeInd}${scene.sheet ? sheetHTML(scene.sheet, t, dev) : ''}${scene.toast ? `<div class="toast" style="top:${scene.toastTop ?? 420}px">${esc(scene.toast).replace(/\n/g, '<br>')}</div>` : ''}</body></html>`;
 }
 
 // One avatar's inner markup (48pt box), for editor thumbnails.
@@ -996,7 +996,7 @@ export const SCREEN_STATUS = {
   'chat-list': { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01' },
   chat: {
     calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（服务号会话、群聊、小程序卡片、两种半屏）',
-    uncalibrated: '服务号自定义菜单栏、图片和语音消息还没和真机对过',
+    uncalibrated: '服务号自定义菜单栏、语音消息还没和真机对过；图片消息、蓝色文字链接、「对方正在输入...」、键盘、「内容由第三方 AI 生成」已对过',
   },
   miniprogram: {
     calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（启动页、页面导航栏和胶囊）',
@@ -1008,11 +1008,13 @@ export const SCREEN_STATUS = {
     android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（1 条通知 + 「轻触可设置重要通知」提示）', uncalibrated: '贴图图片区域没有比对；多条通知还没和真机对过' },
   },
   'service-notifications': {
-    calibrated: false,
-    uncalibrated: 'iOS 上的「服务通知」页还没截到真机图，套用的是安卓实测数值',
+    calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（「服务号通知」列表，1 张模板通知卡片）',
+    uncalibrated: '小程序订阅消息在 iOS「服务通知」里的卡片还没截到真机图；多张卡片的间距按安卓推算',
     android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（企业微信通知卡片）', uncalibrated: '多张卡片、小程序订阅消息卡片还没和真机对过' },
   },
 };
+SCREEN_STATUS.webview = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（微信内置浏览器外壳：× 、标题和域名、···）', uncalibrated: '网页本身是方案自己的内容；进度条样式还没和真机对过' };
+SCREEN_STATUS['share-picker'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（「选择聊天」+「发送给」半屏）', uncalibrated: '多选模式、搜索结果还没做' };
 SCREEN_STATUS['chat-list'].android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01', uncalibrated: '状态栏图标是简化画法；字体按 MiSans 的位置对齐，Mac 上用苹方显示' };
 SCREEN_STATUS.chat.android = { calibrated: false, uncalibrated: '安卓会话页还没和真机对过，套用的是 iOS 数值' };
 SCREEN_STATUS.miniprogram.android = { calibrated: false, uncalibrated: '安卓小程序页还没和真机对过，套用的是 iOS 数值' };

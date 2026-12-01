@@ -6,7 +6,7 @@ Three ways in, one engine (`sim/world.js`):
 
 | who | how |
 |---|---|
-| People | 微信试玩 page: https://guangzhoushanyougame.github.io/wechat-ui-sim/workbench/play.html — tap the phone, fire outside events, undo, copy the run as a replay script |
+| People | 微信试玩 page: https://guangzhoushanyougame.github.io/wechat-ui-sim/workbench/play.html — tap the phone, fire outside events (push, scan a code, send a keyword), undo, copy the run as a replay script; `?world=<url>` loads your own world |
 | Agents (MCP) | `claude mcp add wechat-sim -- node skills/wechat-ui-sim/scripts/mcp-server.mjs`; tools `wechat_reset`, `wechat_screen`, `wechat_tap`, `wechat_back`, `wechat_event`, `wechat_compare`, `wechat_log`, `wechat_rules`; `screenshot: true` returns a PNG |
 | Agents (shell) | `scripts/sim.mjs new|screen|tap|back|event|log` (state in a session file), `scripts/compare-plans.mjs plans.json [--png dir]` |
 
@@ -14,13 +14,23 @@ Three ways in, one engine (`sim/world.js`):
 
 `sim/worlds/*.json`: `now` (ISO time, phone clock is Beijing time unless `tzMinutes` says otherwise), `chats[]` with `id`, `kind` (`person` · `group` · `file-helper` · `service` · `subscription`), `name`, `avatar`, `pinned`, `muted`, `tag`, `readAt`, `lastUserActionAt`, `messages[]` (`from`, `kind`: text · kf · link · miniprogram · image, `text`/`title`/`appName`/`appIcon`, `at`). Optional `serviceFeed`, `serviceFeedPreview`, `notices`, `serviceNotifications`, `oaItems`.
 
+### Account behaviour (service accounts)
+
+`agent`, `agentAvatar` (the customer-service persona), `welcome: [messages]` (sent after `follow`), `codes: {id: {label, replies: [messages]}}` (used by the `scan` event), `keywords: {"1": [messages], …}` (exact-match replies to a `user-message`; while they are pending the chat title reads 「对方正在输入...」 and the target `wait:replies` delivers them — the play page does that after 1.5 s). A reply message with `agent` is a customer-service message (name + avatar); without it, it comes from the account. Message kinds: text (`links`, `aiLabel`), `link` (`url`), `miniprogram` (`appName`, `appIcon`, `title`, `cover`, `page`), `image` (`src`, `w`, `h`).
+
+### Pages and mini programs
+
+`pages: {url: {title, domain, content, hotspots}}` — what a link or 查看详情 opens in the WeChat browser. `apps: {appName: {appIcon, company, entry, privacyGuide, pages: {id: {title, back, content, hotspots}}}}` — a mini program as a page graph. Each hotspot is `{x, y, w, h, label, do}` in screen points; `do` is one of `{page: id}`, `{back: true}`, `{subscribe: [{title}], returnOnAllow: true}`, `{copy: "toast text"}` (shows 「用户隐私保护提示」 the first time), `{toast: "…"}`, `{picker: true, card}` (发给朋友), `{shareImage: image}`, `{close: true}`. Content can be HTML or an image; relative image paths resolve against the world file when it is loaded with `play.html?world=<url>`.
+
+`noticeTemplate: {title, fields, link}` makes the play page's 「推模板消息」 send that notice.
+
 ## Targets (what can be tapped)
 
-`chat:<id>` · `folder:service` · `folder:notifications` · `folder:oa` · `notice:<id>` · `msg:<id>` · `nav:back` · `capsule:more` · `capsule:close` · `sheet:ok` / `sheet:cancel`. `wechat_screen` lists the ones on screen now.
+`chat:<id>` · `folder:service` · `folder:notifications` · `folder:oa` · `notice:<id>` · `notices:list` · `detail:<id>` · `msg:<id>` · `wait:replies` · `nav:back` · `web:close` · `mp:back` · `mp:continue` · `hot:<i>` · `capsule:more` · `capsule:close` · `picker:close` · `pick:<chatId>` · `switch:<i>` · `sheet:keep|allow|deny|ok|cancel|send`. `wechat_screen` lists the ones on screen now.
 
 ## Events
 
-`notice {account,title,fields,link,purpose}` · `kf {account,text,agent}` · `user-message {chat,text}` · `receive {chat,message}` · `follow {account}` · `subscribe-auth {account,count}` · `subscription-notice {account,title,fields}` · `mp-subscribe-message {appName,title,fields}` · `advance {hours,minutes}`.
+`notice {account,title,fields,link,purpose}` · `kf {account,text,agent}` · `user-message {chat,text}` (triggers keyword replies) · `scan {account,code}` · `receive {chat,message}` · `follow {account}` · `subscribe-auth {account,count}` · `subscription-notice {account,title,fields}` · `mp-subscribe-message {appName,title,fields}` · `advance {hours,minutes}`.
 
 ## Comparing plans
 
@@ -30,3 +40,8 @@ A plan is `{name, channel, send:[events], watch:<row id>, open:[taps]}`; all pla
 
 - Inside 「公众号」 and the content of mini programs / web pages are placeholders: the plan's own pages go there.
 - How a service account's free-form messages are reached from the list on 8.0.80 is still open; the engine reports 「没有入口」 rather than guessing.
+
+## Bundled worlds
+
+- `xiaolin-full-flow.json` — a fictional brand (小林学习) with every flow shape: follow → welcome; scan a subscribe code → link card + 回1/回2/退订; keywords 1 / 小程序 / 海报 / 我的关注; template notice → 「服务号」 → card → chat, or 「通知」 → 「服务号通知」 → 查看详情 → passcode page; group mini-program card → splash → page → 🔔 → subscribe page → popup (allow/deny) → back; 转发 → coach mark → 分享 → 发给朋友 → 「选择聊天」 → 「发送给」 (cancel / send: the card lands in that chat) / 生成海报 → 分享图片 / 复制链接 → privacy sheet → toast / 朋友圈.
+- `service-notice.json`, `group-miniprogram.json` — the two smaller worlds.

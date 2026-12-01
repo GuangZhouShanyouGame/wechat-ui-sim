@@ -15,6 +15,13 @@ const PRESETS = [
   { file: 'miniprogram-splash.json', label: '小程序启动页' },
   { file: 'miniprogram-menu.json', label: '小程序页面 + 胶囊菜单半屏' },
   { file: 'service-follow-sheet.json', label: '关注后：小红点提醒半屏' },
+  { file: 'service-chat-replies.json', label: '服务号会话：海报图片、文字链接、AI 生成标注' },
+  { file: 'service-notifications-ios.json', label: '「服务号通知」列表' },
+  { file: 'webview-passcode.json', label: '微信内网页：口令页' },
+  { file: 'mp-subscribe-auth.json', label: '小程序：订阅消息授权弹窗' },
+  { file: 'mp-privacy.json', label: '小程序：用户隐私保护提示' },
+  { file: 'mp-share-confirm.json', label: '发给朋友：选择聊天 + 发送给' },
+  { file: 'mp-share-image.json', label: '分享图片菜单' },
   { file: 'android-chat-list.json', label: '安卓 · 会话列表（服务通知 / 服务号 / 客服消息）' },
   { file: 'android-service-folder.json', label: '安卓 · 「服务号」入口内页' },
   { file: 'android-service-notifications.json', label: '安卓 · 「服务通知」页' },
@@ -90,7 +97,7 @@ async function loadPreset(file) {
 
 // ---------- state helpers ----------
 // Each screen keeps its content in its own array; make sure the one in use exists.
-const SCREEN_ARRAYS = { 'chat-list': ['chats'], chat: ['messages'], 'service-folder': ['notices', 'feed'], miniprogram: [], 'service-notifications': ['items'] };
+const SCREEN_ARRAYS = { 'chat-list': ['chats'], chat: ['messages'], 'service-folder': ['notices', 'feed'], miniprogram: [], 'service-notifications': ['items'], webview: [], 'share-picker': ['chats'] };
 function validScene(s) {
   if (!s || typeof s !== 'object') return false;
   const scr = s.screen || 'chat-list';

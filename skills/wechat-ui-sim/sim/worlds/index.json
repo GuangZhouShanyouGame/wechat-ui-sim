@@ -1,4 +1,14 @@
 [
-  {"file": "service-notice.json", "label": "服务号推送：从会话列表到模板卡片"},
-  {"file": "group-miniprogram.json", "label": "群里的小程序卡片：唤起小程序"}
+ {
+  "file": "xiaolin-full-flow.json",
+  "label": "服务号 + 小程序全流程（关注、扫码、关键词、通知、订阅、分享）"
+ },
+ {
+  "file": "service-notice.json",
+  "label": "服务号推送：从会话列表到模板卡片"
+ },
+ {
+  "file": "group-miniprogram.json",
+  "label": "群里的小程序卡片：唤起小程序"
+ }
 ]

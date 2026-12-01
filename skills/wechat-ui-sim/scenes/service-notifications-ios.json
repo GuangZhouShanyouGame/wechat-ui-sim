@@ -1,0 +1,36 @@
+{
+ "name": "service-notifications-ios",
+ "device": "iphone11",
+ "screen": "service-notifications",
+ "title": "服务号通知",
+ "statusBar": {
+  "time": "9:41",
+  "battery": 82
+ },
+ "items": [
+  {
+   "type": "time",
+   "text": "09:28"
+  },
+  {
+   "type": "card",
+   "appName": "小林学习",
+   "appIcon": "brand-books",
+   "title": "资料已更新",
+   "rows": [
+    [
+     "页面",
+     "水果英语小练习"
+    ],
+    [
+     "说明",
+     "新增 2 道题"
+    ],
+    [
+     "时间",
+     "12月1日 09:28"
+    ]
+   ]
+  }
+ ]
+}

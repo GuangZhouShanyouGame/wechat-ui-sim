@@ -1,0 +1,49 @@
+{
+ "name": "mp-share-confirm",
+ "device": "iphone11",
+ "screen": "share-picker",
+ "statusBar": {
+  "time": "9:41",
+  "battery": 82
+ },
+ "chats": [
+  {
+   "name": "文件传输助手",
+   "avatar": "file-helper"
+  },
+  {
+   "name": "三年二班家长群",
+   "count": "42人",
+   "current": true,
+   "avatar": {
+    "group": [
+     "auntie-park",
+     "grandpa-tea",
+     "mom-baby",
+     "toddler-ball"
+    ]
+   }
+  },
+  {
+   "name": "陈晓",
+   "avatar": "woman-cafe-selfie"
+  }
+ ],
+ "sheet": {
+  "kind": "share-confirm",
+  "to": "陈晓",
+  "toAvatar": "woman-cafe-selfie",
+  "card": {
+   "appName": "小林学习",
+   "appIcon": "brand-books",
+   "title": "水果英语小练习",
+   "cover": {
+    "page": {
+     "tag": "页面",
+     "text": "跟读 4 句，再完成 4 道看图选词题，约 8 分钟。",
+     "footer": "小林学习 · 11-30 更新"
+    }
+   }
+  }
+ }
+}

@@ -14,6 +14,14 @@ Use this when a mockup or UX argument depends on how WeChat behaves. Each item s
 | Inside 「公众号」 the newest item is a card (source account, headline, thumbnail, 「查看余下N条」), then 「更多消息」 and a 「看一看」 feed. | Verified, 8.0.80, 2026-12-01 (few followed accounts) |
 | A service account's chat page with no custom menu shows the normal input bar (voice, text, emoji, +). Customer-service messages show the agent's name and avatar above the bubble (e.g. 「小叶同学」). | Verified, 8.0.80, 2026-12-01 |
 | After 「服务号」 has been opened, its red dot and `[N条通知]` are gone; the preview keeps `<account>: <last notice title>`. | Verified, 8.0.80, 2026-12-01 |
+| Once its notices have been read, 「服务号」 shows a compact 「通知 … <账号> : <标题> >」 row; tapping it opens the 「服务号通知」 list (account header, divider, title + bell, fields, 查看详情). Tapping an unread notice card instead opens the account chat. | Verified, 8.0.80, 2026-12-01 |
+| 查看详情 on a template notice opens the linked page in WeChat's browser (× close, page title over the domain, ···). Our passcode gate rendered in English there because the test phone's system language is English. | Verified, 8.0.80, 2026-12-01 |
+| Keyword replies from a service account arrive in its chat: mini-program cards and link cards from the customer-service agent (name + avatar), images and texts from the account itself (no name); text may carry blue links; while the reply is being prepared the title reads 「对方正在输入...」. | Verified, 8.0.80, 2026-12-01 (二四 活页: 1, 小程序, 海报, 我的关注) |
+| AI-written customer-service replies show 「内容由第三方 AI 生成」 in grey under the bubble. | Verified, 8.0.80, 2026-12-01 |
+| wx.requestSubscribeMessage popup: 「<小程序> 申请 · 发送一次以下消息」, one switch per template (off), 「总是保持以上选择」 pre-ticked, 拒绝 / 允许 with 允许 grey until a switch is on. After 允许 our subscribe page closes back to the body. | Verified, 8.0.80, 2026-12-01 |
+| The first clipboard use in a mini program shows 「用户隐私保护提示」 (拒绝 / 同意); after 同意 the copy goes through and the mini program's toast shows. | Verified, 8.0.80, 2026-12-01 |
+| A `button open-type="share"` (发给朋友) opens 「选择聊天」 (关闭 / 多选, 搜索, 最近聊天, 创建聊天, 转到其他应用, 「当前聊天」 tag); picking a chat opens 「发送给」 with the card, a 发消息 field and 取消 / 发送. | Verified, 8.0.80, 2026-12-01 (cancelled, nothing sent) |
+| wx.showShareImageMenu: dark overlay, the image, 发送给朋友 / 分享到朋友圈 / 收藏 / 保存图片 / 转发为贴图, × to close. | Verified, 8.0.80, 2026-12-01 |
 | Pinned chats sit on top with background `#efefef`. Pinning is in chat details → 置顶聊天. | Verified, 8.0.80, 2026-12-01 |
 | Group chats that are WeCom (企业微信) groups show a blue bubble mark after the name. | Verified, 8.0.80, 2026-12-01 |
 | The nav title shows the total unread count `微信 (N)`; the 微信 tab shows the same number. | Verified, 8.0.80, 2026-12-01 |

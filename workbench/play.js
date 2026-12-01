@@ -44,13 +44,30 @@ async function boot() {
   $('btn-copy').addEventListener('click', copyScript);
   for (const b of document.querySelectorAll('[data-adv]')) b.addEventListener('click', () => step({ type: 'advance', hours: Number(b.dataset.adv) }));
   window.addEventListener('resize', fit);
-  await loadWorld(worlds[0].file);
+  // ?world=<url> loads a world kept elsewhere (e.g. a private pack); relative image
+  // paths inside it resolve against that world file.
+  const ext = new URLSearchParams(location.search).get('world');
+  if (ext) {
+    const u = new URL(ext, location.href).href;
+    $('world').prepend(el('option', { value: u, text: '（外部）' + decodeURIComponent(u.split('/').slice(-2).join('/')) }));
+    $('world').value = u;
+    await loadWorld(u);
+  } else await loadWorld(worlds[0].file);
   toast('');
 }
 
 async function loadWorld(file) {
-  seed = JSON.parse(await text(new URL(`sim/worlds/${file}`, BASE)));
+  const url = /^https?:|^\/|^\./.test(file) ? new URL(file, location.href) : new URL(`sim/worlds/${file}`, BASE);
+  seed = absolutize(JSON.parse(await text(url)), url);
   start();
+}
+
+// Image paths in a world (img/x.jpg) become absolute so the phone iframe finds them.
+function absolutize(v, base) {
+  if (typeof v === 'string' && /^(?!data:|https?:|<)[\w./-]+\.(png|jpe?g|webp|gif|svg)$/i.test(v)) return new URL(v, base).href;
+  if (Array.isArray(v)) return v.map((x) => absolutize(x, base));
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, absolutize(x, base)]));
+  return v;
 }
 
 function start() {
@@ -96,6 +113,8 @@ function draw() {
   // The real splash lasts about a second, then the page appears.
   clearTimeout(window.__splash);
   if (scene.screen === 'miniprogram' && scene.splash) window.__splash = setTimeout(() => step({ type: 'tap', target: 'mp:continue' }), 1100);
+  // The account is typing: the reply lands about a second and a half later.
+  else if (scene.screen === 'chat' && scene.typing) window.__splash = setTimeout(() => step({ type: 'tap', target: 'wait:replies' }), 1500);
   drawTargets();
   drawLog();
   $('screen-note').textContent = noteFor(scene.screen);
@@ -144,7 +163,8 @@ function buildEventControls() {
   const target = () => sel.value;
   const kindOf = () => world.chats.find((c) => c.id === target())?.kind;
   const B = (label, fn) => box.append(el('button', { type: 'button', text: label, onclick: fn }));
-  B('推模板消息', () => step({ type: 'notice', account: target(), title: val(), fields: [['内容', val()], ['时间', '今天']] }));
+  const tpl = seed.noticeTemplate;
+  B('推模板消息', () => step(tpl ? { type: 'notice', account: target(), ...tpl } : { type: 'notice', account: target(), title: val(), fields: [['内容', val()], ['时间', '今天']], link: Object.keys(seed.pages || {})[0] }));
   B('推营销模板（会被拒）', () => step({ type: 'notice', account: target(), title: val(), purpose: 'marketing' }));
   B('客服发消息', () => step({ type: 'kf', account: target(), agent: '客服', text: val() }));
   B('用户发消息', () => step({ type: 'user-message', chat: target(), text: val() }));
@@ -153,6 +173,10 @@ function buildEventControls() {
   B('关注', () => step({ type: 'follow', account: target() }));
   B('收到文字', () => step({ type: 'receive', chat: target(), message: { from: kindOf() === 'group' ? '群成员' : undefined, text: val() } }));
   B('收到小程序卡片', () => step({ type: 'receive', chat: target(), message: { from: kindOf() === 'group' ? '群成员' : undefined, kind: 'miniprogram', appName: '示例小程序', appIcon: 'brand-shop', title: val() } }));
+  for (const c of world.chats.filter((x) => x.kind === 'service')) {
+    for (const [code, v] of Object.entries(c.codes || {})) B(`扫「${v.label || code}」`, () => step({ type: 'scan', account: c.id, code }));
+    for (const kw of Object.keys(c.keywords || {})) B(`给${c.name}发「${kw}」`, () => step({ type: 'user-message', chat: c.id, text: kw }));
+  }
   B('小程序订阅消息', () => step({ type: 'mp-subscribe-message', appName: '示例小程序', title: val(), fields: [['内容', val()]] }));
 }
 

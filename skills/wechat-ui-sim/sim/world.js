@@ -28,6 +28,19 @@ export const RULES = {
   mpCardOpens: { source: 'verified', note: 'Tapping a mini-program card in a chat shows the launch splash (icon + name + capsule), then the page with the capsule (··· and ⦿) and a home button (iOS 8.0.80).' },
   mpCapsuleClose: { source: 'verified', note: 'The capsule ⦿ closes the mini program and returns to the chat it was opened from.' },
   mpCapsuleMenu: { source: 'verified', note: 'The capsule ··· opens a sheet: mini program name and company, 转发给朋友 / 分享到朋友圈 / 星标 / 收藏 / 添加到我的小程序 / 添加到桌面 / 浮窗 / 设置 / 反馈与投诉 / 重新进入小程序 / 复制链接 / 翻译, 取消.' },
+  welcomeKf: { source: 'verified', note: 'After following, the account greets through a customer-service message (agent name + avatar above the bubble).' },
+  scanOpensChat: { source: 'verified', note: 'Scanning an account parameter QR (e.g. a subscribe code) as a follower opens that account chat; replies arrive there.' },
+  keywordReplies: { source: 'verified', note: 'Keyword replies arrive in the account chat: link cards and texts from the agent, mini-program cards, image messages, texts with blue links.' },
+  typingTitle: { source: 'verified', note: 'While the account prepares a reply, the chat title reads 「对方正在输入...」.' },
+  aiLabel: { source: 'verified', note: 'AI-written customer-service replies carry 「内容由第三方 AI 生成」 under the bubble.' },
+  noticesRow: { source: 'verified', note: 'Once its notices are read, 「服务号」 shows a compact 「通知」 row; it opens the 「服务号通知」 list.' },
+  detailOpensWeb: { source: 'verified', note: '查看详情 on a template notice opens the linked page in the WeChat browser (× close, title over domain, ···).' },
+  mpSubscribeAuth: { source: 'verified', note: 'wx.requestSubscribeMessage shows 「<小程序> 申请 · 发送一次以下消息」 with one switch per template; 允许 stays grey until a switch is on; 总是保持以上选择 is pre-ticked.' },
+  mpSubscribeAllowReturns: { source: 'verified', note: 'After 允许, the subscribe page closes and the reader is back on the page body.' },
+  privacyBeforeClipboard: { source: 'verified', note: 'The first clipboard call shows 「用户隐私保护提示」 (拒绝 / 同意); after 同意 the copy goes through and the mini program shows its toast.' },
+  sharePicker: { source: 'verified', note: '发给朋友 opens 「选择聊天」 (最近聊天, 创建聊天, 转到其他应用); picking a chat opens the 「发送给」 sheet with the card, a message field and 取消 / 发送.' },
+  shareSend: { source: 'assumed', note: '发送 puts the card into the chosen chat and returns to the mini program (not sent on the test device).' },
+  shareImage: { source: 'verified', note: 'wx.showShareImageMenu: dark overlay with the image and 发送给朋友 / 分享到朋友圈 / 收藏 / 保存图片 / 转发为贴图, × to close.' },
   oaFolder: { source: 'verified', note: 'Subscription-account content lives in the 「公众号」 entry, red [N条通知] prefix and dot, no count.' },
 };
 
@@ -50,6 +63,7 @@ export function createWorld(seed = {}) {
       muted: !!c.muted,
       tag: c.tag,
       members: c.members,
+      agent: c.agent, agentAvatar: c.agentAvatar, welcome: c.welcome, keywords: c.keywords, codes: c.codes,
       followed: c.kind === 'service' || c.kind === 'subscription' ? c.followed !== false : undefined,
       lastUserActionAt: c.lastUserActionAt ? Date.parse(c.lastUserActionAt) : now - 1 * H,
       readAt: c.readAt ? Date.parse(c.readAt) : now,
@@ -66,6 +80,8 @@ export function createWorld(seed = {}) {
     ],
     serviceNotifications: (seed.serviceNotifications || []).map((n, i) => ({ id: n.id || `sn${i}`, read: false, ...n, at: Date.parse(n.at || seed.now) })),
     pages: seed.pages || {},
+    apps: seed.apps || {},
+    toast: null,
     stack: [{ screen: 'chat-list' }],
     sheet: null,
     log: [],
@@ -192,6 +208,8 @@ export function serviceFolderScene(w) {
       title: latest.title, rows: latest.fields || [], time: relTime(w, latest.at),
     }] : [],
     noticeCount: unread.length || (latest ? 1 : 0),
+    read: !!latest && unread.length === 0,
+    notificationsSimId: 'notices:list',
     feed: w.serviceFeed,
   };
 }
@@ -221,6 +239,7 @@ export function chatScene(w, id) {
     statusBar: { time: fmtTime(w, w.now) },
     title: c.kind === 'group' ? `${c.name}(${c.members || new Set(c.messages.map((m) => m.from)).size + 1})` : c.name, right: c.kind === 'service' ? ['person'] : ['more'],
     input: { placeholder: '可按住 转文字' },
+    typing: !!c.pending,
     messages: out,
   };
 }
@@ -231,11 +250,11 @@ function toRendered(w, c, m) {
   if (m.kind === 'template') return { type: 'template', simId, title: m.title, rows: m.fields || [], action: '查看详情' };
   const mine = m.from === 'me';
   const sender = c.kind === 'group' && !mine ? m.from : m.kind === 'kf' ? m.agent : undefined;
-  const avatar = mine ? (w.me.avatar || 'auto') : m.avatar || (c.kind === 'group' ? `auto` : c.avatar);
-  const base = { simId, from: mine ? 'me' : 'them', avatar: avatar === 'auto' ? undefined : avatar, sender, seed: m.from };
+  const avatar = mine ? (w.me.avatar || 'auto') : m.avatar || (m.agent && c.agentAvatar) || (c.kind === 'group' ? `auto` : c.avatar);
+  const base = { simId, from: mine ? 'me' : 'them', avatar: avatar === 'auto' ? undefined : avatar, sender, seed: m.from, aiLabel: m.aiLabel, links: m.links };
   if (m.kind === 'link') return { ...base, type: 'link', title: m.title, desc: m.desc, thumb: m.thumb, source: m.source };
   if (m.kind === 'miniprogram') return { ...base, type: 'miniprogram', appName: m.appName, appIcon: m.appIcon, title: m.title, cover: m.cover || { page: { tag: '页面', text: m.desc || m.title } } };
-  if (m.kind === 'image') return { ...base, type: 'text', text: '[图片]' };
+  if (m.kind === 'image') return { ...base, type: 'image', src: m.src, w: m.w, h: m.h };
   return { ...base, type: 'text', text: m.text || '' };
 }
 
@@ -251,11 +270,51 @@ export function view(w) {
     t.screen === 'chat-list' ? listScene(w)
     : t.screen === 'service-folder' ? serviceFolderScene(w)
     : t.screen === 'chat' ? chatScene(w, t.chat)
-    : t.screen === 'webview' ? { screen: 'webview', url: t.url, title: t.title, version: w.version, device: w.device }
-    : t.screen === 'miniprogram' ? { screen: 'miniprogram', splash: !!t.splash, appName: t.appName, appIcon: t.appIcon, title: t.title || t.appName, content: (w.pages || {})[t.appName] ?? placeholderPage(t), version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) } }
+    : t.screen === 'webview' ? webScene(w, t)
+    : t.screen === 'miniprogram' ? mpScene(w, t)
+    : t.screen === 'service-notifications' ? notificationsScene(w, t)
+    : t.screen === 'share-picker' ? pickerScene(w, t)
     : { screen: t.screen };
   if (w.sheet) scene.sheet = w.sheet;
+  if (w.toast) scene.toast = w.toast;
   return scene;
+}
+
+const domainOf = (u) => { try { return new URL(u).host; } catch { return ''; } };
+function webScene(w, t) {
+  const pg = (w.pages || {})[t.url] || {};
+  return { screen: 'webview', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) },
+    title: pg.title || t.title || '', domain: pg.domain || domainOf(t.url), content: pg.content ?? placeholderPage({ title: t.title, appName: domainOf(t.url) || '网页' }),
+    hotspots: (pg.hotspots || []).map((h, i) => ({ ...h, target: `hot:${i}` })) };
+}
+function appPage(w, t) {
+  const app = (w.apps || {})[t.appName];
+  return app?.pages?.[t.page || app.entry] || null;
+}
+function mpScene(w, t) {
+  const app = (w.apps || {})[t.appName] || {};
+  const pg = appPage(w, t);
+  return { screen: 'miniprogram', splash: !!t.splash, appName: t.appName, appIcon: t.appIcon || app.appIcon,
+    title: pg?.title || t.title || t.appName, back: !!pg?.back, content: pg ? pg.content : ((w.pages || {})[t.appName] ?? placeholderPage(t)),
+    bodyBg: pg?.bodyBg, hotspots: t.splash ? [] : (pg?.hotspots || []).map((h, i) => ({ ...h, target: `hot:${i}` })),
+    version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) } };
+}
+function notificationsScene(w, t) {
+  if (t.source === 'mp') {
+    return { screen: 'service-notifications', title: '服务通知', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) },
+      items: w.serviceNotifications.flatMap((n) => [{ type: 'time', text: fmtTime(w, n.at) }, { type: 'card', simId: `sdetail:${n.id}`, appName: n.from, appIcon: n.avatar, title: n.title, rows: n.fields || [] }]) };
+  }
+  return { screen: 'service-notifications', title: '服务号通知', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) },
+    items: [...w.notices].sort((a, b) => a.at - b.at).flatMap((n) => [{ type: 'time', text: fmtTime(w, n.at) },
+      { type: 'card', simId: `detail:${n.id}`, appName: chat(w, n.account)?.name, appIcon: chat(w, n.account)?.avatar, title: n.title, rows: n.fields || [] }]) };
+}
+function pickerScene(w, t) {
+  const from = t.fromChat;
+  const chats = w.chats.filter((c) => c.kind !== 'service' && c.kind !== 'subscription')
+    .sort((a, b) => (b.messages.at(-1)?.at || 0) - (a.messages.at(-1)?.at || 0))
+    .map((c) => ({ simId: `pick:${c.id}`, name: c.name, avatar: c.avatar || (c.kind === 'group' ? { group: groupMembers(c) } : undefined), tag: c.tag,
+      count: c.kind === 'group' ? `${c.members || new Set(c.messages.map((m) => m.from)).size + 1}人` : undefined, current: c.id === from }));
+  return { screen: 'share-picker', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) }, chats };
 }
 
 // ---------- actions ----------
@@ -266,7 +325,8 @@ export function view(w) {
 export function act(w0, a) {
   const w = clone(w0);
   const t = top(w);
-  const log = (text, rule) => w.log.push({ at: w.now, text, rule, source: rule ? RULES[rule].source : undefined });
+  const log = (text, rule) => w.log.push({ at: w.now, text, rule, source: rule ? RULES[rule]?.source : undefined });
+  w.toast = null; // toasts last one step
 
   switch (a.type) {
     case 'back':
@@ -277,7 +337,7 @@ export function act(w0, a) {
     case 'tap': {
       const [kind, id] = String(a.target).split(':');
       if (kind === 'nav' && id === 'back') return act(w0, { type: 'back' });
-      if (w.sheet) { if (kind === 'sheet') { w.sheet = null; log('关闭半屏'); } break; }
+      if (w.sheet) { sheetTap(w, t, kind, id, log); break; }
       if (kind === 'chat') {
         const c = chat(w, id); if (!c) throw new Error(`no chat ${id}`);
         c.readAt = w.now; c.lastUserActionAt = w.now;
@@ -299,15 +359,41 @@ export function act(w0, a) {
         const c = t.screen === 'chat' ? chat(w, t.chat) : null;
         const m = c?.messages.find((x) => x.id === id) || w.notices.find((x) => x.id === id);
         if (!m) throw new Error(`no message ${id}`);
-        if (m.kind === 'miniprogram') { w.stack.push({ screen: 'miniprogram', splash: true, appName: m.appName || m.title, appIcon: m.appIcon, title: m.title, page: m.page, company: m.company }); log(`打开小程序「${m.appName || m.title}」：先显示启动页`, 'mpCardOpens'); }
-        else if (m.kind === 'link' || m.link || m.kind === 'template' || m.title) { w.stack.push({ screen: 'webview', url: m.link || m.url, title: m.title }); log(`打开链接「${m.title || m.url}」`); }
+        if (m.kind === 'miniprogram') { const app = (w.apps || {})[m.appName] || {}; w.stack.push({ screen: 'miniprogram', splash: true, appName: m.appName || m.title, appIcon: m.appIcon || app.appIcon, title: m.title, page: m.page || app.entry, company: m.company || app.company }); log(`打开小程序「${m.appName || m.title}」：先显示启动页`, 'mpCardOpens'); }
+        else if (m.kind === 'template' || (!m.kind && m.fields)) { w.stack.push({ screen: 'webview', url: m.link, title: m.title }); log(`点「查看详情」：在微信里打开网页`, 'detailOpensWeb'); }
+        else if (m.kind === 'link' || m.link || m.url) { w.stack.push({ screen: 'webview', url: m.url || m.link, title: m.title }); log(`打开链接「${m.title || m.url}」`); }
       } else if (kind === 'mp' && t.screen === 'miniprogram') {
         if (id === 'continue') { t.splash = false; log('启动页结束，进入小程序页面', 'mpCardOpens'); }
         else if (id === 'home') { t.splash = false; log('点「回到首页」'); }
+        else if (id === 'back') { w.stack.pop(); log('返回上一页'); }
       } else if (kind === 'capsule' && t.screen === 'miniprogram') {
-        if (id === 'close') { w.stack.pop(); log('点胶囊 ⦿：关闭小程序，回到原会话', 'mpCapsuleClose'); }
+        if (id === 'close') { while (top(w).screen === 'miniprogram' || top(w).screen === 'share-picker') w.stack.pop(); log('点胶囊 ⦿：关闭小程序，回到原会话', 'mpCapsuleClose'); }
         else if (id === 'more') { w.sheet = { kind: 'capsule-menu', appName: t.appName, company: t.company, appIcon: t.appIcon, simId: 'sheet:cancel', button: '取消' }; log('点胶囊 ···：弹出菜单', 'mpCapsuleMenu'); }
         else throw new Error(`unknown capsule button ${id}`);
+      } else if (kind === 'notices' && id === 'list') {
+        w.stack.push({ screen: 'service-notifications', source: 'oa' }); log('点「通知」：打开「服务号通知」', 'noticesRow');
+      } else if (kind === 'detail') {
+        const n = w.notices.find((x) => x.id === id); if (!n) throw new Error(`no notice ${id}`);
+        n.read = true; w.stack.push({ screen: 'webview', url: n.link, title: n.title }); log('点「查看详情」：在微信里打开网页', 'detailOpensWeb');
+      } else if (kind === 'sdetail') {
+        const n = w.serviceNotifications.find((x) => x.id === id); if (!n) throw new Error(`no notification ${id}`);
+        if (n.appName && (w.apps || {})[n.appName]) { const app = w.apps[n.appName]; w.stack.push({ screen: 'miniprogram', splash: true, appName: n.appName, appIcon: app.appIcon, page: n.page || app.entry, company: app.company }); log(`点「查看详情」：打开小程序「${n.appName}」`, 'mpSubscribe'); }
+        else { w.stack.push({ screen: 'webview', url: n.link, title: n.title }); log('点「查看详情」：打开网页'); }
+      } else if (kind === 'web') {
+        if (id === 'close') { w.stack.pop(); log('关闭网页'); } else log('网页右上角菜单（未建模）');
+      } else if (kind === 'picker' && id === 'close') {
+        w.stack.pop(); log('关闭「选择聊天」');
+      } else if (kind === 'pick') {
+        const c = chat(w, id); if (!c) throw new Error(`no chat ${id}`);
+        w.sheet = { kind: 'share-confirm', to: c.name, toAvatar: c.avatar || (c.kind === 'group' ? { group: groupMembers(c) } : undefined), toChat: c.id, card: t.card, simId: 'sheet:cancel', button: '取消' };
+        log(`选择「${c.name}」：弹出「发送给」`, 'sharePicker');
+      } else if (kind === 'wait' && id === 'replies') {
+        deliverPending(w, t.chat, log);
+      } else if (kind === 'hot') {
+        const scene = view(w0);
+        const h = (t.screen === 'miniprogram' ? appPage(w, t)?.hotspots : t.screen === 'webview' ? (w.pages || {})[t.url]?.hotspots : null)?.[Number(id)];
+        if (!h) throw new Error(`no hotspot ${id} on ${scene.screen}`);
+        doHotspot(w, t, h, log);
       } else throw new Error(`unknown target ${a.target}`);
       break;
     }
@@ -347,8 +433,11 @@ export function act(w0, a) {
       const acc = chat(w, a.chat); if (!acc) throw new Error(`no chat ${a.chat}`);
       acc.messages.push({ id: `u${acc.messages.length}`, from: 'me', text: a.text, at: w.now });
       acc.readAt = w.now; acc.lastUserActionAt = w.now;
-      if (acc.kind === 'service') { acc.kfWindow = { until: w.now + 48 * H, quota: 5, left: 5 }; log(`用户给「${acc.name}」发消息：打开 48 小时、5 条的客服窗口`, 'kfWindow'); }
-      else log(`用户给「${acc.name}」发消息`);
+      if (acc.kind === 'service') {
+        acc.kfWindow = { until: w.now + 48 * H, quota: 5, left: 5 }; log(`用户给「${acc.name}」发消息：打开 48 小时、5 条的客服窗口`, 'kfWindow');
+        const replies = (acc.keywords || {})[String(a.text).trim()];
+        if (replies) { acc.pending = replies; log(`「${acc.name}」正在回复（标题显示「对方正在输入...」）`, 'typingTitle'); }
+      } else log(`用户给「${acc.name}」发消息`);
       break;
     }
 
@@ -384,6 +473,21 @@ export function act(w0, a) {
       acc.followed = true; acc.lastUserActionAt = w.now; acc.kfWindow = { until: w.now + 60e3, quota: 3, left: 3 };
       w.sheet = { kind: 'follow-reddot', title: '公众号消息将用小红点提醒', text: '可在对应公众号「设置 > 消息免打扰」中进行调整', button: '我知道了', appIcon: acc.avatar, simId: 'sheet:ok' };
       log(`关注「${acc.name}」`, 'followSheet');
+      for (const m of acc.welcome || []) addReply(w, acc, m);
+      if ((acc.welcome || []).length) log(`「${acc.name}」用客服消息发来欢迎语`, 'welcomeKf');
+      break;
+    }
+
+    case 'scan': {
+      const acc = chat(w, a.account); if (!acc) throw new Error(`no account ${a.account}`);
+      const code = (acc.codes || {})[a.code];
+      if (!code) throw new Error(`no code ${a.code} for ${a.account}`);
+      if (!acc.followed) { acc.followed = true; log(`扫码同时关注「${acc.name}」`, 'scanOpensChat'); }
+      acc.kfWindow = { until: w.now + 60e3, quota: 3, left: 3 };
+      while (w.stack.length > 1) w.stack.pop();
+      w.stack.push({ screen: 'chat', chat: acc.id }); acc.readAt = w.now;
+      for (const m of code.replies || []) addReply(w, acc, m);
+      log(`扫「${code.label || a.code}」：进入「${acc.name}」会话，收到回复`, 'scanOpensChat');
       break;
     }
 
@@ -398,13 +502,85 @@ export function act(w0, a) {
   return w;
 }
 
+// ---------- account replies, sheets and mini-program hotspots ----------
+function addReply(w, acc, m) {
+  acc.messages.push({ id: `r${acc.messages.length}_${w.log.length}`, from: m.agent || acc.name, ...m, kind: m.kind || (m.agent ? 'kf' : 'text'), at: w.now });
+}
+function deliverPending(w, chatId, log) {
+  const acc = chat(w, chatId); if (!acc?.pending) return;
+  for (const m of acc.pending) addReply(w, acc, m);
+  acc.pending = null; acc.readAt = w.now;
+  log(`「${acc.name}」的回复到了`, 'keywordReplies');
+}
+function originChat(w) {
+  for (let i = w.stack.length - 1; i >= 0; i--) if (w.stack[i].screen === 'chat') return w.stack[i].chat;
+  return null;
+}
+function doHotspot(w, t, h, log) {
+  const d = h.do || {};
+  const app = (w.apps || {})[t.appName] || {};
+  if (d.page) { w.stack.push({ screen: 'miniprogram', appName: t.appName, appIcon: t.appIcon, page: d.page, company: t.company }); log(`${h.label || '点按'} → 「${app.pages?.[d.page]?.title || d.page}」`, d.rule); }
+  else if (d.back) { w.stack.pop(); log(h.label || '返回'); }
+  else if (d.subscribe) { w.sheet = { kind: 'subscribe-auth', appName: t.appName, appIcon: t.appIcon || app.appIcon, items: d.subscribe.map((x) => ({ ...x })), keep: true, returnOnAllow: !!d.returnOnAllow, simId: 'sheet:deny', button: '拒绝' }; log(`${h.label || '点按'}：微信弹出订阅消息授权`, 'mpSubscribeAuth'); }
+  else if (d.copy) {
+    if (!app.privacyAgreed) { w.sheet = { kind: 'privacy', appName: t.appName, guide: app.privacyGuide, pendingToast: d.copy, simId: 'sheet:deny', button: '拒绝' }; log(`${h.label || '复制'}：第一次用剪贴板，先弹「用户隐私保护提示」`, 'privacyBeforeClipboard'); }
+    else { w.toast = d.copy; log(`${h.label || '复制'}：${d.copy}`); }
+  }
+  else if (d.toast) { w.toast = d.toast; log(`${h.label || '点按'}：${d.toast}`, d.rule); }
+  else if (d.picker) { w.stack.push({ screen: 'share-picker', fromChat: originChat(w), card: d.card || { appName: t.appName, appIcon: t.appIcon || app.appIcon, title: d.title || t.title } }); log(`${h.label || '发给朋友'}：打开「选择聊天」`, 'sharePicker'); }
+  else if (d.shareImage) { w.sheet = { kind: 'share-image', image: d.shareImage, simId: 'sheet:cancel', button: '关闭' }; log(`${h.label || '分享图片'}：微信的分享图片菜单`, 'shareImage'); }
+  else if (d.close) { while (top(w).screen === 'miniprogram') w.stack.pop(); log('关闭小程序', 'mpCapsuleClose'); }
+  else log(h.label || '点按（没有建模的动作）');
+}
+function sheetTap(w, t, kind, id, log) {
+  const sh = w.sheet;
+  if (sh.kind === 'subscribe-auth') {
+    if (kind === 'switch') { const it = sh.items[Number(id)]; if (it) { it.on = !it.on; log(`${it.on ? '打开' : '关闭'}「${it.title}」`, 'mpSubscribeAuth'); } return; }
+    if (kind === 'sheet' && id === 'keep') { sh.keep = !sh.keep; log(`${sh.keep ? '勾选' : '取消'}「总是保持以上选择」`); return; }
+    if (kind === 'sheet' && id === 'allow') {
+      const on = sh.items.filter((x) => x.on);
+      if (!on.length) { log('「允许」是灰的：先打开至少一个开关', 'mpSubscribeAuth'); return; }
+      w.sheet = null; const app = (w.apps || {})[sh.appName]; if (app) app.subscribed = (app.subscribed || 0) + 1;
+      if (sh.returnOnAllow && top(w).screen === 'miniprogram') w.stack.pop();
+      log(`允许：订阅 ${on.map((x) => `「${x.title}」`).join('')} 一次，回到正文`, 'mpSubscribeAllowReturns'); return;
+    }
+    if (kind === 'sheet' && id === 'deny') { w.sheet = null; log('拒绝订阅'); return; }
+  }
+  if (sh.kind === 'privacy') {
+    if (kind === 'sheet' && id === 'allow') { w.sheet = null; const app = (w.apps || {})[sh.appName]; if (app) app.privacyAgreed = true; if (sh.pendingToast) w.toast = sh.pendingToast; log(`同意隐私保护指引${sh.pendingToast ? `，然后：${sh.pendingToast}` : ''}`, 'privacyBeforeClipboard'); return; }
+    if (kind === 'sheet' && id === 'deny') { w.sheet = null; log('拒绝隐私保护指引：这次没有复制', 'privacyBeforeClipboard'); return; }
+  }
+  if (sh.kind === 'share-confirm') {
+    if (kind === 'sheet' && id === 'send') {
+      const c = chat(w, sh.toChat); w.sheet = null;
+      if (c) c.messages.push({ id: `s${c.messages.length}_${w.log.length}`, from: 'me', kind: 'miniprogram', appName: sh.card?.appName, appIcon: sh.card?.appIcon, title: sh.card?.title, cover: sh.card?.cover, at: w.now });
+      if (top(w).screen === 'share-picker') w.stack.pop();
+      log(`发送：卡片发到「${sh.to}」，回到小程序`, 'shareSend'); return;
+    }
+    if (kind === 'sheet' && id === 'cancel') { w.sheet = null; log('取消发送'); return; }
+  }
+  if (sh.kind === 'share-image' && kind === 'share-image') { log('分享图片菜单里的选项（未继续建模）', 'shareImage'); return; }
+  if (kind === 'sheet') { w.sheet = null; log('关闭半屏'); }
+}
+
 // What can be tapped on the current screen, as stable ids an agent can use.
 export function targets(w) {
   const s = view(w);
-  if (s.sheet) return [{ id: s.sheet.simId, label: s.sheet.button }];
+  const hot = (s.hotspots || []).map((h) => ({ id: h.target, label: h.label || h.target }));
+  if (s.sheet) {
+    const sh = s.sheet;
+    if (sh.kind === 'subscribe-auth') return [...sh.items.map((x, i) => ({ id: `switch:${i}`, label: `${x.on ? '关闭' : '打开'}「${x.title}」` })), { id: 'sheet:keep', label: '总是保持以上选择' }, { id: 'sheet:deny', label: '拒绝' }, { id: 'sheet:allow', label: sh.items.some((x) => x.on) ? '允许' : '允许（灰）' }];
+    if (sh.kind === 'privacy') return [{ id: 'sheet:deny', label: '拒绝' }, { id: 'sheet:allow', label: '同意' }];
+    if (sh.kind === 'share-confirm') return [{ id: 'sheet:cancel', label: '取消' }, { id: 'sheet:send', label: '发送' }];
+    if (sh.kind === 'share-image') return [{ id: 'sheet:cancel', label: '关闭' }];
+    return [{ id: sh.simId, label: sh.button }];
+  }
+  if (s.screen === 'webview') return [{ id: 'web:close', label: '关闭网页' }, ...hot];
+  if (s.screen === 'share-picker') return [{ id: 'picker:close', label: '关闭' }, ...s.chats.map((c) => ({ id: c.simId, label: c.name }))];
+  if (s.screen === 'service-notifications') return [{ id: 'nav:back', label: '返回' }, ...s.items.filter((x) => x.simId).map((x) => ({ id: x.simId, label: `查看详情：${x.title}` }))];
   if (s.screen === 'chat-list') return s.chats.map((c) => ({ id: c.simId, label: c.name }));
-  if (s.screen === 'service-folder') return [{ id: 'nav:back', label: '返回' }, ...s.notices.map((n) => ({ id: n.simId, label: `${n.account}: ${n.title}` }))];
-  if (s.screen === 'miniprogram') return s.splash ? [{ id: 'mp:continue', label: '等待加载完成' }, { id: 'capsule:close', label: '关闭' }] : [{ id: 'capsule:more', label: '···' }, { id: 'capsule:close', label: '关闭' }];
-  if (s.screen === 'chat') return [{ id: 'nav:back', label: '返回' }, ...s.messages.filter((m) => ['link', 'miniprogram', 'template'].includes(m.type)).map((m) => ({ id: m.simId, label: m.title || m.text }))];
+  if (s.screen === 'service-folder') return [{ id: 'nav:back', label: '返回' }, ...(s.read ? [{ id: 'notices:list', label: '通知' }] : s.notices.map((n) => ({ id: n.simId, label: `${n.account}: ${n.title}` })))];
+  if (s.screen === 'miniprogram') return s.splash ? [{ id: 'mp:continue', label: '等待加载完成' }, { id: 'capsule:close', label: '关闭' }] : [...(s.back ? [{ id: 'mp:back', label: '返回' }] : []), ...hot, { id: 'capsule:more', label: '···' }, { id: 'capsule:close', label: '关闭' }];
+  if (s.screen === 'chat') return [{ id: 'nav:back', label: '返回' }, ...(s.typing ? [{ id: 'wait:replies', label: '等对方回复' }] : []), ...s.messages.filter((m) => ['link', 'miniprogram', 'template'].includes(m.type)).map((m) => ({ id: m.simId, label: m.title || m.text }))];
   return [];
 }

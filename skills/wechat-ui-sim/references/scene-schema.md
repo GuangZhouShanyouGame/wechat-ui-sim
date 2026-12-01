@@ -72,6 +72,11 @@ Message kinds (`type`):
 | `time` | `text` | centred time separator, e.g. `02:28`, `昨天 20:15` |
 | `text` | `from` (`them` \| `me`), `avatar`, `sender`, `text` | `sender` draws the grey name above the bubble (customer-service messages); the account's own replies have no name. `\n` breaks lines. `from: "me"` (green, right side) is not calibrated yet |
 | `link` | `from`, `avatar`, `sender`, `title`, `desc`, `thumb` (any avatar value), `source` | article / page card in a bubble, 258×122pt |
+| `image` | `from`, `avatar`, `sender`, `src` (any avatar/image value), `w`, `h` | picture message, no bubble, 4pt corners; default 128×205 (a portrait poster) |
+
+Any `text` message also takes `links: ["点这里进群"]` (those substrings are drawn in link blue) and `aiLabel: true` (adds 「内容由第三方 AI 生成」 under the bubble). Short texts get a 45pt minimum bubble with the text centred.
+
+Chat-level extras: `typing: true` replaces the title with 「对方正在输入...」; `keyboard: true` lifts the input bar above a 301pt keyboard placeholder.
 | `template` | `title`, `rows` (`[[label, value], …]`), `action` (default `查看详情`) | full-width template-message card with bell and ··· icons |
 | `system` | `text`, `links` (substrings drawn in link blue) | grey centred notice, 14pt, e.g. 「"阿杰"邀请你加入了群聊…」 or the safety notice |
 | `miniprogram` | `from`, `avatar`, `sender`, `appName`, `appIcon` (any avatar value), `title`, `cover` (any avatar/image value, or `{page:{tag,text,footer}}` for a dark page card) | mini-program card, 258pt wide, cover 246×196.8 (5:4), footer 「小程序」 |
@@ -113,6 +118,37 @@ Mini-program subscribe messages, WeCom notices and subscription notices to non-f
 
 The capsule sits at x 321, y 54, 87×32pt on every page: ··· (`data-sim="capsule:more"`) and ⦿ (`data-sim="capsule:close"`).
 
+## `service-notifications` on iOS — 「服务号通知」
+
+Same `items` as above (`{type:"time"}` and `{type:"card", appName, appIcon, title, rows, actions, simId, bell}`); on iOS cards have the account header with a divider, a bell next to the title and 查看详情 >. `title` defaults to 「服务号通知」; nav icons ≡ and ⚙.
+
+## `service-folder` read state
+
+`read: true` with one entry in `notices` draws the compact 「通知 … 账号 : 标题 >」 row instead of the cards (`notificationsSimId` makes it tappable).
+
+## `webview` — WeChat's in-app browser
+
+| field | | |
+|---|---|---|
+| `title`, `domain` | | the two-line title (fades out when too long) |
+| `content` | | your page: HTML string or image value, from y = 92pt |
+| `loading` | | 0–1, draws the green progress bar |
+| `bodyBg` | `#fff` | page background |
+
+× is `data-sim="web:close"`, ··· is `web:more`.
+
+## `share-picker` — 「选择聊天」
+
+`chats: [{name, avatar, count, tag, current, simId}]` — `count` draws 「(198人)」, `current` draws 「当前聊天」, `tag: "wecom"` the WeCom mark. 关闭 is `data-sim="picker:close"`.
+
+## `miniprogram` extras
+
+`back: true` puts a back arrow (`mp:back`) where the home button is, for pages below the first.
+
+## `toast` and `hotspots`
+
+`toast: "已复制 · …"` (and optional `toastTop`) draws the dark centred toast. `hotspots: [{x, y, w, h, target, label}]` adds tappable rectangles (in points) over any screen, so an image of your own page can be clicked through in the interactive mode.
+
 ## `sheet` — half-screen overlay on any screen
 
 Add `"sheet": {…}` to any scene; the screen underneath is dimmed.
@@ -121,3 +157,7 @@ Add `"sheet": {…}` to any scene; the screen underneath is dimmed.
 |---|---|---|
 | `follow-reddot` | `title`, `text`, `button`, `appIcon` | shown right after following an account: 「公众号消息将用小红点提醒」; button `data-sim="sheet:ok"` |
 | `capsule-menu` | `appName`, `company`, `appIcon` | the capsule ··· menu: header, 12 tiles (转发给朋友 … 翻译; 当前页面不可分享 greyed, NEW on 浮窗), 取消 (`data-sim="sheet:cancel"`) |
+| `subscribe-auth` | `appName`, `appIcon`, `items: [{title, on}]`, `keep` | wx.requestSubscribeMessage popup; switches `switch:<i>`, `sheet:keep`, `sheet:deny`, `sheet:allow` (grey until a switch is on) |
+| `privacy` | `appName`, `guide` | 「用户隐私保护提示」 with 拒绝 (`sheet:deny`) / 同意 (`sheet:allow`) |
+| `share-confirm` | `to`, `toAvatar`, `card: {appName, appIcon, title, cover}`, `message` | 「发送给」 sheet over the picker: 取消 (`sheet:cancel`) / 发送 (`sheet:send`) |
+| `share-image` | `image` | dark wx.showShareImageMenu with the image and five tiles (`share-image:<i>`), × (`sheet:cancel`) |
