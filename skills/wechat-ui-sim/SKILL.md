@@ -62,23 +62,23 @@ Rules the renderer applies for you, matching the client:
 | screen | status |
 |---|---|
 | `chat-list` | calibrated: iOS · WeChat 8.0.80 (4 states); Android · WeChat 8.0.79 (Xiaomi 17 Pro Max) |
-| `chat` — service-account, 1:1 or group chat: time separators, grey system notices (邀请入群 / 安全提示), customer-service text with agent name, group sender names, your own green bubbles, link card, mini-program card, image message, blue inline links, 「内容由第三方 AI 生成」, full-width template-message card, 「对方正在输入...」 title (`typing`), keyboard (`keyboard`), input bar | calibrated: iOS · WeChat 8.0.80 (service chat, keyword replies, group chat, custom menu bar `menu: [{title, mini}]` with one item); Android · 8.0.79 (template cards, group chat + mini-program card, input bar). Not calibrated: menus with 2–3 items, voice messages |
+| `chat` — service-account, 1:1 or group chat: time separators, grey system notices (邀请入群 / 安全提示), customer-service text with agent name, group sender names, your own green bubbles, link card, mini-program card, image message, blue inline links, 「内容由第三方 AI 生成」, full-width template-message card, 「对方正在输入...」 title (`typing`), keyboard (`keyboard`), input bar | calibrated: iOS · WeChat 8.0.80 (service chat, keyword replies, group chat, custom menu bar `menu` with one item and with three items + sub-menu popup `submenu`, keyboard mode `menuMode: "keyboard"`, welcome text with mini-program link glyphs); Android · 8.0.79 (template cards, group chat + mini-program card, input bar). Not calibrated: Android menu bar, voice messages |
 | `service-folder` — inside the 「服务号」 entry: 「N条通知」 card(s), 全部通知, 贴图 feed; on Android also the bell and the 「轻触可设置重要通知」 tip (`tip: true`) | calibrated for one notice on iOS and Android. Not calibrated: how several notices stack |
 | `service-notifications` — the 「服务号通知」 / 「服务通知」 page: time separators and notice cards (app icon + name, title + bell, key/value rows, 查看详情); Android 「通知」 list with a top `banner` row (「二四 活页: [链接]  查看」) and service-account cards (`divider: true, bell: true`) | calibrated: iOS · 8.0.80 (「服务号通知」, one template card); Android · 8.0.79 (WeCom card; service-account list with banner) |
 | `service-folder` with `read: true` — the compact 「通知」 row shown once notices are read | calibrated: iOS · 8.0.80 |
 | `oa-folder` — inside the 「公众号」 entry: the newest article as a card (source, headline, thumbnail, 查看余下N条), 更多消息, 看一看 | calibrated: iOS · 8.0.80 |
 | `webview` — WeChat's in-app browser around your page: × close, title over domain, ··· | calibrated: iOS · 8.0.80 (shell only; the page is yours) |
-| `share-picker` — 「选择聊天」 opened by 发给朋友 | calibrated: iOS · 8.0.80 |
-| `miniprogram` — launch splash, or a page: home button, title, the capsule ··· ⦿; everything below the nav bar is your own image or HTML | calibrated: iOS (splash, light nav + capsule); Android · 8.0.79 (page nav + capsule at x294.7 y56 96×32dp; warm start has no splash). Not calibrated: dark nav / dark capsule, Android cold-start splash |
-| `sheet` overlay on any screen: `follow-reddot` (「公众号消息将用小红点提醒」), `capsule-menu` (capsule ···), `subscribe-auth` (wx.requestSubscribeMessage: switches, 总是保持以上选择, 拒绝 / 允许 grey until a switch is on), `privacy` (「用户隐私保护提示」), `share-confirm` (「发送给」 with card and message field), `share-image` (wx.showShareImageMenu) | calibrated: iOS · WeChat 8.0.80; `capsule-menu` also on Android · 8.0.79 (adds a 「转发给」 row of `recents`, no 星标) |
+| `share-picker` — 「选择聊天」 opened by 发给朋友 | calibrated: iOS · 8.0.80; Android · 8.0.79 (⌄ close, 「最近转发」 `recents`, 创建聊天 \| 转到WeCom) |
+| `miniprogram` — launch splash, or a page: home button, title, the capsule ··· ⦿; everything below the nav bar is your own image or HTML | calibrated: iOS (splash, light nav + capsule); Android · 8.0.79 (page nav + capsule at x294.7 y56 96×32dp; no icon splash even on a cold start — `loading: true` draws the green progress line; back-nav pages); `customNav: true` pages (own top bar, capsule only). Not calibrated: dark nav / dark capsule |
+| `sheet` overlay on any screen: `follow-reddot` (「公众号消息将用小红点提醒」), `capsule-menu` (capsule ···), `subscribe-auth` (wx.requestSubscribeMessage: switches, 总是保持以上选择, 拒绝 / 允许 grey until a switch is on), `privacy` (「用户隐私保护提示」), `share-confirm` (「发送给」 with card and message field), `share-image` (wx.showShareImageMenu) | calibrated: iOS · WeChat 8.0.80; on Android · 8.0.79 `capsule-menu` (adds a 「转发给」 row of `recents`, no 星标), `subscribe-auth`, `privacy`, `share-confirm` (「发送给：」), `share-image` |
 | `toast` on any screen (`toast: "…"`) — the mini program's dark centred toast | calibrated: iOS · 8.0.80 |
 | `hotspots` on any screen — tappable rectangles over your own content images (used by the interactive mode) | — |
-| inside 「公众号」, authorisation half-screens (订阅消息 / 手机号) | planned; the 「公众号」 golden is captured |
-| Android chat page, mini program, sheets, inside 「客服消息」 | not calibrated: Android scenes for these screens use the iOS values |
+| phone-number / user-info authorisation half-screens; 「看一看」 feed and 「更多消息」 list inside 「公众号」 | not built (no device capture yet) |
+| Android menu bar, inside 「客服消息」, Android 「服务号」 chat with menu | not calibrated: Android scenes for these use the iOS values |
 
 For Android, put `"version": "android-8.0.79", "device": "xiaomi17promax"` in the scene; the default stays iOS.
 
-A typical mini-program path: `chat` (a `miniprogram` card in a group) → `miniprogram` with `splash: true` → `miniprogram` page; the capsule ⦿ returns to the chat, ··· opens `sheet: {kind: "capsule-menu"}`.
+A typical mini-program path: `chat` (a `miniprogram` card in a group) → `miniprogram` with `splash: true` (iOS) or `loading: true` (Android) → `miniprogram` page; the capsule ⦿ returns to the chat, ··· opens `sheet: {kind: "capsule-menu"}`.
 
 A typical reach path takes three screens: `chat-list` (the 「服务号」 entry lifts with `[1条通知]`), `service-folder` (the notice card), `chat` (the full template card in the account's chat). `references/wechat-facts.md` says which of these transitions are verified.
 

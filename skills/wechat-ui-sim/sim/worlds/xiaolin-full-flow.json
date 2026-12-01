@@ -1,426 +1,467 @@
 {
-  "name": "小林学习：服务号 + 小程序全流程（虚构）",
-  "now": "2026-12-01T19:30:00+08:00",
-  "me": {
-    "name": "我",
-    "avatar": "photographer"
-  },
-  "chats": [
+ "name": "小林学习：服务号 + 小程序全流程（虚构）",
+ "now": "2026-12-01T19:30:00+08:00",
+ "me": {
+  "name": "我",
+  "avatar": "photographer"
+ },
+ "chats": [
+  {
+   "id": "svc",
+   "kind": "service",
+   "name": "小林学习",
+   "avatar": "brand-books",
+   "agent": "小林助手",
+   "agentAvatar": "cartoon-girl",
+   "followed": false,
+   "welcome": [
     {
-      "id": "svc",
-      "kind": "service",
-      "name": "小林学习",
-      "avatar": "brand-books",
-      "agent": "小林助手",
-      "agentAvatar": "cartoon-girl",
-      "followed": false,
-      "welcome": [
-        {
-          "agent": "小林助手",
-          "text": "你好呀，我是小林助手 👋\n想做什么直接跟我说就行，比如「每天给我一份练习」「帮我看看这页谁读了」。"
-        }
-      ],
-      "codes": {
-        "sub": {
-          "label": "订阅码",
-          "replies": [
-            {
-              "agent": "小林助手",
-              "kind": "link",
-              "title": "水果英语小练习",
-              "desc": "点开看现在这一版",
-              "thumb": "brand-books",
-              "source": "xiaolin.example",
-              "url": "https://xiaolin.example/p/fruit"
-            },
-            {
-              "text": "订好了 ✅ 有更新会发给你。\n回 1 每次更新都直接发卡片\n回 2 改成这一页每周最多提醒一次\n回「退订」随时停"
-            }
-          ]
-        }
-      },
-      "keywords": {
-        "1": [
-          {
-            "agent": "小林助手",
-            "kind": "link",
-            "title": "水果英语小练习",
-            "desc": "跟读 4 句，再完成 4 道看图选词题",
-            "thumb": "brand-books",
-            "source": "xiaolin.example",
-            "url": "https://xiaolin.example/p/fruit"
-          },
-          {
-            "agent": "小林助手",
-            "aiLabel": true,
-            "text": "已把第 1 页「水果英语小练习」的卡片发给你，点开就能看，也可以转发。"
-          }
-        ],
-        "小程序": [
-          {
-            "agent": "小林助手",
-            "kind": "miniprogram",
-            "appName": "小林学习",
-            "appIcon": "brand-books",
-            "title": "水果英语小练习",
-            "cover": {
-              "page": {
-                "tag": "页面",
-                "text": "跟读 4 句，再完成 4 道看图选词题，约 8 分钟。",
-                "footer": "小林学习 · 11-30 更新"
-              }
-            }
-          }
-        ],
-        "海报": [
-          {
-            "kind": "image",
-            "src": "sea",
-            "w": 128,
-            "h": 205
-          }
-        ],
-        "我的关注": [
-          {
-            "text": "你在订 1 页：\n1. 水果英语小练习 (12-01 更新)\n回「退订 1」停掉第 1 页，回「最新」把最新一版都发你\n\n👉 点这里进群",
-            "links": [
-              "点这里进群"
-            ]
-          }
-        ],
-        "主页": [
-          {
-            "text": "你还没有小林学习账号。每个班级都自带一个主页（一个链接放下所有作业、通知和联系方式）。先在你自己的 AI 助手里接上小林学习、发一页（第一次接入时用微信登录就建好号；回复「接入」看手册）：接入方法",
-            "links": [
-              "接入方法"
-            ]
-          }
-        ],
-        "进群": [
-          {
-            "text": "👥「家长交流群」，已有 200+ 位家长：每天一份作业提醒，3 分钟看完今天要做的；遇到问题群里提问，当天有人回。\n\n👉 点这里进群",
-            "links": [
-              "点这里进群"
-            ]
-          }
-        ],
-        "退订": [
-          {
-            "text": "你在订 1 页，要停掉哪一页？\n1. 水果英语小练习 (12-01 更新)\n回「退订 1」就停掉第 1 页"
-          }
-        ],
-        "撤回": [
-          {
-            "agent": "小林助手",
-            "aiLabel": true,
-            "text": "你还没有退订「水果英语小练习」，所以不用撤回；它仍在你的关注里。你是想撤回刚才发出的卡片，还是想继续关注这页？"
-          }
-        ]
-      },
-      "menu": [
-        {
-          "title": "今日作业",
-          "type": "miniprogram",
-          "appName": "小林学习"
-        },
-        {
-          "title": "家长课堂",
-          "type": "view",
-          "url": "https://xiaolin.example/class",
-          "pageTitle": "家长课堂"
-        },
-        {
-          "title": "联系老师",
-          "type": "click",
-          "replies": [
-            {
-              "agent": "小林助手",
-              "text": "把孩子姓名和想问的事发给我，老师看到会回复你。"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "class",
-      "kind": "group",
-      "name": "三年二班家长群",
-      "members": 42,
-      "readAt": "2026-12-01T18:00:00+08:00",
-      "messages": [
-        {
-          "from": "王老师",
-          "avatar": "auntie-park",
-          "text": "各位家长好，今天的英语作业已发布，请督促孩子在 9 点前完成。",
-          "at": "2026-12-01T19:02:00+08:00"
-        },
-        {
-          "from": "小林学习群发助手",
-          "avatar": "cartoon-girl",
-          "kind": "miniprogram",
-          "appName": "小林学习",
-          "appIcon": "brand-books",
-          "title": "水果英语小练习",
-          "cover": {
-            "page": {
-              "tag": "页面",
-              "text": "跟读 4 句，再完成 4 道看图选词题，约 8 分钟。",
-              "footer": "小林学习 · 11-30 更新"
-            }
-          },
-          "at": "2026-12-01T19:03:00+08:00"
-        }
-      ]
-    },
-    {
-      "id": "files",
-      "kind": "file-helper",
-      "name": "文件传输助手",
-      "avatar": "file-helper",
-      "pinned": true,
-      "messages": [
-        {
-          "from": "me",
-          "kind": "image",
-          "src": "latte",
-          "at": "2026-12-01T12:00:00+08:00"
-        }
-      ]
-    },
-    {
-      "id": "chen",
-      "name": "陈晓",
-      "avatar": "woman-cafe-selfie",
-      "messages": [
-        {
-          "from": "陈晓",
-          "text": "明天几点到？",
-          "at": "2026-12-01T17:30:00+08:00"
-        }
-      ]
+     "agent": "小林助手",
+     "text": "你好呀，我是小林助手 👋\n想做什么直接跟我说就行，比如「每天给我一份练习」「帮我看看这页谁读了」。"
     }
-  ],
-  "pages": {
-    "https://xiaolin.example/p/fruit": {
-      "title": "水果英语小练习 · 输入访问口令",
-      "domain": "xiaolin.example",
-      "content": "<div style=\"font:15px -apple-system,'PingFang SC',sans-serif;background:#f3f5f7;min-height:100%;padding:20px 18px\"><div style=\"background:#fff;border-radius:12px;padding:22px\"><div style=\"font-size:18px;font-weight:700;margin-bottom:14px\">这个页面需要访问口令</div><div style=\"border:1px solid #ddd;border-radius:8px;height:44px;color:#aaa;display:flex;align-items:center;padding-left:12px\">请输入分享者告知的口令</div><div style=\"margin-top:12px;height:44px;border-radius:8px;background:#2f5a72;color:#fff;display:flex;align-items:center;justify-content:center\">打开页面</div></div></div>"
-    }
-  },
-  "apps": {
-    "小林学习": {
-      "appIcon": "brand-books",
-      "company": "示例教育科技有限公司",
-      "entry": "main",
-      "privacyGuide": "小林学习小程序隐私保护指引",
-      "pages": {
-        "main": {
-          "title": "水果英语小练习",
-          "content": "<div style=\"font:15px -apple-system,'PingFang SC',sans-serif;color:#1a1a1a;background:#f5f6f3;min-height:100%\"><div style=\"height:36px;background:#1f2a24;color:#e8ebe8;display:flex;align-items:center;padding:0 10px;font-size:13px\">水果英语小练习 ⌄<span style=\"margin-left:auto;display:flex;gap:8px\"><span style=\"border:1px solid #556;border-radius:13px;padding:2px 9px\">留言</span><span style=\"border:1px solid #556;border-radius:13px;padding:2px 9px\">转发</span><span style=\"border:1px solid #556;border-radius:13px;padding:2px 7px\">🔔</span></span></div><div style=\"padding:22px 18px\"><div style=\"font-size:13px;color:#6b726e\">每日作业</div><div style=\"font-size:24px;font-weight:700;margin:6px 0 12px\">水果英语小练习</div><div style=\"background:#fff;border-radius:10px;padding:14px\">跟读 4 句，再完成 4 道看图选词题，约 8 分钟。</div><div style=\"margin-top:14px;background:#fff;border-radius:10px;padding:14px\">I like pears.<br><span style=\"color:#888\">我喜欢梨。</span></div></div></div>",
-          "hotspots": [
-            {
-              "x": 250,
-              "y": 96,
-              "w": 56,
-              "h": 30,
-              "label": "留言",
-              "do": {
-                "toast": "留言半屏（产品页面，这里不建模）"
-              }
-            },
-            {
-              "x": 312,
-              "y": 96,
-              "w": 56,
-              "h": 30,
-              "label": "转发",
-              "do": {
-                "page": "coach"
-              }
-            },
-            {
-              "x": 372,
-              "y": 96,
-              "w": 36,
-              "h": 30,
-              "label": "订阅（铃铛）",
-              "do": {
-                "page": "subscribe"
-              }
-            }
-          ]
-        },
-        "subscribe": {
-          "title": "水果英语小练习",
-          "back": true,
-          "content": "<div style=\"font:15px -apple-system,'PingFang SC',sans-serif;color:#1a1a1a;background:#f5f6f3;min-height:100%\"><div style=\"padding:22px 18px\"><div style=\"background:#fff;border-radius:12px;padding:18px\"><div style=\"font-size:20px;font-weight:700\">水果英语小练习</div><div style=\"color:#888;margin-top:6px\">小林学习 · 最近更新 11月29日</div></div><div style=\"margin-top:20px;height:46px;border-radius:8px;background:#1aad19;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px\">更新时提醒我</div><div style=\"color:#999;font-size:13px;text-align:center;margin-top:10px\">点一下，微信会问要不要在这一页更新时提醒你一次</div></div></div>",
-          "hotspots": [
-            {
-              "x": 18,
-              "y": 200,
-              "w": 378,
-              "h": 46,
-              "label": "更新时提醒我",
-              "do": {
-                "subscribe": [
-                  {
-                    "title": "更新提醒",
-                    "on": false
-                  }
-                ],
-                "returnOnAllow": true
-              }
-            }
-          ]
-        },
-        "coach": {
-          "title": "水果英语小练习",
-          "content": "<div style=\"font:15px -apple-system,'PingFang SC',sans-serif;color:#1a1a1a;background:#f5f6f3;min-height:100%\"><div style=\"height:36px;background:#1f2a24;color:#e8ebe8;display:flex;align-items:center;padding:0 10px;font-size:13px\">水果英语小练习 ⌄<span style=\"margin-left:auto;display:flex;gap:8px\"><span style=\"border:1px solid #556;border-radius:13px;padding:2px 9px\">留言</span><span style=\"border:1px solid #556;border-radius:13px;padding:2px 9px\">转发</span><span style=\"border:1px solid #556;border-radius:13px;padding:2px 7px\">🔔</span></span></div><div style=\"padding:22px 18px\"><div style=\"position:absolute;inset:0;background:rgba(0,0,0,.6);color:#fff\"><div style=\"position:absolute;right:20px;top:60px;text-align:right;font-size:16px;line-height:1.7\">点右上角「···」<br>选「转发给朋友」，发出去是小程序卡片<br><span style=\"color:#b9f6ca\">生成海报 / 发朋友圈 ›</span></div><div style=\"position:absolute;right:24px;top:170px;border:1px solid #fff;border-radius:16px;padding:4px 14px\">知道了</div></div></div></div>",
-          "hotspots": [
-            {
-              "x": 240,
-              "y": 196,
-              "w": 170,
-              "h": 24,
-              "label": "生成海报 / 发朋友圈",
-              "do": {
-                "page": "share"
-              }
-            },
-            {
-              "x": 300,
-              "y": 250,
-              "w": 100,
-              "h": 30,
-              "label": "知道了",
-              "do": {
-                "back": true
-              }
-            }
-          ]
-        },
-        "share": {
-          "title": "分享",
-          "back": true,
-          "content": "<div style=\"font:15px -apple-system,'PingFang SC',sans-serif;color:#1a1a1a;background:#f5f6f3;min-height:100%\"><div style=\"padding:22px 18px\"><div style=\"background:#fff;border-radius:10px;padding:14px;height:150px;color:#888\">（卡片预览）水果英语小练习</div><div style=\"margin-top:16px;height:52px;border-radius:12px;background:#2e4a36;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px\">发给朋友</div><div style=\"display:flex;gap:10px;margin-top:10px\"><div style=\"flex:1;height:86px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center\">生成海报</div><div style=\"flex:1;height:86px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center\">复制链接</div><div style=\"flex:1;height:86px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center\">朋友圈</div></div></div></div>",
-          "hotspots": [
-            {
-              "x": 18,
-              "y": 280,
-              "w": 378,
-              "h": 52,
-              "label": "发给朋友",
-              "do": {
-                "picker": true,
-                "card": {
-                  "appName": "小林学习",
-                  "appIcon": "brand-books",
-                  "title": "水果英语小练习",
-                  "cover": {
-                    "page": {
-                      "tag": "页面",
-                      "text": "跟读 4 句，再完成 4 道看图选词题，约 8 分钟。",
-                      "footer": "小林学习 · 11-30 更新"
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "x": 18,
-              "y": 342,
-              "w": 120,
-              "h": 86,
-              "label": "生成海报",
-              "do": {
-                "page": "poster"
-              }
-            },
-            {
-              "x": 147,
-              "y": 342,
-              "w": 120,
-              "h": 86,
-              "label": "复制链接",
-              "do": {
-                "copy": "已复制 · 粘贴后是文字链接，无卡片"
-              }
-            },
-            {
-              "x": 276,
-              "y": 342,
-              "w": 120,
-              "h": 86,
-              "label": "朋友圈",
-              "do": {
-                "page": "moments"
-              }
-            }
-          ]
-        },
-        "poster": {
-          "title": "海报",
-          "back": true,
-          "content": "<div style=\"font:15px -apple-system,'PingFang SC',sans-serif;color:#1a1a1a;background:#f5f6f3;min-height:100%\"><div style=\"padding:22px 18px\"><div style=\"background:#24452e;color:#fff;border-radius:10px;height:470px;padding:20px;font-size:22px;font-weight:700\">水果英语小练习<div style=\"font-size:14px;font-weight:400;margin-top:10px\">跟读 4 句，再完成 4 道看图选词题</div></div><div style=\"position:absolute;left:15px;right:15px;bottom:45px;display:flex;gap:10px\"><div style=\"flex:1;height:50px;border-radius:10px;background:#2e4a36;color:#fff;display:flex;align-items:center;justify-content:center\">分享图片</div><div style=\"flex:1;height:50px;border-radius:10px;background:#eee;display:flex;align-items:center;justify-content:center\">保存到相册</div></div></div></div>",
-          "hotspots": [
-            {
-              "x": 15,
-              "y": 801,
-              "w": 187,
-              "h": 50,
-              "label": "分享图片",
-              "do": {
-                "shareImage": "sea"
-              }
-            }
-          ]
-        },
-        "moments": {
-          "title": "水果英语小练习",
-          "back": true,
-          "content": "<div style=\"font:15px -apple-system,'PingFang SC',sans-serif;color:#1a1a1a;background:#f5f6f3;min-height:100%\"><div style=\"padding:22px 18px\"><div style=\"font-size:22px;font-weight:700\">水果英语小练习</div><div style=\"margin-top:120px;text-align:center\"><span style=\"background:rgba(0,0,0,.7);color:#fff;border-radius:8px;padding:10px 14px\">点右上角「···」→ 分享到朋友圈</span></div></div></div>"
-        }
+   ],
+   "codes": {
+    "sub": {
+     "label": "订阅码",
+     "replies": [
+      {
+       "agent": "小林助手",
+       "kind": "link",
+       "title": "水果英语小练习",
+       "desc": "点开看现在这一版",
+       "thumb": "brand-books",
+       "source": "xiaolin.example",
+       "url": "https://xiaolin.example/p/fruit"
+      },
+      {
+       "text": "订好了 ✅ 有更新会发给你。\n回 1 每次更新都直接发卡片\n回 2 改成这一页每周最多提醒一次\n回「退订」随时停"
       }
+     ]
+    },
+    "push": {
+     "label": "推送码",
+     "replies": [
+      {
+       "kind": "link",
+       "title": "水果英语小练习",
+       "desc": "这一页现在的样子",
+       "thumb": "brand-books",
+       "source": "xiaolin.example",
+       "url": "https://xiaolin.example/p/fruit"
+      }
+     ],
+     "type": "push"
     }
-  },
-  "noticeTemplate": {
-    "title": "资料已更新",
-    "fields": [
-      [
-        "页面",
-        "水果英语小练习"
-      ],
-      [
-        "说明",
-        "新增 2 道题"
-      ],
-      [
-        "时间",
-        "12月1日 19:40"
-      ]
+   },
+   "keywords": {
+    "1": [
+     {
+      "agent": "小林助手",
+      "kind": "link",
+      "title": "水果英语小练习",
+      "desc": "跟读 4 句，再完成 4 道看图选词题",
+      "thumb": "brand-books",
+      "source": "xiaolin.example",
+      "url": "https://xiaolin.example/p/fruit"
+     },
+     {
+      "agent": "小林助手",
+      "aiLabel": true,
+      "text": "已把第 1 页「水果英语小练习」的卡片发给你，点开就能看，也可以转发。"
+     }
     ],
-    "link": "https://xiaolin.example/p/fruit"
-  },
-  "oaItems": [
+    "小程序": [
+     {
+      "agent": "小林助手",
+      "kind": "miniprogram",
+      "appName": "小林学习",
+      "appIcon": "brand-books",
+      "title": "水果英语小练习",
+      "cover": {
+       "page": {
+        "tag": "页面",
+        "text": "跟读 4 句，再完成 4 道看图选词题，约 8 分钟。",
+        "footer": "小林学习 · 11-30 更新"
+       }
+      }
+     }
+    ],
+    "海报": [
+     {
+      "kind": "image",
+      "src": "sea",
+      "w": 128,
+      "h": 205
+     }
+    ],
+    "我的关注": [
+     {
+      "text": "你在订 1 页：\n1. 水果英语小练习 (12-01 更新)\n回「退订 1」停掉第 1 页，回「最新」把最新一版都发你\n\n👉 点这里进群",
+      "links": [
+       "点这里进群"
+      ]
+     }
+    ],
+    "主页": [
+     {
+      "text": "你还没有小林学习账号。每个班级都自带一个主页（一个链接放下所有作业、通知和联系方式）。先在你自己的 AI 助手里接上小林学习、发一页（第一次接入时用微信登录就建好号；回复「接入」看手册）：接入方法",
+      "links": [
+       "接入方法"
+      ]
+     }
+    ],
+    "进群": [
+     {
+      "text": "👥「家长交流群」，已有 200+ 位家长：每天一份作业提醒，3 分钟看完今天要做的；遇到问题群里提问，当天有人回。\n\n👉 点这里进群",
+      "links": [
+       "点这里进群"
+      ]
+     }
+    ],
+    "退订": [
+     {
+      "text": "你在订 1 页，要停掉哪一页？\n1. 水果英语小练习 (12-01 更新)\n回「退订 1」就停掉第 1 页"
+     }
+    ],
+    "撤回": [
+     {
+      "agent": "小林助手",
+      "aiLabel": true,
+      "text": "你还没有退订「水果英语小练习」，所以不用撤回；它仍在你的关注里。你是想撤回刚才发出的卡片，还是想继续关注这页？"
+     }
+    ]
+   },
+   "menu": [
     {
-      "id": "a1",
-      "source": "城市晚报",
-      "sourceIcon": {
-        "text": "城",
-        "color": "#fa5151"
-      },
-      "title": "周末去哪儿：五条适合带孩子的城市漫游路线，地铁都能到",
-      "thumb": "mountain-mist",
-      "url": "https://news.example/weekend",
-      "at": "2026-12-01T08:20:00+08:00"
+     "title": "今日作业",
+     "type": "miniprogram",
+     "appName": "小林学习"
     },
     {
-      "id": "a2",
-      "source": "咖啡日记",
-      "title": "一杯拿铁的 5 种拉花",
-      "thumb": "latte",
-      "url": "https://news.example/latte",
-      "at": "2026-12-01T07:00:00+08:00"
+     "title": "家长课堂",
+     "sub": [
+      {
+       "title": "本周课程",
+       "type": "view",
+       "url": "https://xiaolin.example/class",
+       "pageTitle": "家长课堂"
+      },
+      {
+       "title": "往期回顾",
+       "type": "view",
+       "url": "https://xiaolin.example/past",
+       "pageTitle": "往期回顾"
+      },
+      {
+       "title": "小程序课表",
+       "type": "miniprogram",
+       "appName": "小林学习"
+      }
+     ]
+    },
+    {
+     "title": "联系我们",
+     "sub": [
+      {
+       "title": "联系老师",
+       "type": "click",
+       "replies": [
+        {
+         "agent": "小林助手",
+         "text": "把孩子姓名和想问的事发给我，老师看到会回复你。"
+        }
+       ]
+      },
+      {
+       "title": "常见问题",
+       "type": "view",
+       "url": "https://xiaolin.example/faq",
+       "pageTitle": "常见问题"
+      }
+     ]
     }
-  ]
+   ]
+  },
+  {
+   "id": "class",
+   "kind": "group",
+   "name": "三年二班家长群",
+   "members": 42,
+   "readAt": "2026-12-01T18:00:00+08:00",
+   "messages": [
+    {
+     "from": "王老师",
+     "avatar": "auntie-park",
+     "text": "各位家长好，今天的英语作业已发布，请督促孩子在 9 点前完成。",
+     "at": "2026-12-01T19:02:00+08:00"
+    },
+    {
+     "from": "小林学习群发助手",
+     "avatar": "cartoon-girl",
+     "kind": "miniprogram",
+     "appName": "小林学习",
+     "appIcon": "brand-books",
+     "title": "水果英语小练习",
+     "cover": {
+      "page": {
+       "tag": "页面",
+       "text": "跟读 4 句，再完成 4 道看图选词题，约 8 分钟。",
+       "footer": "小林学习 · 11-30 更新"
+      }
+     },
+     "at": "2026-12-01T19:03:00+08:00"
+    }
+   ]
+  },
+  {
+   "id": "files",
+   "kind": "file-helper",
+   "name": "文件传输助手",
+   "avatar": "file-helper",
+   "pinned": true,
+   "messages": [
+    {
+     "from": "me",
+     "kind": "image",
+     "src": "latte",
+     "at": "2026-12-01T12:00:00+08:00"
+    }
+   ]
+  },
+  {
+   "id": "chen",
+   "name": "陈晓",
+   "avatar": "woman-cafe-selfie",
+   "messages": [
+    {
+     "from": "陈晓",
+     "text": "明天几点到？",
+     "at": "2026-12-01T17:30:00+08:00"
+    }
+   ]
+  }
+ ],
+ "pages": {
+  "https://xiaolin.example/p/fruit": {
+   "title": "水果英语小练习 · 输入访问口令",
+   "domain": "xiaolin.example",
+   "content": "<div style=\"font:15px -apple-system,'PingFang SC',sans-serif;background:#f3f5f7;min-height:100%;padding:20px 18px\"><div style=\"background:#fff;border-radius:12px;padding:22px\"><div style=\"font-size:18px;font-weight:700;margin-bottom:14px\">这个页面需要访问口令</div><div style=\"border:1px solid #ddd;border-radius:8px;height:44px;color:#aaa;display:flex;align-items:center;padding-left:12px\">请输入分享者告知的口令</div><div style=\"margin-top:12px;height:44px;border-radius:8px;background:#2f5a72;color:#fff;display:flex;align-items:center;justify-content:center\">打开页面</div></div></div>"
+  }
+ },
+ "apps": {
+  "小林学习": {
+   "appIcon": "brand-books",
+   "company": "示例教育科技有限公司",
+   "entry": "main",
+   "privacyGuide": "小林学习小程序隐私保护指引",
+   "pages": {
+    "main": {
+     "title": "水果英语小练习",
+     "content": "<div style=\"font:15px -apple-system,'PingFang SC',sans-serif;color:#1a1a1a;background:#f5f6f3;min-height:100%\"><div style=\"height:36px;background:#1f2a24;color:#e8ebe8;display:flex;align-items:center;padding:0 10px;font-size:13px\">水果英语小练习 ⌄<span style=\"margin-left:auto;display:flex;gap:8px\"><span style=\"border:1px solid #556;border-radius:13px;padding:2px 9px\">留言</span><span style=\"border:1px solid #556;border-radius:13px;padding:2px 9px\">转发</span><span style=\"border:1px solid #556;border-radius:13px;padding:2px 7px\">🔔</span></span></div><div style=\"padding:22px 18px\"><div style=\"font-size:13px;color:#6b726e\">每日作业</div><div style=\"font-size:24px;font-weight:700;margin:6px 0 12px\">水果英语小练习</div><div style=\"background:#fff;border-radius:10px;padding:14px\">跟读 4 句，再完成 4 道看图选词题，约 8 分钟。</div><div style=\"margin-top:14px;background:#fff;border-radius:10px;padding:14px\">I like pears.<br><span style=\"color:#888\">我喜欢梨。</span></div></div></div>",
+     "hotspots": [
+      {
+       "x": 250,
+       "y": 96,
+       "w": 56,
+       "h": 30,
+       "label": "留言",
+       "do": {
+        "toast": "留言半屏（产品页面，这里不建模）"
+       }
+      },
+      {
+       "x": 312,
+       "y": 96,
+       "w": 56,
+       "h": 30,
+       "label": "转发",
+       "do": {
+        "page": "coach"
+       }
+      },
+      {
+       "x": 372,
+       "y": 96,
+       "w": 36,
+       "h": 30,
+       "label": "订阅（铃铛）",
+       "do": {
+        "page": "subscribe"
+       }
+      }
+     ]
+    },
+    "subscribe": {
+     "title": "水果英语小练习",
+     "back": true,
+     "content": "<div style=\"font:15px -apple-system,'PingFang SC',sans-serif;color:#1a1a1a;background:#f5f6f3;min-height:100%\"><div style=\"padding:22px 18px\"><div style=\"background:#fff;border-radius:12px;padding:18px\"><div style=\"font-size:20px;font-weight:700\">水果英语小练习</div><div style=\"color:#888;margin-top:6px\">小林学习 · 最近更新 11月29日</div></div><div style=\"margin-top:20px;height:46px;border-radius:8px;background:#1aad19;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px\">更新时提醒我</div><div style=\"color:#999;font-size:13px;text-align:center;margin-top:10px\">点一下，微信会问要不要在这一页更新时提醒你一次</div></div></div>",
+     "hotspots": [
+      {
+       "x": 18,
+       "y": 200,
+       "w": 378,
+       "h": 46,
+       "label": "更新时提醒我",
+       "do": {
+        "subscribe": [
+         {
+          "title": "更新提醒",
+          "on": false
+         }
+        ],
+        "returnOnAllow": true
+       }
+      }
+     ]
+    },
+    "coach": {
+     "title": "水果英语小练习",
+     "content": "<div style=\"font:15px -apple-system,'PingFang SC',sans-serif;color:#1a1a1a;background:#f5f6f3;min-height:100%\"><div style=\"height:36px;background:#1f2a24;color:#e8ebe8;display:flex;align-items:center;padding:0 10px;font-size:13px\">水果英语小练习 ⌄<span style=\"margin-left:auto;display:flex;gap:8px\"><span style=\"border:1px solid #556;border-radius:13px;padding:2px 9px\">留言</span><span style=\"border:1px solid #556;border-radius:13px;padding:2px 9px\">转发</span><span style=\"border:1px solid #556;border-radius:13px;padding:2px 7px\">🔔</span></span></div><div style=\"padding:22px 18px\"><div style=\"position:absolute;inset:0;background:rgba(0,0,0,.6);color:#fff\"><div style=\"position:absolute;right:20px;top:60px;text-align:right;font-size:16px;line-height:1.7\">点右上角「···」<br>选「转发给朋友」，发出去是小程序卡片<br><span style=\"color:#b9f6ca\">生成海报 / 发朋友圈 ›</span></div><div style=\"position:absolute;right:24px;top:170px;border:1px solid #fff;border-radius:16px;padding:4px 14px\">知道了</div></div></div></div>",
+     "hotspots": [
+      {
+       "x": 240,
+       "y": 196,
+       "w": 170,
+       "h": 24,
+       "label": "生成海报 / 发朋友圈",
+       "do": {
+        "page": "share"
+       }
+      },
+      {
+       "x": 300,
+       "y": 250,
+       "w": 100,
+       "h": 30,
+       "label": "知道了",
+       "do": {
+        "back": true
+       }
+      }
+     ]
+    },
+    "share": {
+     "title": "分享",
+     "back": true,
+     "content": "<div style=\"font:15px -apple-system,'PingFang SC',sans-serif;color:#1a1a1a;background:#f5f6f3;min-height:100%\"><div style=\"padding:22px 18px\"><div style=\"background:#fff;border-radius:10px;padding:14px;height:150px;color:#888\">（卡片预览）水果英语小练习</div><div style=\"margin-top:16px;height:52px;border-radius:12px;background:#2e4a36;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px\">发给朋友</div><div style=\"display:flex;gap:10px;margin-top:10px\"><div style=\"flex:1;height:86px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center\">生成海报</div><div style=\"flex:1;height:86px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center\">复制链接</div><div style=\"flex:1;height:86px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center\">朋友圈</div></div></div></div>",
+     "hotspots": [
+      {
+       "x": 18,
+       "y": 280,
+       "w": 378,
+       "h": 52,
+       "label": "发给朋友",
+       "do": {
+        "picker": true,
+        "card": {
+         "appName": "小林学习",
+         "appIcon": "brand-books",
+         "title": "水果英语小练习",
+         "cover": {
+          "page": {
+           "tag": "页面",
+           "text": "跟读 4 句，再完成 4 道看图选词题，约 8 分钟。",
+           "footer": "小林学习 · 11-30 更新"
+          }
+         }
+        }
+       }
+      },
+      {
+       "x": 18,
+       "y": 342,
+       "w": 120,
+       "h": 86,
+       "label": "生成海报",
+       "do": {
+        "page": "poster"
+       }
+      },
+      {
+       "x": 147,
+       "y": 342,
+       "w": 120,
+       "h": 86,
+       "label": "复制链接",
+       "do": {
+        "copy": "已复制 · 粘贴后是文字链接，无卡片"
+       }
+      },
+      {
+       "x": 276,
+       "y": 342,
+       "w": 120,
+       "h": 86,
+       "label": "朋友圈",
+       "do": {
+        "page": "moments"
+       }
+      }
+     ]
+    },
+    "poster": {
+     "title": "海报",
+     "back": true,
+     "content": "<div style=\"font:15px -apple-system,'PingFang SC',sans-serif;color:#1a1a1a;background:#f5f6f3;min-height:100%\"><div style=\"padding:22px 18px\"><div style=\"background:#24452e;color:#fff;border-radius:10px;height:470px;padding:20px;font-size:22px;font-weight:700\">水果英语小练习<div style=\"font-size:14px;font-weight:400;margin-top:10px\">跟读 4 句，再完成 4 道看图选词题</div></div><div style=\"position:absolute;left:15px;right:15px;bottom:45px;display:flex;gap:10px\"><div style=\"flex:1;height:50px;border-radius:10px;background:#2e4a36;color:#fff;display:flex;align-items:center;justify-content:center\">分享图片</div><div style=\"flex:1;height:50px;border-radius:10px;background:#eee;display:flex;align-items:center;justify-content:center\">保存到相册</div></div></div></div>",
+     "hotspots": [
+      {
+       "x": 15,
+       "y": 801,
+       "w": 187,
+       "h": 50,
+       "label": "分享图片",
+       "do": {
+        "shareImage": "sea"
+       }
+      }
+     ]
+    },
+    "moments": {
+     "title": "水果英语小练习",
+     "back": true,
+     "content": "<div style=\"font:15px -apple-system,'PingFang SC',sans-serif;color:#1a1a1a;background:#f5f6f3;min-height:100%\"><div style=\"padding:22px 18px\"><div style=\"font-size:22px;font-weight:700\">水果英语小练习</div><div style=\"margin-top:120px;text-align:center\"><span style=\"background:rgba(0,0,0,.7);color:#fff;border-radius:8px;padding:10px 14px\">点右上角「···」→ 分享到朋友圈</span></div></div></div>"
+    }
+   }
+  }
+ },
+ "noticeTemplate": {
+  "title": "资料已更新",
+  "fields": [
+   [
+    "页面",
+    "水果英语小练习"
+   ],
+   [
+    "说明",
+    "新增 2 道题"
+   ],
+   [
+    "时间",
+    "12月1日 19:40"
+   ]
+  ],
+  "link": "https://xiaolin.example/p/fruit"
+ },
+ "oaItems": [
+  {
+   "id": "a1",
+   "source": "城市晚报",
+   "sourceIcon": {
+    "text": "城",
+    "color": "#fa5151"
+   },
+   "title": "周末去哪儿：五条适合带孩子的城市漫游路线，地铁都能到",
+   "thumb": "mountain-mist",
+   "url": "https://news.example/weekend",
+   "at": "2026-12-01T08:20:00+08:00"
+  },
+  {
+   "id": "a2",
+   "source": "咖啡日记",
+   "title": "一杯拿铁的 5 种拉花",
+   "thumb": "latte",
+   "url": "https://news.example/latte",
+   "at": "2026-12-01T07:00:00+08:00"
+  }
+ ]
 }

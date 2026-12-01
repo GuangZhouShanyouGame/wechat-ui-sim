@@ -36,6 +36,13 @@ Three ways in, one engine (`sim/world.js`):
 
 A plan is `{name, channel, send:[events], watch:<row id>, open:[taps]}`; all plans start from the same world. The report gives, per plan: delivered or not (and the rule that refused it), what the chat list shows (count, red dot + [N条通知], or nothing), the row's position, whether the 微信 (N) count changes, taps to the content (「没有入口」 when there is no way in from the list), and which rules involved are not verified on a device. Example: `sim/plans/points-reminder.json`.
 
+## Menus, push codes and platform differences
+
+- Menus: `menu:<i>` on an item with a sub-menu opens it (`submenu:<j>` picks an entry, `submenu:close` closes); `menu:keyboard` / `menu:toggle` switch between the menu and the input bar (verified, iOS 8.0.80).
+- A world account's `codes` entry with `"type": "push"` behaves like a LivePage push code: only the page card arrives (verified).
+- When the world's `version` is `android-8.0.79`, mini programs open without the icon splash (`loading` first, then the page), 「选择聊天」 shows a 「最近转发」 row (`shareRecents` in the world, else the two most recent chats), and declining the subscribe popup or the privacy prompt silently returns (verified on the Xiaomi).
+- App pages can set `customNav: true` (own top bar) and apps can set `home: "<page>"` for the house button (回到首页).
+
 ## Known limits
 
 - Inside 「公众号」 and the content of mini programs / web pages are placeholders: the plan's own pages go there.

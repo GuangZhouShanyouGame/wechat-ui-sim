@@ -15,6 +15,8 @@
 | `android-8.0.79` | Xiaomi 17 Pro Max | Android 16 | 8.0.79 | 2026-12-01 | service-folder (one notice, bell, 「轻触可设置重要通知」 tip; feed photos masked); service-notifications (WeCom notice card) | 1.0%, 1.2% |
 | `ios-8.0.80` | iPhone 11 | iOS 26.7.3 | 8.0.80 | 2026-12-01 | chat: keyword replies 主页 / 进群 / 退订 and 撤回 (two scrolled frames) §§; custom menu bar (腾讯客服, one mini-program item); oa-folder (inside 「公众号」) | 4.1%, 3.9%; 0.1%; 1.0% |
 | `android-8.0.79` | Xiaomi 17 Pro Max | Android 16 | 8.0.79 | 2026-12-01 | chat (service account: two template cards; group chat: system notice, sender names, mini-program card); 「通知」 list with banner row; miniprogram page nav + capsule; capsule ··· menu with 「转发给」 | 1.7%, 1.0%; 2.3%; 0.2%; 1.5% |
+| `ios-8.0.80` | iPhone 11 | iOS 26.7.3 | 8.0.80 | 2026-12-01 | chat: three-item menu with ≡ marks + welcome text with mini-program link glyph (招商银行); sub-menu popup; keyboard mode with menu toggle; miniprogram `customNav` page (活页 微信读者) and back-nav page (活页案例)‡‡ | 1.1%, 1.4%, 1.0%; 0.01%, 0.1% |
+| `android-8.0.79` | Xiaomi 17 Pro Max | Android 16 | 8.0.79 | 2026-12-01 | miniprogram cold start (no splash: nav + green progress line); back-nav pages (subscribe, share, poster)‡‡; sheets: subscribe-auth, privacy, share-confirm (「发送给：」), share-image; share-picker (「最近转发」, 转到WeCom) | 0.2%; 0.1%, 0.04%, 0.1%; 0.5%, 1.0%, 0.4%, 0.8%; 1.3% |
 
 \* Share of differing pixels with status bar and photo avatars masked. Almost all of it is glyph anti-aliasing (headless Chromium vs iOS CoreText); element positions match to within 1pt.
 
@@ -26,7 +28,7 @@
 
 † That golden was captured while the page was still sliding in, 1pt to the right; it is compared shifted back by 1pt.
 
-\*\* The phone is 1200×2608 px (869.33dp); the renderer uses 869dp, so the comparison drops the golden's last pixel row. Android WeChat draws text in MiSans; on a Mac the renderer falls back to PingFang SC, so glyph shapes differ while positions match within ~1dp. Android sheets other than the capsule menu (subscribe, privacy, share) still use the iOS values.
+\*\* The phone is 1200×2608 px (869.33dp); the renderer uses 869dp, so the comparison drops the golden's last pixel row. Android WeChat draws text in MiSans; on a Mac the renderer falls back to PingFang SC, so glyph shapes differ while positions match within ~1dp. Android sheets (subscribe, privacy, share-confirm, share-image) have their own measured geometry since the 2026-12-01 04:20 captures.
 
 †† Photo avatars, the poster image and the mini-program cover are masked; the keyboard area is masked. In one reply (「我的关注」) iOS fits one more character on a line with 「」 than Chromium does, so that line wraps one character earlier.
 

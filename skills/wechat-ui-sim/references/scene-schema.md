@@ -64,7 +64,9 @@ Android (`version: android-8.0.79`): the title has no space before the count (`�
 | `navDivider` | false | hairline under the nav bar (WeChat shows it once messages scroll under it) |
 | `input` | | `{"placeholder": "可按住 转文字"}` or `{"text": "…"}` for the input bar |
 | `messages` | [] | top to bottom; when they overflow, the page sticks to the bottom like the phone |
-| `menu` | | service-account custom menu instead of the input bar: `[{"title": "在线咨询", "mini": true}]`, 1–3 items; `mini` draws the mini-program mark. Keyboard toggle is `data-sim="menu:keyboard"`, items `menu:<i>`. Calibrated with one item (iOS 8.0.80) |
+| `menu` | | service-account custom menu instead of the input bar: `[{"title": "在线咨询", "mini": true}]`, 1–3 items; `mini` draws the mini-program mark; `sub: [{title, mark}]` (≤5) draws ≡ after the title and makes the item open a sub-menu (`mark`: `link` default, `mini`, `chat`, `none`). Keyboard toggle is `data-sim="menu:keyboard"`, items `menu:<i>`. Calibrated with one item (腾讯客服) and three items with sub-menus (招商银行), iOS 8.0.80 |
+| `submenu` | | index of the item whose sub-menu is open: a #f7f7f7 card above the item, kept 8.5pt from the edge, rows `submenu:<i>`, tapping outside is `submenu:close` |
+| `menuMode` | | `"keyboard"`: the account's menu is hidden behind the normal input bar, which then starts with a menu icon (`menu:toggle`) |
 
 Text bubbles wrap like iOS: a line-end 「，、。」 may hang past the text edge when that keeps the previous character on the line, and a closing bracket followed by 「，、；：」 squeezes the second mark (both done by a small script in the page, so keep JavaScript on when screenshotting).
 
@@ -77,7 +79,7 @@ Message kinds (`type`):
 | `link` | `from`, `avatar`, `sender`, `title`, `desc`, `thumb` (any avatar value), `source` | article / page card in a bubble, 258×122pt |
 | `image` | `from`, `avatar`, `sender`, `src` (any avatar/image value), `w`, `h` | picture message, no bubble, 4pt corners; default 128×205 (a portrait poster) |
 
-Any `text` message also takes `links: ["点这里进群"]` (those substrings are drawn in link blue) and `aiLabel: true` (adds 「内容由第三方 AI 生成」 under the bubble). Short texts get a 45pt minimum bubble with the text centred.
+Any `text` message also takes `links: ["点这里进群"]` (those substrings are drawn in link blue; an item can be `{text, mark: true, simId}` to put the grey-circled mini-program link glyph in front, as in welcome texts) and `aiLabel: true` (adds 「内容由第三方 AI 生成」 under the bubble). Short texts get a 45pt minimum bubble with the text centred.
 
 Chat-level extras: `typing: true` replaces the title with 「对方正在输入...」; `keyboard: true` lifts the input bar above a 301pt keyboard placeholder.
 | `template` | `title`, `rows` (`[[label, value], …]`), `action` (default `查看详情`) | full-width template-message card with bell and ··· icons |
@@ -154,11 +156,11 @@ Same `items` as above (`{type:"time"}` and `{type:"card", appName, appIcon, titl
 
 ## `share-picker` — 「选择聊天」
 
-`chats: [{name, avatar, count, tag, current, simId}]` — `count` draws 「(198人)」, `current` draws 「当前聊天」, `tag: "wecom"` the WeCom mark. 关闭 is `data-sim="picker:close"`.
+`chats: [{name, avatar, count, tag, current, folder, simId}]` — `count` draws 「(198人)」, `current` draws 「当前聊天」, `tag: "wecom"` the WeCom mark, `folder` a chevron (Android 「客服消息」). 关闭 is `data-sim="picker:close"`. On Android (`android-8.0.79`) the screen has a ⌄ close button, `recents: [{name, avatar}]` draws the grey 「最近转发」 strip (plus an empty dashed tile), and the list header reads 创建聊天 | 转到WeCom; the 「发送给：」 sheet and the subscribe / privacy / share-image sheets use Android geometry.
 
 ## `miniprogram` extras
 
-`back: true` puts a back arrow (`mp:back`) where the home button is, for pages below the first.
+`back: true` puts a back arrow (`mp:back`) where the home button is, for pages below the first. `customNav: true` is a page that draws its own top bar (navigationStyle custom): WeChat keeps only the status bar and the capsule, and `content` starts right under the status bar. `loading: true` (or a width in pt) draws the green progress line under an empty nav bar — Android shows this instead of the icon splash.
 
 ## `toast` and `hotspots`
 

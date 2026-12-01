@@ -1,0 +1,71 @@
+{
+ "name": "安卓 · 选择聊天（最近转发）",
+ "screen": "share-picker",
+ "device": "xiaomi17promax",
+ "version": "android-8.0.79",
+ "statusBar": {
+  "time": "9:41",
+  "battery": 82
+ },
+ "recents": [
+  {
+   "name": "文件传输助手",
+   "avatar": "file-helper"
+  },
+  {
+   "name": "妈妈",
+   "avatar": "auntie-park"
+  }
+ ],
+ "chats": [
+  {
+   "name": "三年二班家长群",
+   "count": "42人",
+   "avatar": {
+    "group": [
+     "auntie-park",
+     "grandpa-tea",
+     "mom-baby",
+     "toddler-ball",
+     "hiker",
+     "boy-basketball"
+    ]
+   }
+  },
+  {
+   "name": "文件传输助手",
+   "avatar": "file-helper"
+  },
+  {
+   "name": "产品讨论组",
+   "count": "9人",
+   "tag": "wecom",
+   "avatar": {
+    "group": [
+     "王",
+     "李",
+     "张",
+     "陈",
+     "周",
+     "吴",
+     "郑",
+     "孙",
+     "赵"
+    ]
+   }
+  },
+  {
+   "name": "客服消息",
+   "avatar": "kf-folder",
+   "folder": true
+  },
+  {
+   "name": "陈晓",
+   "avatar": "woman-cafe-selfie"
+  },
+  {
+   "name": "妈妈",
+   "avatar": "auntie-park"
+  }
+ ]
+}

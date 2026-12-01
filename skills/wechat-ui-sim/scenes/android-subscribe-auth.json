@@ -1,0 +1,24 @@
+{
+ "name": "安卓 · 订阅消息授权",
+ "screen": "miniprogram",
+ "device": "xiaomi17promax",
+ "version": "android-8.0.79",
+ "back": true,
+ "title": "水果英语小练习",
+ "statusBar": {
+  "time": "9:41",
+  "battery": 82
+ },
+ "content": "<div style=\"padding:26px 16px;font:15px -apple-system,'PingFang SC',sans-serif;color:#555\"><div style=\"background:#f5f5f2;border-radius:8px;padding:20px\"><div style=\"font-size:20px;font-weight:600;color:#191919\">水果英语小练习</div><div style=\"margin-top:8px\">三年二班 · 最近更新 12月1日</div></div><div style=\"margin-top:24px;height:44px;border-radius:6px;background:#2f9e4f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px\">更新时提醒我</div></div>",
+ "sheet": {
+  "kind": "subscribe-auth",
+  "appName": "小林学习",
+  "appIcon": "brand-books",
+  "items": [
+   {
+    "title": "作业更新提醒",
+    "on": true
+   }
+  ]
+ }
+}

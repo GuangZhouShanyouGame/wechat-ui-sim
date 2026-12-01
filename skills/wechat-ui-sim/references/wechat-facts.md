@@ -38,6 +38,15 @@ Use this when a mockup or UX argument depends on how WeChat behaves. Each item s
 | Android 「通知」 list (from a notice): a top row 「二四 活页: [链接]  查看」, then per notice a card with the account header (avatar, name, ···), hairline, title + bell, rows, 查看详情. | Verified, Android 8.0.79, 2026-12-01 |
 | Android mini program: a warm start opens straight to the page (no splash); the capsule sits at x294.7 y56, 96×32dp; ⦿ returns to the group chat; the ··· menu starts with 「转发给」 recent chats and has no 星标 tile. | Verified, Android 8.0.79, 2026-12-01 |
 | Android service chat: template cards are 16dp from the edges (iOS 14pt), rows 31dp apart; the input bar has a mic inside the field. | Verified, Android 8.0.79, 2026-12-01 |
+| A service account with three menu items (招商银行) shows a ≡ after each item that has a sub-menu; tapping it opens a #f7f7f7 card above the item with one row per entry, each followed by a grey mark (link, chat bubble); tapping elsewhere closes it. | Verified, 8.0.80, 2026-12-01 |
+| With a menu, the keyboard toggle shows the normal input bar, which then starts with a list-in-circle icon (and a divider) that switches back to the menu. | Verified, 8.0.80, 2026-12-01 |
+| Welcome texts may contain mini-program text links: blue text with a grey-circled chain glyph in front. | Verified, 8.0.80, 2026-12-01 (招商银行) |
+| Scanning a LivePage push code as a follower: 二四 活页 sends only the page's link card (from the account, no agent name). | Verified, 8.0.80, 2026-12-01 |
+| Mini-program pages may draw their own top bar (custom navigation: 活页 「微信读者」, 小叶助手); WeChat then keeps only the capsule. The house button (回到首页) relaunches the mini program on its home page. | Verified, 8.0.80, 2026-12-01 |
+| Android: no icon splash even on a cold start (WeChat force-stopped): the page shell appears with an empty nav bar, the capsule and a green (#58be6a) progress line under the nav. | Verified, Android 8.0.79, 2026-12-01 |
+| Android subscribe popup: same content as iOS, sheet at 509dp, 24dp padding, 拒绝 / 允许 117dp wide; 拒绝 returns to the page with no message. | Verified, Android 8.0.79, 2026-12-01 |
+| Android privacy prompt: 拒绝 does nothing at all (no copy, no message). | Verified, Android 8.0.79, 2026-12-01 |
+| Android 「选择聊天」: ⌄ close button, a 「最近转发」 row of recent targets above the list, header links 创建聊天 \| 转到WeCom; 「发送给：」 sheet with a 40dp avatar. | Verified, Android 8.0.79, 2026-12-01 |
 
 ## Layout constants (iOS, iPhone 11, 8.0.80)
 
