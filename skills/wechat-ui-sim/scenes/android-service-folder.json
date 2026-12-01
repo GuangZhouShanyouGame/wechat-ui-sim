@@ -1,0 +1,14 @@
+{
+  "name": "安卓「服务号」入口内页 · 1 条通知",
+  "screen": "service-folder",
+  "version": "android-8.0.79",
+  "device": "xiaomi17promax",
+  "statusBar": { "time": "9:41", "battery": 86 },
+  "tip": true,
+  "notices": [{ "account": "小林咖啡", "avatar": "brand-coffee", "title": "积分到期提醒", "time": "刚刚",
+    "rows": [["到期积分", "320"], ["到期时间", "12月31日"], ["门店", "体育西店"]] }],
+  "feed": [
+    { "title": "周末去哪儿：城市漫游路线", "author": "城市漫游", "likes": "1.2万", "image": "mountain-mist", "authorAvatar": "hiker" },
+    { "title": "一杯拿铁的 5 种拉花", "author": "咖啡日记", "likes": "856", "image": "latte", "authorAvatar": "woman-cafe-selfie" }
+  ]
+}

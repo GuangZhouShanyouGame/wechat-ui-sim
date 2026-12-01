@@ -44,9 +44,9 @@ Scene format: [`references/scene-schema.md`](skills/wechat-ui-sim/references/sce
 | Inside 「服务号」: notice card + 贴图 feed | calibrated for one notice |
 | Group chat: system notices, sender names, your own green bubbles, mini-program card | calibrated (iPhone 11, 2026-12-01) |
 | Mini program: launch splash, page nav bar + capsule; capsule ··· menu; follow red-dot sheet | calibrated (iPhone 11, 2026-12-01) |
+| Android (WeChat 8.0.79): chat list, inside 「服务号」, 「服务通知」 page | calibrated (Xiaomi 17 Pro Max, 2026-12-01) |
 | Designer workbench (browser) | live: chat list, chat page, inside 「服务号」, mini program (JSON) |
 | Inside 「公众号」, service-account menu bar, authorisation half-screens | planned |
-| Android | planned |
 
 Fonts: rendering on macOS uses PingFang SC and SF like iOS. Elsewhere the browser falls back to whatever CJK font is installed, which changes glyph shapes but not layout.
 

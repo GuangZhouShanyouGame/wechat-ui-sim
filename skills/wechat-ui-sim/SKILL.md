@@ -61,13 +61,16 @@ Rules the renderer applies for you, matching the client:
 
 | screen | status |
 |---|---|
-| `chat-list` | calibrated: iOS · WeChat 8.0.80 (4 states) |
+| `chat-list` | calibrated: iOS · WeChat 8.0.80 (4 states); Android · WeChat 8.0.79 (Xiaomi 17 Pro Max) |
 | `chat` — service-account, 1:1 or group chat: time separators, grey system notices (邀请入群 / 安全提示), customer-service text with agent name, group sender names, your own green bubbles, link card, mini-program card, full-width template-message card, input bar | calibrated: iOS · WeChat 8.0.80 (service chat and group chat). Not calibrated: a custom menu bar instead of the input bar |
-| `service-folder` — inside the 「服务号」 entry: 「N条通知」 card(s), 全部通知, 贴图 feed | calibrated for one notice. Not calibrated: how several notices stack |
+| `service-folder` — inside the 「服务号」 entry: 「N条通知」 card(s), 全部通知, 贴图 feed; on Android also the bell and the 「轻触可设置重要通知」 tip (`tip: true`) | calibrated for one notice on iOS and Android. Not calibrated: how several notices stack |
+| `service-notifications` — the 「服务通知」 page: time separators and notice cards (app icon + name, title, key/value rows, 查看详情 / 拒收 rows) | calibrated: Android · 8.0.79 (one WeCom card). iOS uses the Android values, not compared |
 | `miniprogram` — launch splash, or a page: home button, title, the capsule ··· ⦿; everything below the nav bar is your own image or HTML | calibrated (splash, light nav + capsule). Not calibrated: dark nav / dark capsule |
 | `sheet` overlay on any screen: `follow-reddot` (「公众号消息将用小红点提醒」 after following), `capsule-menu` (the capsule ··· menu) | calibrated: iOS · WeChat 8.0.80 |
 | inside 「公众号」, authorisation half-screens (订阅消息 / 手机号) | planned; the 「公众号」 golden is captured |
-| Android | planned |
+| Android chat page, mini program, sheets, inside 「客服消息」 | not calibrated: Android scenes for these screens use the iOS values |
+
+For Android, put `"version": "android-8.0.79", "device": "xiaomi17promax"` in the scene; the default stays iOS.
 
 A typical mini-program path: `chat` (a `miniprogram` card in a group) → `miniprogram` with `splash: true` → `miniprogram` page; the capsule ⦿ returns to the chat, ··· opens `sheet: {kind: "capsule-menu"}`.
 

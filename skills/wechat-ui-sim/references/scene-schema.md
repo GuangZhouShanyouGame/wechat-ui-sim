@@ -7,8 +7,8 @@ A scene is one JSON object describing one screen.
 | field | type | default | meaning |
 |---|---|---|---|
 | `screen` | string | `chat-list` | which screen to draw |
-| `device` | string | `iphone11` | `iphone11` (414×896 @2x, calibrated), `iphone15pro` (393×852 @3x), `iphone-se` (375×667 @2x) |
-| `version` | string | `ios-8.0.80` | token set, see `versions.md` |
+| `device` | string | `iphone11` | `iphone11` (414×896 @2x, calibrated), `iphone15pro` (393×852 @3x), `iphone-se` (375×667 @2x), `xiaomi17promax` (Android, 400×869 @3x, calibrated; use with `version: android-8.0.79`) |
+| `version` | string | `ios-8.0.80` | token set, see `versions.md`: `ios-8.0.80` or `android-8.0.79` |
 | `name` | string | | HTML `<title>` |
 | `watermark` | string \| false | `效果图 · mockup` | text of the corner mark; `false` removes it |
 | `homeIndicator` | bool | false | draw the iOS home bar (WeChat's own tabs do not show it) |
@@ -27,6 +27,8 @@ A scene is one JSON object describing one screen.
 
 ## `chat-list`
 
+Android (`version: android-8.0.79`): the title has no space before the count (`微信(1)`; the test phone showed `WeChat(1)`, so `title: "WeChat"` reproduces it), search and + sit in the nav bar and there is no search strip, pinned rows share the header grey, and the gesture bar is drawn under the tab bar. `tabLabels: {"chats": "WeChat"}` renames a tab label.
+
 | field | | |
 |---|---|---|
 | `title` | `微信` | nav title before the count |
@@ -39,7 +41,7 @@ A scene is one JSON object describing one screen.
 | field | | |
 |---|---|---|
 | `name` | | title |
-| `avatar` | `auto`: a library photo picked by name | a library id (`shiba`, `woman-cafe-selfie`, … see `avatars.md`); `auto` / `auto:<category>`; a built-in drawing (`oa-folder` = 「公众号」 entry, `service-folder` = 「服务号」 entry, `file-helper`, `service-notice`); an image URL or data URI; `{"text","color"}` for a lettered tile; `{"group": [...]}` for a 1–9 tile group avatar |
+| `avatar` | `auto`: a library photo picked by name | a library id (`shiba`, `woman-cafe-selfie`, … see `avatars.md`); `auto` / `auto:<category>`; a built-in drawing (`oa-folder` = 「公众号」 entry, `service-folder` = 「服务号」 entry, `file-helper`, `service-notice` = 「服务通知」 (megaphone on Android), `kf-folder` = 「客服消息」); an image URL or data URI; `{"text","color"}` for a lettered tile; `{"group": [...]}` for a 1–9 tile group avatar |
 | `preview` | | second line |
 | `time` | | right-aligned, e.g. `09:30`, `昨天 23:36`, `星期日` |
 | `unread` | | number → red count badge (99+ cap) |
@@ -49,6 +51,7 @@ A scene is one JSON object describing one screen.
 | `notice` | | red prefix in the preview, e.g. `[13条通知]` on the 公众号 entry |
 | `mention` | | red `[有人@我]` prefix (`true`) or custom text |
 | `draft` | false | red `[草稿]` prefix |
+| `nameColor` | | `link` (the blue-grey #576b95 seen on some contacts) or any CSS colour for the name |
 | `tag` | | `wecom` draws the WeCom (企业微信) group mark; any other string is drawn as small blue text |
 
 ## `chat` — service-account or 1:1 chat page
@@ -85,6 +88,16 @@ Text wraps like iOS: 17pt body tracking, compressed 「」, and a paragraph-fina
 | `noticeCount` | `notices.length` | the N in 「N条通知」 |
 | `feed` | [] | 贴图 tiles, first four drawn: `{title, author, likes, image, authorAvatar}`; without `image` the tile shows the grey loading placeholder seen on the phone |
 | `feedTab` | `recommend` | `following` underlines 关注 instead of 推荐 |
+| `tip` | | Android only: `true` shows the 「轻触可设置重要通知」 bubble with × (or pass your own text) |
+
+## `service-notifications` — the 「服务通知」 page
+
+Mini-program subscribe messages, WeCom notices and subscription notices to non-followers land here. Calibrated on Android 8.0.79; on iOS the same layout is used uncalibrated.
+
+| field | | |
+|---|---|---|
+| `title` | `服务通知` | nav title (right: search and ≡) |
+| `items` | [] | top to bottom: `{type: "time", text}` separators and `{type: "card", appName, appIcon, title, rows: [[label, value], …], actions: ["查看详情", "拒收该企业通知"], simId}`. Labels keep their own colon, e.g. `"企业："`. The first action row carries `simId` |
 
 ## `miniprogram` — a mini program's own screen
 

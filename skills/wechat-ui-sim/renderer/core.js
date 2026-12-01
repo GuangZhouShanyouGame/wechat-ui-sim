@@ -33,10 +33,14 @@ const BUILTIN_AVATARS = {
   'service-folder': (t) => `<svg viewBox="0 0 48 48" width="100%" height="100%"><rect width="48" height="48" fill="${t.color.serviceBlue}"/>
     <path d="M17.6 14.6c.3-.4.9-.4 1.2 0l5.2 8.8c.3.4.3 1 0 1.4l-5.2 8.8c-.3.4-.9.4-1.2 0l-5.2-8.8c-.3-.4-.3-1 0-1.4z" fill="#fff"/>
     <path d="M30.4 14.6c.3-.4.9-.4 1.2 0l5.2 8.8c.3.4.3 1 0 1.4l-5.2 8.8c-.3.4-.9.4-1.2 0l-5.2-8.8c-.3-.4-.3-1 0-1.4z" fill="#fff"/></svg>`,
-  'file-helper': (t) => `<svg viewBox="0 0 48 48" width="100%" height="100%"><rect width="48" height="48" fill="${t.color.green}"/>
+  'file-helper': (t) => `<svg viewBox="0 0 48 48" width="100%" height="100%"><rect width="48" height="48" fill="${t.color.fileHelper || t.color.green}"/>
     <path d="M11 16.5a2 2 0 0 1 2-2h7l2.5 2.5H35a2 2 0 0 1 2 2V32a2 2 0 0 1-2 2H13a2 2 0 0 1-2-2z" fill="#fff"/>
-    <path d="M18 25.5h9.5m0 0-3.2-3.2m3.2 3.2-3.2 3.2" stroke="${t.color.green}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  'service-notice': (t) => `<svg viewBox="0 0 48 48" width="100%" height="100%"><rect width="48" height="48" fill="#fa9d3b"/>
+    <path d="M18 25.5h9.5m0 0-3.2-3.2m3.2 3.2-3.2 3.2" stroke="${t.color.fileHelper || t.color.green}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  // 「客服消息」 entry (seen on Android 8.0.79): white speech bubble on blue.
+  'kf-folder': (t) => `<svg viewBox="0 0 48 48" width="100%" height="100%"><rect width="48" height="48" fill="${t.color.kfBlue || '#3e83e6'}"/>
+    <path d="M24 13.5c-7.2 0-13 4.6-13 10.3 0 3.2 1.9 6.1 4.8 8l-.9 3.9 4.3-2.4c1.5.5 3.1.7 4.8.7 7.2 0 13-4.6 13-10.2S31.2 13.5 24 13.5z" fill="#fff"/></svg>`,
+  'service-notice': (t) => t.platform === 'android' ? `<svg viewBox="0 0 48 48" width="100%" height="100%"><rect width="48" height="48" fill="${t.color.noticeOrange}"/>
+    <rect x="11" y="20" width="3.4" height="9" rx="1" fill="#fff"/><path d="M16 20.5 35 13.5v22l-19-6z" fill="#fff"/></svg>` : `<svg viewBox="0 0 48 48" width="100%" height="100%"><rect width="48" height="48" fill="#fa9d3b"/>
     <path d="M24 13a8 8 0 0 0-8 8v6l-2.5 4h21L32 27v-6a8 8 0 0 0-8-8zm-3 20a3 3 0 0 0 6 0" fill="#fff"/></svg>`,
 };
 
@@ -106,7 +110,19 @@ function avatarInner(a, name, t) {
 }
 
 // ---------- pieces ----------
+function androidStatusBar(s = {}, dev) {
+  const fg = s.dark ? '#fff' : '#1a1a1a';
+  const battery = s.battery ?? 100;
+  return `<div class="sb asb" style="height:${dev.statusBar}px;color:${fg}">
+    <div class="asb-time">${esc(s.time || '9:41')}</div>
+    <div class="asb-right">
+      <svg width="15" height="12" viewBox="0 0 15 12"><g fill="${fg}"><rect x="0" y="8" width="3" height="4" rx=".6"/><rect x="4" y="5.5" width="3" height="6.5" rx=".6"/><rect x="8" y="3" width="3" height="9" rx=".6"/><rect x="12" y="0" width="3" height="12" rx=".6"/></g></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12"><path fill="${fg}" d="M8 2.2c2.3 0 4.4.9 6 2.4l1.2-1.2A10.2 10.2 0 0 0 8 .5 10.2 10.2 0 0 0 .8 3.4L2 4.6a8.5 8.5 0 0 1 6-2.4zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.2-1.2A6.8 6.8 0 0 0 8 3.9a6.8 6.8 0 0 0-4.8 1.9L4.4 7c1-.9 2.2-1.4 3.6-1.4zM8 9l2.4-1.2A3.4 3.4 0 0 0 8 7.1c-.9 0-1.8.3-2.4.7z"/></svg>
+      <span class="asb-batt" style="background:${s.charging ? '#34c759' : fg};color:${s.dark ? '#000' : '#fff'}">${battery}</span>
+    </div></div>`;
+}
 function statusBar(s = {}, dev, t) {
+  if (t.platform === 'android') return androidStatusBar(s, dev);
   const time = s.time || '9:41';
   const dark = s.dark ? '#fff' : '#000';
   const battery = s.battery ?? 100;
@@ -144,7 +160,7 @@ function chatRow(c, t, isLast) {
   return `<div class="row${c.pinned ? ' pinned' : ''}"${sim(c)}>
     <div class="av-wrap"><div class="av">${avatarInner(c.avatar, c.name, t)}</div>${avBadge}</div>
     <div class="row-main">
-      <div class="row-top"><span class="name">${esc(c.name)}</span>${nameTag}<span class="time">${esc(c.time || '')}</span></div>
+      <div class="row-top"><span class="name"${c.nameColor ? ` style="color:${c.nameColor === 'link' ? t.color.link : esc(c.nameColor)}"` : ''}>${esc(c.name)}</span>${nameTag}<span class="time">${esc(c.time || '')}</span></div>
       <div class="row-bottom"><span class="preview">${at}${draft}${notice}${esc(c.preview || '')}</span>${mutedIcon}</div>
     </div>
     ${isLast && !c.pinned ? '' : ''}<div class="divider"></div>
@@ -166,11 +182,14 @@ function tabbar(tb = {}, dev, t) {
   const badges = tb.badges || {};
   const items = TABS.map((x) => {
     const on = x.key === active;
-    const col = on ? t.color.green : t.color.text;
-    const ic = x.key === 'chats' ? chatTabIcon(on, col, t.tabbar.iconSize) : icon(on ? x.on : x.off, t.tabbar.iconSize, col);
-    return `<div class="tab"><div class="tab-ic">${ic}${badge(badges[x.key], t, badges[x.key] === 'dot' ? 'right:-3px;top:-1px' : 'left:20px;top:-6px;right:auto')}</div><div class="tab-l" style="color:${col}">${x.label}</div></div>`;
+    const col = on ? t.color.tabActive || t.color.green : t.color.text;
+    const icCol = on ? col : t.color.tabIcon || col;
+    const ic = x.key === 'chats' ? chatTabIcon(on, icCol, t.tabbar.iconSize) : icon(on ? x.on : x.off, t.tabbar.iconSize, icCol);
+    const label = (tb.labels || {})[x.key] || x.label;
+    return `<div class="tab"><div class="tab-ic">${ic}${badge(badges[x.key], t, badges[x.key] === 'dot' ? 'right:-3px;top:-1px' : 'left:20px;top:-6px;right:auto')}</div><div class="tab-l" style="color:${col}">${esc(label)}</div></div>`;
   }).join('');
-  return `<div class="tabbar" style="height:${t.tabbar.height + dev.homeIndicator}px">${items}</div>`;
+  const gesture = t.platform === 'android' ? '<div class="gesture"></div>' : '';
+  return `<div class="tabbar" style="height:${t.tabbar.height + dev.homeIndicator}px">${items}${gesture}</div>`;
 }
 
 function css(t, dev) {
@@ -225,6 +244,17 @@ function chatList(scene, t, dev) {
   const rest = chats.filter((c) => !c.pinned);
   const ordered = [...pinned, ...rest];
   const total = scene.unreadTotal ?? chats.reduce((n, c) => n + (c.muted ? 0 : Number(c.unread) || 0), 0);
+  if (t.platform === 'android') {
+    // Android: no space before the count, search and + in the nav, no search strip.
+    const atitle = (scene.title || '微信') + (total ? `(${total > 99 ? '99+' : total})` : '');
+    return `
+    <div class="top atop">${statusBar(scene.statusBar, dev, t)}
+      <div class="nav anav"><div class="nav-title">${esc(atitle)}</div>
+        <div class="anav-right"><span class="anav-ic">${icon('search-outlined', 24, t.color.navText)}</span><span class="plus">${icon('add-outlined', 15, t.color.navText)}</span></div></div>
+    </div>
+    <div class="list">${ordered.map((c, i) => chatRow(c, t, i === ordered.length - 1)).join('')}</div>
+    ${tabbar({ active: 'chats', labels: scene.tabLabels, badges: { chats: total || null, ...(scene.tabBadges || {}) } }, dev, t)}`;
+  }
   const title = (scene.title || '微信') + (total ? ` (${total > 99 ? '99+' : total})` : '');
   return `
     <div class="top">${statusBar(scene.statusBar, dev, t)}
@@ -243,6 +273,7 @@ function innerNav({ title = '', backBadge, right = [], bg, divider, sb }, t, dev
       if (r === 'person') return `<span class="ni" style="width:40px">${icon('me-outlined', 24, t.color.navText)}</span>`;
       if (r === 'search') return `<span class="ni" style="width:40px">${icon('search-outlined', 24, t.color.navText)}</span>`;
       if (r === 'more') return `<span class="ni" style="width:40px">${icon('more-outlined', 24, t.color.navText)}</span>`;
+      if (r === 'menu') return `<span class="ni" style="width:40px"><svg width="18" height="14" viewBox="0 0 18 14" style="display:block"><path d="M1 1.5h16M1 7h16M1 12.5h16" stroke="${t.color.navText}" stroke-width="1.6" stroke-linecap="round"/></svg></span>`;
       return '';
     })
     .join('');
@@ -389,7 +420,7 @@ function serviceFolder(scene, t, dev) {
     .map((n) => {
       const rows = (n.rows || []).map(([k, v]) => `<div class="sf-row"><span class="sf-k">${esc(k)}</span><span class="sf-v">${esc(v)}</span></div>`).join('');
       return `<div class="sf-card"${sim(n)}><div class="sf-head"><span class="sf-av">${avatarInner(n.avatar ?? { text: (n.account || '?').slice(0, 1), color: '#c9c9c9' }, n.account, t)}</span>
-        <span class="sf-title">${esc(n.account || '')}: ${esc(n.title || '')}</span><span class="sf-time">${esc(n.time || '')}</span></div>${rows}</div>`;
+        <span class="sf-title">${esc(n.account || '')}: ${esc(n.title || '')}</span><span class="sf-time">${esc(n.time || '')}</span>${t.platform === 'android' ? `<span class="sf-bell">${icon('bellring-on-outlined', 18, sf.moreColor)}</span>` : ''}</div>${rows}</div>`;
     })
     .join('');
   const feed = (scene.feed || [])
@@ -406,7 +437,7 @@ function serviceFolder(scene, t, dev) {
   const tab = scene.feedTab === 'following' ? 1 : 0;
   return `${innerNav({ title: scene.title || '服务号', right: ['search', 'person'], bg: sf.bg, sb: scene.statusBar }, t, dev)}
     <div class="sf" style="top:${dev.statusBar + t.nav.height}px">
-      ${count ? `<div class="sf-h">${esc(count)}条通知</div>${cards}<div class="sf-more">全部通知 ${icon('arrow-outlined', 18, sf.moreColor)}</div>` : ''}
+      ${t.platform === 'android' && scene.tip ? `<div class="sf-tip">${esc(scene.tip === true ? '轻触可设置重要通知' : scene.tip)}<span class="sf-tipx">×</span></div>` : ''}${count ? `<div class="sf-h">${esc(count)}条通知</div>${cards}<div class="sf-more">全部通知 ${icon('arrow-outlined', 18, sf.moreColor)}</div>` : ''}
       <div class="sf-feedh"><span class="sf-h2">贴图</span><span class="sf-tabs"><span class="${tab === 0 ? 'on' : ''}">推荐</span><span class="${tab === 1 ? 'on' : ''}">关注</span></span></div>
       <div class="sf-feed">${feed}</div>
     </div>`;
@@ -618,7 +649,84 @@ const SHEET_CSS = (t) => {
   `;
 };
 
-const SCREENS = { 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder, miniprogram: miniProgram };
+// ---------- 「服务通知」 (mini-program / WeCom / subscription notices) ----------
+// Measured on Android 8.0.79 (service-notifications.png); iOS reuses it uncalibrated.
+function serviceNotifications(scene, t, dev) {
+  const n = t.notifCard;
+  const items = (scene.items || [])
+    .map((it) => {
+      if (it.type === 'time') return `<div class="sn-time">${esc(it.text)}</div>`;
+      const rows = (it.rows || []).map(([k, v]) => `<div class="sn-row"><span class="sn-k">${esc(k)}</span><span class="sn-v">${esc(v)}</span></div>`).join('');
+      const acts = (it.actions || ['查看详情']).map((a, i) => `<div class="sn-act"${i === 0 && it.simId ? sim(it) : ''}><span>${esc(a)}</span>${icon('arrow-outlined', 18, n.chevron)}</div>`).join('');
+      return `<div class="sn-card"><div class="sn-app"><span class="sn-ic">${avatarInner(it.appIcon ?? 'auto:brand', it.appName, t)}</span><span class="sn-an">${esc(it.appName || '')}</span><span class="sn-more">${icon('more-outlined', 20, n.more)}</span></div>
+        <div class="sn-title">${esc(it.title || '')}</div><div class="sn-rows">${rows}</div>${acts}</div>`;
+    })
+    .join('');
+  return `${innerNav({ title: scene.title || '服务通知', right: scene.right || ['search', 'menu'], bg: t.color.bg, divider: true, sb: scene.statusBar }, t, dev)}
+    <div class="sn" style="top:${dev.statusBar + t.nav.height}px">${items}</div>`;
+}
+SCREEN_CSS['service-notifications'] = (t, dev) => {
+  const n = t.notifCard;
+  return `
+  body{background:${t.color.bg}}
+  .nav.inner{justify-content:center}
+  .nav.inner.div{border-bottom:.5px solid #e5e5e5}
+  .back{position:absolute;left:16px;top:0;height:100%;display:flex;align-items:center}
+  .nav-right2{position:absolute;right:0;top:0;height:100%;display:flex;align-items:center;padding-right:${n.navRightPad}px}
+  .ni{display:flex;justify-content:center}
+  .sn{position:absolute;left:0;right:0;bottom:0;overflow:hidden}
+  .sn-time{height:${n.timeBlock}px;line-height:${n.timeBlock + 2 * n.timeShift}px;text-align:center;font-size:${n.timeSize}px;color:${n.timeColor}}
+  .sn-card{margin:0 ${n.x}px ${n.gap}px;background:#fff;border-radius:${n.radius}px;overflow:hidden}
+  .sn-app{position:relative;height:${n.appH}px;display:flex;align-items:center;padding:0 ${n.padX}px ${2 * n.appShift}px ${n.iconX}px}
+  .sn-ic{flex:none;width:${n.icon}px;height:${n.icon}px;border-radius:50%;overflow:hidden;margin-right:${n.iconGap}px}
+  .sn-an{flex:1;font-size:${n.appSize}px;color:${t.color.text}}
+  .sn-more{position:absolute;right:${n.moreRight}px;top:50%;transform:translateY(-50%)}
+  .sn-title{padding:${n.titleTop}px ${n.padX}px 0 ${n.textX}px;font-size:${n.titleSize}px;line-height:${n.titleLine}px;color:#000}
+  .sn-rows{padding:${n.rowsTop}px ${n.padX}px ${n.rowsBottom}px ${n.textX}px}
+  .sn-row{display:flex;height:${n.rowH}px;align-items:center;font-size:${n.rowSize}px}
+  .sn-k{flex:none;width:${n.valueX - n.textX}px;color:${n.label}}
+  .sn-v{flex:1;min-width:0;color:#1a1a1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sn-act{position:relative;margin-left:${n.textX}px;height:${n.actH}px;border-top:.5px solid #e5e5e5;display:flex;align-items:center;justify-content:space-between;padding-right:${n.chevRight}px;font-size:${n.actSize}px;color:#000}
+  `;
+};
+
+// Android differences, appended after the iOS rules so iOS output never changes.
+function androidCss(t, dev) {
+  const c = t.color, r = t.chatRow, tb = t.tabbar;
+  return `
+  .asb{padding:0 0 0 37px;justify-content:space-between}
+  .asb-time{font-size:15px;font-weight:600;letter-spacing:-.2px}
+  .asb-right{display:flex;gap:4px;align-items:center;padding-right:38px}
+  .asb-batt{display:inline-block;min-width:22px;height:12px;border-radius:3px;font-size:9.5px;font-weight:700;line-height:12px;text-align:center;padding:0 2px}
+  .atop{border-bottom:1px solid ${c.headerLine}}
+  .anav{height:${t.nav.height - 1}px}
+  .anav-right{position:absolute;right:18px;top:0;height:100%;display:flex;align-items:center;gap:18px}
+  .anav-ic{display:flex}
+  .anav .plus{width:19.7px;height:19.7px;border-width:1.5px}
+  .row.pinned .divider{background:${c.pinnedDivider};height:1px;transform:scaleY(.34);transform-origin:bottom}
+  .divider{height:1px;transform:scaleY(.34);transform-origin:bottom}
+  .muted{margin-left:4px;margin-right:-1px}
+  .tabbar{padding-top:${tb.top}px}
+  .tab-l{margin-top:2px}
+  .sf-h{height:50.7px;padding-top:15.5px}
+  .sf-card{padding:13.8px 0 10.2px}
+  .sf-head{padding:0 15px 0 11.7px;margin-bottom:8px}
+  .sf-av{width:18px;height:18px;margin-right:11px}
+  .sf-time{color:${t.serviceFolder.timeColor}}
+  .sf-bell{flex:none;margin-left:12px;display:flex}
+  .sf-row{padding:0 12px 0 12.7px}
+  .sf-k{width:80.3px}
+  .sf-more{height:50px;padding-top:11px}
+  .sf-feedh{height:54.6px}
+  .sf-tile{width:188px}
+  .sf-tip{position:absolute;right:8px;top:21px;height:32px;padding:0 34px 0 13px;display:flex;align-items:center;background:#fff;border-radius:8px;font-size:14px;color:${t.color.text};box-shadow:0 1px 6px rgba(0,0,0,.06);z-index:2}
+  .sf-tip::after{content:"";position:absolute;right:24px;bottom:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
+  .sf-tipx{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:20px;color:#b2b2b2}
+  .gesture{position:absolute;left:50%;bottom:7.3px;width:151.6px;height:3.4px;margin-left:-75.8px;border-radius:2px;background:${c.gestureBar}}
+  `;
+}
+
+const SCREENS = { 'service-notifications': serviceNotifications, 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder, miniprogram: miniProgram };
 
 function renderHTML(scene) {
   const t = TOKENS[scene.version || DEFAULT_VERSION];
@@ -631,7 +739,7 @@ function renderHTML(scene) {
   const homeInd = dev.homeIndicator && scene.homeIndicator ? '<div class="home-ind"></div>' : '';
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=${dev.width}">
-<title>${esc(scene.name || 'WeChat mockup')}</title><style>${css(t, dev)}${SCREEN_CSS[scene.screen] ? SCREEN_CSS[scene.screen](t, dev) : ''}${scene.sheet ? SHEET_CSS(t) : ''}</style></head>
+<title>${esc(scene.name || 'WeChat mockup')}</title><style>${css(t, dev)}${SCREEN_CSS[scene.screen] ? SCREEN_CSS[scene.screen](t, dev) : ''}${scene.sheet ? SHEET_CSS(t) : ''}${t.platform === 'android' ? androidCss(t, dev) : ''}</style></head>
 <body>${screen(scene, t, dev)}${wm}${homeInd}${scene.sheet ? sheetHTML(scene.sheet, t, dev) : ''}</body></html>`;
 }
 
@@ -656,7 +764,16 @@ export const SCREEN_STATUS = {
   'service-folder': {
     calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（1 条通知）',
     uncalibrated: '多条通知时卡片的排法还没和真机对过',
+    android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（1 条通知 + 「轻触可设置重要通知」提示）', uncalibrated: '贴图图片区域没有比对；多条通知还没和真机对过' },
+  },
+  'service-notifications': {
+    calibrated: false,
+    uncalibrated: 'iOS 上的「服务通知」页还没截到真机图，套用的是安卓实测数值',
+    android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（企业微信通知卡片）', uncalibrated: '多张卡片、小程序订阅消息卡片还没和真机对过' },
   },
 };
+SCREEN_STATUS['chat-list'].android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01', uncalibrated: '状态栏图标是简化画法；字体按 MiSans 的位置对齐，Mac 上用苹方显示' };
+SCREEN_STATUS.chat.android = { calibrated: false, uncalibrated: '安卓会话页还没和真机对过，套用的是 iOS 数值' };
+SCREEN_STATUS.miniprogram.android = { calibrated: false, uncalibrated: '安卓小程序页还没和真机对过，套用的是 iOS 数值' };
 
 export { TOKENS, DEVICES, DEFAULT_VERSION, DEFAULT_DEVICE };

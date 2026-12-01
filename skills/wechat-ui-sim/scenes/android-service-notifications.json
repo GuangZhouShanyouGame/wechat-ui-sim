@@ -1,0 +1,13 @@
+{
+  "name": "安卓「服务通知」· 小程序订阅消息",
+  "screen": "service-notifications",
+  "version": "android-8.0.79",
+  "device": "xiaomi17promax",
+  "statusBar": { "time": "9:41", "battery": 86 },
+  "items": [
+    { "type": "time", "text": "09:05" },
+    { "type": "card", "appName": "小林咖啡点单", "appIcon": "brand-coffee", "title": "取餐提醒",
+      "rows": [["取餐号：", "A 027"], ["门店：", "小林咖啡（体育西店）"], ["备注：", "请在 30 分钟内取餐"]],
+      "actions": ["查看详情", "拒收该小程序通知"] }
+  ]
+}

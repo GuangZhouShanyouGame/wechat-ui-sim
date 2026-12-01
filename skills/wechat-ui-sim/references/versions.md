@@ -8,6 +8,8 @@
 | `ios-8.0.80` | iPhone 11 | iOS 26.7.3 | 8.0.80 | 2026-12-01 | chat, group (system notices, sender names, own green bubble, mini-program card)‡ | 1.5% |
 | `ios-8.0.80` | iPhone 11 | iOS 26.7.3 | 8.0.80 | 2026-12-01 | miniprogram (launch splash; page nav + capsule)§ | 0.1%, 0.1% |
 | `ios-8.0.80` | iPhone 11 | iOS 26.7.3 | 8.0.80 | 2026-12-01 | sheets (follow red-dot ¶; capsule ··· menu) | 0.5%, 1.2% |
+| `android-8.0.79` | Xiaomi 17 Pro Max (`xiaomi17promax`) | Android 16 (HyperOS) | 8.0.79 | 2026-12-01 | chat-list (pinned + muted rows, 服务通知 / 服务号 / 客服消息 entries) ** | 2.8% |
+| `android-8.0.79` | Xiaomi 17 Pro Max | Android 16 | 8.0.79 | 2026-12-01 | service-folder (one notice, bell, 「轻触可设置重要通知」 tip; feed photos masked); service-notifications (WeCom notice card) | 1.0%, 1.4% |
 
 \* Share of differing pixels with status bar and photo avatars masked. Almost all of it is glyph anti-aliasing (headless Chromium vs iOS CoreText); element positions match to within 1pt.
 
@@ -19,4 +21,4 @@
 
 † That golden was captured while the page was still sliding in, 1pt to the right; it is compared shifted back by 1pt.
 
-Android: the test phone ran WeChat 8.0.79 on 2026-12-01; not calibrated yet.
+\*\* The phone is 1200×2608 px (869.33dp); the renderer uses 869dp, so the comparison drops the golden's last pixel row. Android WeChat draws text in MiSans; on a Mac the renderer falls back to PingFang SC, so glyph shapes differ while positions match within ~1dp. The Android chat page, mini program and sheets are not calibrated and use the iOS values.

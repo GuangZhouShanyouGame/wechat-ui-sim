@@ -67,15 +67,53 @@ export const TOKENS = {
     templateCard: { x: 14, radius: 5, padTop: 22, padX: 19, titleSize: 17, rowSize: 15, rowHeight: 30, valueX: 99.5, labelColor: '#888888', iconColor: '#b2b2b2', actionHeight: 44, actionSize: 14 },
     // Link card (article / page) in a chat bubble.
     linkCard: { width: 258, height: 122, padX: 10, titleSize: 17, descSize: 14, descColor: '#737373', thumb: 56, sourceSize: 12 },
+    // 「服务通知」 card (Android service-notifications.png; iOS not compared yet).
+    notifCard: { navRightPad: 12, timeBlock: 58, timeShift: 2, timeSize: 13, timeColor: '#a5a5a5', x: 16, gap: 16, radius: 8, appH: 58, appShift: 1, iconX: 19, icon: 19, iconGap: 10.5, appSize: 16, more: '#b2b2b2', moreRight: 16, padX: 17, textX: 17, titleTop: 26, titleSize: 17, titleLine: 24, rowsTop: 16.7, rowsBottom: 18, rowH: 32, rowSize: 15.5, valueX: 83, label: '#888888', actH: 40.4, actSize: 16, chevron: '#b2b2b2', chevRight: 15 },
     // Inside the 「服务号」 entry.
     serviceFolder: { bg: '#f7f7f7', cardX: 8, cardRadius: 8, headerSize: 15, noticeSize: 15, rowHeight: 29, timeColor: '#8c8c8c', moreColor: '#b2b2b2', tile: 195, tileGap: 8, tileImage: 259.5, tileHeight: 342, tileRadius: 6 },
   },
+};
+
+// Android WeChat 8.0.79 on a Xiaomi 17 Pro Max (HyperOS, Android 16), 400×869dp @3x.
+// Only what differs from iOS is overridden; screens not measured on Android fall
+// back to the iOS values and are marked uncalibrated in SCREEN_STATUS.
+const IOS = TOKENS['ios-8.0.80'];
+TOKENS['android-8.0.79'] = {
+  ...IOS,
+  platform: 'android',
+  source: 'Xiaomi 17 Pro Max · Android 16 · WeChat 8.0.79 · captured 2026-12-01',
+  font: 'MiSans, Roboto, "Noto Sans SC", -apple-system, "PingFang SC", sans-serif',
+  color: {
+    ...IOS.color,
+    red: '#e75e58',
+    bg: '#ededed',
+    pinned: '#ededed',
+    pinnedDivider: '#d5d5d5',
+    headerLine: '#dbdbdb',
+    divider: '#e5e5e5',
+    tabbarBg: '#f7f7f7',
+    tabbarLine: '#d2d2d2',
+    textTime: '#a5a5a5',
+    gestureBar: '#666666',
+    fileHelper: '#5ac372',
+    serviceBlue: '#50abf8',
+    noticeOrange: '#eda150',
+    kfBlue: '#3e83e6',
+    tabActive: '#58be6a',
+    tabIcon: '#000000',
+  },
+  nav: { height: 48, titleSize: 16.5, titleWeight: 500 },
+  chatRow: { ...IOS.chatRow, avatarRadius: 4.5, textX: 76.5, titleTop: 13, previewTop: 37.5, titleSize: 16.5, previewSize: 13.5, timeSize: 12 },
+  badge: { height: 18, minWidth: 18, fontSize: 12, dot: 9.7 },
+  tabbar: { height: 56, homeIndicator: 16, iconSize: 28, labelSize: 12, top: 7 },
 };
 
 export const DEVICES = {
   iphone11: { width: 414, height: 896, scale: 2, statusBar: 48, homeIndicator: 34, notch: true },
   'iphone15pro': { width: 393, height: 852, scale: 3, statusBar: 54, homeIndicator: 34, notch: true },
   'iphone-se': { width: 375, height: 667, scale: 2, statusBar: 20, homeIndicator: 0, notch: false },
+  // 1200×2608 px on the phone; 869dp here renders 2607 px (calibration drops the last row).
+  xiaomi17promax: { width: 400, height: 869, scale: 3, statusBar: 48, homeIndicator: 16, notch: false, android: true },
 };
 
 export const DEFAULT_VERSION = 'ios-8.0.80';
