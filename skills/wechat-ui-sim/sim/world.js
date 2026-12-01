@@ -16,7 +16,7 @@ export const RULES = {
   serviceFolder: { source: 'verified', note: 'Service accounts have no row of their own; they live in the 「服务号」 entry.' },
   serviceNoticeLifts: { source: 'verified', note: 'A template notice moves 「服务号」 up with [N条通知] and a dot; the title count does not change.' },
   serviceFreeformSilent: { source: 'verified', note: 'Customer-service / free-form messages from a service account do not change the list.' },
-  serviceFolderClears: { source: 'assumed', note: 'Opening 「服务号」 clears its dot and [N条通知] (verified for 「公众号」, not yet for 「服务号」).' },
+  serviceFolderClears: { source: 'verified', note: 'Opening 「服务号」 clears its dot and [N条通知]; the preview keeps the last notice title (iOS 8.0.80, 2026-12-01).' },
   noticeOpensChat: { source: 'verified', note: 'Tapping a notice card inside 「服务号」 opens that account chat.' },
   followSheet: { source: 'verified', note: 'Following shows 「公众号消息将用小红点提醒」.' },
   kfWindow: { source: 'doc', note: 'Customer-service messages: a user message opens 48 h for 5 messages; follow, scan or a click/scan menu tap opens 1 min for 3. Menu taps never open the 48 h window.' },

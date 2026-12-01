@@ -13,6 +13,7 @@ Use this when a mockup or UX argument depends on how WeChat behaves. Each item s
 | Unread items on the 「公众号」 entry show as a red `[N条通知]` prefix in the preview plus a red dot on the icon, not a count badge. Opening the entry clears both. | Verified, 8.0.80, 2026-12-01 |
 | Inside 「公众号」 the newest item is a card (source account, headline, thumbnail, 「查看余下N条」), then 「更多消息」 and a 「看一看」 feed. | Verified, 8.0.80, 2026-12-01 (few followed accounts) |
 | A service account's chat page with no custom menu shows the normal input bar (voice, text, emoji, +). Customer-service messages show the agent's name and avatar above the bubble (e.g. 「小叶同学」). | Verified, 8.0.80, 2026-12-01 |
+| After 「服务号」 has been opened, its red dot and `[N条通知]` are gone; the preview keeps `<account>: <last notice title>`. | Verified, 8.0.80, 2026-12-01 |
 | Pinned chats sit on top with background `#efefef`. Pinning is in chat details → 置顶聊天. | Verified, 8.0.80, 2026-12-01 |
 | Group chats that are WeCom (企业微信) groups show a blue bubble mark after the name. | Verified, 8.0.80, 2026-12-01 |
 | The nav title shows the total unread count `微信 (N)`; the 微信 tab shows the same number. | Verified, 8.0.80, 2026-12-01 |
