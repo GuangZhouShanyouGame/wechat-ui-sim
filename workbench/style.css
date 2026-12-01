@@ -100,3 +100,7 @@ dialog::backdrop { background: rgba(0,0,0,.35); }
 .letterform { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
 .letterform label { flex: 1; min-width: 120px; }
 .groupsel { display: flex; gap: 4px; flex-wrap: wrap; min-height: 40px; padding: 6px; border: 1px dashed var(--line); border-radius: 8px; margin-bottom: 8px; }
+
+[hidden] { display: none !important; }
+.grid2 .wide { grid-column: 1 / -1; }
+.grid2 .wide textarea { width: 100%; box-sizing: border-box; }

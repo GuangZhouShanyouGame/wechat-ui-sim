@@ -9,6 +9,8 @@ const STORE_KEY = 'wechat-ui-sim.scene.v1';
 const PRESETS = [
   { file: 'chat-list-brand.json', label: '品牌号置顶 + 两个折叠入口' },
   { file: 'chat-list-new-follower.json', label: '刚关注服务号（两个折叠入口）' },
+  { file: 'service-chat-notice.json', label: '服务号会话：客服 + 链接卡片 + 模板通知' },
+  { file: 'service-folder.json', label: '「服务号」入口内页：1 条通知' },
   { file: null, label: '空白会话列表' },
 ];
 const DEVICE_LABEL = {
@@ -63,7 +65,7 @@ async function boot() {
 
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch { /* storage may be blocked */ }
-  scene = saved && Array.isArray(saved.chats) ? saved : await loadPreset(PRESETS[0].file);
+  scene = saved && validScene(saved) ? saved : await loadPreset(PRESETS[0].file);
   wire();
   syncForm();
   renderRows();
@@ -77,6 +79,16 @@ async function loadPreset(file) {
 }
 
 // ---------- state helpers ----------
+// Each screen keeps its content in its own array; make sure the one in use exists.
+const SCREEN_ARRAYS = { 'chat-list': ['chats'], chat: ['messages'], 'service-folder': ['notices', 'feed'] };
+function validScene(s) {
+  if (!s || typeof s !== 'object') return false;
+  const scr = s.screen || 'chat-list';
+  return !!SCREEN_ARRAYS[scr] && SCREEN_ARRAYS[scr].some((k) => Array.isArray(s[k]));
+}
+function ensureArrays() {
+  for (const k of SCREEN_ARRAYS[scene.screen || 'chat-list'] || []) if (!Array.isArray(scene[k])) scene[k] = [];
+}
 function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(scene)); } catch { /* ignore */ } }
 let timer = 0;
 function changed({ rows = false } = {}) {
@@ -104,7 +116,21 @@ function syncForm() {
   $('wm-on').checked = scene.watermark !== false;
   $('wm-text').value = typeof scene.watermark === 'string' ? scene.watermark : '效果图 · mockup';
   $('wm-text').disabled = scene.watermark === false;
+  $('chat-title').value = scene.title ?? '';
+  $('chat-backbadge').value = scene.backBadge ?? '';
+  $('chat-placeholder').value = scene.input?.placeholder ?? '';
+  $('chat-navdiv').checked = !!scene.navDivider;
+  paintScreenParts();
   paintCalibration();
+}
+function paintScreenParts() {
+  const scr = scene.screen || 'chat-list';
+  ensureArrays();
+  document.querySelectorAll('.only-list').forEach((e) => { e.hidden = scr !== 'chat-list'; });
+  document.querySelectorAll('.only-chat').forEach((e) => { e.hidden = scr !== 'chat'; });
+  $('card-chats').hidden = scr !== 'chat-list';
+  $('card-messages').hidden = scr !== 'chat';
+  $('card-notices').hidden = scr !== 'service-folder';
 }
 function readForm() {
   scene.screen = $('screen').value;
@@ -127,8 +153,15 @@ function readForm() {
   if (!$('wm-on').checked) scene.watermark = false;
   else scene.watermark = $('wm-text').value.trim() || '效果图 · mockup';
   $('wm-text').disabled = !$('wm-on').checked;
+  if (scene.screen === 'chat') {
+    const t = $('chat-title').value; if (t) scene.title = t; else delete scene.title;
+    const bb = $('chat-backbadge').value.trim(); if (bb !== '' && Number(bb) > 0) scene.backBadge = Number(bb); else delete scene.backBadge;
+    const ph = $('chat-placeholder').value; if (ph) scene.input = { ...(scene.input || {}), placeholder: ph }; else if (scene.input) delete scene.input.placeholder;
+    if ($('chat-navdiv').checked) scene.navDivider = true; else delete scene.navDivider;
+  }
+  const before = paintScreenParts.last; paintScreenParts(); paintScreenParts.last = scene.screen;
   paintCalibration();
-  changed();
+  changed({ rows: before !== scene.screen });
 }
 function clampNum(v, lo, hi, dflt) { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt; }
 
@@ -139,6 +172,7 @@ function paintCalibration() {
   const version = scene.version || DEFAULT_VERSION;
   if (st?.calibrated) box.append(el('span', { class: 'pill ok', text: `已校准：${st.against}` }));
   else box.append(el('span', { class: 'pill warn', text: '未校准：此界面还没有和真机对过' }));
+  if (st?.uncalibrated) box.append(el('span', { class: 'pill warn', text: `未校准部分：${st.uncalibrated}` }));
   box.append(el('span', { class: 'pill', text: `数值版本 ${version}` }));
   if ((scene.device || DEFAULT_DEVICE) !== 'iphone11')
     box.append(el('span', { class: 'pill warn', text: '未校准机型：尺寸按 iPhone 11 实测数值套用' }));
@@ -180,6 +214,9 @@ function flagsOf(c) {
 }
 
 function renderRows() {
+  const scr = scene.screen || 'chat-list';
+  if (scr === 'chat') return renderMessages();
+  if (scr === 'service-folder') return renderNotices();
   const list = $('rows');
   const open = new Set([...list.querySelectorAll('details[open]')].map((d) => d.dataset.i));
   list.replaceChildren();
@@ -244,29 +281,132 @@ function move(i, d) {
   changed({ rows: true });
 }
 
+
+// ---------- chat messages ----------
+const MSG_TEMPLATES = {
+  time: () => ({ type: 'time', text: '09:41' }),
+  kf: () => ({ type: 'text', from: 'them', sender: '客服小林', avatar: 'woman-cafe-selfie', text: '你好，有什么可以帮你？' }),
+  text: () => ({ type: 'text', from: 'them', avatar: 'brand-coffee', text: '回 1 订阅提醒\n回「退订」随时停止。' }),
+  me: () => ({ type: 'text', from: 'me', avatar: 'auto:person', text: '好的，谢谢' }),
+  link: () => ({ type: 'link', from: 'them', sender: '客服小林', avatar: 'woman-cafe-selfie', title: '页面标题', desc: '一句话描述', thumb: 'latte', source: 'example.com' }),
+  template: () => ({ type: 'template', title: '订单状态通知', rows: [['订单号', '2026120100231'], ['状态', '已出餐，请到柜台取餐']] }),
+};
+const MSG_LABEL = { time: '时间', text: '文字', link: '链接卡片', template: '模板通知', system: '系统提示' };
+function rowsToText(rows = []) { return rows.map(([k, v]) => `${k}: ${v}`).join('\n'); }
+function textToRows(t) {
+  return t.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => {
+    const m = l.match(/^([^:：]+)[:：]\s*(.*)$/); return m ? [m[1].trim(), m[2]] : [l, ''];
+  });
+}
+function listTools(arr, i, rerender) {
+  return el('div', { class: 'rowtools' },
+    el('button', { type: 'button', text: '上移', disabled: i === 0, onclick: () => { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; rerender(); } }),
+    el('button', { type: 'button', text: '下移', disabled: i === arr.length - 1, onclick: () => { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; rerender(); } }),
+    el('button', { type: 'button', text: '复制', onclick: () => { arr.splice(i + 1, 0, structuredClone(arr[i])); rerender(); } }),
+    el('button', { type: 'button', text: '删除', onclick: () => { arr.splice(i, 1); rerender(); } }),
+  );
+}
+function fieldFactory(obj, prefix, onChange) {
+  const id = (k) => `${prefix}-${k}`;
+  const set = (k, v) => { if (v === '' || v == null || v === false) delete obj[k]; else obj[k] = v; onChange(k); };
+  return {
+    text: (k, label, ph = '') => el('label', { for: id(k) }, label, el('input', { id: id(k), type: 'text', value: obj[k] ?? '', placeholder: ph, oninput: (e) => set(k, e.target.value) })),
+    area: (k, label, ph = '', rows = 3) => el('label', { for: id(k), class: 'wide' }, label, el('textarea', { id: id(k), rows: String(rows), placeholder: ph, oninput: (e) => set(k, e.target.value) }, document.createTextNode(obj[k] ?? ''))),
+    rows: (k, label) => el('label', { for: id(k), class: 'wide' }, label, el('textarea', { id: id(k), rows: '4', placeholder: '每行一项：名称: 内容', oninput: (e) => { obj[k] = textToRows(e.target.value); onChange(k); } }, document.createTextNode(rowsToText(obj[k])))),
+    select: (k, label, opts) => el('label', { for: id(k) }, label, el('select', { id: id(k), onchange: (e) => set(k, e.target.value) }, ...opts.map(([v, t]) => el('option', { value: v, text: t, selected: (obj[k] ?? opts[0][0]) === v })))),
+  };
+}
+function msgSummary(m) {
+  if (m.type === 'time') return m.text || '';
+  if (m.type === 'template') return `${m.title || ''}（${(m.rows || []).length} 行）`;
+  if (m.type === 'link') return m.title || '';
+  return (m.text || '').split('\n')[0];
+}
+function renderMessages() {
+  const list = $('msgs');
+  const open = new Set([...list.querySelectorAll('details[open]')].map((d) => d.dataset.i));
+  list.replaceChildren();
+  const arr = scene.messages;
+  $('msg-count').textContent = `${arr.length} 条`;
+  const rerender = () => changed({ rows: true });
+  arr.forEach((m, i) => {
+    const sumText = el('span', { text: msgSummary(m) || ' ' });
+    const kind = m.type === 'text' ? (m.from === 'me' ? '我' : m.sender ? '客服' : '对方') : MSG_LABEL[m.type] || m.type;
+    const head = [el('span', { class: 'flag', text: kind })];
+    if ((m.type === 'text' || m.type === 'link')) {
+      const avBtn = el('button', { type: 'button', class: 'thumb', title: '换头像', onclick: (e) => { e.preventDefault(); openPickerFor({ get: () => m.avatar, set: (v) => { m.avatar = v; }, name: m.sender || '' }); } });
+      avBtn.append(...thumb(m.avatar, m.sender || '').childNodes);
+      head.unshift(avBtn);
+    }
+    const f = fieldFactory(m, `m${i}`, (k) => { sumText.textContent = msgSummary(m) || ' '; changed({ rows: k === 'from' || k === 'type' }); });
+    let fields;
+    if (m.type === 'time') fields = el('div', { class: 'grid2' }, f.text('text', '时间文字', '09:41 / 昨天 20:15'));
+    else if (m.type === 'template') fields = el('div', { class: 'grid2' }, f.text('title', '通知标题'), f.text('action', '底部按钮', '查看详情'), f.rows('rows', '内容行'));
+    else if (m.type === 'link') fields = el('div', { class: 'grid2' }, f.text('sender', '客服名字（可空）'), f.text('title', '卡片标题'), f.text('desc', '描述'), f.text('source', '来源（域名 / 公众号名）'),
+      el('div', { class: 'wide' }, el('button', { type: 'button', text: '换卡片缩略图', onclick: () => openPickerFor({ get: () => m.thumb, set: (v) => { m.thumb = v; }, name: m.title || '' }) })));
+    else fields = el('div', { class: 'grid2' }, f.select('from', '谁发的', [['them', '对方 / 服务号'], ['me', '我（未校准）']]), f.text('sender', '客服名字（可空）', '服务号自己的回复不带名字'), f.area('text', '内容（回车换行）'));
+    const body = el('div', { class: 'rowbody' }, fields, listTools(arr, i, rerender));
+    list.append(el('li', {}, el('details', { class: 'rowc', 'data-i': String(i), open: open.has(String(i)) },
+      el('summary', {}, ...head, el('span', { class: 'sumtext' }, sumText)), body)));
+  });
+  if (!arr.length) list.append(el('li', { class: 'hint', text: '还没有消息。用右上角「新增」加一条，或套用预设。' }));
+}
+
+// ---------- 「服务号」 notices + feed ----------
+function renderNotices() {
+  const rerender = () => changed({ rows: true });
+  const nl = $('notices');
+  nl.replaceChildren();
+  $('notice-count').textContent = `${scene.notices.length} 条`;
+  scene.notices.forEach((n, i) => {
+    const sum = el('span', { text: `${n.account || ''}: ${n.title || ''}` });
+    const f = fieldFactory(n, `n${i}`, () => { sum.textContent = `${n.account || ''}: ${n.title || ''}`; changed(); });
+    const avBtn = el('button', { type: 'button', class: 'thumb', title: '换头像', onclick: (e) => { e.preventDefault(); openPickerFor({ get: () => n.avatar, set: (v) => { n.avatar = v; }, name: n.account || '' }); } });
+    avBtn.append(...thumb(n.avatar, n.account || '').childNodes);
+    nl.append(el('li', {}, el('details', { class: 'rowc' }, el('summary', {}, avBtn, el('span', { class: 'sumtext' }, sum)),
+      el('div', { class: 'rowbody' }, el('div', { class: 'grid2' }, f.text('account', '服务号名称'), f.text('title', '通知标题'), f.text('time', '时间', '1分钟前'), f.rows('rows', '内容行')), listTools(scene.notices, i, rerender)))));
+  });
+  const fl = $('feed');
+  fl.replaceChildren();
+  scene.feed.forEach((p, i) => {
+    const sum = el('span', { text: p.title || '' });
+    const f = fieldFactory(p, `f${i}`, () => { sum.textContent = p.title || ''; changed(); });
+    const picBtn = el('button', { type: 'button', class: 'thumb', title: '换配图', onclick: (e) => { e.preventDefault(); openPickerFor({ get: () => p.image, set: (v) => { p.image = v; }, name: p.title || '' }); } });
+    if (p.image) picBtn.append(...thumb(p.image, p.title || '').childNodes);
+    fl.append(el('li', {}, el('details', { class: 'rowc' }, el('summary', {}, picBtn, el('span', { class: 'sumtext' }, sum)),
+      el('div', { class: 'rowbody' }, el('div', { class: 'grid2' }, f.text('title', '标题'), f.text('author', '作者'), f.text('likes', '点赞数')), listTools(scene.feed, i, rerender)))));
+  });
+}
+
 // ---------- avatar picker ----------
-let pickRow = -1, pickTab = 'library', pickCat = 'all', groupSel = [];
+let pickTarget = null, pickTab = 'library', pickCat = 'all', groupSel = [];
+// target: { get(), set(v), name, groups } — rows, message senders and link thumbnails all use it
 function openPicker(i) {
-  pickRow = i;
-  const a = scene.chats[i].avatar;
+  const c = scene.chats[i];
+  openPickerFor({ get: () => c.avatar, set: (v) => { c.avatar = v; }, name: c.name, groups: true });
+}
+function openPickerFor(target) {
+  pickTarget = target;
+  const a = target.get();
   groupSel = a && a.group ? a.group.filter((x) => typeof x === 'string') : [];
   pickTab = a && a.group ? 'group' : (a && typeof a === 'object' && 'text' in a) ? 'letter' : (BUILTIN_LABEL[a] ? 'builtin' : 'library');
   paintPicker();
   $('picker').showModal();
 }
 function choose(avatar) {
-  scene.chats[pickRow].avatar = avatar;
+  pickTarget.set(avatar);
   $('picker').close();
   changed({ rows: true });
 }
 function paintPicker() {
-  const tabs = [['library', '照片库'], ['builtin', '入口图标'], ['letter', '文字头像'], ['group', '群头像'], ['auto', '按名字自动']];
+  const tabs = [['library', '照片库'], ['builtin', '入口图标'], ['letter', '文字头像'], ['group', '群头像'], ['auto', '按名字自动']]
+    .filter(([k]) => pickTarget.groups || k !== 'group');
   $('picker-tabs').replaceChildren(...tabs.map(([k, label]) => el('button', {
     type: 'button', role: 'tab', 'aria-selected': String(k === pickTab), text: label,
     onclick: () => { pickTab = k; paintPicker(); },
   })));
   const body = $('picker-body');
-  const c = scene.chats[pickRow];
+  const c = { avatar: pickTarget.get(), name: pickTarget.name || '' };
   const lib = renderer.AVATARS;
   if (pickTab === 'library' || pickTab === 'group') {
     const cats = el('div', { class: 'tabs' }, ...Object.entries(CAT_LABEL).map(([k, label]) => el('button', {
@@ -374,13 +514,27 @@ export async function exportPNG() {
 
 // ---------- wiring ----------
 function wire() {
-  for (const id of ['screen', 'device', 'sb-time', 'sb-battery', 'sb-charging', 'sb-percent', 'unread-total', 'tab-contacts', 'tab-discover', 'tab-me', 'wm-on', 'wm-text'])
-    $(id).addEventListener(id.startsWith('sb-time') || id.endsWith('-text') || id.includes('total') || id.includes('contacts') || id.includes('battery') ? 'input' : 'change', readForm);
+  for (const id of ['screen', 'device', 'sb-time', 'sb-battery', 'sb-charging', 'sb-percent', 'unread-total', 'tab-contacts', 'tab-discover', 'tab-me', 'wm-on', 'wm-text', 'chat-title', 'chat-backbadge', 'chat-placeholder', 'chat-navdiv'])
+    $(id).addEventListener(id.startsWith('sb-time') || id.endsWith('-text') || id.includes('total') || id.includes('contacts') || id.includes('battery') || (id.startsWith('chat-') && id !== 'chat-navdiv') ? 'input' : 'change', readForm);
+  $('add-msg').addEventListener('click', () => {
+    scene.messages.push(MSG_TEMPLATES[$('add-msg-kind').value]());
+    changed({ rows: true });
+    const last = $('msgs').querySelector(`details[data-i="${scene.messages.length - 1}"]`);
+    if (last) { last.open = true; last.scrollIntoView({ block: 'nearest' }); }
+  });
+  $('add-notice').addEventListener('click', () => {
+    scene.notices.push({ account: '小林咖啡', avatar: 'brand-coffee', title: '订单状态通知', time: '刚刚', rows: [['订单号', '2026120100231'], ['状态', '已出餐，请到柜台取餐']] });
+    changed({ rows: true });
+  });
+  $('add-feed').addEventListener('click', () => {
+    scene.feed.push({ title: '新的贴图标题', author: '作者', likes: '128', image: 'auto:scenery' });
+    changed({ rows: true });
+  });
   $('preset').addEventListener('change', async (e) => {
     const v = e.target.value; e.target.value = '';
     if (!v) return;
     scene = await loadPreset(v === '__blank' ? null : v);
-    syncForm(); changed({ rows: true });
+    syncForm(); paintScreenParts.last = scene.screen; changed({ rows: true });
     status('已套用预设');
   });
   $('add-row').addEventListener('click', () => {
@@ -421,10 +575,11 @@ function wire() {
 function importScene(text) {
   try {
     const s = JSON.parse(text);
-    if (!s || typeof s !== 'object' || !Array.isArray(s.chats)) throw new Error('缺少 chats 数组');
-    if (s.screen && s.screen !== 'chat-list') throw new Error(`暂不支持界面 ${s.screen}，目前只有 chat-list`);
+    if (!s || typeof s !== 'object') throw new Error('不是 JSON 对象');
+    if (s.screen && !SCREEN_ARRAYS[s.screen]) throw new Error(`暂不支持界面 ${s.screen}，可用：${Object.keys(SCREEN_ARRAYS).join(' / ')}`);
+    if (!validScene(s)) throw new Error(`缺少 ${SCREEN_ARRAYS[s.screen || 'chat-list'].join(' 或 ')} 数组`);
     if (s.version && !TOKENS[s.version]) throw new Error(`未知数值版本 ${s.version}`);
-    scene = s; syncForm(); changed({ rows: true });
+    scene = s; syncForm(); paintScreenParts.last = scene.screen; changed({ rows: true });
     status('已导入');
   } catch (e) { status(`导入失败：${e.message}`, true); }
 }

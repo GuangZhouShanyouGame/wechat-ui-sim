@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>微信效果图工作台</title>
-<meta name="description" content="编辑微信会话列表场景，实时预览按真机校准的效果图，导出 PNG / HTML / 场景 JSON。">
+<meta name="description" content="编辑微信会话列表、服务号会话页、「服务号」入口场景，实时预览按真机校准的效果图，导出 PNG / HTML / 场景 JSON。">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -28,7 +28,7 @@
       </div>
       <div class="grid2">
         <label>界面
-          <select id="screen"><option value="chat-list">会话列表</option></select>
+          <select id="screen"><option value="chat-list">会话列表</option><option value="chat">聊天 / 服务号会话页</option><option value="service-folder">「服务号」入口内页</option></select>
         </label>
         <label>机型
           <select id="device"></select>
@@ -37,18 +37,22 @@
         <label>电量 % <input id="sb-battery" type="number" min="0" max="100" value="100"></label>
         <label class="check"><input id="sb-charging" type="checkbox"> 充电中（绿色电池）</label>
         <label class="check"><input id="sb-percent" type="checkbox"> 电池内显示数字</label>
-        <label>标题未读数
+        <label class="only-list">标题未读数
           <input id="unread-total" type="number" min="0" placeholder="自动（不含免打扰）">
         </label>
-        <label>通讯录角标 <input id="tab-contacts" type="number" min="0" placeholder="无"></label>
-        <label class="check"><input id="tab-discover" type="checkbox"> 「发现」红点</label>
-        <label class="check"><input id="tab-me" type="checkbox"> 「我」红点</label>
+        <label class="only-list">通讯录角标 <input id="tab-contacts" type="number" min="0" placeholder="无"></label>
+        <label class="check only-list"><input id="tab-discover" type="checkbox"> 「发现」红点</label>
+        <label class="check only-list"><input id="tab-me" type="checkbox"> 「我」红点</label>
+        <label class="only-chat">聊天标题 <input id="chat-title" type="text" placeholder="对方名字 / 服务号名"></label>
+        <label class="only-chat">返回键旁未读数 <input id="chat-backbadge" type="number" min="0" placeholder="无"></label>
+        <label class="only-chat">输入框提示 <input id="chat-placeholder" type="text" placeholder="留空 = 空白输入框"></label>
+        <label class="check only-chat"><input id="chat-navdiv" type="checkbox"> 导航栏下分隔线（消息滚动过时）</label>
         <label class="check"><input id="wm-on" type="checkbox" checked> 效果图角标</label>
         <label>角标文字 <input id="wm-text" type="text" value="效果图 · mockup"></label>
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" id="card-chats">
       <div class="row-between">
         <h2>会话 <span class="muted" id="row-count"></span></h2>
         <div class="add">
@@ -68,6 +72,36 @@
       <ol id="rows" class="rows"></ol>
     </div>
 
+    <div class="card" id="card-messages" hidden>
+      <div class="row-between">
+        <h2>消息 <span class="muted" id="msg-count"></span></h2>
+        <div class="add">
+          <select id="add-msg-kind" aria-label="新增消息类型">
+            <option value="time">时间分隔</option>
+            <option value="kf">客服消息（带名字）</option>
+            <option value="text">对方文字</option>
+            <option value="me">我发的文字（未校准）</option>
+            <option value="link">链接卡片</option>
+            <option value="template">模板通知卡片</option>
+          </select>
+          <button id="add-msg" type="button" class="primary">＋ 新增</button>
+        </div>
+      </div>
+      <p class="hint">消息按顺序从上往下排；超过一屏时像真机一样停在最底部。客服消息上方显示客服名字；服务号自己的回复不带名字。</p>
+      <ol id="msgs" class="rows"></ol>
+    </div>
+
+    <div class="card" id="card-notices" hidden>
+      <div class="row-between">
+        <h2>通知 <span class="muted" id="notice-count"></span></h2>
+        <button id="add-notice" type="button" class="primary">＋ 新增通知</button>
+      </div>
+      <p class="hint">「服务号」入口里顶部是「N条通知」卡片，下面是贴图推荐流。多条通知的排法还没和真机对过。</p>
+      <ol id="notices" class="rows"></ol>
+      <div class="row-between"><h2>贴图推荐</h2><button id="add-feed" type="button">＋ 新增贴图</button></div>
+      <ol id="feed" class="rows"></ol>
+    </div>
+
     <div class="card">
       <h2>交给 Agent / 导入</h2>
       <p class="hint">场景 JSON 可以直接交给装了 wechat-ui-sim 技能的 Agent 继续修改或做成多屏流程。</p>
@@ -78,7 +112,7 @@
       </div>
       <details>
         <summary>粘贴 JSON 导入</summary>
-        <textarea id="import-text" rows="6" placeholder='{"screen":"chat-list","chats":[...]}'></textarea>
+        <textarea id="import-text" rows="6" placeholder='{"screen":"chat-list","chats":[...]}  或 {"screen":"chat","messages":[...]}'></textarea>
         <button id="import-apply" type="button">导入</button>
       </details>
     </div>
