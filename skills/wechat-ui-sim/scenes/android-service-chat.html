@@ -54,7 +54,7 @@
   .msg{position:relative;display:flex;padding:0 12px;min-height:40px}
   .msg.me{flex-direction:row-reverse}
   .m-av{flex:none;width:40px;height:40px;border-radius:4px;overflow:hidden;background:#ddd}
-  .m-body{position:relative;margin:0 13px;max-width:285px;min-width:0}
+  .m-body{position:relative;margin:0 13px;max-width:278px;min-width:0}
   .m-name{position:absolute;left:0;top:-3px;height:13px;line-height:13px;font-size:12px;color:#7f7f7f;white-space:nowrap}
   .bubble{position:relative;background:#ffffff;border-radius:4px}
   .bubble.named{margin-top:16px}
@@ -76,7 +76,10 @@
   .m-img{border-radius:4px;overflow:hidden;background:#f2f2f2}
   .m-img.named{margin-top:13px}
   .m-img>img,.m-img>div,.m-img>svg{width:100%!important;height:100%!important}
-  .m-ai{margin-top:5px;padding-left:1px;font-size:12px;line-height:16px;color:#a5a5a5;white-space:nowrap}
+  .nt2{display:flex;flex-direction:column;align-items:center;margin-top:-3px}.nt2-t{display:flex;align-items:center;line-height:22px}.nt2-a{display:flex;margin-left:1px;margin-right:-6px}.nt2-s{font-size:14px;line-height:18px;color:#6b6b6b;font-weight:400}
+  .m-row{display:flex;align-items:center;gap:8.3px}.msg.me .m-row{flex-direction:row}.m-fail{flex:none}
+  .tx-menu{display:block}.tx-opt{display:block;color:#576b95}
+    .m-ai{margin-top:5px;padding-left:1px;font-size:12px;line-height:16px;color:#a5a5a5;white-space:nowrap}
   .mpc{width:258px;padding:10px 6px 0}
   .mpc-h{display:flex;align-items:center;gap:4px;height:20px;padding:0 4px}
   .mpc-ic{flex:none;width:20px;height:20px;border-radius:50%;overflow:hidden;background:#f2f3ee}
@@ -153,6 +156,8 @@
   .sf-tip{position:absolute;right:8px;top:21px;height:32px;padding:0 34px 0 13px;display:flex;align-items:center;background:#fff;border-radius:8px;font-size:14px;color:#191919;box-shadow:0 1px 6px rgba(0,0,0,.06);z-index:2}
   .sf-tip::after{content:"";position:absolute;right:24px;bottom:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
   .sf-tipx{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:20px;color:#b2b2b2}
+  .ph{display:inline;width:auto} /* Android does not hang a paragraph-final 。！？ past the bubble edge (kf-chat.png) */
+  .bubble.tx:not(.named){line-height:24px;padding-top:8.8px;padding-bottom:7.800000000000001px}
   .gesture{position:absolute;left:50%;bottom:7.3px;width:151.6px;height:3.4px;margin-left:-75.8px;border-radius:2px;background:#666666}
   </style></head>
 <body><div class="top" style="background:#ededed"><div class="sb asb" style="height:48px;color:#1a1a1a">

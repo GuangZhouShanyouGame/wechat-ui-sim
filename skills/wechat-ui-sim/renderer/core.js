@@ -268,7 +268,7 @@ function chatList(scene, t, dev) {
 }
 
 // ---------- shared nav for inner pages ----------
-function innerNav({ title = '', backBadge, right = [], bg, divider, sb, personBadge }, t, dev) {
+function innerNav({ title = '', backBadge, right = [], bg, divider, sb, personBadge, subtitle, titleArrow }, t, dev) {
   const rightIcons = right
     .map((r) => {
       if (r === 'person') return `<span class="ni" style="width:40px;position:relative">${icon('me-outlined', 24, t.color.navText)}${personBadge ? `<span class="badge" style="right:-2px;top:-8px">${esc(personBadge)}</span>` : ''}</span>`;
@@ -282,7 +282,7 @@ function innerNav({ title = '', backBadge, right = [], bg, divider, sb, personBa
   const bb = backBadge ? `<span class="nb">${esc(backBadge)}</span>` : '';
   return `<div class="top" style="background:${bg}">${statusBar(sb || {}, dev, t)}
     <div class="nav inner${divider ? ' div' : ''}"><span class="back" data-sim="nav:back">${icon('back-outlined', 24, t.color.navText)}${bb}</span>
-      <div class="nav-title">${esc(title)}</div><div class="nav-right2">${rightIcons}</div></div></div>`;
+      ${subtitle != null || titleArrow ? `<div class="nav-title nt2"${titleArrow ? ' data-sim="nav:profile"' : ''}><span class="nt2-t">${esc(title)}${titleArrow ? `<span class="nt2-a">${icon('arrow-outlined', 22, t.color.navText)}</span>` : ''}</span>${subtitle != null ? `<span class="nt2-s">${esc(subtitle)}</span>` : ''}</div>` : `<div class="nav-title">${esc(title)}</div>`}<div class="nav-right2">${rightIcons}</div></div></div>`;
 }
 
 // ---------- chat page ----------
@@ -342,8 +342,10 @@ function message(m, t, prev) {
     </div>`;
   }
   const me = m.from === 'me';
-  const top = prev ? (prev.type === 'time' ? c.afterTime : c.msgGap) : c.msgGap;
   const name = m.sender && !me ? `<div class="m-name">${esc(m.sender)}</div>` : '';
+  // Un-named bubbles in a 1:1 chat sit closer on Android (kf-chat.png): plainGap / plainAfterTime.
+  const plain = !name && c.plainGap != null && prev && !['time', 'system', 'template'].includes(prev.type) && !(prev.sender && prev.from !== 'me');
+  const top = prev ? (prev.type === 'time' ? (!name && c.plainAfterTime != null ? c.plainAfterTime : c.afterTime) : plain ? c.plainGap : c.msgGap) : c.msgGap;
   let body;
   if (m.type === 'miniprogram') {
     const mp = t.mpCard;
@@ -371,9 +373,15 @@ function message(m, t, prev) {
     links.forEach((l, i) => {
       text = text.split(`\u0001${i}\u0002`).join(`<span class="m-link"${sim({ simId: l.simId })}>${l.mark ? `<span class="m-lmk">${MP_LINK_MARK}</span>` : ''}${esc(l.text)}</span>`);
     });
-    body = `<div class="bubble tx${me ? ' me' : ''}${name ? ' named' : ''}"${sim(m)}><span class="tx-in">${text}</span></div>`;
+    // msgmenu (WeChat customer-service choice links, kf-chat.png): one blue line per choice under the text.
+    const choices = m.menu || m.choices || [];
+    const menu = choices.length ? `<span class="tx-menu">${choices.map((o) => `<span class="tx-opt"${sim({ simId: o.simId || (o.id != null ? `msgmenu:${o.id}` : undefined) })}>${esc(o.prefix ?? '选：')}${esc(o.text || '')}</span>`).join('')}</span>` : '';
+    body = `<div class="bubble tx${me ? ' me' : ''}${name ? ' named' : ''}${menu ? ' has-menu' : ''}"${sim(m)}><span class="tx-in">${text}${menu}</span></div>`;
   }
   const ai = m.aiLabel ? `<div class="m-ai">${esc(m.aiLabel === true ? '内容由第三方 AI 生成' : m.aiLabel)}</div>` : '';
+  // A message that could not be sent: red round「!」 left of my bubble (kf-chat.png).
+  const failed = m.failed && me ? `<span class="m-fail" data-sim="${esc(m.simId ? m.simId.replace(/^msg:/, 'resend:') : 'resend')}"><svg viewBox="0 0 22 22" width="${c.failedSize || 21}" height="${c.failedSize || 21}" style="display:block"><circle cx="11" cy="11" r="11" fill="${c.failed || '#fa5151'}"/><rect x="9.9" y="5" width="2.2" height="8.5" rx="1.1" fill="#fff"/><circle cx="11" cy="16.4" r="1.3" fill="#fff"/></svg></span>` : '';
+  if (failed) body = `<div class="m-row">${failed}${body}</div>`;
   return `<div class="msg${me ? ' me' : ''}" style="margin-top:${top}px">
     <div class="m-av">${avatarInner(m.avatar, m.sender || m.from || 'them', t)}</div>
     <div class="m-body">${name}${body}${ai}</div></div>`;
@@ -390,10 +398,10 @@ function chatPage(scene, t, dev) {
   const field = scene.input?.text
     ? `<span class="ib-text">${esc(scene.input.text)}</span>`
     : scene.input?.placeholder ? `<span class="ib-ph">${esc(scene.input.placeholder)}</span>` : '';
-  return `${innerNav({ title: scene.typing ? '对方正在输入...' : scene.title, backBadge: scene.backBadge, right: scene.right || ['person'], bg: t.chat.bg, divider: scene.navDivider, sb: scene.statusBar }, t, dev)}
-    <div class="msgs" style="top:${dev.statusBar + t.nav.height}px;bottom:${ib.height + (scene.keyboard ? ib.keyboard : dev.homeIndicator)}px"><div class="msgs-in">${html}</div></div>
+  return `${innerNav({ title: scene.typing ? '对方正在输入...' : scene.title, subtitle: scene.typing ? undefined : scene.subtitle, titleArrow: !scene.typing && scene.titleArrow, backBadge: scene.backBadge, right: scene.right || ['person'], bg: t.chat.bg, divider: scene.navDivider, sb: scene.statusBar }, t, dev)}
+    <div class="msgs" style="top:${dev.statusBar + t.nav.height}px;bottom:${ib.height + (scene.keyboard ? ib.keyboard : (scene.inputFlush ? 0 : dev.homeIndicator))}px"><div class="msgs-in">${html}</div></div>
     ${scene.keyboard ? `<div class="kb" style="height:${ib.keyboard}px"></div>` : ''}
-    ${scene.menu && scene.menu.length && scene.menuMode !== 'keyboard' ? menuBar(scene.menu, ib, dev, scene.submenu) : `<div class="ib${scene.menu && scene.menu.length ? ' ib-menu' : ''}" style="height:${ib.height + (scene.keyboard ? 0 : dev.homeIndicator)}px;bottom:${scene.keyboard ? ib.keyboard : 0}px">
+    ${scene.menu && scene.menu.length && scene.menuMode !== 'keyboard' ? menuBar(scene.menu, ib, dev, scene.submenu) : `<div class="ib${scene.menu && scene.menu.length ? ' ib-menu' : ''}" style="height:${ib.height + (scene.keyboard ? 0 : (scene.inputFlush ? 0 : dev.homeIndicator))}px;bottom:${scene.keyboard ? ib.keyboard : 0}px">
       ${scene.menu && scene.menu.length ? `<span class="ib-ic ib-mt" data-sim="menu:toggle" style="left:12.5px;top:15px">${MENU_TOGGLE}</span><span class="ib-mdiv"></span>` : ''}<span class="ib-ic" style="left:${(scene.menu && scene.menu.length ? 72 : (ib.voiceX ?? 24)) - ib.iconSize / 2}px">${icon('voice-outlined', ib.iconSize, t.color.navText)}</span>
       <div class="ib-f">${field}${ib.mic ? `<span class="ib-mic">${icon('mike-outlined', ib.mic, '#737373')}</span>` : ''}</div>
       <span class="ib-ic" style="left:${(ib.emojiX ?? 350) - ib.iconSize / 2}px">${icon('sticker-outlined', ib.iconSize, t.color.navText)}</span>
@@ -578,7 +586,10 @@ const SCREEN_CSS = {
   .m-img{border-radius:4px;overflow:hidden;background:#f2f2f2}
   .m-img.named{margin-top:13px}
   .m-img>img,.m-img>div,.m-img>svg{width:100%!important;height:100%!important}
-  .m-ai{margin-top:${c.aiGap}px;padding-left:1px;font-size:${c.aiSize}px;line-height:16px;color:${c.aiColor};white-space:nowrap}
+  .nt2{display:flex;flex-direction:column;align-items:center;margin-top:-3px}.nt2-t{display:flex;align-items:center;line-height:22px}.nt2-a{display:flex;margin-left:1px;margin-right:-6px}.nt2-s{font-size:14px;line-height:18px;color:#6b6b6b;font-weight:400}
+  .m-row{display:flex;align-items:center;gap:${c.failedGap || 8}px}.msg.me .m-row{flex-direction:row}.m-fail{flex:none}
+  .tx-menu{display:block}.tx-opt{display:block;color:${c.menuColor || '#576b95'}}
+    .m-ai{margin-top:${c.aiGap}px;padding-left:1px;font-size:${c.aiSize}px;line-height:16px;color:${c.aiColor};white-space:nowrap}
   .mpc{width:${mp.width}px;padding:${mp.headTop}px ${mp.padX}px 0}
   .mpc-h{display:flex;align-items:center;gap:4px;height:${mp.icon}px;padding:0 ${mp.headPadX - mp.padX}px}
   .mpc-ic{flex:none;width:${mp.icon}px;height:${mp.icon}px;border-radius:50%;overflow:hidden;background:#f2f3ee}
@@ -1177,11 +1188,24 @@ function androidCss(t, dev) {
   .sf-tip{position:absolute;right:8px;top:21px;height:32px;padding:0 34px 0 13px;display:flex;align-items:center;background:#fff;border-radius:8px;font-size:14px;color:${t.color.text};box-shadow:0 1px 6px rgba(0,0,0,.06);z-index:2}
   .sf-tip::after{content:"";position:absolute;right:24px;bottom:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
   .sf-tipx{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:20px;color:#b2b2b2}
+  .ph{display:inline;width:auto} /* Android does not hang a paragraph-final 。！？ past the bubble edge (kf-chat.png) */
+  .bubble.tx:not(.named){line-height:${t.chat.plainLine || t.chat.lineHeight}px;padding-top:${(t.chat.plainPadV ?? t.chat.padV) + 0.5}px;padding-bottom:${(t.chat.plainPadV ?? t.chat.padV) - 0.5}px}
   .gesture{position:absolute;left:50%;bottom:7.3px;width:151.6px;height:3.4px;margin-left:-75.8px;border-radius:2px;background:${c.gestureBar}}
   `;
 }
 
-const SCREENS = { 'oa-folder': oaFolder, webview, 'share-picker': sharePicker, 'service-notifications': serviceNotifications, 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder, miniprogram: miniProgram };
+// 「客服消息」 folder (kf-folder.png, Android 8.0.79): inner nav with search, then ordinary chat rows
+// for each mini-program / WeCom customer-service conversation.
+function kfFolder(scene, t, dev) {
+  const rows = (scene.chats || []).map((c, i, a) => chatRow(c, t, i === a.length - 1)).join('');
+  return `${innerNav({ title: scene.title || '客服消息', right: ['search'], bg: t.color.bg, sb: scene.statusBar }, t, dev)}
+    <div class="list" style="position:absolute;left:0;right:0;top:${dev.statusBar + t.nav.height}px">${rows}</div>${t.platform === 'android' ? '<div class="gesture"></div>' : ''}`;
+}
+SCREEN_CSS['kf-folder'] = (t) => `
+  .back{position:absolute;left:16px;top:0;height:100%;display:flex;align-items:center}
+  .nav-right2{position:absolute;right:0;top:0;height:100%;display:flex;align-items:center;padding-right:8px}
+  .ni{display:flex;justify-content:center}`;
+const SCREENS = { 'kf-folder': kfFolder, 'oa-folder': oaFolder, webview, 'share-picker': sharePicker, 'service-notifications': serviceNotifications, 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder, miniprogram: miniProgram };
 
 function renderHTML(scene) {
   const t = TOKENS[scene.version || DEFAULT_VERSION];
@@ -1234,7 +1258,8 @@ export const SCREEN_STATUS = {
 SCREEN_STATUS.webview = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（微信内置浏览器外壳：× 、标题和域名、···）', uncalibrated: '网页本身是方案自己的内容；进度条样式还没和真机对过' };
 SCREEN_STATUS['share-picker'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（「选择聊天」+「发送给」半屏）', uncalibrated: '多选模式、搜索结果还没做' };
 SCREEN_STATUS['chat-list'].android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01', uncalibrated: '状态栏图标是简化画法；字体按 MiSans 的位置对齐，Mac 上用苹方显示' };
-SCREEN_STATUS.chat.android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（服务号模板卡片、群聊小程序卡片、输入栏）', uncalibrated: '自己发的绿色气泡、菜单栏、半屏在安卓上还没和真机对过' };
+SCREEN_STATUS.chat.android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（服务号模板卡片、群聊小程序卡片、输入栏；客服会话：标题+「>」+主体名、自己的绿色气泡、发送失败「!」、「已接入智能助手」、蓝色选项行 msgmenu）', uncalibrated: '菜单栏在安卓上还没和真机对过；iOS 的客服会话样式（副标题、发送失败、选项行）按安卓画，未校准' };
+SCREEN_STATUS['kf-folder'] = { calibrated: false, against: 'iOS 未截到真机', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（「客服消息」入口内页）' } };
 SCREEN_STATUS.miniprogram.android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（页面导航栏、胶囊、胶囊菜单含「转发给」）', uncalibrated: '安卓冷启动的启动页还没截到（热启动直接进页面）' };
 
 export { TOKENS, DEVICES, DEFAULT_VERSION, DEFAULT_DEVICE };

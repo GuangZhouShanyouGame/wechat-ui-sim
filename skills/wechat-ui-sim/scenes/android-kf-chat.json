@@ -1,0 +1,13 @@
+{"name":"安卓 · 客服会话（虚构）","screen":"chat","device":"xiaomi17promax","version":"android-8.0.79",
+ "title":"小林助手","titleArrow":true,"subtitle":"小林咖啡","right":["more"],"inputFlush":true,
+ "statusBar":{"time":"20:30","battery":82},
+ "input":{"placeholder":""},
+ "messages":[
+  {"type":"time","text":"20:01"},
+  {"type":"text","from":"me","avatar":"woman-cafe-selfie","text":"在吗","failed":true},
+  {"type":"text","from":"me","avatar":"woman-cafe-selfie","text":"我的积分呢"},
+  {"type":"system","text":"已接入智能助手"},
+  {"type":"text","from":"them","avatar":"cartoon-girl","text":"你想换拿铁还是美式？","menu":[{"id":"a","text":"拿铁"},{"id":"b","text":"美式"}]},
+  {"type":"time","text":"20:03"},
+  {"type":"text","from":"them","avatar":"cartoon-girl","text":"你有 320 积分 12 月 31 日到期，要现在换成一张饮品券吗？","menu":[{"id":"y","prefix":"","text":"确认执行"},{"id":"n","prefix":"","text":"取消"}]}
+ ]}
