@@ -35,21 +35,52 @@ const BUILTIN_AVATARS = {
 };
 
 const PALETTE = ['#7aa5d2', '#f2a65a', '#8cc084', '#d98cb3', '#9a8cd9', '#e07a5f', '#5fb3b3', '#c9a227'];
-function hashColor(s = '') {
+function hash(s = '') {
   let h = 0;
-  for (const ch of s) h = (h * 31 + ch.codePointAt(0)) >>> 0;
-  return PALETTE[h % PALETTE.length];
+  for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return h;
 }
+const hashColor = (s) => PALETTE[hash(s) % PALETTE.length];
+
+// Avatar library: AI-generated, fictional people/pets/scenery/cartoons/brands.
+const AVATAR_DIR = join(here, 'avatars');
+export const AVATARS = existsSync(join(AVATAR_DIR, 'index.json'))
+  ? JSON.parse(readFileSync(join(AVATAR_DIR, 'index.json'), 'utf8'))
+  : [];
+const avatarIds = new Set(AVATARS.map((a) => a.id));
+const uriCache = new Map();
+function libUri(id) {
+  if (!uriCache.has(id))
+    uriCache.set(id, 'data:image/jpeg;base64,' + readFileSync(join(AVATAR_DIR, `${id}.jpg`)).toString('base64'));
+  return uriCache.get(id);
+}
+// Pick a library avatar deterministically from a seed (usually the chat name).
+// category: person | pet | scenery | cartoon | brand | any (any = everything but brand)
+function pickAvatar(seed, category = 'any') {
+  const pool = AVATARS.filter((a) => (category === 'any' ? a.category !== 'brand' : a.category === category));
+  return pool.length ? pool[hash(seed) % pool.length].id : null;
+}
+// Resolve the many ways a scene can name an avatar to a library id, or null.
+function resolveLib(a, seed) {
+  if (typeof a !== 'string') return null;
+  const id = a.startsWith('lib:') ? a.slice(4) : a;
+  if (avatarIds.has(id)) return id;
+  if (a.startsWith('auto')) return pickAvatar(seed, a.split(':')[1] || 'any');
+  return null;
+}
+const img = (src) => `<img src="${esc(src)}" style="width:100%;height:100%;object-fit:cover;display:block">`;
 
 function avatarInner(a, name, t) {
-  if (!a) a = { text: (name || '?').trim().slice(0, 1) };
+  if (a == null) a = 'auto';
   if (typeof a === 'string') {
     if (BUILTIN_AVATARS[a]) return BUILTIN_AVATARS[a](t);
-    return `<img src="${esc(a)}" style="width:100%;height:100%;object-fit:cover;display:block">`;
+    const id = resolveLib(a, name);
+    if (id) return img(libUri(id));
+    return img(a); // URL or data URI
   }
   if (a.builtin && BUILTIN_AVATARS[a.builtin]) return BUILTIN_AVATARS[a.builtin](t);
   if (a.group) {
-    // WeChat group avatar: grey tile with up to 9 member tiles
+    // WeChat group avatar: grey tile with up to 9 member photos
     const m = a.group.slice(0, 9);
     const cols = m.length <= 1 ? 1 : m.length <= 4 ? 2 : 3;
     const gap = 1.5, pad = 2;
@@ -62,15 +93,18 @@ function avatarInner(a, name, t) {
         const inRow = r === rows - 1 ? m.length - r * cols : cols;
         const left = (48 - (inRow * cell + (inRow - 1) * gap)) / 2;
         const x = left + c * (cell + gap), y = top + r * (cell + gap);
-        const color = mm.color || hashColor(mm.text || mm);
-        const txt = typeof mm === 'string' ? mm : mm.text || '';
-        return `<div style="position:absolute;left:${x}px;top:${y}px;width:${cell}px;height:${cell}px;background:${color};color:#fff;font-size:${cell * 0.55}px;line-height:${cell}px;text-align:center;border-radius:1px">${esc(txt.slice(0, 1))}</div>`;
+        const box = `position:absolute;left:${x}px;top:${y}px;width:${cell}px;height:${cell}px;overflow:hidden`;
+        if (typeof mm === 'object' && mm.text != null)
+          return `<div style="${box};background:${mm.color || hashColor(mm.text)};color:#fff;font-size:${cell * 0.55}px;line-height:${cell}px;text-align:center">${esc(mm.text.slice(0, 1))}</div>`;
+        const s = typeof mm === 'string' ? mm : mm.avatar || '';
+        const id = resolveLib(s, s + i) || pickAvatar(`${name}#${s}#${i}`, 'any');
+        return `<div style="${box}">${id ? img(libUri(id)) : ''}</div>`;
       })
       .join('');
     return `<div style="position:relative;width:48px;height:48px;background:#dddddd">${tiles}</div>`;
   }
   const color = a.color || hashColor(name);
-  return `<div style="width:100%;height:100%;background:${color};color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:500">${esc(a.text || '')}</div>`;
+  return `<div style="width:100%;height:100%;background:${color};color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:500">${esc(a.text || (name || '?').trim().slice(0, 1))}</div>`;
 }
 
 // ---------- pieces ----------

@@ -2,15 +2,104 @@
   "name": "会话列表 · 品牌号置顶 + 公众号折叠",
   "screen": "chat-list",
   "device": "iphone11",
-  "statusBar": { "time": "9:41", "battery": 82 },
-  "tabBadges": { "discover": "dot" },
+  "statusBar": {
+    "time": "9:41",
+    "battery": 82
+  },
+  "tabBadges": {
+    "discover": "dot"
+  },
   "chats": [
-    { "name": "小林咖啡", "avatar": { "text": "林", "color": "#8b5e3c" }, "preview": "[小程序] 本周会员日，第二杯半价", "time": "09:30", "unread": 1, "pinned": true },
-    { "name": "家人群", "avatar": { "group": ["妈", "爸", "姐", "我"] }, "preview": "妈妈: 周末回来吃饭吗", "time": "09:12", "unread": 3 },
-    { "name": "公众号", "avatar": "oa-folder", "notice": "[2条通知]", "preview": "小林咖啡: 你的积分即将到期", "time": "08:45", "dot": true },
-    { "name": "产品讨论组", "tag": "wecom", "avatar": { "group": ["王", "李", "张", "陈", "周", "吴", "郑", "孙", "赵"] }, "preview": "王总: 方案我看了，下午过一下", "time": "08:02", "unread": 12, "muted": true },
-    { "name": "文件传输助手", "avatar": "file-helper", "preview": "[图片]", "time": "昨天" },
-    { "name": "陈晓", "preview": "好的，明天见", "time": "昨天" },
-    { "name": "周末羽毛球", "avatar": { "group": ["A", "B", "C", "D", "E", "F"] }, "mention": true, "preview": "阿杰: @我 下周还打吗", "time": "星期一" }
+    {
+      "name": "小林咖啡",
+      "avatar": "brand-coffee",
+      "preview": "[小程序] 本周会员日，第二杯半价",
+      "time": "09:30",
+      "unread": 1,
+      "pinned": true
+    },
+    {
+      "name": "家人群",
+      "avatar": {
+        "group": [
+          "auntie-park",
+          "grandpa-tea",
+          "mom-baby",
+          "toddler-ball"
+        ]
+      },
+      "preview": "妈妈: 周末回来吃饭吗",
+      "time": "09:12",
+      "unread": 3
+    },
+    {
+      "name": "公众号",
+      "avatar": "oa-folder",
+      "notice": "[2条通知]",
+      "preview": "小林咖啡: 你的积分即将到期",
+      "time": "08:45",
+      "dot": true
+    },
+    {
+      "name": "产品讨论组",
+      "tag": "wecom",
+      "avatar": {
+        "group": [
+          "王",
+          "李",
+          "张",
+          "陈",
+          "周",
+          "吴",
+          "郑",
+          "孙",
+          "赵"
+        ]
+      },
+      "preview": "王总: 方案我看了，下午过一下",
+      "time": "08:02",
+      "unread": 12,
+      "muted": true
+    },
+    {
+      "name": "文件传输助手",
+      "avatar": "file-helper",
+      "preview": "[图片]",
+      "time": "昨天"
+    },
+    {
+      "name": "陈晓",
+      "avatar": "woman-cafe-selfie",
+      "preview": "好的，明天见",
+      "time": "昨天"
+    },
+    {
+      "name": "周末羽毛球",
+      "avatar": {
+        "group": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ]
+      },
+      "mention": true,
+      "preview": "阿杰: @我 下周还打吗",
+      "time": "星期一"
+    },
+    {
+      "name": "阿杰",
+      "avatar": "auto",
+      "preview": "[语音] 12\"",
+      "time": "星期一"
+    },
+    {
+      "name": "橘子",
+      "avatar": "auto:pet",
+      "preview": "晚安",
+      "time": "11/28"
+    }
   ]
 }

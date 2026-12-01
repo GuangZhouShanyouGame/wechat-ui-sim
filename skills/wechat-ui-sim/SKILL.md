@@ -35,14 +35,16 @@ PNG is rendered at the device's real scale (iPhone 11 → 828×1792). The HTML h
   "version": "ios-8.0.80",
   "statusBar": { "time": "9:41", "battery": 80 },
   "chats": [
-    { "name": "活页", "avatar": { "text": "活", "color": "#07c160" }, "preview": "你的周报已更新", "time": "09:30", "unread": 2, "pinned": true },
-    { "name": "公众号", "avatar": "oa-folder", "notice": "[3条通知]", "preview": "活页: 本周阅读 128 次", "time": "09:12", "dot": true },
+    { "name": "小林咖啡", "avatar": "brand-coffee", "preview": "你的周报已更新", "time": "09:30", "unread": 2, "pinned": true },
+    { "name": "公众号", "avatar": "oa-folder", "notice": "[3条通知]", "preview": "小林咖啡: 你的积分即将到期", "time": "09:12", "dot": true },
     { "name": "项目群", "avatar": { "group": ["王", "李", "张", "陈"] }, "preview": "王总: 收到", "time": "昨天", "unread": 5, "muted": true }
   ]
 }
 ```
 
 Full field list: `references/scene-schema.md`. Ready-made examples: `scenes/`.
+
+Avatars: rows without an `avatar` get a realistic photo from the built-in library (48 AI-generated fictional people, pets, scenery, cartoons and shop logos), picked by name so it stays stable. Name one explicitly (`"avatar": "shiba"`, `"brand-coffee"`) or a category (`"auto:pet"`). Browse them in `references/avatars.md`. Use lettered tiles only when asked.
 
 Rules the renderer applies for you, matching the client:
 - Pinned chats are drawn first, on the grey pinned background.

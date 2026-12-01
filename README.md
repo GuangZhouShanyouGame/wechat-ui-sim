@@ -45,7 +45,7 @@ See [`calibration/RUNBOOK.md`](calibration/RUNBOOK.md). Every WeChat version get
 
 Output carries a 「效果图 · mockup」 mark by default. Don't use this to fake chat records, payments or notifications.
 
-Icons in `renderer/icons` are from [WeUI icon](https://github.com/weui/weui-icon) (MIT). Other drawings are our own. WeChat is a trademark of Tencent; this project is not affiliated with Tencent.
+Icons in `renderer/icons` are from [WeUI icon](https://github.com/weui/weui-icon) (MIT). Avatars in `renderer/avatars` were generated for this project with an image model; all people, pets and brands are fictional. Other drawings are our own. WeChat is a trademark of Tencent; this project is not affiliated with Tencent.
 
 ## License
 
