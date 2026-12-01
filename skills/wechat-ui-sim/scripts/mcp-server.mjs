@@ -55,7 +55,7 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: { target: { type: 'string' }, screenshot: { type: 'boolean' } }, required: ['target'] } },
   { name: 'wechat_back', description: 'Press back (closes a half-screen sheet first).',
     inputSchema: { type: 'object', properties: { screenshot: { type: 'boolean' } } } },
-  { name: 'wechat_event', description: 'Something happens outside the phone. type: notice {account,title,fields,link,purpose} · kf {account,text,agent} · user-message {chat,text} · receive {chat,message:{kind:text|link|miniprogram|image,text,title,appName,from,mention}} · follow {account} · subscribe-auth {account,count} · subscription-notice {account,title,fields} · mp-subscribe-message {appName,title,fields} · advance {hours,minutes}. Refused sends are logged with the rule and its source.',
+  { name: 'wechat_event', description: 'Something happens outside the phone. type: notice {account,title,fields,link,purpose} · kf {account,text,agent} · user-message {chat,text} (keyword replies arrive after wait:replies) · scan {account,code} · receive {chat,message:{kind:text|link|miniprogram|image,text,title,appName,from,mention}} · follow {account} · subscribe-auth {account,count} · subscription-notice {account,title,fields} · mp-subscribe-message {appName,title,fields} · advance {hours,minutes}. Refused sends are logged with the rule and its source.',
     inputSchema: { type: 'object', properties: { event: { type: 'object' }, screenshot: { type: 'boolean' } }, required: ['event'] } },
   { name: 'wechat_log', description: 'Every step so far, each with the rule applied and whether it was verified on a device, taken from docs, or assumed.',
     inputSchema: { type: 'object', properties: {} } },
