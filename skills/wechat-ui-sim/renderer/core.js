@@ -209,6 +209,7 @@ function css(t, dev) {
   .top{background:${c.bg}}
   .nav{height:${t.nav.height}px;display:flex;align-items:center;justify-content:center;position:relative}
   .nav-title{font-size:${t.nav.titleSize}px;font-weight:${t.nav.titleWeight};color:${c.navText}}
+  .nav-title .nt-mute{display:inline-flex;vertical-align:-2px;margin-left:5px}
   .nav-right{position:absolute;right:16px;top:0;height:100%;display:flex;align-items:center}
   .plus{width:20px;height:20px;border:1.3px solid ${c.navText};border-radius:50%;display:flex;align-items:center;justify-content:center}
   .search{height:${t.search.stripHeight}px;padding:${(t.search.stripHeight - t.search.fieldHeight) / 2}px ${t.search.inset}px}
@@ -268,12 +269,12 @@ function chatList(scene, t, dev) {
 }
 
 // ---------- shared nav for inner pages ----------
-function innerNav({ title = '', backBadge, right = [], bg, divider, sb, personBadge, subtitle, titleArrow }, t, dev) {
+function innerNav({ title = '', backBadge, right = [], bg, divider, sb, personBadge, subtitle, titleArrow, muted }, t, dev) {
   const rightIcons = right
     .map((r) => {
-      if (r === 'person') return `<span class="ni" style="width:40px;position:relative">${icon('me-outlined', 24, t.color.navText)}${personBadge ? `<span class="badge" style="right:-2px;top:-8px">${esc(personBadge)}</span>` : ''}</span>`;
+      if (r === 'person') return `<span class="ni" data-sim="nav:person" style="width:40px;position:relative">${icon('me-outlined', 24, t.color.navText)}${personBadge ? `<span class="badge" style="right:-2px;top:-8px">${esc(personBadge)}</span>` : ''}</span>`;
       if (r === 'search') return `<span class="ni" style="width:40px">${icon('search-outlined', 24, t.color.navText)}</span>`;
-      if (r === 'more') return `<span class="ni" style="width:40px">${icon('more-outlined', 24, t.color.navText)}</span>`;
+      if (r === 'more') return `<span class="ni" data-sim="nav:more" style="width:40px">${icon('more-outlined', 24, t.color.navText)}</span>`;
       if (r === 'gear') return `<span class="ni" style="width:32px">${icon('setting-outlined', 24, t.color.navText)}</span>`;
       if (r === 'menu') return `<span class="ni" style="width:40px"><svg width="18" height="14" viewBox="0 0 18 14" style="display:block"><path d="M1 1.5h16M1 7h16M1 12.5h16" stroke="${t.color.navText}" stroke-width="1.6" stroke-linecap="round"/></svg></span>`;
       return '';
@@ -282,7 +283,7 @@ function innerNav({ title = '', backBadge, right = [], bg, divider, sb, personBa
   const bb = backBadge ? `<span class="nb">${esc(backBadge)}</span>` : '';
   return `<div class="top" style="background:${bg}">${statusBar(sb || {}, dev, t)}
     <div class="nav inner${divider ? ' div' : ''}"><span class="back" data-sim="nav:back">${icon('back-outlined', 24, t.color.navText)}${bb}</span>
-      ${subtitle != null || titleArrow ? `<div class="nav-title nt2"${titleArrow ? ' data-sim="nav:profile"' : ''}><span class="nt2-t">${esc(title)}${titleArrow ? `<span class="nt2-a">${icon('arrow-outlined', 22, t.color.navText)}</span>` : ''}</span>${subtitle != null ? `<span class="nt2-s">${esc(subtitle)}</span>` : ''}</div>` : `<div class="nav-title">${esc(title)}</div>`}<div class="nav-right2">${rightIcons}</div></div></div>`;
+      ${subtitle != null || titleArrow ? `<div class="nav-title nt2"${titleArrow ? ' data-sim="nav:profile"' : ''}><span class="nt2-t">${esc(title)}${titleArrow ? `<span class="nt2-a">${icon('arrow-outlined', 22, t.color.navText)}</span>` : ''}</span>${subtitle != null ? `<span class="nt2-s">${esc(subtitle)}</span>` : ''}</div>` : `<div class="nav-title">${esc(title)}${muted ? `<span class="nt-mute">${icon('bellring-off-outlined', t.nav.muteSize || 16, t.nav.muteColor || '#b2b2b2')}</span>` : ''}</div>`}<div class="nav-right2">${rightIcons}</div></div></div>`;
 }
 
 // ---------- chat page ----------
@@ -416,7 +417,7 @@ function chatPage(scene, t, dev) {
   const field = scene.input?.text
     ? `<span class="ib-text">${esc(scene.input.text)}</span>`
     : scene.input?.placeholder ? `<span class="ib-ph">${esc(scene.input.placeholder)}</span>` : '';
-  return `${innerNav({ title: scene.typing ? '对方正在输入...' : scene.title, subtitle: scene.typing ? undefined : scene.subtitle, titleArrow: !scene.typing && scene.titleArrow, backBadge: scene.backBadge, right: scene.right || ['person'], bg: t.chat.bg, divider: scene.navDivider, sb: scene.statusBar }, t, dev)}
+  return `${innerNav({ title: scene.typing ? '对方正在输入...' : scene.title, subtitle: scene.typing ? undefined : scene.subtitle, titleArrow: !scene.typing && scene.titleArrow, backBadge: scene.backBadge, right: scene.right || ['person'], bg: t.chat.bg, divider: scene.navDivider, sb: scene.statusBar, muted: scene.muted }, t, dev)}
     <div class="msgs" style="top:${dev.statusBar + t.nav.height}px;bottom:${ib.height + (scene.keyboard ? ib.keyboard : (scene.inputFlush ? 0 : dev.homeIndicator))}px"><div class="msgs-in">${html}</div></div>
     ${scene.keyboard ? `<div class="kb" style="height:${ib.keyboard}px"></div>` : ''}
     ${scene.menu && scene.menu.length && scene.menuMode !== 'keyboard' ? menuBar(scene.menu, ib, dev, scene.submenu, t) : `<div class="ib${scene.menu && scene.menu.length ? ' ib-menu' : ''}" style="height:${ib.height + (scene.keyboard ? 0 : (scene.inputFlush ? 0 : dev.homeIndicator))}px;bottom:${scene.keyboard ? ib.keyboard : 0}px">
@@ -805,6 +806,15 @@ function sheetHTML(sh, t, dev) {
       <div class="shf-ill" style="top:${f.illTop}px">${followIllustration(sh.appIcon, t)}</div>
       <div class="shf-b" data-sim="${esc(sh.simId || 'sheet:ok')}" style="top:${f.btnTop}px">${esc(sh.button || '我知道了')}</div></div>`;
   }
+  if (sh.kind === 'actions') {
+    // Bottom action sheet (service-profile-more-*.png): rows separated by hairlines, a gap,
+    // then 取消. Items: [{text, red?, simId}].
+    const a = k.actions;
+    const items = sh.items || [];
+    const top = a.bottom - items.length * a.rowH - a.gap - a.cancelH;
+    const rows = items.map((x, i) => `<div class="sx-row${x.red ? ' red' : ''}" data-sim="${esc(x.simId || `sheet:item:${i}`)}">${esc(x.text)}</div>`).join('');
+    return `<div class="sh-dim" style="background:rgba(0,0,0,${a.dim})"></div><div class="sx" style="top:${top}px">${rows}<div class="sx-gap"></div><div class="sx-row sx-c" data-sim="${esc(sh.simId || 'sheet:cancel')}">${esc(sh.cancel || '取消')}</div></div>`;
+  }
   if (sh.kind === 'capsule-menu' && t.platform === 'android') {
     const m = k.menu;
     const tile = (label, ic, disabled, x, y) => `<div class="smt" style="left:${x}px;top:${y}px"><div class="smt-i">${tileIcon(ic)}</div><div class="smt-l${disabled ? ' off' : ''}">${esc(label).replace('\n', '<br>')}</div></div>`;
@@ -898,6 +908,12 @@ const SHEET_CSS = (t) => {
   const k = t.sheets, f = k.follow, m = k.menu;
   return `
   .sh-dim{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:10}
+  .sx{position:absolute;left:0;right:0;bottom:0;z-index:11;background:#fff;border-radius:${k.actions.radius}px ${k.actions.radius}px 0 0;overflow:hidden}
+  .sx-row{position:relative;height:${k.actions.rowH}px;display:flex;align-items:center;justify-content:center;font-size:${k.actions.size}px;color:#191919}
+  .sx-row+.sx-row::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;transform:scaleY(.67);transform-origin:top;background:#e5e5e5}
+  .sx-row.red{color:${k.actions.red}}
+  .sx-gap{height:${k.actions.gap}px;background:${k.actions.gapBg};border-top:.67px solid #e5e5e5}
+  .sx-gap+.sx-row::before{display:none}
   .sh{position:absolute;left:0;right:0;bottom:0;z-index:11;background:#fff;border-radius:${k.radius}px ${k.radius}px 0 0}
   .shf-t,.shf-s{position:absolute;left:0;right:0;text-align:center}
   .shf-t{font-size:${f.titleSize}px;line-height:24px;font-weight:600;color:#1a1a1a;letter-spacing:-0.3px}
@@ -1244,7 +1260,105 @@ SCREEN_CSS['kf-folder'] = (t) => `
   .back{position:absolute;left:16px;top:0;height:100%;display:flex;align-items:center}
   .nav-right2{position:absolute;right:0;top:0;height:100%;display:flex;align-items:center;padding-right:8px}
   .ni{display:flex;justify-content:center}`;
-const SCREENS = { 'kf-folder': kfFolder, 'oa-folder': oaFolder, webview, 'share-picker': sharePicker, 'service-notifications': serviceNotifications, 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder, miniprogram: miniProgram };
+
+// Service-account profile page (service-profile-followed.png / -more-*.png, Android 8.0.79):
+// avatar, name, company with the verified mark, region, optional rename note, description,
+// 已关注服务号 / 私信, tabs, then the 「期待更新」 card and dated posts on a fading grey ground.
+function serviceProfile(scene, t, dev) {
+  const p = t.profile;
+  const verified = `<svg width="${p.vSize}" height="${p.vSize}" viewBox="0 0 16 16" style="display:block"><path d="M8 .8l1.7 1.3 2.1-.1.7 2 1.8 1.1-.6 2 .6 2-1.8 1.1-.7 2-2.1-.1L8 15.2l-1.7-1.3-2.1.1-.7-2-1.8-1.1.6-2-.6-2 1.8-1.1.7-2 2.1.1z" fill="${p.vColor}"/><path d="M5 8.2l2 2 4-4.2" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const tabs = (scene.tabs || ['文章', '服务']).map((x, i) => `<span class="pf-tab${i === (scene.tab ?? 0) ? ' on' : ''}">${esc(x)}${x === '服务' ? '<span class="pf-tm">≡</span>' : ''}</span>`).join('');
+  const posts = (scene.posts || []).map((x) => `<div class="pf-post"><div class="pf-date">${esc(x.date || '')}</div>${x.image ? `<div class="pf-img">${avatarInner(x.image, x.title, t)}</div>` : ''}<div class="pf-pt">${esc(x.title || '')}</div>${x.meta ? `<div class="pf-pm">${esc(x.meta)}</div>` : ''}</div>`).join('');
+  const followed = scene.followed !== false;
+  // Description lines: given, or estimated (a CJK glyph is about one font size wide; Latin about half).
+  const descW = [...(scene.desc || '')].reduce((n, ch) => n + (/[\u0000-\u00ff]/.test(ch) ? 0.55 : 1), 0) * p.descSize;
+  scene = { ...scene, descLines: scene.descLines ?? Math.max(1, Math.ceil(descW / (dev.width - 40))) };
+  return `${innerNav({ title: scene.navTitle || '服务号', right: ['search', 'more'], bg: '#fff', sb: scene.statusBar }, t, dev)}
+    <div class="pf">
+      <div class="pf-av">${avatarInner(scene.avatar, scene.name, t)}</div>
+      <div class="pf-n">${esc(scene.name || '')}</div>
+      <div class="pf-co"><span>${esc(scene.company || '')}</span>${scene.verified === false ? '' : `<span class="pf-v">${verified}</span>`}</div>
+      ${scene.region ? `<div class="pf-r">${esc(scene.region)}</div>` : ''}
+      ${scene.renamedFrom ? `<div class="pf-rn">关注时账号名为“${esc(scene.renamedFrom)}”<span class="pf-i">i</span></div>` : ''}
+      <div class="pf-d" style="top:${p.descTop + (scene.renamedFrom ? p.renameShift : 0)}px">${esc(scene.desc || '')}</div>
+      <div class="pf-btns" style="top:${p.btnTop + (scene.renamedFrom ? p.renameShift : 0) + (scene.descLines > 1 ? (scene.descLines - 1) * p.descLine : 0)}px">
+        <span class="pf-b"${followed ? '' : ' data-sim="profile:follow"'}${followed ? '' : ` style="background:${p.followBg};color:#fff"`}>${followed ? '已关注服务号' : '关注服务号'}</span>${followed ? '<span class="pf-b" data-sim="profile:chat">私信</span>' : ''}</div>
+      <div class="pf-tabs" style="top:${p.tabTop + (scene.renamedFrom ? p.renameShift : 0) + (scene.descLines > 1 ? (scene.descLines - 1) * p.descLine : 0)}px">${tabs}</div>
+      <div class="pf-ground" style="top:${p.groundTop + (scene.renamedFrom ? p.renameShift : 0) + (scene.descLines > 1 ? (scene.descLines - 1) * p.descLine : 0)}px">
+        ${scene.expect === false ? '' : `<div class="pf-exp"><span>${esc(scene.expectText || '作者近期没有发表内容')}</span><span class="pf-eb">${icon('bellring-on-outlined', 18, p.expectColor)}<span>期待更新</span></span></div>`}
+        ${posts}
+      </div>
+    </div>${t.platform === 'android' ? '<div class="gesture"></div>' : ''}`;
+}
+SCREEN_CSS['service-profile'] = (t, dev) => {
+  const p = t.profile, top = dev.statusBar + t.nav.height;
+  return `
+  body{background:#fff}
+  .back{position:absolute;left:16px;top:0;height:100%;display:flex;align-items:center}
+  .nav-right2{position:absolute;right:0;top:0;height:100%;display:flex;align-items:center;padding-right:${p.navRightPad}px}
+  .ni{display:flex;justify-content:center}
+  .pf{position:absolute;left:0;right:0;top:0;bottom:0}
+  .pf-av{position:absolute;left:16px;top:${p.avTop}px;width:${p.av}px;height:${p.av}px;border-radius:50%;overflow:hidden}
+  .pf-n{position:absolute;left:${p.textX}px;top:${p.nameTop}px;font-size:${p.nameSize}px;line-height:${p.nameLine}px;font-weight:500;color:${t.color.text};white-space:nowrap}
+  .pf-co{position:absolute;left:${p.textX}px;top:${p.coTop}px;display:flex;align-items:center;gap:${p.vGap}px;font-size:${p.coSize}px;line-height:20px;color:#1a1a1a}
+  .pf-v{display:flex}
+  .pf-r{position:absolute;left:${p.textX}px;top:${p.regionTop}px;font-size:${p.regionSize}px;line-height:20px;color:#737373}
+  .pf-rn{position:absolute;left:${p.textX}px;top:${p.regionTop + p.renameShift}px;font-size:${p.regionSize}px;line-height:20px;color:#737373;display:flex;align-items:center;gap:4px}
+  .pf-i{display:inline-flex;width:13px;height:13px;border:1px solid #9a9a9a;border-radius:50%;font-size:9px;line-height:11px;justify-content:center;color:#9a9a9a}
+  .pf-d{position:absolute;left:20px;right:20px;font-size:${p.descSize}px;line-height:${p.descLine}px;color:${t.color.text}}
+  .pf-btns{position:absolute;left:20px;right:20px;height:${p.btnH}px;display:flex;gap:${p.btnGap}px}
+  .pf-b{flex:1;display:flex;align-items:center;justify-content:center;background:${p.btnBg};border-radius:${p.btnRadius}px;font-size:${p.btnSize}px;color:${t.color.text}}
+  .pf-tabs{position:absolute;left:20px;display:flex;gap:${p.tabGap}px;font-size:${p.tabSize}px;line-height:20px;color:#737373}
+  .pf-tab{position:relative;display:flex;align-items:center}
+  .pf-tab.on{color:${t.color.text};font-weight:600}
+  .pf-tab.on::after{content:"";position:absolute;left:0;right:0;top:${p.ulTop}px;height:${p.ulH}px;background:${t.color.text}}
+  .pf-tm{margin-left:3px;font-weight:400;color:#b2b2b2;font-size:13px}
+  .pf-ground{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#fff 0, #ededed ${p.fade}px);padding:${p.groundPad}px ${p.cardX}px 0}
+  .pf-exp{height:${p.expH}px;background:#fff;border-radius:${p.cardRadius}px;display:flex;align-items:center;justify-content:space-between;padding:0 ${p.expPadR}px 0 ${p.expPadL}px;font-size:${p.expSize}px;color:${t.color.text}}
+  .pf-eb{display:flex;align-items:center;gap:6px;color:${p.expectColor}}
+  .pf-post{margin-top:${p.postGap}px;background:#fff;border-radius:${p.cardRadius}px;padding:12px 14.7px 14px;min-height:240px}
+  .pf-date{font-size:16px;color:#b2b2b2;line-height:22px}
+  .pf-img{margin:10px -14.7px 0;height:150px;overflow:hidden}
+  .pf-pt{margin-top:10px;font-size:17px;line-height:24px;color:${t.color.text}}
+  .pf-pm{font-size:13px;color:#b2b2b2;line-height:20px}
+  `;
+};
+
+// A service account's 设置 page (service-settings.png): white groups of 56dp rows on grey,
+// switches on the right, grey notes between groups. The title can carry the muted bell.
+function serviceSettings(scene, t, dev) {
+  const st = t.settings;
+  const sw = (on) => `<span class="ss-sw${on ? ' on' : ''}"><span></span></span>`;
+  const chev = `<svg width="8" height="14" viewBox="0 0 8 14" style="display:block"><path d="M1.5 1.5 6.5 7l-5 5.5" fill="none" stroke="#b2b2b2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const groups = scene.groups || [];
+  const html = groups.map((g, gi) => {
+    const rows = (g.rows || []).map((r, i) => `<div class="ss-row"${r.simId ? ` data-sim="${esc(r.simId)}"` : ''}><span>${esc(r.title)}</span>${r.switch != null ? sw(r.switch) : `<span class="ss-ch">${chev}</span>`}${i < g.rows.length - 1 ? '<span class="ss-div"></span>' : ''}</div>`).join('');
+    return `<div class="ss-g">${rows}</div>${g.note ? `<div class="ss-note">${esc(g.note)}</div>` : `<div class="ss-gap"></div>`}`;
+  }).join('');
+  return `${innerNav({ title: scene.title || '设置', right: [], bg: t.color.bg, sb: scene.statusBar, muted: scene.muted }, t, dev)}
+    <div class="ss" style="top:${dev.statusBar + t.nav.height}px">${html}</div>${t.platform === 'android' ? '<div class="gesture"></div>' : ''}`;
+}
+SCREEN_CSS['service-settings'] = (t) => {
+  const st = t.settings;
+  return `
+  body{background:${t.color.bg}}
+  .top{border-bottom:${st.navLine ? `1px solid ${st.lineColor}` : '0'}}
+  .back{position:absolute;left:16px;top:0;height:100%;display:flex;align-items:center}
+  .nav-right2{position:absolute;right:0;top:0}
+  .ss{position:absolute;left:0;right:0}
+  .ss-g{background:#fff;border-top:.34px solid ${st.lineColor};border-bottom:.34px solid ${st.lineColor}}
+  .ss-row{position:relative;height:${st.rowH}px;display:flex;align-items:center;justify-content:space-between;padding:0 ${st.padR}px 0 ${st.padL}px;font-size:${st.size}px;color:${t.color.text}}
+  .ss-div{position:absolute;left:${st.divL}px;right:0;bottom:0;height:1px;transform:scaleY(.34);transform-origin:bottom;background:${st.lineColor}}
+  .ss-ch{display:flex;margin-right:${st.chevR}px}
+  .ss-note{padding:${st.notePadT}px ${st.padL}px ${st.notePadB}px;font-size:${st.noteSize}px;line-height:${st.noteLine}px;color:${st.noteColor}}
+  .ss-gap{height:${st.gap}px}
+  .ss-sw{position:relative;width:${st.swW}px;height:${st.swH}px;border-radius:${st.swH / 2}px;background:#fff;border:1.3px solid #e5e5e5}
+  .ss-sw span{position:absolute;left:2px;top:50%;width:${st.swH - 6}px;height:${st.swH - 6}px;margin-top:${-(st.swH - 6) / 2}px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .ss-sw.on{background:${st.green};border-color:${st.green}}
+  .ss-sw.on span{left:auto;right:2px;box-shadow:none}
+  `;
+};
+const SCREENS = { 'service-profile': serviceProfile, 'service-settings': serviceSettings, 'kf-folder': kfFolder, 'oa-folder': oaFolder, webview, 'share-picker': sharePicker, 'service-notifications': serviceNotifications, 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder, miniprogram: miniProgram };
 
 function renderHTML(scene) {
   const t = TOKENS[scene.version || DEFAULT_VERSION];
@@ -1301,4 +1415,6 @@ SCREEN_STATUS.chat.android = { calibrated: true, against: '小米 17 Pro Max · 
 SCREEN_STATUS['kf-folder'] = { calibrated: false, against: 'iOS 未截到真机', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（「客服消息」入口内页）' } };
 SCREEN_STATUS.miniprogram.android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（页面导航栏、胶囊、胶囊菜单含「转发给」）', uncalibrated: '安卓冷启动的启动页还没截到（热启动直接进页面）' };
 
+SCREEN_STATUS['service-profile'] = { calibrated: false, against: 'iOS 未截到真机（按安卓画）', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（服务号资料页、「···」置顶菜单）', uncalibrated: '文章卡片里的图片没有比对' } };
+SCREEN_STATUS['service-settings'] = { calibrated: false, against: 'iOS 未截到真机（按安卓画）', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（服务号「设置」页）', uncalibrated: '关闭状态开关的灰边略浅' } };
 export { TOKENS, DEVICES, DEFAULT_VERSION, DEFAULT_DEVICE };

@@ -1,0 +1,6 @@
+{"screen":"service-settings","version":"android-8.0.79","device":"xiaomi17promax","statusBar":{"time":"9:41","battery":82},"title":"设置","muted":true,
+ "groups":[
+  {"rows":[{"title":"消息免打扰","switch":true},{"title":"接收文章推送","switch":true}],"note":"若关闭此开关，你将不再收到该服务号的文章信息，但其他通知类消息不受影响"},
+  {"rows":[{"title":"在聊天中使用位置信息","switch":false},{"title":"添加到桌面"},{"title":"清空内容"}]},
+  {"rows":[{"title":"通知消息管理"}]},
+  {"rows":[{"title":"个人信息与权限使用记录"}]}]}

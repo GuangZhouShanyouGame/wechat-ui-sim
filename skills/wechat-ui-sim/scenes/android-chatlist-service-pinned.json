@@ -1,0 +1,8 @@
+{"screen":"chat-list","version":"android-8.0.79","device":"xiaomi17promax","statusBar":{"time":"9:41","battery":82},
+ "title":"微信","tabBadges":{"discover":"dot"},
+ "chats":[
+  {"name":"小林咖啡","nameColor":"link","avatar":"brand-coffee","preview":"积分到期提醒","time":"09:30","pinned":true,"muted":true,"dot":true},
+  {"name":"家人群","avatar":{"group":["auntie-park","grandpa-tea","mom-baby","toddler-ball"]},"preview":"妈妈: 周末回来吃饭吗","time":"09:12","unread":3},
+  {"name":"服务号","avatar":"service-folder","notice":"[1条通知]","preview":"小林咖啡: 积分到期提醒","time":"09:30","dot":true},
+  {"name":"文件传输助手","avatar":"file-helper","preview":"[图片]","time":"昨天"},
+  {"name":"陈晓","avatar":"woman-cafe-selfie","preview":"好的，明天见","time":"昨天"}]}

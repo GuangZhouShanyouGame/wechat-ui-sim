@@ -132,6 +132,18 @@ TOKENS['android-8.0.79'] = {
   templateCard: { ...IOS.templateCard, x: 16, radius: 8, padTop: 15.7, padX: 16.7, titleSize: 16.5, rowSize: 15, rowHeight: 31, valueX: 87.3, actionHeight: 44.3, rowsTop: 18.5, rowsBottom: 20.5, actionSize: 15 },
 };
 
+
+// Service-account profile / settings / bottom action sheet. Measured on Android 8.0.79
+// (service-profile-followed.png, service-settings.png, service-profile-more-*.png); the iOS
+// values are the same numbers, not yet checked against an iPhone.
+const PROFILE = { avTop: 104, av: 80, textX: 108.7, nameTop: 113, nameSize: 21, nameLine: 24, coTop: 139.5, coSize: 15, vSize: 16, vGap: 3, vColor: '#3e83e6', regionTop: 157.5, regionSize: 14.5, renameShift: 20, descTop: 199, descSize: 16, descLine: 22, btnTop: 238.7, btnH: 40, btnGap: 8.6, btnBg: '#f2f2f2', btnRadius: 6, btnSize: 16, followBg: '#58be6a', tabTop: 302, tabSize: 15.5, tabGap: 24, ulTop: 21.5, ulH: 1.7, groundTop: 326.7, fade: 58, groundPad: 10.6, cardX: 10, cardRadius: 8, expH: 48, expPadL: 14.7, expPadR: 16, expSize: 16, expectColor: '#5b6a92', postGap: 16, navRightPad: 8 };
+const SETTINGS = { rowH: 56, padL: 16.7, padR: 16.3, size: 17, lineColor: '#e5e5e5', divL: 16, chevR: 5, notePadT: 10.6, notePadB: 12.8, noteSize: 13.5, noteLine: 20, noteColor: '#a5a5a5', gap: 8, swW: 50.7, swH: 30.7, green: '#58be6a', navLine: true };
+const ACTIONS = { bottom: 869, rowH: 56.67, gap: 8, gapBg: '#f7f7f7', cancelH: 71.7, size: 17, red: '#ea3323', radius: 12, dim: 0.6 };
+for (const k of Object.keys(TOKENS)) {
+  TOKENS[k].profile = { ...PROFILE, ...(TOKENS[k].profile || {}) };
+  TOKENS[k].settings = { ...SETTINGS, ...(TOKENS[k].settings || {}) };
+  TOKENS[k].sheets = { ...TOKENS[k].sheets, actions: { ...ACTIONS, ...((TOKENS[k].sheets || {}).actions || {}), ...(k.startsWith('ios') ? { bottom: 896, cancelH: 90 } : {}) } };
+}
 export const DEVICES = {
   iphone11: { width: 414, height: 896, scale: 2, statusBar: 48, homeIndicator: 34, notch: true },
   'iphone15pro': { width: 393, height: 852, scale: 3, statusBar: 54, homeIndicator: 34, notch: true },

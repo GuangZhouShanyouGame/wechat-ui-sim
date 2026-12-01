@@ -1,0 +1,51 @@
+{
+ "name": "小林咖啡",
+ "screen": "service-profile",
+ "version": "android-8.0.79",
+ "device": "xiaomi17promax",
+ "statusBar": {
+  "time": "9:41",
+  "battery": 82
+ },
+ "avatar": "brand-coffee",
+ "company": "小林咖啡餐饮管理有限公司（虚构）",
+ "region": "广东",
+ "desc": "小林咖啡的会员积分、新品和到店提醒都在这里推送。",
+ "followed": true,
+ "tabs": [
+  "文章",
+  "服务"
+ ],
+ "posts": [
+  {
+   "date": "11月28日",
+   "title": "冬季新品第二杯半价",
+   "meta": "阅读 236"
+  }
+ ],
+ "sheet": {
+  "kind": "actions",
+  "items": [
+   {
+    "text": "置顶服务号"
+   },
+   {
+    "text": "推荐给朋友"
+   },
+   {
+    "text": "更多信息"
+   },
+   {
+    "text": "设置"
+   },
+   {
+    "text": "投诉"
+   },
+   {
+    "text": "不再关注",
+    "red": true
+   }
+  ]
+ },
+ "title": "服务号资料页 · 置顶菜单（安卓）"
+}
