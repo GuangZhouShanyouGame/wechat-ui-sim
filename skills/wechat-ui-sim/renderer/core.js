@@ -9,12 +9,16 @@ export const ICON_NAMES = [
   'add-outlined', 'search-outlined', 'bellring-off-outlined',
   'contacts-filled', 'contacts-outlined', 'discover-filled', 'discover-outlined',
   'me-filled', 'me-outlined', 'comment-filled', 'comment-outlined',
+  'back-outlined', 'voice-outlined', 'sticker-outlined', 'add2-outlined',
+  'bellring-on-outlined', 'more-outlined', 'arrow-outlined',
 ];
 
 export function createRenderer({ icons = {}, avatars = [], avatarSrc = () => '' } = {}) {
 function icon(name, size, color = 'currentColor') {
+  // Icons are 1em square, or 0.5em wide for chevrons; keep their aspect ratio.
   return (icons[name] || '')
     .replace(/width="1em" height="1em"/, `width="${size}" height="${size}"`)
+    .replace(/width="0\.5em" height="1em"/, `width="${size / 2}" height="${size}"`)
     .replace('<svg ', `<svg style="color:${color};display:block" `);
 }
 
@@ -231,7 +235,207 @@ function chatList(scene, t, dev) {
     ${tabbar({ active: 'chats', badges: { chats: total || null, ...(scene.tabBadges || {}) } }, dev, t)}`;
 }
 
-const SCREENS = { 'chat-list': chatList };
+// ---------- shared nav for inner pages ----------
+function innerNav({ title = '', backBadge, right = [], bg, divider, sb }, t, dev) {
+  const rightIcons = right
+    .map((r) => {
+      if (r === 'person') return `<span class="ni" style="width:40px">${icon('me-outlined', 24, t.color.navText)}</span>`;
+      if (r === 'search') return `<span class="ni" style="width:40px">${icon('search-outlined', 24, t.color.navText)}</span>`;
+      if (r === 'more') return `<span class="ni" style="width:40px">${icon('more-outlined', 24, t.color.navText)}</span>`;
+      return '';
+    })
+    .join('');
+  const bb = backBadge ? `<span class="nb">${esc(backBadge)}</span>` : '';
+  return `<div class="top" style="background:${bg}">${statusBar(sb || {}, dev, t)}
+    <div class="nav inner${divider ? ' div' : ''}"><span class="back">${icon('back-outlined', 24, t.color.navText)}${bb}</span>
+      <div class="nav-title">${esc(title)}</div><div class="nav-right2">${rightIcons}</div></div></div>`;
+}
+
+// ---------- chat page ----------
+// iOS CoreText compresses CJK brackets and lets a paragraph-final full stop hang
+// past the line end; Chrome does neither, so emulate both to wrap like the phone.
+function cjkText(raw) {
+  return raw
+    .split('\n')
+    .map((para) =>
+      esc(para)
+        .replace(/[「『（【]/g, (ch) => `<span class="po">${ch}</span>`)
+        .replace(/[」』）】]/g, (ch) => `<span class="pc">${ch}</span>`)
+        .replace(/([^>])([。！？])$/, '<span class="nw">$1<span class="ph">$2</span></span>'),
+    )
+    .join('<br>');
+}
+function linkIcon(color) {
+  return `<svg width="12" height="12" viewBox="0 0 12 12" style="display:block"><path d="M5 7l2-2M4.2 5.6 3 6.8a1.8 1.8 0 0 0 2.5 2.5l1.2-1.2M7.8 6.4 9 5.2a1.8 1.8 0 0 0-2.5-2.5L5.3 3.9" stroke="${color}" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>`;
+}
+function message(m, t, prev) {
+  const c = t.chat;
+  if (m.type === 'time') return `<div class="m-time" style="margin-top:${prev ? c.beforeTime : 0}px">${esc(m.text)}</div>`;
+  if (m.type === 'system') return `<div class="m-time" style="margin-top:${prev ? c.beforeTime : 0}px">${esc(m.text)}</div>`;
+  if (m.type === 'template') {
+    const tc = t.templateCard;
+    const rows = (m.rows || [])
+      .map(([k, v]) => `<div class="tc-row"><span class="tc-k">${esc(k)}</span><span class="tc-v">${esc(v)}</span></div>`)
+      .join('');
+    const top = prev ? (prev.type === 'time' ? c.afterTime : c.cardGap) : 0;
+    return `<div class="tc" style="margin-top:${top}px">
+      <div class="tc-head"><span class="tc-title">${esc(m.title || '')}</span>
+        <span class="tc-ic" style="right:55px">${icon('bellring-on-outlined', 18, tc.iconColor)}</span>
+        <span class="tc-ic" style="right:19px">${icon('more-outlined', 24, tc.iconColor)}</span></div>
+      <div class="tc-rows">${rows}</div>
+      <div class="tc-act"><span>${esc(m.action || '查看详情')}</span><span class="tc-chev">${icon('arrow-outlined', 24, '#b2b2b2')}</span></div>
+    </div>`;
+  }
+  const me = m.from === 'me';
+  const top = prev ? (prev.type === 'time' ? c.afterTime : c.msgGap) : c.msgGap;
+  const name = m.sender && !me ? `<div class="m-name">${esc(m.sender)}</div>` : '';
+  let body;
+  if (m.type === 'link') {
+    body = `<div class="bubble lc${name ? ' named' : ''}">
+      <div class="lc-title">${esc(m.title || '')}</div>
+      <div class="lc-mid"><div class="lc-desc">${esc(m.desc || '')}</div><div class="lc-thumb">${avatarInner(m.thumb ?? 'auto:scenery', m.title, t)}</div></div>
+      <div class="lc-src">${linkIcon('#737373')}<span>${esc(m.source || '')}</span></div></div>`;
+  } else {
+    const text = cjkText(m.text || '');
+    body = `<div class="bubble tx${me ? ' me' : ''}${name ? ' named' : ''}">${text}</div>`;
+  }
+  return `<div class="msg${me ? ' me' : ''}" style="margin-top:${top}px">
+    <div class="m-av">${avatarInner(m.avatar, m.sender || m.from || 'them', t)}</div>
+    <div class="m-body">${name}${body}</div></div>`;
+}
+function chatPage(scene, t, dev) {
+  const ib = t.inputBar;
+  const msgs = scene.messages || [];
+  const html = msgs.map((m, i) => message(m, t, msgs[i - 1])).join('');
+  const field = scene.input?.text
+    ? `<span class="ib-text">${esc(scene.input.text)}</span>`
+    : scene.input?.placeholder ? `<span class="ib-ph">${esc(scene.input.placeholder)}</span>` : '';
+  return `${innerNav({ title: scene.title, backBadge: scene.backBadge, right: scene.right || ['person'], bg: t.chat.bg, divider: scene.navDivider, sb: scene.statusBar }, t, dev)}
+    <div class="msgs" style="top:${dev.statusBar + t.nav.height}px;bottom:${ib.height + dev.homeIndicator}px"><div class="msgs-in">${html}</div></div>
+    <div class="ib" style="height:${ib.height + dev.homeIndicator}px">
+      <span class="ib-ic" style="left:${24 - ib.iconSize / 2}px">${icon('voice-outlined', ib.iconSize, t.color.navText)}</span>
+      <div class="ib-f">${field}</div>
+      <span class="ib-ic" style="left:${350 - ib.iconSize / 2}px">${icon('sticker-outlined', ib.iconSize, t.color.navText)}</span>
+      <span class="ib-ic" style="left:${390 - ib.iconSize / 2}px">${icon('add2-outlined', ib.iconSize, t.color.navText)}</span>
+    </div>`;
+}
+
+// ---------- inside the 「服务号」 entry ----------
+function serviceFolder(scene, t, dev) {
+  const sf = t.serviceFolder;
+  const notices = scene.notices || [];
+  const count = scene.noticeCount ?? notices.length;
+  const cards = notices
+    .map((n) => {
+      const rows = (n.rows || []).map(([k, v]) => `<div class="sf-row"><span class="sf-k">${esc(k)}</span><span class="sf-v">${esc(v)}</span></div>`).join('');
+      return `<div class="sf-card"><div class="sf-head"><span class="sf-av">${avatarInner(n.avatar ?? { text: (n.account || '?').slice(0, 1), color: '#c9c9c9' }, n.account, t)}</span>
+        <span class="sf-title">${esc(n.account || '')}: ${esc(n.title || '')}</span><span class="sf-time">${esc(n.time || '')}</span></div>${rows}</div>`;
+    })
+    .join('');
+  const feed = (scene.feed || [])
+    .slice(0, 4)
+    .map((f, i) => {
+      const x = i % 2 ? sf.tileGap + sf.tile + sf.tileGap : sf.tileGap;
+      const y = Math.floor(i / 2) * (sf.tileHeight + sf.tileGap);
+      const pic = f.image ? avatarInner(f.image, f.title, t) : '';
+      return `<div class="sf-tile" style="left:${x}px;top:${y}px"><div class="sf-pic">${pic}</div>
+        <div class="sf-tt">${esc(f.title || '')}</div>
+        <div class="sf-au"><span class="sf-aav">${f.authorAvatar ? avatarInner(f.authorAvatar, f.author, t) : ''}</span><span class="sf-an">${esc(f.author || '')}</span><span class="sf-lk">${esc(f.likes ?? '')}</span></div></div>`;
+    })
+    .join('');
+  const tab = scene.feedTab === 'following' ? 1 : 0;
+  return `${innerNav({ title: scene.title || '服务号', right: ['search', 'person'], bg: sf.bg, sb: scene.statusBar }, t, dev)}
+    <div class="sf" style="top:${dev.statusBar + t.nav.height}px">
+      ${count ? `<div class="sf-h">${esc(count)}条通知</div>${cards}<div class="sf-more">全部通知 ${icon('arrow-outlined', 18, sf.moreColor)}</div>` : ''}
+      <div class="sf-feedh"><span class="sf-h2">贴图</span><span class="sf-tabs"><span class="${tab === 0 ? 'on' : ''}">推荐</span><span class="${tab === 1 ? 'on' : ''}">关注</span></span></div>
+      <div class="sf-feed">${feed}</div>
+    </div>`;
+}
+
+const SCREEN_CSS = {
+  chat: (t, dev) => {
+    const c = t.chat, ib = t.inputBar, tc = t.templateCard, lc = t.linkCard;
+    return `
+  body{background:${c.bg}}
+  .nav.inner{justify-content:center}
+  .nav.inner.div{border-bottom:.5px solid #d6d6d6}
+  .back{position:absolute;left:16px;top:0;height:100%;display:flex;align-items:center;gap:8px}
+  .nb{min-width:30px;height:30px;padding:0 9px;border-radius:15px;background:#dcdcdc;font-size:17px;line-height:30px;text-align:center;color:${t.color.navText}}
+  .nav-right2{position:absolute;right:0;top:0;height:100%;display:flex;align-items:center;padding-right:8px}
+  .ni{display:flex;justify-content:center}
+  .msgs{position:absolute;left:0;right:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+  .msgs-in{margin-bottom:auto;padding-bottom:${c.bottomPad}px}
+  .m-time{height:${c.timeBlock}px;line-height:${c.timeBlock}px;text-align:center;font-size:${c.timeSize}px;color:${c.timeColor}}
+  .msg{position:relative;display:flex;padding:0 ${c.side}px;min-height:${c.avatar}px}
+  .msg.me{flex-direction:row-reverse}
+  .m-av{flex:none;width:${c.avatar}px;height:${c.avatar}px;border-radius:${c.avatarRadius}px;overflow:hidden;background:#ddd}
+  .m-body{position:relative;margin:0 ${c.gap}px;max-width:${c.maxBubble}px;min-width:0}
+  .m-name{position:absolute;left:0;top:-3px;height:13px;line-height:13px;font-size:${c.nameSize}px;color:${c.nameColor};white-space:nowrap}
+  .bubble{position:relative;background:${c.bubble};border-radius:${c.bubbleRadius}px}
+  .bubble.named{margin-top:13px}
+  .bubble::before{content:"";position:absolute;left:-5px;top:14.5px;border:5px solid transparent;border-left:0;border-right-color:${c.bubble}}
+  .bubble.me{background:${c.meBubble}}
+  .msg.me .bubble::before{left:auto;right:-5px;border:5px solid transparent;border-right:0;border-left-color:${c.meBubble}}
+  .tx{padding:${c.padV + 1}px ${c.padH}px ${c.padV - 1}px ${c.padH}px;letter-spacing:-0.41px;font-size:${c.textSize}px;line-height:${c.lineHeight}px;color:${t.color.text};word-break:break-word}
+  .po{margin-left:-4.5px}.pc{margin-right:-4.5px}.nw{white-space:nowrap}.ph{display:inline-block;width:0;white-space:nowrap}
+  .lc{width:${lc.width}px;height:${lc.height}px;padding:0 ${lc.padX}px}
+  .lc-title{padding-top:9px;letter-spacing:-0.41px;font-size:${lc.titleSize}px;line-height:24px;color:${t.color.text};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lc-mid{display:flex;gap:10px;margin-top:1px}
+  .lc-desc{flex:1;min-width:0;letter-spacing:-0.5px;font-size:${lc.descSize}px;line-height:20px;color:${lc.descColor};overflow:hidden;max-height:60px}
+  .lc-thumb{flex:none;width:${lc.thumb}px;height:${lc.thumb}px;margin-top:1px;margin-right:-0.5px;overflow:hidden}
+  .lc-src{position:absolute;left:${lc.padX}px;right:${lc.padX}px;bottom:8px;height:14px;display:flex;align-items:center;gap:3px;margin-left:-1px;font-size:${lc.sourceSize}px;color:${lc.descColor}}
+  .tc{margin-left:${tc.x}px;margin-right:${tc.x}px;background:#fff;border-radius:${tc.radius}px;padding-top:${tc.padTop}px}
+  .tc-head{position:relative;height:24px;padding:0 ${tc.padX}px}
+  .tc-title{letter-spacing:-0.41px;font-size:${tc.titleSize}px;line-height:24px;color:${t.color.text}}
+  .tc-ic{position:absolute;top:50%;transform:translateY(-50%)}
+  .tc-rows{padding:17.5px ${tc.padX}px 17.5px}
+  .tc-row{display:flex;height:${tc.rowHeight}px;align-items:center;font-size:${tc.rowSize}px;letter-spacing:-0.24px}
+  .tc-k{flex:none;width:${tc.valueX}px;color:${tc.labelColor}}
+  .tc-v{flex:1;min-width:0;color:#000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tc-act{position:relative;margin:0 19px;height:${tc.actionHeight}px;border-top:.5px solid #e5e5e5;display:flex;align-items:center;justify-content:space-between;padding-left:0;padding-bottom:1px;font-size:${tc.actionSize}px;letter-spacing:-0.15px;color:#000}
+  .tc-chev{margin-right:0}
+  .ib{position:absolute;left:0;right:0;bottom:0;background:${ib.bg};border-top:.5px solid ${ib.line}}
+  .ib-ic{position:absolute;top:${ib.fieldTop + ib.fieldHeight / 2 - ib.iconSize / 2}px}
+  .ib-f{position:absolute;left:${ib.fieldLeft}px;right:${ib.fieldRight}px;top:${ib.fieldTop}px;height:${ib.fieldHeight}px;background:#fff;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:15px;letter-spacing:-0.24px}
+  .ib-ph{color:#b2b2b2}.ib-text{color:${t.color.text};align-self:center;margin-right:auto;padding-left:10px}
+  `;
+  },
+  'service-folder': (t, dev) => {
+    const sf = t.serviceFolder;
+    return `
+  body{background:${sf.bg}}
+  .back{position:absolute;left:16px;top:0;height:100%;display:flex;align-items:center}
+  .nav-right2{position:absolute;right:0;top:0;height:100%;display:flex;align-items:center;padding-right:8px}
+  .ni{display:flex;justify-content:center}
+  .sf{position:absolute;left:0;right:0;bottom:0;overflow:hidden}
+  .sf-h{height:${138 - 92}px;padding:${116.5 - 92 - 10.5}px 0 0 20px;font-size:${sf.headerSize}px;line-height:21px;font-weight:600;color:${t.color.text}}
+  .sf-card{position:relative;margin:0 ${sf.cardX}px;background:#fff;border-radius:${sf.cardRadius}px;padding:17px 0 12px}
+  .sf-card+.sf-card{margin-top:${sf.cardX}px}
+  .sf-head{position:relative;height:21px;display:flex;align-items:center;padding:0 11.5px 0 12px;margin-bottom:9px}
+  .sf-av{flex:none;width:20px;height:20px;border-radius:50%;overflow:hidden;margin-right:9px}
+  .sf-title{letter-spacing:-0.24px;font-size:${sf.noticeSize}px;font-weight:600;color:${t.color.text};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+  .sf-time{flex:none;margin-left:8px;font-size:${sf.noticeSize}px;color:${sf.timeColor}}
+  .sf-row{display:flex;height:${sf.rowHeight}px;align-items:center;padding:0 11.5px 0 41px;letter-spacing:-0.24px;font-size:${sf.noticeSize}px;color:${t.color.text}}
+  .sf-k{flex:none;width:90.5px}.sf-v{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sf-more{height:48px;display:flex;align-items:center;justify-content:center;gap:2px;padding-top:7px;font-size:${sf.noticeSize}px;color:${sf.moreColor}}
+  
+  .sf-feedh{position:relative;height:${428 - 332}px}
+  .sf-h2{position:absolute;left:20px;top:${359 - 332 - 10.5}px;line-height:21px;font-size:${sf.headerSize}px;font-weight:600;color:${t.color.text}}
+  .sf-tabs{position:absolute;right:20px;letter-spacing:-0.24px;top:${358 - 332 - 10.5}px;display:flex;gap:17px;font-size:${sf.headerSize}px;line-height:21px;color:#7f7f7f}
+  .sf-tabs .on{color:${t.color.text};font-weight:600;position:relative}
+  .sf-tabs .on::after{content:"";position:absolute;left:0;right:0;bottom:-${373.5 - 358 - 10.5 + 0}px;height:2px;background:${t.color.text}}
+  .sf-feed{position:relative}
+  .sf-tile{position:absolute;width:${sf.tile}px;height:${sf.tileHeight}px;background:#fff;border-radius:${sf.tileRadius}px;overflow:hidden}
+  .sf-pic{height:${sf.tileImage}px;background:#f2f2f2}
+  .sf-tt{padding:8px 8px 0 6px;letter-spacing:-0.24px;font-size:15px;line-height:21px;color:${t.color.text};display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:50px}
+  .sf-au{position:absolute;left:6px;right:6px;bottom:8px;height:20px;display:flex;align-items:center;gap:5px;font-size:13px;color:${sf.timeColor}}
+  .sf-aav{flex:none;width:16px;height:16px;border-radius:50%;overflow:hidden;background:#e5e5e5}
+  .sf-an{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sf-lk{flex:none}
+  `;
+  },
+};
+
+const SCREENS = { 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder };
 
 function renderHTML(scene) {
   const t = TOKENS[scene.version || DEFAULT_VERSION];
@@ -244,7 +448,7 @@ function renderHTML(scene) {
   const homeInd = dev.homeIndicator && scene.homeIndicator ? '<div class="home-ind"></div>' : '';
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=${dev.width}">
-<title>${esc(scene.name || 'WeChat mockup')}</title><style>${css(t, dev)}</style></head>
+<title>${esc(scene.name || 'WeChat mockup')}</title><style>${css(t, dev)}${SCREEN_CSS[scene.screen] ? SCREEN_CSS[scene.screen](t, dev) : ''}</style></head>
 <body>${screen(scene, t, dev)}${wm}${homeInd}</body></html>`;
 }
 
@@ -258,6 +462,14 @@ return { renderHTML, avatarHTML, AVATARS, BUILTIN_AVATAR_NAMES: Object.keys(BUIL
 // Which screens exist and what each is calibrated against (shown to designers).
 export const SCREEN_STATUS = {
   'chat-list': { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01' },
+  chat: {
+    calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（服务号会话）',
+    uncalibrated: '自己发的绿色气泡、群聊里别人的名字、自定义菜单栏还没和真机对过',
+  },
+  'service-folder': {
+    calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（1 条通知）',
+    uncalibrated: '多条通知时卡片的排法还没和真机对过',
+  },
 };
 
 export { TOKENS, DEVICES, DEFAULT_VERSION, DEFAULT_DEVICE };

@@ -50,3 +50,34 @@ A scene is one JSON object describing one screen.
 | `mention` | | red `[有人@我]` prefix (`true`) or custom text |
 | `draft` | false | red `[草稿]` prefix |
 | `tag` | | `wecom` draws the WeCom (企业微信) group mark; any other string is drawn as small blue text |
+
+## `chat` — service-account or 1:1 chat page
+
+| field | | |
+|---|---|---|
+| `title` | | nav title (the account or contact name) |
+| `right` | `["person"]` | nav icons on the right: `person`, `search`, `more` |
+| `backBadge` | | number in the grey pill next to the back arrow |
+| `navDivider` | false | hairline under the nav bar (WeChat shows it once messages scroll under it) |
+| `input` | | `{"placeholder": "可按住 转文字"}` or `{"text": "…"}` for the input bar |
+| `messages` | [] | top to bottom; when they overflow, the page sticks to the bottom like the phone |
+
+Message kinds (`type`):
+
+| type | fields | notes |
+|---|---|---|
+| `time` | `text` | centred time separator, e.g. `02:28`, `昨天 20:15` |
+| `text` | `from` (`them` \| `me`), `avatar`, `sender`, `text` | `sender` draws the grey name above the bubble (customer-service messages); the account's own replies have no name. `\n` breaks lines. `from: "me"` (green, right side) is not calibrated yet |
+| `link` | `from`, `avatar`, `sender`, `title`, `desc`, `thumb` (any avatar value), `source` | article / page card in a bubble, 258×122pt |
+| `template` | `title`, `rows` (`[[label, value], …]`), `action` (default `查看详情`) | full-width template-message card with bell and ··· icons |
+
+Text wraps like iOS: 17pt body tracking, compressed 「」, and a paragraph-final 。！？ may hang past the line end.
+
+## `service-folder` — inside the 「服务号」 entry
+
+| field | | |
+|---|---|---|
+| `notices` | [] | each `{account, avatar, title, time, rows: [[label, value], …]}`; shown under 「N条通知」 |
+| `noticeCount` | `notices.length` | the N in 「N条通知」 |
+| `feed` | [] | 贴图 tiles, first four drawn: `{title, author, likes, image, authorAvatar}`; without `image` the tile shows the grey loading placeholder seen on the phone |
+| `feedTab` | `recommend` | `following` underlines 关注 instead of 推荐 |

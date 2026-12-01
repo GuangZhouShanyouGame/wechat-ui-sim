@@ -40,8 +40,10 @@ Scene format: [`references/scene-schema.md`](skills/wechat-ui-sim/references/sce
 | | |
 |---|---|
 | Chat list, iOS, WeChat 8.0.80 | calibrated (iPhone 11, 2026-12-01) |
-| Designer workbench (browser) | live, chat list only |
-| Inside 「公众号」, chat page, service-account menu, mini program page, auth half-screens | planned |
+| Service-account chat page: customer-service messages, link card, template-message card, input bar | calibrated (iPhone 11, 2026-12-01) |
+| Inside 「服务号」: notice card + 贴图 feed | calibrated for one notice |
+| Designer workbench (browser) | live: chat list, chat page, inside 「服务号」 |
+| Inside 「公众号」, service-account menu bar, your own green bubbles, mini program page, auth half-screens | planned |
 | Android | planned |
 
 Fonts: rendering on macOS uses PingFang SC and SF like iOS. Elsewhere the browser falls back to whatever CJK font is installed, which changes glyph shapes but not layout.

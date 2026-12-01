@@ -61,9 +61,13 @@ Rules the renderer applies for you, matching the client:
 
 | screen | status |
 |---|---|
-| `chat-list` | calibrated: iOS · WeChat 8.0.80 |
-| `oa-folder` (inside 公众号), `chat` (1:1 / group / service account with menu), mini program page with capsule, auth half-screens | planned; goldens for the first two are captured |
+| `chat-list` | calibrated: iOS · WeChat 8.0.80 (4 states) |
+| `chat` — service-account / 1:1 chat: time separators, customer-service text with agent name, the account's own text, link card, full-width template-message card, input bar | calibrated: iOS · WeChat 8.0.80. Not calibrated: your own green bubbles (`from: "me"`), group sender names, a custom menu bar instead of the input bar |
+| `service-folder` — inside the 「服务号」 entry: 「N条通知」 card(s), 全部通知, 贴图 feed | calibrated for one notice. Not calibrated: how several notices stack |
+| inside 「公众号」, mini program page with capsule, auth half-screens, the follow red-dot sheet | planned; goldens for the first and last are captured |
 | Android | planned |
+
+A typical reach path takes three screens: `chat-list` (the 「服务号」 entry lifts with `[1条通知]`), `service-folder` (the notice card), `chat` (the full template card in the account's chat). `references/wechat-facts.md` says which of these transitions are verified.
 
 The renderer core is `renderer/core.js` (no file system; the Node host is `renderer/components.js`, the browser host is `workbench/app.js`).
 

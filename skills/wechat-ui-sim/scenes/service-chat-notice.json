@@ -1,0 +1,16 @@
+{
+  "name": "服务号会话 · 客服欢迎语 + 链接卡片 + 模板通知",
+  "screen": "chat",
+  "device": "iphone11",
+  "title": "小林咖啡",
+  "statusBar": { "time": "9:41", "battery": 82 },
+  "input": { "placeholder": "可按住 转文字" },
+  "messages": [
+    { "type": "time", "text": "昨天 20:15" },
+    { "type": "text", "from": "them", "sender": "店长阿林", "avatar": "woman-cafe-selfie", "text": "你好呀，我是店长阿林 ☕\n会员积分、到店自提、新品上架都会在这里通知你，有问题直接留言。" },
+    { "type": "time", "text": "09:30" },
+    { "type": "link", "from": "them", "sender": "店长阿林", "avatar": "woman-cafe-selfie", "title": "冬季新品 · 桂花拿铁", "desc": "会员第二杯半价，本周日截止", "thumb": "latte", "source": "shop.example.com" },
+    { "type": "text", "from": "them", "avatar": "brand-coffee", "text": "回 1 订阅新品提醒\n回 2 查询积分\n回「退订」随时停止。" },
+    { "type": "template", "title": "积分到期提醒", "rows": [["会员卡号", "8806 **** 2231"], ["到期积分", "320 分"], ["到期时间", "2026年12月31日"]] }
+  ]
+}

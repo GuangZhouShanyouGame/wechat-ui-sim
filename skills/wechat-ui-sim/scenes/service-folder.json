@@ -1,0 +1,15 @@
+{
+  "name": "「服务号」入口内页 · 1 条通知",
+  "screen": "service-folder",
+  "device": "iphone11",
+  "statusBar": { "time": "9:41", "battery": 82 },
+  "notices": [
+    { "account": "小林咖啡", "avatar": "brand-coffee", "title": "积分到期提醒", "time": "1分钟前", "rows": [["会员卡号", "8806 **** 2231"], ["到期积分", "320 分"], ["到期时间", "2026年12月31日"]] }
+  ],
+  "feed": [
+    { "title": "周末去哪儿：城市公园秋色地图", "author": "城市漫游", "likes": "2381", "image": "maple" },
+    { "title": "一碗面的温度，老街坊的早餐店", "author": "吃在巷子里", "likes": "1.2万", "image": "noodles" },
+    { "title": "第一次露营带什么？清单在这里", "author": "野外小队", "likes": "866", "image": "starry-tent" },
+    { "title": "猫咪也有冬日限定", "author": "喵星观察", "likes": "4057", "image": "cat-window" }
+  ]
+}
