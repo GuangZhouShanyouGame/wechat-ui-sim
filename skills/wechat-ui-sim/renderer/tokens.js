@@ -51,9 +51,14 @@ export const TOKENS = {
       nameSize: 12, nameColor: '#7f7f7f', timeSize: 14, timeColor: '#b2b2b2',
       timeBlock: 44, msgGap: 18, afterTime: 5, beforeTime: 12, cardGap: 12, bottomPad: 12,
       sysSize: 14, sysLine: 23, sysColor: '#a5a5a5', sysLink: '#576b95', sysPadX: 32, sysGap: 9.5, sysAfterTime: -1,
+      aiGap: 5, aiSize: 12, aiColor: '#a5a5a5', minBubble: 45,
     },
     // Half-screen sheets (oa-follow-reddot-sheet.png, miniprogram-capsule-menu.png); sheet-relative pt.
     sheets: {
+      auth: { top: 535, radius: 12, headTop: 570, icon: 18, titleTop: 615, rowTop: 653, rowH: 56, swW: 40, swH: 24, keepGap: 16, btnGap: 73 },
+      privacy: { top: 556.5, radius: 12, titleTop: 594, bodyTop: 632, btnTop: 750 },
+      confirm: { top: 354, radius: 12, headTop: 372, toTop: 407, cardX: 117, cardTop: 463, inTop: 682, btnTop: 750 },
+      shareImage: { imgX: 57, imgY: 189, imgW: 300, imgH: 407, tileTop: 682, tileX: 22, pitch: 78.5, closeTop: 806 },
       radius: 12,
       follow: { top: 452, titleTop: 39, subTop: 68, titleSize: 16.5, subSize: 14.5, illTop: 125, illLeft: 107.5, btnTop: 301, btnLeft: 121, btnW: 171.5, btnH: 44.5 },
       menu: { top: 505.5, headH: 72, iconTop: 24, nameTop: 19, companyTop: 40.5, gridH: 228, tileX: 12, tilePitch: 68, rowTop: 20, rowPitch: 104, labelGap: 8, cancelTop: 300, cancelPad: 14 },
@@ -62,13 +67,17 @@ export const TOKENS = {
     miniProgram: { capX: 321, capY: 54, capW: 87, capH: 32, homeX: 18, titleWeight: 600, ring: 64.5, splashIcon: 48, splashCenter: 330.5, nameGap: 15, nameSize: 17 },
     // Mini-program card in a chat (group-chat-miniprogram-card.png).
     mpCard: { width: 258, padX: 6, headPadX: 10, headTop: 10, icon: 20, appNameSize: 13, appNameColor: '#7f7f7f', titleSize: 17, cover: 246, coverH: 196.8, footer: 32, footerSize: 12, footerColor: '#7f7f7f' },
-    inputBar: { height: 56, bg: '#f6f6f6', line: '#dddddd', fieldTop: 7, fieldHeight: 39, fieldLeft: 48.5, fieldRight: 89, iconSize: 32 },
+    inputBar: { height: 56, bg: '#f6f6f6', line: '#dddddd', fieldTop: 7, fieldHeight: 39, fieldLeft: 48.5, fieldRight: 89, iconSize: 32, keyboard: 301 },
     // Full-width template-message card inside a service chat.
     templateCard: { x: 14, radius: 5, padTop: 22, padX: 19, titleSize: 17, rowSize: 15, rowHeight: 30, valueX: 99.5, labelColor: '#888888', iconColor: '#b2b2b2', actionHeight: 44, actionSize: 14 },
     // Link card (article / page) in a chat bubble.
     linkCard: { width: 258, height: 122, padX: 10, titleSize: 17, descSize: 14, descColor: '#737373', thumb: 56, sourceSize: 12 },
     // 「服务通知」 card (Android service-notifications.png; iOS not compared yet).
     notifCard: { navRightPad: 12, timeBlock: 58, timeShift: 2, timeSize: 13, timeColor: '#a5a5a5', x: 16, gap: 16, radius: 8, appH: 58, appShift: 1, iconX: 19, icon: 19, iconGap: 10.5, appSize: 16, more: '#b2b2b2', moreRight: 16, padX: 17, textX: 17, titleTop: 26, titleSize: 17, titleLine: 24, rowsTop: 16.7, rowsBottom: 18, rowH: 32, rowSize: 15.5, valueX: 83, label: '#888888', actH: 40.4, actSize: 16, chevron: '#b2b2b2', chevRight: 15 },
+    notifCardIOS: { timeBlock: 44, timeSize: 14, timeColor: '#a5a5a5', x: 14, gap: 16, radius: 6, appH: 56, iconX: 19, icon: 24, iconGap: 8, appSize: 17, more: '#b2b2b2', moreRight: 19, titleTop: 22, titleSize: 17, titleColor: '#1a1a1a', bellRight: 16, textX: 20, rowsTop: 17.5, rowsBottom: 17, rowH: 30, rowSize: 16, valueX: 98, label: '#888888', actH: 44, actLeft: 19, actRight: 13, actSize: 17, chevron: '#b2b2b2' },
+    webview: { bg: '#ededed', titleX: 56, titleTop: 4.5, titleOnlyTop: 11, titleSize: 17, titleWeight: 400, domTop: 25.5, domSize: 12, domColor: '#6b6b6b' },
+    picker: { listTop: 147, searchH: 55, searchPad: 8, radius: 12, secH: 37, rowH: 64, avatar: 40, textX: 68 },
+    toast: { maxW: 188, padV: 12, padH: 14, size: 15, line: 20 },
     // Inside the 「服务号」 entry.
     serviceFolder: { bg: '#f7f7f7', cardX: 8, cardRadius: 8, headerSize: 15, noticeSize: 15, rowHeight: 29, timeColor: '#8c8c8c', moreColor: '#b2b2b2', tile: 195, tileGap: 8, tileImage: 259.5, tileHeight: 342, tileRadius: 6 },
   },

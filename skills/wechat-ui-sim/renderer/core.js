@@ -11,6 +11,7 @@ export const ICON_NAMES = [
   'me-filled', 'me-outlined', 'comment-filled', 'comment-outlined',
   'back-outlined', 'voice-outlined', 'sticker-outlined', 'add2-outlined',
   'bellring-on-outlined', 'more-outlined', 'arrow-outlined',
+  'setting-outlined', 'close-outlined', 'mike-outlined',
 ];
 
 export function createRenderer({ icons = {}, avatars = [], avatarSrc = () => '' } = {}) {
@@ -273,6 +274,7 @@ function innerNav({ title = '', backBadge, right = [], bg, divider, sb }, t, dev
       if (r === 'person') return `<span class="ni" style="width:40px">${icon('me-outlined', 24, t.color.navText)}</span>`;
       if (r === 'search') return `<span class="ni" style="width:40px">${icon('search-outlined', 24, t.color.navText)}</span>`;
       if (r === 'more') return `<span class="ni" style="width:40px">${icon('more-outlined', 24, t.color.navText)}</span>`;
+      if (r === 'gear') return `<span class="ni" style="width:32px">${icon('setting-outlined', 24, t.color.navText)}</span>`;
       if (r === 'menu') return `<span class="ni" style="width:40px"><svg width="18" height="14" viewBox="0 0 18 14" style="display:block"><path d="M1 1.5h16M1 7h16M1 12.5h16" stroke="${t.color.navText}" stroke-width="1.6" stroke-linecap="round"/></svg></span>`;
       return '';
     })
@@ -350,13 +352,20 @@ function message(m, t, prev) {
       <div class="lc-title">${esc(m.title || '')}</div>
       <div class="lc-mid"><div class="lc-desc">${esc(m.desc || '')}</div><div class="lc-thumb">${avatarInner(m.thumb ?? 'auto:scenery', m.title, t)}</div></div>
       <div class="lc-src">${linkIcon('#737373')}<span>${esc(m.source || '')}</span></div></div>`;
+  } else if (m.type === 'image') {
+    // Picture messages have no bubble: the image itself, rounded, at its own aspect.
+    const w = m.w || 128, h = m.h || Math.round(w * 1.6);
+    body = `<div class="m-img${name ? ' named' : ''}"${sim(m)} style="width:${w}px;height:${h}px">${avatarInner(m.src ?? 'auto:scenery', m.title || 'img', t)}</div>`;
   } else {
-    const text = cjkText(m.text || '');
-    body = `<div class="bubble tx${me ? ' me' : ''}${name ? ' named' : ''}">${text}</div>`;
+    let text = cjkText(m.text || '');
+    // Inline links (keyword replies like 「点这里进群」) are drawn in WeChat link blue.
+    for (const l of m.links || []) text = text.split(esc(l)).join(`<span class="m-link"${sim({ simId: m.linkSimId ? `${m.linkSimId}` : undefined })}>${esc(l)}</span>`);
+    body = `<div class="bubble tx${me ? ' me' : ''}${name ? ' named' : ''}"${sim(m)}><span class="tx-in">${text}</span></div>`;
   }
+  const ai = m.aiLabel ? `<div class="m-ai">${esc(m.aiLabel === true ? '内容由第三方 AI 生成' : m.aiLabel)}</div>` : '';
   return `<div class="msg${me ? ' me' : ''}" style="margin-top:${top}px">
     <div class="m-av">${avatarInner(m.avatar, m.sender || m.from || 'them', t)}</div>
-    <div class="m-body">${name}${body}</div></div>`;
+    <div class="m-body">${name}${body}${ai}</div></div>`;
 }
 function chatPage(scene, t, dev) {
   const ib = t.inputBar;
@@ -365,9 +374,10 @@ function chatPage(scene, t, dev) {
   const field = scene.input?.text
     ? `<span class="ib-text">${esc(scene.input.text)}</span>`
     : scene.input?.placeholder ? `<span class="ib-ph">${esc(scene.input.placeholder)}</span>` : '';
-  return `${innerNav({ title: scene.title, backBadge: scene.backBadge, right: scene.right || ['person'], bg: t.chat.bg, divider: scene.navDivider, sb: scene.statusBar }, t, dev)}
-    <div class="msgs" style="top:${dev.statusBar + t.nav.height}px;bottom:${ib.height + dev.homeIndicator}px"><div class="msgs-in">${html}</div></div>
-    <div class="ib" style="height:${ib.height + dev.homeIndicator}px">
+  return `${innerNav({ title: scene.typing ? '对方正在输入...' : scene.title, backBadge: scene.backBadge, right: scene.right || ['person'], bg: t.chat.bg, divider: scene.navDivider, sb: scene.statusBar }, t, dev)}
+    <div class="msgs" style="top:${dev.statusBar + t.nav.height}px;bottom:${ib.height + (scene.keyboard ? ib.keyboard : dev.homeIndicator)}px"><div class="msgs-in">${html}</div></div>
+    ${scene.keyboard ? `<div class="kb" style="height:${ib.keyboard}px"></div>` : ''}
+    <div class="ib" style="height:${ib.height + (scene.keyboard ? 0 : dev.homeIndicator)}px;bottom:${scene.keyboard ? ib.keyboard : 0}px">
       <span class="ib-ic" style="left:${24 - ib.iconSize / 2}px">${icon('voice-outlined', ib.iconSize, t.color.navText)}</span>
       <div class="ib-f">${field}</div>
       <span class="ib-ic" style="left:${350 - ib.iconSize / 2}px">${icon('sticker-outlined', ib.iconSize, t.color.navText)}</span>
@@ -405,7 +415,7 @@ function miniProgram(scene, t, dev) {
   if (typeof c === 'string' && /^\s*</.test(c)) content = c; // mini-program HTML supplied by the designer
   else if (c) content = `<div class="mp-img">${avatarInner(c, scene.title, t)}</div>`;
   return `<div class="mp-top" style="background:${scene.navBg || (dark ? '#000' : '#fff')}">${statusBar({ ...(scene.statusBar || {}), dark }, dev, t)}
-      <div class="nav mp-nav">${scene.home === false ? '' : `<span class="mp-home" data-sim="mp:home">${homeIcon(fg)}</span>`}
+      <div class="nav mp-nav">${scene.back ? `<span class="mp-home" data-sim="mp:back">${icon('back-outlined', 24, fg)}</span>` : scene.home === false ? '' : `<span class="mp-home" data-sim="mp:home">${homeIcon(fg)}</span>`}
         <div class="nav-title" style="color:${fg};font-weight:${mp.titleWeight}">${esc(scene.title || '')}</div></div></div>
     ${capsule(dark)}
     <div class="mp-body" style="top:${top + t.nav.height}px;background:${scene.bodyBg || '#fff'}">${content}</div>`;
@@ -437,8 +447,8 @@ function serviceFolder(scene, t, dev) {
   const tab = scene.feedTab === 'following' ? 1 : 0;
   return `${innerNav({ title: scene.title || '服务号', right: ['search', 'person'], bg: sf.bg, sb: scene.statusBar }, t, dev)}
     <div class="sf" style="top:${dev.statusBar + t.nav.height}px">
-      ${t.platform === 'android' && scene.tip ? `<div class="sf-tip">${esc(scene.tip === true ? '轻触可设置重要通知' : scene.tip)}<span class="sf-tipx">×</span></div>` : ''}${count ? `<div class="sf-h">${esc(count)}条通知</div>${cards}<div class="sf-more">全部通知 ${icon('arrow-outlined', 18, sf.moreColor)}</div>` : ''}
-      <div class="sf-feedh"><span class="sf-h2">贴图</span><span class="sf-tabs"><span class="${tab === 0 ? 'on' : ''}">推荐</span><span class="${tab === 1 ? 'on' : ''}">关注</span></span></div>
+      ${t.platform === 'android' && scene.tip ? `<div class="sf-tip">${esc(scene.tip === true ? '轻触可设置重要通知' : scene.tip)}<span class="sf-tipx">×</span></div>` : ''}${scene.read && notices[0] ? `<div class="sf-c"${scene.notificationsSimId ? sim({ simId: scene.notificationsSimId }) : ''}><span class="sf-cl">通知</span><span class="sf-cr">${esc(notices[0].account || '')} : ${esc(notices[0].title || '')}</span><span class="sf-cc">${icon('arrow-outlined', 18, sf.moreColor)}</span></div>` : count ? `<div class="sf-h">${esc(count)}条通知</div>${cards}<div class="sf-more">全部通知 ${icon('arrow-outlined', 18, sf.moreColor)}</div>` : ''}
+      <div class="sf-feedh${scene.read ? ' c' : ''}"><span class="sf-h2">贴图</span><span class="sf-tabs"><span class="${tab === 0 ? 'on' : ''}">推荐</span><span class="${tab === 1 ? 'on' : ''}">关注</span></span></div>
       <div class="sf-feed">${feed}</div>
     </div>`;
 }
@@ -468,6 +478,7 @@ const SCREEN_CSS = {
   .bubble.me{background:${c.meBubble}}
   .msg.me .bubble::before{left:auto;right:-5px;border:5px solid transparent;border-right:0;border-left-color:${c.meBubble}}
   .tx{padding:${c.padV + 1}px ${c.padH}px ${c.padV - 1}px ${c.padH}px;letter-spacing:-0.41px;font-size:${c.textSize}px;line-height:${c.lineHeight}px;color:${t.color.text};word-break:break-word}
+  .tx{display:flex;justify-content:center;min-width:${c.minBubble}px}.tx-in{min-width:0}
   .po{margin-left:-4.5px}.pc{margin-right:-4.5px}.nw{white-space:nowrap}.ph{display:inline-block;width:0;white-space:nowrap}
   .lc{width:${lc.width}px;height:${lc.height}px;padding:0 ${lc.padX}px}
   .lc-title{padding-top:9px;letter-spacing:-0.41px;font-size:${lc.titleSize}px;line-height:24px;color:${t.color.text};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -477,6 +488,11 @@ const SCREEN_CSS = {
   .lc-src{position:absolute;left:${lc.padX}px;right:${lc.padX}px;bottom:8px;height:14px;display:flex;align-items:center;gap:3px;margin-left:-1px;font-size:${lc.sourceSize}px;color:${lc.descColor}}
   .m-sys{padding:0 ${c.sysPadX}px;text-align:center;font-size:${c.sysSize}px;line-height:${c.sysLine}px;color:${c.sysColor};letter-spacing:-0.3px;line-break:strict}
   .m-sys-l{color:${c.sysLink}}
+  .m-link{color:${c.sysLink}}
+  .m-img{border-radius:4px;overflow:hidden;background:#f2f2f2}
+  .m-img.named{margin-top:13px}
+  .m-img>img,.m-img>div,.m-img>svg{width:100%!important;height:100%!important}
+  .m-ai{margin-top:${c.aiGap}px;padding-left:1px;font-size:${c.aiSize}px;line-height:16px;color:${c.aiColor};white-space:nowrap}
   .mpc{width:${mp.width}px;padding:${mp.headTop}px ${mp.padX}px 0}
   .mpc-h{display:flex;align-items:center;gap:4px;height:${mp.icon}px;padding:0 ${mp.headPadX - mp.padX}px}
   .mpc-ic{flex:none;width:${mp.icon}px;height:${mp.icon}px;border-radius:50%;overflow:hidden;background:#f2f3ee}
@@ -501,6 +517,7 @@ const SCREEN_CSS = {
   .tc-v{flex:1;min-width:0;color:#000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tc-act{position:relative;margin:0 19px;height:${tc.actionHeight}px;border-top:.5px solid #e5e5e5;display:flex;align-items:center;justify-content:space-between;padding-left:0;padding-bottom:1px;font-size:${tc.actionSize}px;letter-spacing:-0.15px;color:#000}
   .tc-chev{margin-right:0}
+  .kb{position:absolute;left:0;right:0;bottom:0;background:#d1d4d9}
   .ib{position:absolute;left:0;right:0;bottom:0;background:${ib.bg};border-top:.5px solid ${ib.line}}
   .ib-ic{position:absolute;top:${ib.fieldTop + ib.fieldHeight / 2 - ib.iconSize / 2}px}
   .ib-f{position:absolute;left:${ib.fieldLeft}px;right:${ib.fieldRight}px;top:${ib.fieldTop}px;height:${ib.fieldHeight}px;background:#fff;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:15px;letter-spacing:-0.24px}
@@ -552,6 +569,13 @@ const SCREEN_CSS = {
   .sf-tabs{position:absolute;right:20px;letter-spacing:-0.24px;top:${358 - 332 - 10.5}px;display:flex;gap:17px;font-size:${sf.headerSize}px;line-height:21px;color:#7f7f7f}
   .sf-tabs .on{color:${t.color.text};font-weight:600;position:relative}
   .sf-tabs .on::after{content:"";position:absolute;left:0;right:0;bottom:-${373.5 - 358 - 10.5 + 0}px;height:2px;background:${t.color.text}}
+  .sf-c{position:relative;height:58px;margin:0 20px;border-bottom:.5px solid #e0e0e0;display:flex;align-items:center;font-size:${sf.headerSize}px;letter-spacing:-0.24px}
+  .sf-cl{font-weight:600;color:${t.color.text}}
+  .sf-cr{margin-left:auto;color:#b2b2b2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
+  .sf-cc{display:flex;margin-right:-7px}
+  .sf-feedh.c{height:61.5px}
+  .sf-feedh.c .sf-h2{top:26px}
+  .sf-feedh.c .sf-tabs{top:25px}
   .sf-feed{position:relative}
   .sf-tile{position:absolute;width:${sf.tile}px;height:${sf.tileHeight}px;background:#fff;border-radius:${sf.tileRadius}px;overflow:hidden}
   .sf-pic{height:${sf.tileImage}px;background:#f2f2f2}
@@ -583,6 +607,9 @@ function tileIcon(k) {
     case 'warn': return s(`<path d="M14 4 25 23H3z" ${line}/><path d="M14 11v6M14 20v.5" ${line}/>`);
     case 'reload': return s(`<path d="M21.5 9A9 9 0 1 0 23 14" ${line}/><path d="M17 3.5l3.5 2.5-2.5 3.5" ${line}/>`);
     case 'link': return s(`<path d="M12 16l4-4M10 13l-3 3a3.5 3.5 0 0 0 5 5l3-3M18 15l3-3a3.5 3.5 0 0 0-5-5l-3 3" ${line}/>`);
+    case 'moments-c': return s('<circle cx="14" cy="14" r="9" fill="none" stroke="#f5a623" stroke-width="0"/><path d="M14 5a9 9 0 0 1 8.5 6H14z" fill="#f25643"/><path d="M22.5 11A9 9 0 0 1 20 21L14 14z" fill="#ffc300"/><path d="M20 21a9 9 0 0 1-10 1.8L14 14z" fill="#91d300"/><path d="M10 22.8A9 9 0 0 1 5 15.5L14 14z" fill="#2aaeff"/><path d="M5 15.5A9 9 0 0 1 9 6.2L14 14z" fill="#9f6cf7"/><path d="M9 6.2A9 9 0 0 1 14 5v9z" fill="#ff7a45"/><circle cx="14" cy="14" r="3.5" fill="#2c2c2c"/>');
+    case 'save': return s('<rect x="5" y="6" width="18" height="17" rx="2" fill="#2aaeff"/><path d="M14 3v12M9.5 10.5 14 15l4.5-4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>');
+    case 'sticker': return s('<path d="M9.2 7.5c.3-.5 1-.5 1.3 0l4 7c.3.5.3 1 0 1.5l-4 7c-.3.5-1 .5-1.3 0l-4-7c-.3-.5-.3-1 0-1.5z" fill="#2aaeff"/><path d="M18.8 7.5c.3-.5 1-.5 1.3 0l4 7c.3.5.3 1 0 1.5l-4 7c-.3.5-1 .5-1.3 0l-4-7c-.3-.5-.3-1 0-1.5z" fill="#2aaeff"/>');
     case 'translate': return s(`<rect x="13" y="3" width="11" height="11" ${line}/><rect x="4" y="13" width="11" height="11" fill="#fff" stroke="#1a1a1a" stroke-width="1.6"/><path d="M16 11.5l2.5-6 2.5 6M17 9.5h3M6.5 16h6M9.5 15v1.5M7 22c2.5-1 4-3 4.5-5.5M8 18.5c1 2 2.5 3.5 4.5 4" fill="none" stroke="#1a1a1a" stroke-width="1.2"/>`);
   }
   return '';
@@ -611,7 +638,55 @@ function sheetHTML(sh, t, dev) {
       <div class="sm-g">${tiles}</div>
       <div class="sm-x" data-sim="${esc(sh.simId || 'sheet:cancel')}">取消</div></div>`;
   }
+  if (sh.kind === 'subscribe-auth') {
+    // wx.requestSubscribeMessage popup (mp-subscribe-auth-popup*.png): 允许 stays grey
+    // until at least one switch is on.
+    const a = k.auth;
+    const items = sh.items || [{ title: '更新提醒', on: false }];
+    const anyOn = items.some((x) => x.on);
+    const rows = items.map((x, i) => `<div class="sa-row" data-sim="switch:${i}" style="top:${a.rowTop + i * a.rowH}px"><span>${esc(x.title)}</span><span class="sa-sw${x.on ? ' on' : ''}"><span></span></span></div>`).join('');
+    const after = a.rowTop + items.length * a.rowH;
+    const lift = (items.length - 1) * a.rowH;
+    return `<div class="sh-dim"></div><div class="shx" style="top:${-lift}px"><div class="shx-bg sa" style="top:${a.top}px"></div>
+      <div class="sa-h"><span class="sa-ic">${avatarInner(sh.appIcon ?? { text: (sh.appName || '?').slice(0, 1), color: '#07c160' }, sh.appName, t)}</span><span class="sa-an">${esc(sh.appName || '')}</span><span class="sa-req">申请</span></div>
+      <div class="sa-t">${esc(sh.title || '发送一次以下消息')}</div>
+      ${rows}
+      <div class="sa-keep" data-sim="sheet:keep" style="top:${after + a.keepGap}px">${sh.keep === false ? '<span class="sa-ck off"></span>' : `<span class="sa-ck">${'<svg width="10" height="8" viewBox="0 0 10 8"><path d="M1 4l2.8 2.8L9 1.2" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'}</span>`}总是保持以上选择</div>
+      <div class="sa-b deny" data-sim="sheet:deny" style="top:${after + a.btnGap}px">拒绝</div>
+      <div class="sa-b allow${anyOn ? '' : ' off'}" data-sim="sheet:allow" style="top:${after + a.btnGap}px">允许</div></div>`;
+  }
+  if (sh.kind === 'privacy') {
+    const p = k.privacy;
+    return `<div class="sh-dim"></div><div class="shx"><div class="shx-bg pv" style="top:${p.top}px"></div>
+      <div class="pv-t">${esc(sh.title || '用户隐私保护提示')}</div>
+      <div class="pv-b">在你使用 ${esc(sh.appName || '')} 服务之前，请仔细阅读<br><span class="pv-l">《${esc(sh.guide || `${sh.appName || ''}小程序隐私保护指引`)}》</span><br>如你同意该指引，请点击“同意”开始使用本小程序。</div>
+      <div class="pv-btn deny" data-sim="sheet:deny">拒绝</div><div class="pv-btn ok" data-sim="sheet:allow">同意</div></div>`;
+  }
+  if (sh.kind === 'share-confirm') {
+    const c = k.confirm;
+    return `<div class="sh-dim light"></div><div class="shx"><div class="shx-bg sc" style="top:${c.top}px"></div>
+      <div class="sc-h">发送给</div>
+      <div class="sc-to"><span class="sc-av">${avatarInner(sh.toAvatar, sh.to, t)}</span><span class="sc-n">${esc(sh.to || '')}</span><span class="sc-chev">${icon('arrow-outlined', 24, '#b2b2b2')}</span></div>
+      <div class="sc-card">${sh.card ? miniCard(sh.card, t) : ''}</div>
+      <div class="sc-in"><span class="sc-ph">${esc(sh.message || '发消息')}</span><span class="sc-mic">${icon('mike-outlined', 24, '#1a1a1a')}</span></div>
+      <span class="sc-emo">${icon('sticker-outlined', 32, '#1a1a1a')}</span>
+      <div class="sa-b deny sc-b" data-sim="sheet:cancel" style="top:${c.btnTop}px;color:#1a1a1a">取消</div>
+      <div class="sa-b allow sc-b" data-sim="sheet:send" style="top:${c.btnTop}px">发送</div></div>`;
+  }
+  if (sh.kind === 'share-image') {
+    const g = k.shareImage;
+    const tiles = [['发送给朋友', 'share'], ['分享到朋友圈', 'moments-c'], ['收藏', 'fav'], ['保存图片', 'save'], ['转发为贴图', 'sticker']]
+      .map(([l, ic], i) => `<div class="si-t" data-sim="share-image:${i}" style="left:${g.tileX + i * g.pitch}px"><div class="si-i">${tileIcon(ic)}</div><div class="si-l">${l}</div></div>`).join('');
+    return `<div class="si-dim"></div>${sh.image ? `<div class="si-img" style="left:${g.imgX}px;top:${g.imgY}px;width:${g.imgW}px;height:${g.imgH}px">${avatarInner(sh.image, 'poster', t)}</div>` : ''}
+      <div class="si-row" style="top:${g.tileTop}px">${tiles}</div>
+      <div class="si-x" data-sim="sheet:cancel" style="top:${g.closeTop}px"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2 2 12" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></div>`;
+  }
   return '';
+}
+// The compact mini-program card shown inside the send-confirm sheet.
+function miniCard(m, t) {
+  return `<div class="mcm"><div class="mcm-h"><span class="mcm-ic">${avatarInner(m.appIcon ?? { text: (m.appName || '?').slice(0, 1), color: '#07c160' }, m.appName, t)}</span><span>${esc(m.appName || '')}</span></div>
+    <div class="mcm-t">${esc(m.title || '')}</div><div class="mcm-cv"><div class="mcm-sc">${mpCover(m.cover, m.title, t)}</div></div><div class="mcm-f">${linkIcon('#7f7f7f', 9)}<span>小程序</span></div></div>`;
 }
 function followIllustration(appIcon, t) {
   const sq = (x, fill, dot) => `<rect x="${x}" y="78" width="32" height="32" rx="3" fill="${fill}"/>${dot ? `<circle cx="${x + 30}" cy="80" r="5" fill="#fa5151"/>` : ''}`;
@@ -646,12 +721,72 @@ const SHEET_CSS = (t) => {
   .smt-l{margin:${m.labelGap}px -8px 0;text-align:center;font-size:10px;line-height:12px;color:#6f6f6f}
   .smt-l.off{color:#b3b3b3}
   .sm-x{position:absolute;left:0;right:0;top:${m.cancelTop}px;bottom:0;border-top:.5px solid #dedede;text-align:center;padding-top:${m.cancelPad}px;font-size:15px;line-height:20px;color:#576b95}
+  .sh-dim.light{background:rgba(0,0,0,.45)}
+    .shx{position:absolute;left:0;right:0;top:0;bottom:0;z-index:11}
+  .shx-bg{position:absolute;left:0;right:0;bottom:-400px;background:#fff}
+  .sa{border-radius:${k.auth.radius}px ${k.auth.radius}px 0 0}
+  .sa-h{position:absolute;left:20px;top:${k.auth.headTop}px;height:18px;display:flex;align-items:center;gap:6px;font-size:15px;color:#1a1a1a;letter-spacing:-0.2px}
+  .sa-ic{width:${k.auth.icon}px;height:${k.auth.icon}px;border-radius:50%;overflow:hidden;margin-right:3px}
+  .sa-req{margin-left:-1px}
+  .sa-t{position:absolute;left:20px;top:${k.auth.titleTop}px;font-size:17px;line-height:20px;font-weight:600;color:#1a1a1a;letter-spacing:-0.3px}
+  .sa-row{position:absolute;left:20px;right:20px;height:${k.auth.rowH}px;border-top:.5px solid #e5e5e5;border-bottom:.5px solid #e5e5e5;display:flex;align-items:center;justify-content:space-between;font-size:17px;color:#1a1a1a;letter-spacing:-0.3px}
+  .sa-row+.sa-row{border-top:0}
+  .sa-sw{position:relative;width:${k.auth.swW}px;height:${k.auth.swH}px;border-radius:${k.auth.swH / 2}px;background:#e9e9ea}
+  .sa-sw>span{position:absolute;left:2px;top:2px;width:${k.auth.swH - 4}px;height:${k.auth.swH - 4}px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.15)}
+  .sa-sw.on{background:${t.color.green}}.sa-sw.on>span{left:auto;right:2px}
+  .sa-keep{position:absolute;left:20px;height:17px;display:flex;align-items:center;gap:6px;font-size:14px;color:#7f7f7f}
+  .sa-ck{width:16px;height:16px;border-radius:50%;background:${t.color.green};display:flex;align-items:center;justify-content:center}
+  .sa-ck.off{background:#fff;border:1px solid #c7c7c7;box-sizing:border-box}
+  .sa-b{position:absolute;width:120px;height:48px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;letter-spacing:-0.3px}
+  .sa-b.deny{left:79px;background:#f2f2f2;color:${t.color.green}}
+  .sa-b.allow{left:215px;background:${t.color.green};color:#fff}
+  .sa-b.allow.off{background:#f2f2f2;color:#c4c4c4}
+  .pv{border-radius:${k.privacy.radius}px ${k.privacy.radius}px 0 0}
+  .pv-t{position:absolute;left:24px;top:${k.privacy.titleTop}px;font-size:17px;line-height:24px;font-weight:600;color:#1a1a1a;letter-spacing:-0.3px}
+  .pv-b{position:absolute;left:24px;right:24px;top:${k.privacy.bodyTop}px;font-size:14px;line-height:20px;color:#7f7f7f;letter-spacing:-0.2px}
+  .pv-l{color:#576b95}
+  .pv-btn{position:absolute;top:${k.privacy.btnTop}px;width:135px;height:48px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600}
+  .pv-btn.deny{left:63.5px;background:#f2f2f2;color:#1a1a1a}
+  .pv-btn.ok{left:215.5px;background:${t.color.green};color:#fff}
+  .sc{background:#ededed;border-radius:${k.confirm.radius}px ${k.confirm.radius}px 0 0}
+  .sc-h{position:absolute;left:24px;top:${k.confirm.headTop}px;font-size:15px;line-height:20px;font-weight:600;color:#1a1a1a}
+  .sc-to{position:absolute;left:24px;right:24px;top:${k.confirm.toTop}px;height:48px;display:flex;align-items:center}
+  .sc-av{width:48px;height:48px;border-radius:4px;overflow:hidden}
+  .sc-n{margin-left:12px;font-size:17px;color:#1a1a1a;letter-spacing:-0.3px}
+  .sc-chev{margin-left:auto;margin-right:-6px;display:flex}
+  .sc-card{position:absolute;left:${k.confirm.cardX}px;top:${k.confirm.cardTop}px;width:180px;height:206px;background:#fff;border-radius:3px;overflow:hidden}
+  .mcm{padding:7px 6px 0}
+  .mcm-h{display:flex;align-items:center;gap:3px;height:12px;font-size:8px;color:#7f7f7f}
+  .mcm-ic{width:11px;height:11px;border-radius:50%;overflow:hidden}
+  .mcm-t{margin-top:4px;font-size:11px;line-height:16px;color:#1a1a1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mcm-cv{width:168px;height:137px;margin-top:3px;overflow:hidden}
+  .mcm-sc{width:246px;height:196.8px;transform:scale(${168 / 246});transform-origin:0 0}
+  .mcm-sc>img,.mcm-sc>div,.mcm-sc>svg{width:100%!important;height:100%!important}
+  .mcm-sc .mpc-page{position:relative;background:#18201b;color:#e8ebe8;overflow:hidden}
+  .mcm-sc .mpc-pg-glow{position:absolute;left:-60px;top:-75px;width:125px;height:125px;border-radius:50%;background:rgba(255,255,255,.05)}
+  .mcm-sc .mpc-pg-tag{position:absolute;left:20.5px;top:19.5px;height:15px;line-height:13px;padding:0 6px;border:1px solid rgba(232,235,232,.6);border-radius:8px;font-size:9px}
+  .mcm-sc .mpc-pg-t{position:absolute;left:21px;right:40px;top:47px;font-size:15px;line-height:28px;font-weight:600}
+  .mcm-sc .mpc-pg-f{position:absolute;left:21px;bottom:19px;display:flex;align-items:center;gap:5px;font-size:7.5px;color:rgba(232,235,232,.55)}
+  .mcm-sc .mpc-pg-dot{width:12px;height:12px;border-radius:50%;background:rgba(232,235,232,.25)}
+  .mcm-f{height:22px;display:flex;align-items:center;gap:2px;font-size:7.5px;color:#7f7f7f}
+  .sc-in{position:absolute;left:24px;top:${k.confirm.inTop}px;width:322px;height:44px;border-radius:8px;background:#fff;display:flex;align-items:center;padding-left:12px}
+  .sc-ph{font-size:17px;color:#b2b2b2}
+  .sc-mic{position:absolute;right:10px;top:10px;display:flex}
+  .sc-emo{position:absolute;left:358px;top:${k.confirm.inTop + 6}px;display:flex}
+  .si-dim{position:absolute;inset:0;background:rgba(0,0,0,.8);z-index:10}
+  .si-img{position:absolute;z-index:11;overflow:hidden}
+  .si-row{position:absolute;left:0;right:0;z-index:11;height:80px}
+  .si-t{position:absolute;width:56px}
+  .si-i{width:56px;height:56px;border-radius:12px;background:#2c2c2c;display:flex;align-items:center;justify-content:center}
+  .si-l{margin:8px -14px 0;text-align:center;font-size:10px;line-height:15px;color:#d6d6d6}
+  .si-x{position:absolute;z-index:11;left:191px;width:32px;height:32px;border-radius:50%;background:#4d4d4d;display:flex;align-items:center;justify-content:center}
   `;
 };
 
 // ---------- 「服务通知」 (mini-program / WeCom / subscription notices) ----------
 // Measured on Android 8.0.79 (service-notifications.png); iOS reuses it uncalibrated.
 function serviceNotifications(scene, t, dev) {
+  if (t.platform !== 'android') return serviceNotificationsIOS(scene, t, dev);
   const n = t.notifCard;
   const items = (scene.items || [])
     .map((it) => {
@@ -687,6 +822,112 @@ SCREEN_CSS['service-notifications'] = (t, dev) => {
   .sn-k{flex:none;width:${n.valueX - n.textX}px;color:${n.label}}
   .sn-v{flex:1;min-width:0;color:#1a1a1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sn-act{position:relative;margin-left:${n.textX}px;height:${n.actH}px;border-top:.5px solid #e5e5e5;display:flex;align-items:center;justify-content:space-between;padding-right:${n.chevRight}px;font-size:${n.actSize}px;color:#000}
+  `;
+};
+
+
+// iOS 8.0.80 「服务号通知」 / 「服务通知」 list (service-notifications-list.png): a card per
+// notice with the account header, a divider, title + bell, label/value rows, 查看详情.
+function serviceNotificationsIOS(scene, t, dev) {
+  const n = t.notifCardIOS;
+  const items = (scene.items || [])
+    .map((it) => {
+      if (it.type === 'time') return `<div class="sni-time">${esc(it.text)}</div>`;
+      const rows = (it.rows || []).map(([k, v]) => `<div class="sni-row"><span class="sni-k">${esc(k)}</span><span class="sni-v">${esc(v)}</span></div>`).join('');
+      const acts = (it.actions || ['查看详情']).map((a, i) => `<div class="sni-act"${i === 0 && it.simId ? sim(it) : ''}><span>${esc(a)}</span><span class="sni-chev">${icon('arrow-outlined', 24, n.chevron)}</span></div>`).join('');
+      return `<div class="sni-card"><div class="sni-app"${it.appSimId ? sim({ simId: it.appSimId }) : ''}><span class="sni-ic">${avatarInner(it.appIcon ?? 'auto:brand', it.appName, t)}</span><span class="sni-an">${esc(it.appName || '')}</span><span class="sni-more">${icon('more-outlined', 24, n.more)}</span></div>
+        <div class="sni-title"><span>${esc(it.title || '')}</span>${it.bell === false ? '' : `<span class="sni-bell">${icon('bellring-on-outlined', 18, n.more)}</span>`}</div><div class="sni-rows">${rows}</div>${acts}</div>`;
+    })
+    .join('');
+  return `${innerNav({ title: scene.title || '服务号通知', right: scene.right || ['menu', 'gear'], bg: t.color.bg, sb: scene.statusBar }, t, dev)}
+    <div class="sni" style="top:${dev.statusBar + t.nav.height}px">${items}</div>`;
+}
+SCREEN_CSS['service-notifications-ios'] = (t) => {
+  const n = t.notifCardIOS;
+  return `
+  .sni{position:absolute;left:0;right:0;bottom:0;overflow:hidden}
+  .sni-time{height:${n.timeBlock}px;line-height:${n.timeBlock}px;text-align:center;font-size:${n.timeSize}px;color:${n.timeColor}}
+  .sni-card{margin:0 ${n.x}px ${n.gap}px;background:#fff;border-radius:${n.radius}px;overflow:hidden}
+  .sni-app{position:relative;height:${n.appH}px;display:flex;align-items:center;padding-left:${n.iconX}px;border-bottom:.5px solid #e5e5e5}
+  .sni-ic{flex:none;width:${n.icon}px;height:${n.icon}px;border-radius:50%;overflow:hidden;margin-right:${n.iconGap}px}
+  .sni-an{font-size:${n.appSize}px;color:${t.color.text};letter-spacing:-0.3px}
+  .sni-more{position:absolute;right:${n.moreRight}px;top:50%;transform:translateY(-50%);display:flex}
+  .sni-title{position:relative;padding:${n.titleTop}px ${n.textX}px 0;font-size:${n.titleSize}px;line-height:24px;color:${n.titleColor};letter-spacing:-0.3px}
+  .sni-bell{position:absolute;right:${n.bellRight}px;top:${n.titleTop + 3}px;display:flex}
+  .sni-rows{padding:${n.rowsTop}px ${n.textX}px ${n.rowsBottom}px}
+  .sni-row{display:flex;height:${n.rowH}px;align-items:center;font-size:${n.rowSize}px;letter-spacing:-0.3px}
+  .sni-k{flex:none;width:${n.valueX}px;color:${n.label}}
+  .sni-v{flex:1;min-width:0;color:#000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sni-act{position:relative;height:${n.actH}px;margin:0 ${n.actRight}px 0 ${n.actLeft}px;border-top:.5px solid #e5e5e5;display:flex;align-items:center;justify-content:space-between;font-size:${n.actSize}px;color:#000;letter-spacing:-0.3px}
+  .sni-chev{display:flex;margin-right:-6px}
+  `;
+};
+
+
+// ---------- WeChat in-app browser (H5 pages) ----------
+// Measured on h5-passcode-gate.png: × close, title (fades out when too long) over
+// the domain, ··· menu; the page itself is the plan's own content.
+function webview(scene, t, dev) {
+  const w = t.webview;
+  let content = '';
+  const c = scene.content;
+  if (typeof c === 'string' && /^\s*</.test(c)) content = c;
+  else if (c) content = `<div class="mp-img">${avatarInner(c, scene.title, t)}</div>`;
+  const bar = scene.loading ? `<div class="wv-bar" style="width:${Math.round(Math.min(1, scene.loading) * 100)}%"></div>` : '';
+  return `<div class="top" style="background:${w.bg}">${statusBar(scene.statusBar || {}, dev, t)}
+    <div class="nav wv-nav"><span class="wv-x" data-sim="web:close">${icon('close-outlined', 24, t.color.navText)}</span>
+      <div class="wv-t"><div class="wv-title">${esc(scene.title || '')}</div>${scene.domain ? `<div class="wv-dom">${esc(scene.domain)}</div>` : ''}</div>
+      <span class="wv-more" data-sim="web:more">${icon('more-outlined', 24, t.color.navText)}</span></div></div>
+    <div class="wv-body" style="top:${dev.statusBar + t.nav.height}px;background:${scene.bodyBg || '#fff'}">${bar}${content}</div>`;
+}
+SCREEN_CSS.webview = (t) => {
+  const w = t.webview;
+  return `
+  body{background:${w.bg}}
+  .wv-nav{position:relative}
+  .wv-x{position:absolute;left:16px;top:0;height:100%;display:flex;align-items:center}
+  .wv-more{position:absolute;right:16px;top:0;height:100%;display:flex;align-items:center}
+  .wv-t{position:absolute;left:${w.titleX}px;right:${w.titleX}px;top:0;height:100%}
+  .wv-title{position:absolute;left:0;right:0;top:${w.titleTop}px;height:22px;line-height:22px;font-size:${w.titleSize}px;font-weight:${w.titleWeight};color:${t.color.navText};text-align:center;white-space:nowrap;overflow:hidden;letter-spacing:-0.3px;-webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}
+  .wv-title:only-child{top:${w.titleOnlyTop}px}
+  .wv-dom{position:absolute;left:0;right:0;top:${w.domTop}px;height:15px;line-height:15px;font-size:${w.domSize}px;color:${w.domColor};text-align:center}
+  .wv-body{position:absolute;left:0;right:0;bottom:0;overflow:hidden}
+  .wv-bar{position:absolute;left:0;top:0;height:2px;background:${t.color.green};z-index:2}
+  .mp-img{width:100%;height:100%}
+  .mp-img>img{object-position:top}
+  `;
+};
+
+
+// ---------- 「选择聊天」 share picker (mp-share-picker.png) ----------
+function sharePicker(scene, t, dev) {
+  const p = t.picker;
+  const rows = (scene.chats || []).map((c) => `<div class="sp-row"${sim(c)}><span class="sp-av">${avatarInner(c.avatar, c.name, t)}</span>
+      <span class="sp-n">${esc(c.name || '')}</span>${c.count ? `<span class="sp-c">(${esc(c.count)})</span>` : ''}${c.tag === 'wecom' ? '<span class="sp-wc"><svg width="18" height="15" viewBox="0 0 18 15"><path d="M8 1C4.1 1 1 3.6 1 6.8c0 1.8 1 3.4 2.6 4.5L3 13.5l2.7-1.4c.7.2 1.5.3 2.3.3 3.9 0 7-2.6 7-5.8S11.9 1 8 1z" fill="none" stroke="#1677ff" stroke-width="1.6"/><circle cx="14.5" cy="11" r="1.6" fill="#fa9d3b"/><circle cx="12.3" cy="13" r="1.3" fill="#07c160"/><circle cx="16.4" cy="13.4" r="1.2" fill="#f25643"/></svg></span>' : ''}${c.current ? '<span class="sp-cur">当前聊天</span>' : ''}</div>`).join('');
+  return `<div class="top" style="background:${t.color.bg}">${statusBar(scene.statusBar || {}, dev, t)}
+    <div class="nav sp-nav"><span class="sp-l" data-sim="picker:close">关闭</span><div class="nav-title">${esc(scene.title || '选择聊天')}</div><span class="sp-r">多选</span></div>
+    <div class="sp-s"><div class="search-f">${icon('search-outlined', 22, t.color.placeholder)}<span>搜索</span></div></div></div>
+    <div class="sp-list" style="top:${p.listTop}px"><div class="sp-sec"><span>最近聊天</span><span class="sp-links"><span>创建聊天</span><span class="sp-sep"></span><span>转到其他应用</span></span></div>${rows}</div>`;
+}
+SCREEN_CSS['share-picker'] = (t) => {
+  const p = t.picker;
+  return `
+  body{background:${t.color.bg}}
+  .sp-nav{position:relative}
+  .sp-l,.sp-r{position:absolute;top:0;height:100%;display:flex;align-items:center;font-size:17px;color:${t.color.navText}}
+  .sp-l{left:16px}.sp-r{right:16px}
+  .sp-s{height:${p.searchH}px;padding:${p.searchPad}px 8px 0}
+  .sp-list{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:${p.radius}px ${p.radius}px 0 0;overflow:hidden}
+  .sp-sec{height:${p.secH}px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:14px;color:#7f7f7f}
+  .sp-links{display:flex;align-items:center;color:#576b95}
+  .sp-sep{width:.5px;height:14px;background:#d9d9d9;margin:0 8px}
+  .sp-row{position:relative;height:${p.rowH}px;display:flex;align-items:center;padding-left:16px}
+  .sp-row::after{content:"";position:absolute;left:${p.textX}px;right:0;bottom:0;height:.5px;background:#e5e5e5}
+  .sp-av{flex:none;width:${p.avatar}px;height:${p.avatar}px;border-radius:4px;overflow:hidden;margin-right:${p.textX - 16 - p.avatar}px}
+  .sp-n{font-size:17px;color:${t.color.text};letter-spacing:-0.3px;white-space:nowrap}
+  .sp-c{margin-left:4px;font-size:14px;color:#b2b2b2}
+  .sp-wc{margin-left:4px;display:flex}
+  .sp-cur{position:absolute;right:16px;font-size:14px;color:#b2b2b2}
   `;
 };
 
@@ -726,7 +967,7 @@ function androidCss(t, dev) {
   `;
 }
 
-const SCREENS = { 'service-notifications': serviceNotifications, 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder, miniprogram: miniProgram };
+const SCREENS = { webview, 'share-picker': sharePicker, 'service-notifications': serviceNotifications, 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder, miniprogram: miniProgram };
 
 function renderHTML(scene) {
   const t = TOKENS[scene.version || DEFAULT_VERSION];
@@ -739,8 +980,8 @@ function renderHTML(scene) {
   const homeInd = dev.homeIndicator && scene.homeIndicator ? '<div class="home-ind"></div>' : '';
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=${dev.width}">
-<title>${esc(scene.name || 'WeChat mockup')}</title><style>${css(t, dev)}${SCREEN_CSS[scene.screen] ? SCREEN_CSS[scene.screen](t, dev) : ''}${scene.sheet ? SHEET_CSS(t) : ''}${t.platform === 'android' ? androidCss(t, dev) : ''}</style></head>
-<body>${screen(scene, t, dev)}${wm}${homeInd}${scene.sheet ? sheetHTML(scene.sheet, t, dev) : ''}</body></html>`;
+<title>${esc(scene.name || 'WeChat mockup')}</title><style>${css(t, dev)}${SCREEN_CSS[scene.screen] ? SCREEN_CSS[scene.screen](t, dev) : ''}${scene.screen === 'service-notifications' && t.platform !== 'android' ? SCREEN_CSS['service-notifications-ios'](t, dev) : ''}${scene.sheet ? SHEET_CSS(t) : ''}${scene.toast ? `.toast{position:absolute;z-index:20;left:50%;transform:translateX(-50%);max-width:${t.toast.maxW}px;padding:${t.toast.padV}px ${t.toast.padH}px;border-radius:8px;background:rgba(76,76,76,.92);color:#fff;font-size:${t.toast.size}px;line-height:${t.toast.line}px;text-align:center;letter-spacing:-0.2px}` : ''}${t.platform === 'android' ? androidCss(t, dev) : ''}</style></head>
+<body>${screen(scene, t, dev)}${wm}${homeInd}${scene.sheet ? sheetHTML(scene.sheet, t, dev) : ''}${scene.toast ? `<div class="toast" style="top:${scene.toastTop ?? 420}px">${esc(scene.toast).replace(/\n/g, '<br>')}</div>` : ''}</body></html>`;
 }
 
 // One avatar's inner markup (48pt box), for editor thumbnails.
