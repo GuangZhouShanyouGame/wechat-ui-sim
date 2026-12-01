@@ -69,6 +69,9 @@ Customer-service chats (微信客服 / 小程序客服, kf-chat.png on Android) 
 | `menu` | | service-account custom menu instead of the input bar: `[{"title": "在线咨询", "mini": true}]`, 1–3 items; `mini` draws the mini-program mark; `sub: [{title, mark}]` (≤5) draws ≡ after the title and makes the item open a sub-menu (`mark`: `link` default, `mini`, `chat`, `none`). Keyboard toggle is `data-sim="menu:keyboard"`, items `menu:<i>`. Calibrated with one item (腾讯客服) and three items with sub-menus (招商银行), iOS 8.0.80 |
 | `submenu` | | index of the item whose sub-menu is open: a #f7f7f7 card above the item, kept 8.5pt from the edge, rows `submenu:<i>`, tapping outside is `submenu:close` |
 | `menuMode` | | `"keyboard"`: the account's menu is hidden behind the normal input bar, which then starts with a menu icon (`menu:toggle`) |
+| `newMessages` | | the green 「N条新消息」 pill at the right edge: a number = bottom pill with a down chevron (a message arrived while the chat is open; calibrated on Android), `{"count": 15, "at": "top"}` = top pill with an up chevron (unread above when the chat opens; measured on iOS). Tapping it is `pill:new-messages` |
+
+On Android (`android-8.0.79`) the same `menu` / `submenu` / `menuMode` fields draw the Android variant: 16sp items, toggles without the caret, and a square white sub-menu with 56dp rows sitting on the bar, 11dp from the edge, no arrow.
 
 Text bubbles wrap like iOS: a line-end 「，、。」 may hang past the text edge when that keeps the previous character on the line, and a closing bracket followed by 「，、；：」 squeezes the second mark (both done by a small script in the page, so keep JavaScript on when screenshotting).
 

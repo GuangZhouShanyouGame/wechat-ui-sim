@@ -18,6 +18,7 @@
 | `ios-8.0.80` | iPhone 11 | iOS 26.7.3 | 8.0.80 | 2026-12-01 | chat: three-item menu with ≡ marks + welcome text with mini-program link glyph (招商银行); sub-menu popup; keyboard mode with menu toggle; miniprogram `customNav` page (活页 微信读者) and back-nav page (活页案例)‡‡ | 1.1%, 1.4%, 1.0%; 0.01%, 0.1% |
 | `android-8.0.79` | Xiaomi 17 Pro Max | Android 16 | 8.0.79 | 2026-12-01 | miniprogram cold start (no splash: nav + green progress line); back-nav pages (subscribe, share, poster)‡‡; sheets: subscribe-auth, privacy, share-confirm (「发送给：」), share-image; share-picker (「最近转发」, 转到WeCom) | 0.2%; 0.1%, 0.04%, 0.1%; 0.5%, 1.0%, 0.4%, 0.8%; 1.3% |
 | `android-8.0.79` | Xiaomi 17 Pro Max | Android 16 | 8.0.79 | 2026-12-01 | chat: customer-service chat (小叶同学 · 二四网络: title + 「>」 + company, failed 「!」, 「已接入智能助手」, msgmenu 「选：…」 lines, input bar flush with the bottom); kf-folder (「客服消息」) ¶¶ | 3.3%; 0.2% |
+| `android-8.0.79` | Xiaomi 17 Pro Max | Android 16 | 8.0.79 | 2026-12-01 | chat: service menu bar (招商银行, three items with ≡ marks, 16sp, keyboard toggle without caret) + 「1条新消息」 bottom pill; sub-menu (square white card, 56dp rows, no arrow); keyboard mode with menu toggle. Also an Android-only 10dp top padding for a message list that doesn't fill the screen (moved kf-chat 3.3%→3.3%, no other change) | 1.9%; 2.4%; 2.2% |
 
 \* Share of differing pixels with status bar and photo avatars masked. Almost all of it is glyph anti-aliasing (headless Chromium vs iOS CoreText); element positions match to within 1pt.
 

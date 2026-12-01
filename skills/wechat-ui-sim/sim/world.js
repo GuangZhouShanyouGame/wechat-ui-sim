@@ -38,6 +38,8 @@ export const RULES = {
   serviceNotificationsCount: { source: 'verified', note: '「服务通知」 shows a red count and adds to 微信 (N) (Android 8.0.79, 2026-12-01).' },
   mpCardOpens: { source: 'verified', note: 'Tapping a mini-program card in a chat shows the launch splash (icon + name + capsule), then the page with the capsule (··· and ⦿) and a home button (iOS 8.0.80).' },
   mpCapsuleClose: { source: 'verified', note: 'The capsule ⦿ closes the mini program and returns to the chat it was opened from.' },
+  newMsgPillTop: { source: 'verified', note: 'Opening a chat with many unread messages shows 「N条新消息」 with an up chevron at the top right (iOS 8.0.80, 15 unread). The threshold used here (10) is assumed.' },
+  newMsgPillBottom: { source: 'verified', note: 'On Android 8.0.79 a message arriving in the open chat shows 「N条新消息」 with a down chevron at the bottom right; on iOS 8.0.80 replies arriving in an open service chat showed no pill.' },
   mpCapsuleMenu: { source: 'verified', note: 'The capsule ··· opens a sheet: mini program name and company, 转发给朋友 / 分享到朋友圈 / 星标 / 收藏 / 添加到我的小程序 / 添加到桌面 / 浮窗 / 设置 / 反馈与投诉 / 重新进入小程序 / 复制链接 / 翻译, 取消.' },
   welcomeKf: { source: 'verified', note: 'After following, the account greets through a customer-service message (agent name + avatar above the bubble).' },
   scanOpensChat: { source: 'verified', note: 'Scanning an account parameter QR (e.g. a subscribe code) as a follower opens that account chat; replies arrive there.' },
@@ -250,6 +252,13 @@ function relTime(w, at) {
   return fmtTime(w, at);
 }
 
+// 「N条新消息」 pill from the open chat's stack entry (rules newMsgPillTop / newMsgPillBottom).
+function withPill(scene, t) {
+  if (t.newBelow) scene.newMessages = t.newBelow;
+  else if (t.newAbove) scene.newMessages = { count: t.newAbove, at: 'top' };
+  return scene;
+}
+
 export function chatScene(w, id) {
   const c = chat(w, id);
   const msgs = [...c.messages];
@@ -303,7 +312,7 @@ export function view(w) {
   const scene =
     t.screen === 'chat-list' ? listScene(w)
     : t.screen === 'service-folder' ? serviceFolderScene(w)
-    : t.screen === 'chat' ? chatScene(w, t.chat)
+    : t.screen === 'chat' ? withPill(chatScene(w, t.chat), t)
     : t.screen === 'webview' ? webScene(w, t)
     : t.screen === 'miniprogram' ? mpScene(w, t)
     : t.screen === 'service-notifications' ? notificationsScene(w, t)
@@ -394,10 +403,16 @@ export function act(w0, a) {
       const [kind, id] = String(a.target).split(':');
       if (kind === 'nav' && id === 'back') return act(w0, { type: 'back' });
       if (w.sheet) { sheetTap(w, t, kind, id, log); break; }
+      if (kind === 'pill' && t.screen === 'chat') {
+        t.newAbove = 0; t.newBelow = 0; log('点「N条新消息」：跳到新消息，提示消失');
+        break;
+      }
       if (kind === 'chat') {
         const c = chat(w, id); if (!c) throw new Error(`no chat ${id}`);
+        const unreadBefore = unreadOf(w, c);
         c.readAt = w.now; c.lastUserActionAt = w.now;
-        w.stack.push({ screen: 'chat', chat: id }); log(`打开会话「${c.name}」`);
+        w.stack.push({ screen: 'chat', chat: id, newAbove: unreadBefore >= 10 ? unreadBefore : 0 }); log(`打开会话「${c.name}」`);
+        if (unreadBefore >= 10) log(`有 ${unreadBefore} 条未读：右上角显示「${unreadBefore}条新消息」`, 'newMsgPillTop');
       } else if (kind === 'folder' && id === 'service') {
         for (const n of w.notices) n.folderSeen = true;
         w.stack.push({ screen: 'service-folder' }); log('打开「服务号」入口，红点和 [N条通知] 清除', 'serviceFolderClears');
@@ -490,7 +505,10 @@ export function act(w0, a) {
       const c = chat(w, a.chat); if (!c) throw new Error(`no chat ${a.chat}`);
       const m = { id: a.message.id || `m${Date.now()}${c.messages.length}`, from: a.message.from || c.name, ...a.message, at: w.now };
       c.messages.push(m);
-      if (top(w).screen === 'chat' && top(w).chat === c.id) c.readAt = w.now;
+      if (top(w).screen === 'chat' && top(w).chat === c.id) {
+        c.readAt = w.now;
+        if (String(w.version).startsWith('android')) { top(w).newBelow = (top(w).newBelow || 0) + 1; log(`会话里右下角出现「${top(w).newBelow}条新消息」`, 'newMsgPillBottom'); }
+      }
       log(`「${c.name}」收到消息：${previewOf(m, c)}`, 'listOrder');
       break;
     }
@@ -677,6 +695,6 @@ export function targets(w) {
   if (s.screen === 'kf-folder') return [{ id: 'nav:back', label: '返回' }, ...s.chats.map((c) => ({ id: c.simId, label: c.name }))];
   if (s.screen === 'service-folder') return [{ id: 'nav:back', label: '返回' }, ...(s.read ? [{ id: 'notices:list', label: '通知' }] : s.notices.map((n) => ({ id: n.simId, label: `${n.account}: ${n.title}` })))];
   if (s.screen === 'miniprogram') return s.splash || s.loading ? [{ id: 'mp:continue', label: '等待加载完成' }, { id: 'capsule:close', label: '关闭' }] : [...(s.back ? [{ id: 'mp:back', label: '返回' }] : !s.customNav ? [{ id: 'mp:home', label: '回到首页' }] : []), ...hot, { id: 'capsule:more', label: '···' }, { id: 'capsule:close', label: '关闭' }];
-  if (s.screen === 'chat') return [{ id: 'nav:back', label: '返回' }, ...(s.typing ? [{ id: 'wait:replies', label: '等对方回复' }] : []), ...(s.submenu != null ? [...s.menu[s.submenu].sub.map((m, i) => ({ id: `submenu:${i}`, label: `子菜单「${m.title}」` })), { id: 'submenu:close', label: '收起子菜单' }] : s.menu && s.menuMode !== 'keyboard' ? [...s.menu.map((m, i) => ({ id: `menu:${i}`, label: `菜单「${m.title}」` })), { id: 'menu:keyboard', label: '切换到输入框' }] : s.menu ? [{ id: 'menu:toggle', label: '切回菜单' }] : []), ...s.messages.filter((m) => ['link', 'miniprogram', 'template'].includes(m.type)).map((m) => ({ id: m.simId, label: m.title || m.text })), ...s.messages.flatMap((m) => (m.menu || []).map((o) => ({ id: o.simId, label: `${o.prefix ?? '选：'}${o.text}` })))];
+  if (s.screen === 'chat') return [{ id: 'nav:back', label: '返回' }, ...(s.newMessages ? [{ id: 'pill:new-messages', label: '点「N条新消息」' }] : []), ...(s.typing ? [{ id: 'wait:replies', label: '等对方回复' }] : []), ...(s.submenu != null ? [...s.menu[s.submenu].sub.map((m, i) => ({ id: `submenu:${i}`, label: `子菜单「${m.title}」` })), { id: 'submenu:close', label: '收起子菜单' }] : s.menu && s.menuMode !== 'keyboard' ? [...s.menu.map((m, i) => ({ id: `menu:${i}`, label: `菜单「${m.title}」` })), { id: 'menu:keyboard', label: '切换到输入框' }] : s.menu ? [{ id: 'menu:toggle', label: '切回菜单' }] : []), ...s.messages.filter((m) => ['link', 'miniprogram', 'template'].includes(m.type)).map((m) => ({ id: m.simId, label: m.title || m.text })), ...s.messages.flatMap((m) => (m.menu || []).map((o) => ({ id: o.simId, label: `${o.prefix ?? '选：'}${o.text}` })))];
   return [];
 }

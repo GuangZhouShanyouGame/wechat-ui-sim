@@ -22,6 +22,8 @@ Use this when a mockup or UX argument depends on how WeChat behaves. Each item s
 | The first clipboard use in a mini program shows 「用户隐私保护提示」 (拒绝 / 同意); after 同意 the copy goes through and the mini program's toast shows. | Verified, 8.0.80, 2026-12-01 |
 | A `button open-type="share"` (发给朋友) opens 「选择聊天」 (关闭 / 多选, 搜索, 最近聊天, 创建聊天, 转到其他应用, 「当前聊天」 tag); picking a chat opens 「发送给」 with the card, a 发消息 field and 取消 / 发送. | Verified, 8.0.80, 2026-12-01 (cancelled, nothing sent) |
 | wx.showShareImageMenu: dark overlay, the image, 发送给朋友 / 分享到朋友圈 / 收藏 / 保存图片 / 转发为贴图, × to close. | Verified, 8.0.80, 2026-12-01 |
+| Android service menu bar: three items at 16sp with a light ≡ after items that open a sub-menu; the keyboard toggle is a plain circle (no caret). The sub-menu is a square white card with 56dp rows and #e5e5e5 lines, sitting on the bar 11dp from the edge, with no arrow. Keyboard mode shows a list-in-circle toggle on the left. | Verified, Android 8.0.79 (Xiaomi), 2026-12-01 (招商银行) |
+| 「N条新消息」 pill at the right edge, green on white: on Android a message arriving in the open chat shows 「1条新消息」 with a down chevron 44dp above the bar; on iOS opening a group with 15 unread showed 「15 条新消息」 with an up chevron under the nav bar. Replies arriving in an open iOS service chat showed no pill. | Verified, Android 8.0.79 / iOS 8.0.80, 2026-12-01 (iOS threshold for showing it not measured) |
 | Pinned chats sit on top with background `#efefef`. Pinning is in chat details → 置顶聊天. | Verified, 8.0.80, 2026-12-01 |
 | Group chats that are WeCom (企业微信) groups show a blue bubble mark after the name. | Verified, 8.0.80, 2026-12-01 |
 | The nav title shows the total unread count `微信 (N)`; the 微信 tab shows the same number. | Verified, 8.0.80, 2026-12-01 |

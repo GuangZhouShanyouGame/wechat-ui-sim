@@ -62,7 +62,7 @@ Rules the renderer applies for you, matching the client:
 | screen | status |
 |---|---|
 | `chat-list` | calibrated: iOS · WeChat 8.0.80 (4 states); Android · WeChat 8.0.79 (Xiaomi 17 Pro Max) |
-| `chat` — service-account, 1:1 or group chat: time separators, grey system notices (邀请入群 / 安全提示), customer-service text with agent name, group sender names, your own green bubbles, link card, mini-program card, image message, blue inline links, 「内容由第三方 AI 生成」, full-width template-message card, 「对方正在输入...」 title (`typing`), keyboard (`keyboard`), input bar | calibrated: iOS · WeChat 8.0.80 (service chat, keyword replies, group chat, custom menu bar `menu` with one item and with three items + sub-menu popup `submenu`, keyboard mode `menuMode: "keyboard"`, welcome text with mini-program link glyphs); Android · 8.0.79 (template cards, group chat + mini-program card, input bar). Not calibrated: Android menu bar, voice messages |
+| `chat` — service-account, 1:1 or group chat: time separators, grey system notices (邀请入群 / 安全提示), customer-service text with agent name, group sender names, your own green bubbles, link card, mini-program card, image message, blue inline links, 「内容由第三方 AI 生成」, full-width template-message card, 「对方正在输入...」 title (`typing`), keyboard (`keyboard`), input bar | calibrated: iOS · WeChat 8.0.80 (service chat, keyword replies, group chat, custom menu bar `menu` with one item and with three items + sub-menu popup `submenu`, keyboard mode `menuMode: "keyboard"`, welcome text with mini-program link glyphs); Android · 8.0.79 (template cards, group chat + mini-program card, input bar, three-item menu bar + sub-menu + keyboard mode, 「N条新消息」 pill `newMessages`). Not calibrated: voice messages; the pill's iOS bottom and Android top variants |
 | `service-folder` — inside the 「服务号」 entry: 「N条通知」 card(s), 全部通知, 贴图 feed; on Android also the bell and the 「轻触可设置重要通知」 tip (`tip: true`) | calibrated for one notice on iOS and Android. Not calibrated: how several notices stack |
 | `service-notifications` — the 「服务号通知」 / 「服务通知」 page: time separators and notice cards (app icon + name, title + bell, key/value rows, 查看详情); Android 「通知」 list with a top `banner` row (「二四 活页: [链接]  查看」) and service-account cards (`divider: true, bell: true`) | calibrated: iOS · 8.0.80 (「服务号通知」, one template card); Android · 8.0.79 (WeCom card; service-account list with banner) |
 | `service-folder` with `read: true` — the compact 「通知」 row shown once notices are read | calibrated: iOS · 8.0.80 |
@@ -75,7 +75,7 @@ Rules the renderer applies for you, matching the client:
 | `toast` on any screen (`toast: "…"`) — the mini program's dark centred toast | calibrated: iOS · 8.0.80 |
 | `hotspots` on any screen — tappable rectangles over your own content images (used by the interactive mode) | — |
 | phone-number / user-info authorisation half-screens; 「看一看」 feed and 「更多消息」 list inside 「公众号」 | not built (no device capture yet) |
-| Android menu bar, inside 「客服消息」, Android 「服务号」 chat with menu | not calibrated: Android scenes for these use the iOS values |
+
 
 For Android, put `"version": "android-8.0.79", "device": "xiaomi17promax"` in the scene; the default stays iOS.
 

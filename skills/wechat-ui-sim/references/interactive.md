@@ -32,6 +32,8 @@ Three ways in, one engine (`sim/world.js`):
 
 `notice {account,title,fields,link,purpose}` · `kf {account,text,agent}` · `user-message {chat,text}` (triggers keyword replies) · `scan {account,code}` · `receive {chat,message}` · `follow {account}` · `subscribe-auth {account,count}` · `subscription-notice {account,title,fields}` · `mp-subscribe-message {appName,title,fields}` · `advance {hours,minutes}`.
 
+Open chats can show the 「N条新消息」 pill: opening a chat with 10+ unread shows it at the top (iOS golden: 15; the threshold is assumed), and on Android a message arriving in the open chat shows it at the bottom. `pill:new-messages` taps it away.
+
 ## Comparing plans
 
 A plan is `{name, channel, send:[events], watch:<row id>, open:[taps]}`; all plans start from the same world. The report gives, per plan: delivered or not (and the rule that refused it), what the chat list shows (count, red dot + [N条通知], or nothing), the row's position, whether the 微信 (N) count changes, taps to the content (「没有入口」 when there is no way in from the list), and which rules involved are not verified on a device. Example: `sim/plans/points-reminder.json`.

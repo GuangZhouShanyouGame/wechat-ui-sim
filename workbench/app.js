@@ -31,6 +31,7 @@ const PRESETS = [
   { file: 'android-share-picker.json', label: '安卓 · 选择聊天（最近转发）' },
   { file: 'android-subscribe-auth.json', label: '安卓 · 订阅消息授权弹窗' },
   { file: 'android-service-chat.json', label: '安卓 · 服务号会话：模板通知' },
+  { file: 'android-service-chat-menu.json', label: '安卓 · 服务号会话：三项菜单 + 子菜单' },
   { file: 'android-miniprogram-menu.json', label: '安卓 · 小程序胶囊菜单（含「转发给」）' },
   { file: 'android-kf-chat.json', label: '安卓 · 客服会话：发送失败、已接入智能助手、确认按钮' },
   { file: 'android-kf-folder.json', label: '安卓 · 「客服消息」入口内页' },
