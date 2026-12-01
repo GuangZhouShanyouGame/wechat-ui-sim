@@ -25,6 +25,9 @@ export const RULES = {
   mpSubscribe: { source: 'doc', note: 'Mini-program subscribe messages land in 「服务通知」; 查看详情 opens the mini program.' },
   templateAllowed: { source: 'doc', note: 'Template messages: certified service accounts only, user-triggered service notices only; no marketing, promotion, red packets or coupons.' },
   serviceNotificationsCount: { source: 'verified', note: '「服务通知」 shows a red count and adds to 微信 (N) (Android 8.0.79, 2026-12-01).' },
+  mpCardOpens: { source: 'verified', note: 'Tapping a mini-program card in a chat shows the launch splash (icon + name + capsule), then the page with the capsule (··· and ⦿) and a home button (iOS 8.0.80).' },
+  mpCapsuleClose: { source: 'verified', note: 'The capsule ⦿ closes the mini program and returns to the chat it was opened from.' },
+  mpCapsuleMenu: { source: 'verified', note: 'The capsule ··· opens a sheet: mini program name and company, 转发给朋友 / 分享到朋友圈 / 星标 / 收藏 / 添加到我的小程序 / 添加到桌面 / 浮窗 / 设置 / 反馈与投诉 / 重新进入小程序 / 复制链接 / 翻译, 取消.' },
   oaFolder: { source: 'verified', note: 'Subscription-account content lives in the 「公众号」 entry, red [N条通知] prefix and dot, no count.' },
 };
 
@@ -54,6 +57,12 @@ export function createWorld(seed = {}) {
     notices: (seed.notices || []).map((n, i) => ({ id: n.id || `n${i}`, read: false, ...n, at: Date.parse(n.at || seed.now) })),
     oaItems: (seed.oaItems || []).map((n, i) => ({ id: n.id || `oa${i}`, read: false, ...n, at: Date.parse(n.at || seed.now) })),
     serviceFeedPreview: seed.serviceFeedPreview || '',
+    serviceFeed: seed.serviceFeed || [
+      { title: '周末去哪儿：城市漫游路线', author: '城市漫游', likes: '1.2万', image: 'mountain-mist', authorAvatar: 'hiker' },
+      { title: '一杯拿铁的 5 种拉花', author: '咖啡日记', likes: '856', image: 'latte', authorAvatar: 'woman-cafe-selfie' },
+      { title: '秋天的颜色', author: '小林看世界', likes: '342', image: 'maple', authorAvatar: 'photographer' },
+      { title: '今晚的星空', author: '夜行者', likes: '2.1万', image: 'starry-tent', authorAvatar: 'man-mountain-back' },
+    ],
     serviceNotifications: (seed.serviceNotifications || []).map((n, i) => ({ id: n.id || `sn${i}`, read: false, ...n, at: Date.parse(n.at || seed.now) })),
     stack: [{ screen: 'chat-list' }],
     sheet: null,
@@ -178,9 +187,10 @@ export function serviceFolderScene(w) {
     statusBar: { time: fmtTime(w, w.now) },
     notices: latest ? [{
       simId: `notice:${latest.id}`, account: chat(w, latest.account)?.name, avatar: chat(w, latest.account)?.avatar,
-      title: latest.title, fields: latest.fields || [], time: relTime(w, latest.at),
+      title: latest.title, rows: latest.fields || [], time: relTime(w, latest.at),
     }] : [],
     noticeCount: unread.length || (latest ? 1 : 0),
+    feed: w.serviceFeed,
   };
 }
 
@@ -195,20 +205,36 @@ function relTime(w, at) {
 export function chatScene(w, id) {
   const c = chat(w, id);
   const msgs = [...c.messages];
-  if (c.kind === 'service') for (const n of w.notices.filter((n) => n.account === id)) msgs.push({ id: n.id, kind: 'template', at: n.at, title: n.title, fields: n.fields, link: n.link, from: c.name });
+  if (c.kind === 'service') for (const n of w.notices.filter((n) => n.account === id)) msgs.push({ id: n.id, kind: 'template', at: n.at, title: n.title, fields: n.fields, link: n.link });
   msgs.sort((a, b) => a.at - b.at);
   const out = [];
   let lastAt = 0;
   for (const m of msgs) {
-    if (m.at - lastAt > 5 * 60e3) out.push({ kind: 'time', text: fmtTime(w, m.at) });
+    if (m.at - lastAt > 5 * 60e3) out.push({ type: 'time', text: fmtTime(w, m.at) });
     lastAt = m.at;
-    out.push({ ...m, simId: `msg:${m.id}`, mine: m.from === 'me' });
+    out.push(toRendered(w, c, m));
   }
   return {
     screen: 'chat', version: w.version, device: w.device,
     statusBar: { time: fmtTime(w, w.now) },
-    title: c.kind === 'group' ? `${c.name}` : c.name, chatKind: c.kind, avatar: c.avatar, messages: out,
+    title: c.name, right: c.kind === 'service' ? ['person'] : ['more'],
+    input: { placeholder: '可按住 转文字' },
+    messages: out,
   };
+}
+
+// One stored message in the renderer's message schema (references/scene-schema.md).
+function toRendered(w, c, m) {
+  const simId = `msg:${m.id}`;
+  if (m.kind === 'template') return { type: 'template', simId, title: m.title, rows: m.fields || [], action: '查看详情' };
+  const mine = m.from === 'me';
+  const sender = c.kind === 'group' && !mine ? m.from : m.kind === 'kf' ? m.agent : undefined;
+  const avatar = mine ? (w.me.avatar || 'auto') : m.avatar || (c.kind === 'group' ? `auto` : c.avatar);
+  const base = { simId, from: mine ? 'me' : 'them', avatar: avatar === 'auto' ? undefined : avatar, sender, seed: m.from };
+  if (m.kind === 'link') return { ...base, type: 'link', title: m.title, desc: m.desc, thumb: m.thumb, source: m.source };
+  if (m.kind === 'miniprogram') return { ...base, type: 'miniprogram', appName: m.appName, appIcon: m.appIcon, title: m.title, cover: m.cover };
+  if (m.kind === 'image') return { ...base, type: 'text', text: '[图片]' };
+  return { ...base, type: 'text', text: m.text || '' };
 }
 
 export function view(w) {
@@ -218,7 +244,7 @@ export function view(w) {
     : t.screen === 'service-folder' ? serviceFolderScene(w)
     : t.screen === 'chat' ? chatScene(w, t.chat)
     : t.screen === 'webview' ? { screen: 'webview', url: t.url, title: t.title, version: w.version, device: w.device }
-    : t.screen === 'miniprogram' ? { screen: 'miniprogram', appName: t.appName, page: t.page, version: w.version, device: w.device }
+    : t.screen === 'miniprogram' ? { screen: 'miniprogram', appName: t.appName, title: t.title, page: t.page, company: t.company, cover: t.cover, version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) } }
     : { screen: t.screen };
   if (w.sheet) scene.sheet = w.sheet;
   return scene;
@@ -242,6 +268,7 @@ export function act(w0, a) {
 
     case 'tap': {
       const [kind, id] = String(a.target).split(':');
+      if (kind === 'nav' && id === 'back') return act(w0, { type: 'back' });
       if (w.sheet) { if (kind === 'sheet') { w.sheet = null; log('关闭半屏'); } break; }
       if (kind === 'chat') {
         const c = chat(w, id); if (!c) throw new Error(`no chat ${id}`);
@@ -264,8 +291,12 @@ export function act(w0, a) {
         const c = t.screen === 'chat' ? chat(w, t.chat) : null;
         const m = c?.messages.find((x) => x.id === id) || w.notices.find((x) => x.id === id);
         if (!m) throw new Error(`no message ${id}`);
-        if (m.kind === 'miniprogram') { w.stack.push({ screen: 'miniprogram', appName: m.appName || m.title, page: m.page }); log(`打开小程序「${m.appName || m.title}」`, null); }
+        if (m.kind === 'miniprogram') { w.stack.push({ screen: 'miniprogram', appName: m.appName || m.title, title: m.title, page: m.page, company: m.company, cover: m.cover }); log(`打开小程序「${m.appName || m.title}」：先显示启动页，再进入页面`, 'mpCardOpens'); }
         else if (m.kind === 'link' || m.link || m.kind === 'template' || m.title) { w.stack.push({ screen: 'webview', url: m.link || m.url, title: m.title }); log(`打开链接「${m.title || m.url}」`); }
+      } else if (kind === 'capsule' && t.screen === 'miniprogram') {
+        if (id === 'close') { w.stack.pop(); log('点胶囊 ⦿：关闭小程序，回到原会话', 'mpCapsuleClose'); }
+        else if (id === 'more') { w.sheet = { kind: 'capsule-menu', appName: t.appName, company: t.company, simId: 'sheet:cancel', button: '取消' }; log('点胶囊 ···：弹出菜单', 'mpCapsuleMenu'); }
+        else throw new Error(`unknown capsule button ${id}`);
       } else throw new Error(`unknown target ${a.target}`);
       break;
     }
@@ -361,7 +392,8 @@ export function targets(w) {
   const s = view(w);
   if (s.sheet) return [{ id: s.sheet.simId, label: s.sheet.button }];
   if (s.screen === 'chat-list') return s.chats.map((c) => ({ id: c.simId, label: c.name }));
-  if (s.screen === 'service-folder') return s.notices.map((n) => ({ id: n.simId, label: `${n.account}: ${n.title}` }));
-  if (s.screen === 'chat') return s.messages.filter((m) => ['link', 'miniprogram', 'template'].includes(m.kind)).map((m) => ({ id: m.simId, label: m.title || m.text }));
+  if (s.screen === 'service-folder') return [{ id: 'nav:back', label: '返回' }, ...s.notices.map((n) => ({ id: n.simId, label: `${n.account}: ${n.title}` }))];
+  if (s.screen === 'miniprogram') return [{ id: 'capsule:more', label: '···' }, { id: 'capsule:close', label: '关闭' }];
+  if (s.screen === 'chat') return [{ id: 'nav:back', label: '返回' }, ...s.messages.filter((m) => ['link', 'miniprogram', 'template'].includes(m.type)).map((m) => ({ id: m.simId, label: m.title || m.text }))];
   return [];
 }

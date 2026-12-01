@@ -129,6 +129,7 @@ function badge(b, t, style = '') {
   return `<span class="badge" style="${style}">${esc(txt)}</span>`;
 }
 
+const sim = (o) => (o && o.simId ? ` data-sim="${esc(o.simId)}"` : '');
 function chatRow(c, t, isLast) {
   const r = t.chatRow;
   const mutedIcon = c.muted ? `<span class="muted">${icon('bellring-off-outlined', 16, '#c5c5c5')}</span>` : '';
@@ -140,7 +141,7 @@ function chatRow(c, t, isLast) {
   const nameTag = c.tag === 'wecom'
     ? `<span class="tag-wecom"><svg width="18" height="15" viewBox="0 0 18 15"><path d="M8 1C4.1 1 1 3.6 1 6.8c0 1.8 1 3.4 2.6 4.5L3 13.5l2.7-1.4c.7.2 1.5.3 2.3.3 3.9 0 7-2.6 7-5.8S11.9 1 8 1z" fill="none" stroke="#1677ff" stroke-width="1.6"/><circle cx="14.5" cy="11" r="1.6" fill="#fa9d3b"/><circle cx="12.3" cy="13" r="1.3" fill="#07c160"/><circle cx="16.4" cy="13.4" r="1.2" fill="#f25643"/></svg></span>`
     : c.tag ? `<span class="tag">${esc(c.tag)}</span>` : '';
-  return `<div class="row${c.pinned ? ' pinned' : ''}">
+  return `<div class="row${c.pinned ? ' pinned' : ''}"${sim(c)}>
     <div class="av-wrap"><div class="av">${avatarInner(c.avatar, c.name, t)}</div>${avBadge}</div>
     <div class="row-main">
       <div class="row-top"><span class="name">${esc(c.name)}</span>${nameTag}<span class="time">${esc(c.time || '')}</span></div>
@@ -247,7 +248,7 @@ function innerNav({ title = '', backBadge, right = [], bg, divider, sb }, t, dev
     .join('');
   const bb = backBadge ? `<span class="nb">${esc(backBadge)}</span>` : '';
   return `<div class="top" style="background:${bg}">${statusBar(sb || {}, dev, t)}
-    <div class="nav inner${divider ? ' div' : ''}"><span class="back">${icon('back-outlined', 24, t.color.navText)}${bb}</span>
+    <div class="nav inner${divider ? ' div' : ''}"><span class="back" data-sim="nav:back">${icon('back-outlined', 24, t.color.navText)}${bb}</span>
       <div class="nav-title">${esc(title)}</div><div class="nav-right2">${rightIcons}</div></div></div>`;
 }
 
@@ -278,7 +279,7 @@ function message(m, t, prev) {
       .map(([k, v]) => `<div class="tc-row"><span class="tc-k">${esc(k)}</span><span class="tc-v">${esc(v)}</span></div>`)
       .join('');
     const top = prev ? (prev.type === 'time' ? c.afterTime : c.cardGap) : 0;
-    return `<div class="tc" style="margin-top:${top}px">
+    return `<div class="tc"${sim(m)} style="margin-top:${top}px">
       <div class="tc-head"><span class="tc-title">${esc(m.title || '')}</span>
         <span class="tc-ic" style="right:55px">${icon('bellring-on-outlined', 18, tc.iconColor)}</span>
         <span class="tc-ic" style="right:19px">${icon('more-outlined', 24, tc.iconColor)}</span></div>
@@ -291,7 +292,7 @@ function message(m, t, prev) {
   const name = m.sender && !me ? `<div class="m-name">${esc(m.sender)}</div>` : '';
   let body;
   if (m.type === 'link') {
-    body = `<div class="bubble lc${name ? ' named' : ''}">
+    body = `<div class="bubble lc${name ? ' named' : ''}"${sim(m)}>
       <div class="lc-title">${esc(m.title || '')}</div>
       <div class="lc-mid"><div class="lc-desc">${esc(m.desc || '')}</div><div class="lc-thumb">${avatarInner(m.thumb ?? 'auto:scenery', m.title, t)}</div></div>
       <div class="lc-src">${linkIcon('#737373')}<span>${esc(m.source || '')}</span></div></div>`;
@@ -328,7 +329,7 @@ function serviceFolder(scene, t, dev) {
   const cards = notices
     .map((n) => {
       const rows = (n.rows || []).map(([k, v]) => `<div class="sf-row"><span class="sf-k">${esc(k)}</span><span class="sf-v">${esc(v)}</span></div>`).join('');
-      return `<div class="sf-card"><div class="sf-head"><span class="sf-av">${avatarInner(n.avatar ?? { text: (n.account || '?').slice(0, 1), color: '#c9c9c9' }, n.account, t)}</span>
+      return `<div class="sf-card"${sim(n)}><div class="sf-head"><span class="sf-av">${avatarInner(n.avatar ?? { text: (n.account || '?').slice(0, 1), color: '#c9c9c9' }, n.account, t)}</span>
         <span class="sf-title">${esc(n.account || '')}: ${esc(n.title || '')}</span><span class="sf-time">${esc(n.time || '')}</span></div>${rows}</div>`;
     })
     .join('');
