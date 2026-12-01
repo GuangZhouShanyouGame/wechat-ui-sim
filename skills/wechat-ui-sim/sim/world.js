@@ -15,6 +15,11 @@ export const RULES = {
   kfMenu: { source: 'doc', note: 'A msgmenu (blue 「选：…」 / 「确认执行」 lines) sends the chosen option as the user\'s message; the bot answers it. From our code (core/space/src/kf/pipeline.ts); the visual style is verified on Android.' },
   kfMenuExpired: { source: 'doc', note: 'Choosing an option after the menu has expired gets 「已过期，没有执行任何操作。」 (our code: core/space/src/kf/pipeline.ts).' },
   kfMenuResult: { source: 'assumed', note: 'What the bot actually does after 「确认执行」 is not triggered on a device (it would really change the account).' },
+  servicePin: { source: 'verified', note: 'A service account is pinned from its profile: ··· → 置顶服务号 (取消置顶 once pinned); the sheet also has 推荐给朋友 / 更多信息 / 设置 / 投诉 / 不再关注 (Android 8.0.79, 2026-12-01; iOS not checked).' },
+  servicePinnedRow: { source: 'verified', note: 'A pinned service account gets its own pinned row at the top (blue-grey name, the latest notice title as preview without the account prefix, muted bell); it still appears in 「服务号」 too (Android 8.0.79, 2026-12-01; iOS not checked).' },
+  servicePinnedNotice: { source: 'assumed', note: 'When a pinned service account receives a template notice, its own row is assumed to update to that title and time (with a red dot while muted); not yet observed on a device.' },
+  serviceMuteOff: { source: 'assumed', note: 'Turning 消息免打扰 off in the account settings is assumed to make its pinned row show a count instead of the muted bell.' },
+  serviceSettings: { source: 'verified', note: 'The account 设置 page: 消息免打扰, 接收文章推送 (with a note that notices still arrive), 在聊天中使用位置信息, 添加到桌面, 清空内容, 通知消息管理, 个人信息与权限使用记录; there is no pin switch there (Android 8.0.79).' },
   listOrder: { source: 'verified', note: 'Pinned first, then by latest message time.' },
   titleCount: { source: 'verified', note: '微信 (N) counts unread messages in unmuted chats only.' },
   mutedDot: { source: 'verified', note: 'Muted chats show a dot instead of a count.' },
@@ -82,7 +87,7 @@ export function createWorld(seed = {}) {
       tag: c.tag,
       members: c.members,
       company: c.company,
-      agent: c.agent, agentAvatar: c.agentAvatar, welcome: c.welcome, keywords: c.keywords, codes: c.codes, menu: c.menu,
+      agent: c.agent, agentAvatar: c.agentAvatar, welcome: c.welcome, keywords: c.keywords, codes: c.codes, menu: c.menu, profile: c.profile, muteSet: c.muteSet,
       followed: c.kind === 'service' || c.kind === 'subscription' ? c.followed !== false : undefined,
       lastUserActionAt: c.lastUserActionAt ? Date.parse(c.lastUserActionAt) : now - 1 * H,
       readAt: c.readAt ? Date.parse(c.readAt) : now,
@@ -155,6 +160,8 @@ function groupMembers(c) {
   return names.slice(0, 9);
 }
 
+// Service accounts default to 「公众号消息将用小红点提醒」 (muted) until the user turns 消息免打扰 off.
+const svcMuted = (c) => (c.muteSet ? !!c.muted : true);
 export function listScene(w) {
   const rows = [];
   let total = 0;
@@ -172,6 +179,22 @@ export function listScene(w) {
         mention: last?.mention && unread > 0 ? true : undefined,
       },
     });
+  }
+  // Pinned service accounts also get their own pinned row (rule servicePinnedRow).
+  for (const c of w.chats.filter((x) => x.kind === 'service' && x.followed && x.pinned)) {
+    const ns = w.notices.filter((n) => n.account === c.id).reverse().sort((a, b) => b.at - a.at);
+    const lastMsg = c.messages[c.messages.length - 1];
+    const lastN = ns[0];
+    const useNotice = lastN && (!lastMsg || lastN.at >= lastMsg.at);
+    const at = useNotice ? lastN.at : lastMsg?.at || 0;
+    const muted = svcMuted(c);
+    const unreadN = ns.filter((n) => !n.read && !n.pinSeen && n.at > (c.readAt || 0)).length;
+    if (!muted) total += unreadN;
+    rows.push({ id: c.id, at, pinned: true, row: {
+      simId: `chat:${c.id}`, name: c.name, nameColor: 'link', avatar: c.avatar, pinned: true, muted,
+      preview: useNotice ? lastN.title : lastMsg ? previewOf(lastMsg, c) : '', time: fmtTime(w, at),
+      unread: muted ? undefined : unreadN || undefined, dot: muted && unreadN > 0,
+    } });
   }
   if (w.chats.some((c) => c.kind === 'service' && c.followed)) {
     const unreadN = w.notices.filter((n) => !n.read && !n.folderSeen);
@@ -280,6 +303,7 @@ export function chatScene(w, id) {
     menuMode: c.menu && c.menu.length && c.menuKeyboard ? 'keyboard' : undefined,
     submenu: c.menu && c.menu.length && !c.menuKeyboard && c.openSub != null ? c.openSub : undefined,
     typing: !!c.pending,
+    ...(c.kind === 'service' && c.muted === true ? { muted: true } : {}), // seeded or turned on in 设置
     ...(c.kind === 'kf' ? { subtitle: c.company, titleArrow: true, right: ['more'], inputFlush: String(w.version).startsWith('android') } : {}),
     messages: out,
   };
@@ -319,12 +343,28 @@ export function view(w) {
     : t.screen === 'share-picker' ? pickerScene(w, t)
     : t.screen === 'oa-folder' ? oaFolderScene(w)
     : t.screen === 'kf-folder' ? kfFolderScene(w)
+    : t.screen === 'service-profile' ? profileScene(w, t)
+    : t.screen === 'service-settings' ? settingsScene(w, t)
     : { screen: t.screen };
   if (w.sheet) scene.sheet = w.sheet;
   if (w.toast) scene.toast = w.toast;
   return scene;
 }
 
+function profileScene(w, t) {
+  const c = chat(w, t.account); const p = c.profile || {};
+  return { screen: 'service-profile', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) },
+    name: c.name, avatar: c.avatar, company: p.company || '', region: p.region, renamedFrom: p.renamedFrom, desc: p.desc || '', descLines: p.descLines,
+    followed: !!c.followed, tabs: p.tabs || ['文章', '服务'], posts: p.posts || [] };
+}
+function settingsScene(w, t) {
+  const c = chat(w, t.account);
+  return { screen: 'service-settings', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) }, title: '设置', muted: svcMuted(c),
+    groups: [
+      { rows: [{ title: '消息免打扰', switch: svcMuted(c), simId: 'setting:mute' }, { title: '接收文章推送', switch: c.articles !== false, simId: 'setting:articles' }], note: '若关闭此开关，你将不再收到该服务号的文章信息，但其他通知类消息不受影响' },
+      { rows: [{ title: '在聊天中使用位置信息', switch: !!c.location, simId: 'setting:location' }, { title: '添加到桌面' }, { title: '清空内容' }] },
+      { rows: [{ title: '通知消息管理' }] }, { rows: [{ title: '个人信息与权限使用记录' }] }] };
+}
 // Inside 「公众号」: the newest article as a card, then 更多消息 / 看一看 (iOS 8.0.80).
 function kfFolderScene(w) {
   const lastOf = (c) => c.messages[c.messages.length - 1];
@@ -403,6 +443,26 @@ export function act(w0, a) {
       const [kind, id] = String(a.target).split(':');
       if (kind === 'nav' && id === 'back') return act(w0, { type: 'back' });
       if (w.sheet) { sheetTap(w, t, kind, id, log); break; }
+      if (kind === 'nav' && id === 'person' && t.screen === 'chat' && chat(w, t.chat)?.kind === 'service') {
+        w.stack.push({ screen: 'service-profile', account: t.chat }); log(`打开「${chat(w, t.chat).name}」的资料页`); break;
+      }
+      if (kind === 'nav' && id === 'more' && t.screen === 'service-profile') {
+        const c = chat(w, t.account);
+        w.sheet = { kind: 'actions', simId: 'sheet:cancel', button: '取消', items: [
+          { text: c.pinned ? '取消置顶' : '置顶服务号', simId: c.pinned ? 'sheet:unpin' : 'sheet:pin' }, { text: '推荐给朋友', simId: 'sheet:recommend' }, { text: '更多信息', simId: 'sheet:info' },
+          { text: '设置', simId: 'sheet:settings' }, { text: '投诉', simId: 'sheet:complain' }, { text: '不再关注', red: true, simId: 'sheet:unfollow' }] };
+        log('资料页「···」：弹出操作菜单', 'servicePin'); break;
+      }
+      if (kind === 'profile' && t.screen === 'service-profile') {
+        if (id === 'chat') { const prev = w.stack[w.stack.length - 2]; if (prev && prev.screen === 'chat' && prev.chat === t.account) w.stack.pop(); else w.stack.push({ screen: 'chat', chat: t.account }); log('点「私信」：进入服务号会话'); break; }
+        if (id === 'follow') return act(w0, { type: 'follow', account: t.account });
+      }
+      if (kind === 'setting' && t.screen === 'service-settings') {
+        const c = chat(w, t.account);
+        if (id === 'mute') { c.muted = !svcMuted(c); c.muteSet = true; log(`消息免打扰：${c.muted ? '打开' : '关闭'}${c.pinned ? (c.muted ? '，置顶行显示免打扰铃铛' : '，置顶行改为显示未读数') : ''}`, c.muted ? 'serviceSettings' : 'serviceMuteOff'); break; }
+        if (id === 'articles') { c.articles = c.articles === false; log(`接收文章推送：${c.articles === false ? '关闭（通知类消息不受影响）' : '打开'}`, 'serviceSettings'); break; }
+        if (id === 'location') { c.location = !c.location; log(`在聊天中使用位置信息：${c.location ? '打开' : '关闭'}`, 'serviceSettings'); break; }
+      }
       if (kind === 'pill' && t.screen === 'chat') {
         t.newAbove = 0; t.newBelow = 0; log('点「N条新消息」：跳到新消息，提示消失');
         break;
@@ -519,6 +579,7 @@ export function act(w0, a) {
       if (a.purpose === 'marketing') { log('模板消息不允许营销、推广、红包或券类内容', 'templateAllowed'); break; }
       w.notices.push({ id: a.id || `n${w.notices.length}`, account: a.account, title: a.title, fields: a.fields || [], link: a.link, at: w.now, read: false });
       log(`「${acc.name}」推送模板消息「${a.title}」：「服务号」入口上浮，标 [N条通知] 和红点，不计入未读数`, 'serviceNoticeLifts');
+      if (acc.pinned) log(`「${acc.name}」已置顶：它自己的置顶行也换成「${a.title}」和新时间${svcMuted(acc) ? '（免打扰，只有红点）' : '，显示未读数'}`, 'servicePinnedNotice');
       break;
     }
 
@@ -671,6 +732,15 @@ function sheetTap(w, t, kind, id, log) {
     }
     if (kind === 'sheet' && id === 'cancel') { w.sheet = null; log('取消发送'); return; }
   }
+  if (sh.kind === 'actions' && t.screen === 'service-profile') {
+    const c = chat(w, t.account); w.sheet = null;
+    if (id === 'pin') { c.pinned = true; log(`置顶服务号：「${c.name}」在会话列表顶部单独一行（蓝灰名字、免打扰铃铛），「服务号」入口里也还在`, 'servicePinnedRow'); return; }
+    if (id === 'unpin') { c.pinned = false; log(`取消置顶：「${c.name}」回到只在「服务号」入口里`, 'servicePin'); return; }
+    if (id === 'settings') { w.stack.push({ screen: 'service-settings', account: c.id }); log('打开服务号「设置」', 'serviceSettings'); return; }
+    if (id === 'unfollow') { log('「不再关注」：未建模（会真的取消关注）'); return; }
+    if (id === 'cancel') { log('关闭菜单'); return; }
+    log(`「${{ recommend: '推荐给朋友', info: '更多信息', complain: '投诉' }[id] || id}」：未建模`); return;
+  }
   if (sh.kind === 'share-image' && kind === 'share-image') { log('分享图片菜单里的选项（未继续建模）', 'shareImage'); return; }
   if (kind === 'sheet') { w.sheet = null; log('关闭半屏'); }
 }
@@ -685,9 +755,12 @@ export function targets(w) {
     if (sh.kind === 'privacy') return [{ id: 'sheet:deny', label: '拒绝' }, { id: 'sheet:allow', label: '同意' }];
     if (sh.kind === 'share-confirm') return [{ id: 'sheet:cancel', label: '取消' }, { id: 'sheet:send', label: '发送' }];
     if (sh.kind === 'share-image') return [{ id: 'sheet:cancel', label: '关闭' }];
+    if (sh.kind === 'actions') return [...sh.items.map((x) => ({ id: x.simId, label: x.text })), { id: 'sheet:cancel', label: '取消' }];
     return [{ id: sh.simId, label: sh.button }];
   }
   if (s.screen === 'webview') return [{ id: 'web:close', label: '关闭网页' }, ...hot];
+  if (s.screen === 'service-profile') return [{ id: 'nav:back', label: '返回' }, { id: 'nav:more', label: '···' }, ...(s.followed ? [{ id: 'profile:chat', label: '私信' }] : [{ id: 'profile:follow', label: '关注服务号' }])];
+  if (s.screen === 'service-settings') return [{ id: 'nav:back', label: '返回' }, ...s.groups.flatMap((g) => g.rows.filter((r) => r.simId).map((r) => ({ id: r.simId, label: `${r.switch ? '关闭' : '打开'}「${r.title}」` })))];
   if (s.screen === 'share-picker') return [{ id: 'picker:close', label: '关闭' }, ...s.chats.map((c) => ({ id: c.simId, label: c.name }))];
   if (s.screen === 'service-notifications') return [{ id: 'nav:back', label: '返回' }, ...s.items.filter((x) => x.simId).map((x) => ({ id: x.simId, label: `查看详情：${x.title}` }))];
   if (s.screen === 'chat-list') return s.chats.map((c) => ({ id: c.simId, label: c.name }));
@@ -695,6 +768,6 @@ export function targets(w) {
   if (s.screen === 'kf-folder') return [{ id: 'nav:back', label: '返回' }, ...s.chats.map((c) => ({ id: c.simId, label: c.name }))];
   if (s.screen === 'service-folder') return [{ id: 'nav:back', label: '返回' }, ...(s.read ? [{ id: 'notices:list', label: '通知' }] : s.notices.map((n) => ({ id: n.simId, label: `${n.account}: ${n.title}` })))];
   if (s.screen === 'miniprogram') return s.splash || s.loading ? [{ id: 'mp:continue', label: '等待加载完成' }, { id: 'capsule:close', label: '关闭' }] : [...(s.back ? [{ id: 'mp:back', label: '返回' }] : !s.customNav ? [{ id: 'mp:home', label: '回到首页' }] : []), ...hot, { id: 'capsule:more', label: '···' }, { id: 'capsule:close', label: '关闭' }];
-  if (s.screen === 'chat') return [{ id: 'nav:back', label: '返回' }, ...(s.newMessages ? [{ id: 'pill:new-messages', label: '点「N条新消息」' }] : []), ...(s.typing ? [{ id: 'wait:replies', label: '等对方回复' }] : []), ...(s.submenu != null ? [...s.menu[s.submenu].sub.map((m, i) => ({ id: `submenu:${i}`, label: `子菜单「${m.title}」` })), { id: 'submenu:close', label: '收起子菜单' }] : s.menu && s.menuMode !== 'keyboard' ? [...s.menu.map((m, i) => ({ id: `menu:${i}`, label: `菜单「${m.title}」` })), { id: 'menu:keyboard', label: '切换到输入框' }] : s.menu ? [{ id: 'menu:toggle', label: '切回菜单' }] : []), ...s.messages.filter((m) => ['link', 'miniprogram', 'template'].includes(m.type)).map((m) => ({ id: m.simId, label: m.title || m.text })), ...s.messages.flatMap((m) => (m.menu || []).map((o) => ({ id: o.simId, label: `${o.prefix ?? '选：'}${o.text}` })))];
+  if (s.screen === 'chat') return [{ id: 'nav:back', label: '返回' }, ...((s.right || []).includes('person') ? [{ id: 'nav:person', label: '资料页' }] : []), ...(s.newMessages ? [{ id: 'pill:new-messages', label: '点「N条新消息」' }] : []), ...(s.typing ? [{ id: 'wait:replies', label: '等对方回复' }] : []), ...(s.submenu != null ? [...s.menu[s.submenu].sub.map((m, i) => ({ id: `submenu:${i}`, label: `子菜单「${m.title}」` })), { id: 'submenu:close', label: '收起子菜单' }] : s.menu && s.menuMode !== 'keyboard' ? [...s.menu.map((m, i) => ({ id: `menu:${i}`, label: `菜单「${m.title}」` })), { id: 'menu:keyboard', label: '切换到输入框' }] : s.menu ? [{ id: 'menu:toggle', label: '切回菜单' }] : []), ...s.messages.filter((m) => ['link', 'miniprogram', 'template'].includes(m.type)).map((m) => ({ id: m.simId, label: m.title || m.text })), ...s.messages.flatMap((m) => (m.menu || []).map((o) => ({ id: o.simId, label: `${o.prefix ?? '选：'}${o.text}` })))];
   return [];
 }

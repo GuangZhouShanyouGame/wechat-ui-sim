@@ -1,0 +1,106 @@
+{
+ "title": "同一条模板通知：服务号置顶 vs 不置顶",
+ "world": "service-notice.json",
+ "plans": [
+  {
+   "name": "不置顶（默认）",
+   "channel": "服务号 · 模板消息",
+   "send": [
+    {
+     "type": "advance",
+     "minutes": 5
+    },
+    {
+     "type": "notice",
+     "account": "coffee",
+     "title": "积分到期提醒",
+     "fields": [
+      [
+       "到期积分",
+       "320"
+      ]
+     ]
+    }
+   ],
+   "watch": "folder:service",
+   "open": [
+    {
+     "type": "tap",
+     "target": "folder:service"
+    },
+    {
+     "type": "tap",
+     "target": "notice:n0"
+    }
+   ]
+  },
+  {
+   "name": "用户已置顶（默认免打扰）",
+   "channel": "服务号 · 模板消息 · 置顶",
+   "chatPatch": {
+    "coffee": {
+     "pinned": true
+    }
+   },
+   "send": [
+    {
+     "type": "advance",
+     "minutes": 5
+    },
+    {
+     "type": "notice",
+     "account": "coffee",
+     "title": "积分到期提醒",
+     "fields": [
+      [
+       "到期积分",
+       "320"
+      ]
+     ]
+    }
+   ],
+   "watch": "chat:coffee",
+   "open": [
+    {
+     "type": "tap",
+     "target": "chat:coffee"
+    }
+   ]
+  },
+  {
+   "name": "用户已置顶并关掉消息免打扰",
+   "channel": "服务号 · 模板消息 · 置顶",
+   "chatPatch": {
+    "coffee": {
+     "pinned": true,
+     "muted": false,
+     "muteSet": true
+    }
+   },
+   "send": [
+    {
+     "type": "advance",
+     "minutes": 5
+    },
+    {
+     "type": "notice",
+     "account": "coffee",
+     "title": "积分到期提醒",
+     "fields": [
+      [
+       "到期积分",
+       "320"
+      ]
+     ]
+    }
+   ],
+   "watch": "chat:coffee",
+   "open": [
+    {
+     "type": "tap",
+     "target": "chat:coffee"
+    }
+   ]
+  }
+ ]
+}

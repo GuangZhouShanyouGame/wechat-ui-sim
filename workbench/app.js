@@ -35,6 +35,9 @@ const PRESETS = [
   { file: 'android-miniprogram-menu.json', label: '安卓 · 小程序胶囊菜单（含「转发给」）' },
   { file: 'android-kf-chat.json', label: '安卓 · 客服会话：发送失败、已接入智能助手、确认按钮' },
   { file: 'android-kf-folder.json', label: '安卓 · 「客服消息」入口内页' },
+  { file: 'android-chatlist-service-pinned.json', label: '安卓 · 会话列表：置顶的服务号' },
+  { file: 'android-service-profile.json', label: '安卓 · 服务号资料页 +「···」置顶菜单' },
+  { file: 'android-service-settings.json', label: '安卓 · 服务号「设置」页' },
   { file: null, label: '空白会话列表' },
 ];
 const DEVICE_LABEL = {
@@ -107,7 +110,7 @@ async function loadPreset(file) {
 
 // ---------- state helpers ----------
 // Each screen keeps its content in its own array; make sure the one in use exists.
-const SCREEN_ARRAYS = { 'kf-folder': ['chats'], 'oa-folder': [], 'chat-list': ['chats'], chat: ['messages'], 'service-folder': ['notices', 'feed'], miniprogram: [], 'service-notifications': ['items'], webview: [], 'share-picker': ['chats'] };
+const SCREEN_ARRAYS = { 'kf-folder': ['chats'], 'oa-folder': [], 'chat-list': ['chats'], chat: ['messages'], 'service-folder': ['notices', 'feed'], miniprogram: [], 'service-notifications': ['items'], webview: [], 'share-picker': ['chats'], 'service-profile': ['posts'], 'service-settings': ['groups'] };
 function validScene(s) {
   if (!s || typeof s !== 'object') return false;
   const scr = s.screen || 'chat-list';

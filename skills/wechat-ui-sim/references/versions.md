@@ -19,6 +19,7 @@
 | `android-8.0.79` | Xiaomi 17 Pro Max | Android 16 | 8.0.79 | 2026-12-01 | miniprogram cold start (no splash: nav + green progress line); back-nav pages (subscribe, share, poster)‡‡; sheets: subscribe-auth, privacy, share-confirm (「发送给：」), share-image; share-picker (「最近转发」, 转到WeCom) | 0.2%; 0.1%, 0.04%, 0.1%; 0.5%, 1.0%, 0.4%, 0.8%; 1.3% |
 | `android-8.0.79` | Xiaomi 17 Pro Max | Android 16 | 8.0.79 | 2026-12-01 | chat: customer-service chat (小叶同学 · 二四网络: title + 「>」 + company, failed 「!」, 「已接入智能助手」, msgmenu 「选：…」 lines, input bar flush with the bottom); kf-folder (「客服消息」) ¶¶ | 3.3%; 0.2% |
 | `android-8.0.79` | Xiaomi 17 Pro Max | Android 16 | 8.0.79 | 2026-12-01 | chat: service menu bar (招商银行, three items with ≡ marks, 16sp, keyboard toggle without caret) + 「1条新消息」 bottom pill; sub-menu (square white card, 56dp rows, no arrow); keyboard mode with menu toggle. Also an Android-only 10dp top padding for a message list that doesn't fill the screen (moved kf-chat 3.3%→3.3%, no other change) | 1.9%; 2.4%; 2.2% |
+| `android-8.0.79` | Xiaomi 17 Pro Max | Android 16 | 8.0.79 | 2026-12-01 | service-account pinning: profile page; ··· action sheet (置顶服务号 and 取消置顶 variants); 设置 page; chat list with a pinned service account (and with 「24小助理」 pinned); chat title with the muted bell (messages masked) | 1.2%; 0.4%, 0.4%; 1.9%; 2.5%, 2.8%; 0.5% |
 
 \* Share of differing pixels with status bar and photo avatars masked. Almost all of it is glyph anti-aliasing (headless Chromium vs iOS CoreText); element positions match to within 1pt.
 

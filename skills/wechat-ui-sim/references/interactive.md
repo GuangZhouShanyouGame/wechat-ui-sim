@@ -26,7 +26,7 @@ Three ways in, one engine (`sim/world.js`):
 
 ## Targets (what can be tapped)
 
-`chat:<id>` · `folder:service` · `folder:notifications` · `folder:oa` · `folder:kf` · `msgmenu:<msgId>.<optionId>` · `oa:<article id>` · `menu:<i>` · `menu:keyboard` · `notice:<id>` · `notices:list` · `detail:<id>` · `msg:<id>` · `wait:replies` · `nav:back` · `web:close` · `mp:back` · `mp:continue` · `hot:<i>` · `capsule:more` · `capsule:close` · `picker:close` · `pick:<chatId>` · `switch:<i>` · `sheet:keep|allow|deny|ok|cancel|send`. `wechat_screen` lists the ones on screen now.
+`chat:<id>` · `folder:service` · `folder:notifications` · `folder:oa` · `folder:kf` · `msgmenu:<msgId>.<optionId>` · `oa:<article id>` · `menu:<i>` · `menu:keyboard` · `notice:<id>` · `notices:list` · `detail:<id>` · `msg:<id>` · `wait:replies` · `nav:back` · `web:close` · `mp:back` · `mp:continue` · `hot:<i>` · `capsule:more` · `capsule:close` · `picker:close` · `pick:<chatId>` · `switch:<i>` · `sheet:keep|allow|deny|ok|cancel|send` · `nav:person` (service chat → profile) · `nav:more` (profile → ··· sheet) · `sheet:pin|unpin|settings|recommend|info|complain|unfollow` · `profile:chat|follow` · `setting:mute|articles|location`. `wechat_screen` lists the ones on screen now.
 
 ## Events
 
@@ -62,3 +62,7 @@ An account in a world may carry `menu: [{title, type: "miniprogram" | "view" | "
 ## Customer-service chats and msgmenu
 
 A chat with `kind: "kf"` (and `company`) is a customer-service conversation: it does not get its own row but is folded under 「客服消息」 (`folder:kf`, verified on Android), and its chat shows the agent name with 「>」 and the company. Messages may carry `failed: true` and `menu: [{id, text, prefix, reply, send}]`; tapping `msgmenu:<msgId>.<optionId>` sends the option as your message (opens the 48 h window) and delivers `reply` (string or messages). A message with `menuExpired: true` (or `menuExpiresAt` in the past) answers 「已过期，没有执行任何操作。」 instead. The reply after 「确认执行」 is marked `assumed`: we have not triggered a real action on a device.
+
+## Pinning a service account
+
+Chat → person icon (`nav:person`) → profile → ··· (`nav:more`) → 置顶服务号 (`sheet:pin`). The account then also gets its own pinned row at the top of the list: blue-grey name, latest notice title, muted bell (verified on Android 8.0.79; iOS assumed). 设置 (`sheet:settings`) → 消息免打扰 (`setting:mute`) off makes that row show a count (assumed). A template notice to a pinned account updates the row (assumed). Compare with `sim/plans/pinned-vs-folded.json`.

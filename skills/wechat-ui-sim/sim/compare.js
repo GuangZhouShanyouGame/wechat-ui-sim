@@ -14,7 +14,10 @@ function rowsByKey(scene) {
   return Object.fromEntries((scene.chats || []).map((c) => [c.simId, c]));
 }
 
+// plan.chatPatch: {<chat id>: {pinned: true, ...}} applied to the starting world, e.g. to
+// compare the same send with the account pinned or not.
 export function runPlan(seed, plan) {
+  if (plan.chatPatch) seed = { ...seed, chats: seed.chats.map((c) => (plan.chatPatch[c.id] ? { ...c, ...plan.chatPatch[c.id] } : c)) };
   let w = createWorld(seed);
   const before = view(w);
   const beforeRows = rowsByKey(before);

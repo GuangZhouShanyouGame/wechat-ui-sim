@@ -61,7 +61,8 @@ Customer-service chats (微信客服 / 小程序客服, kf-chat.png on Android) 
 | field | | |
 |---|---|---|
 | `title` | | nav title (the account or contact name) |
-| `right` | `["person"]` | nav icons on the right: `person`, `search`, `more` |
+| `right` | `["person"]` | nav icons on the right: `person` (`data-sim="nav:person"`), `search`, `more` (`nav:more`) |
+| `muted` | false | muted bell after the title (an account or chat with 消息免打扰 on) |
 | `backBadge` | | number in the grey pill next to the back arrow |
 | `navDivider` | false | hairline under the nav bar (WeChat shows it once messages scroll under it) |
 | `input` | | `{"placeholder": "可按住 转文字"}` or `{"text": "…"}` for the input bar |
@@ -192,3 +193,29 @@ Add `"sheet": {…}` to any scene; the screen underneath is dimmed.
 | `privacy` | `appName`, `guide` | 「用户隐私保护提示」 with 拒绝 (`sheet:deny`) / 同意 (`sheet:allow`) |
 | `share-confirm` | `to`, `toAvatar`, `card: {appName, appIcon, title, cover}`, `message` | 「发送给」 sheet over the picker: 取消 (`sheet:cancel`) / 发送 (`sheet:send`) |
 | `share-image` | `image` | dark wx.showShareImageMenu with the image and five tiles (`share-image:<i>`), × (`sheet:cancel`) |
+
+## `service-profile` — a service account's profile page
+
+Measured on Android 8.0.79 (service-profile-followed.png); iOS drawn the same, not calibrated.
+
+| field | | |
+|---|---|---|
+| `name`, `avatar` | | 80dp round avatar, name 21px |
+| `company` | | with the blue verified mark (`verified: false` hides it) |
+| `region` | | grey line, e.g. 美国 |
+| `renamedFrom` | | adds 「关注时账号名为"…"」 |
+| `desc`, `descLines` | | description; lines are estimated when not given |
+| `followed` | true | 已关注服务号 + 私信 (`data-sim="profile:chat"`), or a green 关注服务号 (`profile:follow`) |
+| `tabs`, `tab` | `["文章","服务"]`, 0 | tabs under the buttons; 服务 gets ≡ |
+| `expect`, `expectText` | true | the 「作者近期没有发表内容 · 期待更新」 card |
+| `posts` | [] | `{date, title, image, meta}` cards below |
+
+Nav: back, search, ··· (`nav:more`). Combine with `sheet: {kind: "actions", items: [...]}` for the ··· menu.
+
+## `service-settings` — a service account's 设置 page
+
+`groups: [{rows: [{title, switch?: bool, simId?}], note?}]`; rows without `switch` get a chevron. `muted: true` puts the muted bell after the title. Measured on Android 8.0.79 (service-settings.png).
+
+## `sheet: {kind: "actions"}` — bottom action sheet
+
+`items: [{text, red?, simId?}]`, then a gap and 取消 (`sheet:cancel`). Dims the page at 60%. Measured on Android 8.0.79 (service-profile-more-*.png).
