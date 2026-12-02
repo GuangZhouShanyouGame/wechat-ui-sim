@@ -495,6 +495,19 @@ const FIT_PUNCT = `<script>(function(){
   function top(n,i){R.setStart(n,i);R.setEnd(n,i+1);var b=R.getClientRects();return b.length?b[b.length-1].top:null}
   function chars(el){var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),out=[],t;while(t=w.nextNode())for(var i=0;i<t.length;i++)out.push([t,i]);return out}
   var bubbles=document.querySelectorAll('.tx');
+  // A paragraph-final 。！？ only hangs when it has to: if it fits inside the bubble's
+  // max width without moving the character before it, iOS sets it normally (the
+  // bubble then grows by its width).
+  function fitPh(){var phs=document.querySelectorAll('.tx .ph');
+  for(var m=0;m<phs.length;m++){var ph=phs[m],pv=ph.previousSibling;if(!pv||pv.nodeType!==3||!pv.length)continue;
+    // Measured from the bubble's own top: a bottom-anchored (scrolled) list moves the bubble when it grows.
+    var bx=ph.closest('.tx');function rt(n,i){return top(n,i)-bx.getBoundingClientRect().top}
+    // If it does not fit it hangs into the right padding, and the bubble keeps its full
+    // width (it was sized with the stop), so the stop sits about 1pt from the edge.
+    ph.classList.remove('fit');var b0=rt(pv,pv.length-1);ph.classList.add('fit');
+    if(Math.abs(rt(pv,pv.length-1)-b0)>=2||Math.abs(rt(ph.firstChild,0)-b0)>=2){ph.classList.remove('fit');
+      var mb=bx.closest('.m-body');if(mb){mb.style.width=getComputedStyle(mb).maxWidth;bx.style.justifyContent='flex-start'}}}}
+  fitPh();if(document.fonts)document.fonts.ready.then(fitPh);
   for(var k=0;k<bubbles.length;k++){var cps=bubbles[k].querySelectorAll('.cp');
     for(var j=0;j<cps.length;j++){var cp=cps[j],cs=chars(bubbles[k]),idx=-1;
       for(var q=0;q<cs.length;q++)if(cs[q][0].parentNode===cp){idx=q;break}
@@ -623,7 +636,7 @@ const SCREEN_CSS = {
   .msg.me .bubble::before{left:auto;right:-5px;border:5px solid transparent;border-right:0;border-left-color:${c.meBubble}}
   .tx{padding:${c.padV + 1}px ${c.padH}px ${c.padV - 1}px ${c.padH}px;letter-spacing:-0.41px;font-size:${c.textSize}px;line-height:${c.lineHeight}px;color:${t.color.text};word-break:break-word}
   .tx{display:flex;justify-content:center;min-width:${c.minBubble}px}.tx-in{min-width:0}
-  .po{margin-left:-4.5px}.pc{margin-right:-4.5px}.cp.hang{display:inline-block;width:0;white-space:nowrap}.cp.adj{margin-right:-4.5px}.nw{white-space:nowrap}.ph{display:inline-block;width:0;white-space:nowrap}
+  .po{margin-left:-4.5px}.pc{margin-right:-4.5px}.cp.hang{display:inline-block;width:0;white-space:nowrap}.cp.adj{margin-right:-4.5px}.nw{white-space:nowrap}.ph{display:inline-block;width:0;white-space:nowrap}.ph.fit{width:auto}
   .lc{width:${lc.width}px;height:${lc.height}px;padding:0 ${lc.padX}px}
   .lc-title{padding-top:9px;letter-spacing:-0.41px;font-size:${lc.titleSize}px;line-height:24px;color:${t.color.text};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .lc-mid{display:flex;gap:10px;margin-top:1px}
