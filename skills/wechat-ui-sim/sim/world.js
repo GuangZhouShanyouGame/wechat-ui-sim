@@ -132,6 +132,20 @@ export const RULES = {
   imageQrSheet: { source: { ios: 'assumed', android: 'verified' }, note: 'Android 8.0.79 (2026-12-02): tapping a picture in a chat opens the black image viewer; long-pressing it opens a grey sheet — 转发给 with recent chats and a dashed more tile, tiles 发送给朋友 / 收藏 / 搜一搜 / 更多 and 保存图片 / 编辑 / 定位到聊天位置 / 图片、视频和文件 / 翻译 / 查看包含该图片的聊天, then a row with the account\'s logo, name and 「公众号二维码 >」 (no 「识别图中二维码」 item), 取消. The code row shows a spinner toast 「已扫描，正在处理...」, then 「正在加载」, then the account chat (pushCode / scanOpensChat). iOS chat pictures not captured.' },
   broadcastCard: { source: { ios: 'assumed', android: 'verified' }, note: 'A subscription-style 群发 text from a service account shows in its chat as a full-width white card with no avatar or tail, text inset ~32dp (Android 8.0.79, an older welcome in the chat history). iOS not captured.' },
   serviceFolderLocation: { source: { ios: 'assumed', android: 'verified' }, note: 'Android 8.0.79 showed a location-permission sheet over 「服务号」: white panel without a dim, ×, a pin glyph, a title and note asking to use the location, 拒绝 / 允许, 「如何管理权限」. What raised it was not recorded, so the simulator never raises it on its own; a scene can draw it (sheet kind `location`).' },
+  // Loop 18 (2026-12-02, an internal test group 小叶同学 · 测试班; Ron on iOS 8.0.80, LLLL on Android 8.0.79)
+  myBubble: { source: { ios: 'verified', android: 'verified' }, note: 'My own messages are green bubbles on the right with my avatar, no name over them in a group. iOS: two of mine in a row sit 17pt apart (18 for theirs). Calibrated on iOS (Ron, 测试 1–12) and Android (LLLL\'s 「欧克」).' },
+  voiceMessage: { source: { ios: 'verified', android: 'verified' }, note: 'A voice message is a bubble with the seconds and a three-arc glyph (mirrored on my side), wider with length: iOS 92.5pt at 3", Android 84dp. Their unplayed voice has a red dot beside it; Android also offers a 「转文字」 pill. The width per extra second is assumed (only 3" was seen).' },
+  voiceHold: { source: { ios: 'verified', android: 'verified' }, note: 'The voice icon left of the field switches the input to a white 「按住 说话」 pill and itself becomes a keyboard icon. iOS: holding it dims the chat and shows a green bubble with a waveform, 「松手 发送」, 取消 and 「滑到这里 转文字」; releasing sends the voice. Android: same pill, recording overlay not captured.' },
+  voicePlay: { source: 'assumed', note: 'Tapping their voice message plays it and the red dot goes away; not tapped on a device.' },
+  quoteReply: { source: { ios: 'verified', android: 'verified' }, note: '引用 in the long-press menu puts a grey box 「名字：原文」 under the input field (iOS, with an ⓧ to drop it; the bar grows 31pt). The sent message is a normal bubble with a grey quote box (#e1e1e1) under it, outside the bubble. Android draws the same box under their bubble.' },
+  recallOwn: { source: { ios: 'verified', android: 'verified' }, note: 'Within 2 minutes the long-press menu on my own message has 撤回 where 删除 would be (删除 after that). iOS asks first in a sheet 「撤回该条消息?」 / 撤回 (red) / 取消; Android recalls at once. The message becomes a grey centred notice 「你撤回了一条消息 重新编辑」 (重新编辑 in link blue puts the text back into the field); the chat row reads 「你撤回了一条消息」.' },
+  recallOther: { source: { ios: 'verified', android: 'verified' }, note: 'When someone else recalls, the notice is 「"名字" 撤回了一条消息」 with no link, and the chat row previews the same text (iOS 「"LLLL" 撤回了一条消息」); the recalled message no longer counts as unread (Android: Ron sent 5, one recalled, badge 4).' },
+  reedit: { source: 'assumed', note: '重新编辑 puts the recalled text back into the input field; seen on the notice, not tapped.' },
+  stickerMessage: { source: { ios: 'verified', android: 'verified' }, note: 'A sticker (here the 骰子 from 收藏) is sent as a bare picture with no bubble: iOS 50pt, Android 65dp; the dice lands on a random face.' },
+  mentionRow: { source: { ios: 'assumed', android: 'verified' }, note: 'A group message that @s me makes the chat row start with a red 「[有人@我]」 until the chat is opened, even when a later message (a recall) is the preview (Android 8.0.79). In the message the @name is plain text. iOS picks members from 「选择提醒的人」 after typing @.' },
+  emojiPanel: { source: { ios: 'verified', android: 'verified' }, note: 'The smiley icon opens the 表情 panel under the bar and itself becomes a keyboard icon (the field keeps its mic). Tabs: search, 表情 (所有表情 grid), 收藏 (heart: 骰子, 石头剪刀布 and the stickers I saved), 拍摄表情. iOS has 删除 / 发送 keys in the grid; Android only the delete key. Tapping the keyboard icon closes it.' },
+  plusPanel: { source: { ios: 'verified', android: 'verified' }, note: 'The + icon opens a two-page tile panel (group chat). iOS: 照片 拍摄 语音通话 位置 / 红包 礼物 转账 收藏, page 2 群工具 接龙 直播 个人名片 / 文件 音乐. Android: 相册 拍摄 语音通话 位置 / 红包 转账 收藏 群工具, page 2 接龙 直播 个人名片 文件 / 音乐. The simulator never opens 红包 / 礼物 / 转账; the other tiles open pages that are not modelled.' },
+  sendButton: { source: { ios: 'verified', android: 'verified' }, note: 'Android: once the field has text, + turns into a green 「发送」 button and the field and smiley move left. iOS keeps + and sends with the keyboard\'s send key.' },
 };
 
 const H = 3600e3;
@@ -188,7 +202,7 @@ const top = (w) => w.stack[w.stack.length - 1];
 const chat = (w, id) => w.chats.find((c) => c.id === id);
 
 function unreadOf(w, c) {
-  return c.messages.filter((m) => m.from !== 'me' && m.at > c.readAt && m.kind !== 'system').length;
+  return c.messages.filter((m) => m.from !== 'me' && m.at > c.readAt && m.kind !== 'system' && m.kind !== 'recall').length; // a recalled message leaves the count (rule recallOther)
 }
 
 // Calendar fields in the phone's own time zone, whatever zone this code runs in.
@@ -218,7 +232,10 @@ function previewOf(m, c) {
     miniprogram: `[小程序] ${m.title || ''}`,
     image: '[图片]',
     template: m.title,
+    voice: '[语音]',
+    sticker: '[动画表情]',
   }[m.kind || 'text'] ?? m.text ?? '';
+  if (m.kind === 'recall') return m.from === 'me' ? '你撤回了一条消息' : `"${m.from}" 撤回了一条消息`; // rules recallOwn / recallOther
   return who + body;
 }
 
@@ -255,7 +272,7 @@ export function listScene(w) {
         simId: `chat:${c.id}`, name: c.name, avatar: c.avatar || (c.kind === 'group' ? { group: groupMembers(c) } : undefined), tag: c.tag, pinned: c.pinned, muted: c.muted,
         preview: last ? previewOf(last, c) : '', time: fmtTime(w, last?.at),
         unread: c.muted ? undefined : unread || undefined, dot: c.muted && unread > 0,
-        mention: last?.mention && unread > 0 ? true : undefined,
+        mention: unread > 0 && c.messages.some((m) => m.mention && m.from !== 'me' && m.at > c.readAt) ? true : undefined, // rule mentionRow
       },
     });
   }
@@ -418,7 +435,9 @@ export function chatScene(w, id) {
     screen: 'chat', version: w.version, device: w.device,
     statusBar: { time: fmtTime(w, w.now) },
     title: c.kind === 'group' ? `${c.name}(${c.members || new Set(c.messages.map((m) => m.from)).size + 1})` : c.name, right: c.kind === 'service' ? ['person'] : ['more'],
-    input: { placeholder: '可按住 转文字' },
+    input: { placeholder: '可按住 转文字', ...(top(w).draft?.text ? { text: top(w).draft.text } : {}), ...(top(w).draft?.quote ? { quote: top(w).draft.quote } : {}) },
+    ...(top(w).inputMode === 'voice' ? { inputMode: 'voice' } : {}),
+    ...(top(w).panel ? { panel: top(w).panel, panelTab: top(w).panelTab, panelPage: top(w).panelPage } : {}),
     chatInfo: String(w.version).startsWith('ios') && !['service', 'group', 'kf'].includes(c.kind) ? true : undefined,
     menu: c.menu && c.menu.length ? c.menu.map((m) => ({ title: m.title, mini: m.type === 'miniprogram', sub: m.sub ? m.sub.map((x) => ({ title: x.title, mark: x.type === 'miniprogram' ? 'mini' : x.type === 'click' ? 'chat' : 'link' })) : undefined })) : undefined,
     menuMode: c.menu && c.menu.length && c.menuKeyboard ? 'keyboard' : undefined,
@@ -436,6 +455,8 @@ function msgMenuScene(w, c, out, id) {
   const m = out.find((x) => x.simId === `msg:${id}`); if (!m) return {};
   if (m.type === 'text') m.selected = true; else m.pressed = true;
   const items = m.type === 'text' ? ['复制', '转发', '收藏', '删除', '多选', '引用', '提醒', '连续朗读', '翻译', '搜一搜'] : ['转发', '收藏', '引用', '删除', '多选', '提醒', '连续朗读'];
+  const src = c.messages.find((x) => String(x.id) === String(id));
+  if (m.from === 'me' && src && w.now - src.at < 2 * 60e3) items[items.indexOf('删除')] = '撤回'; // rule recallOwn
   return { msgMenu: { at: m.simId, items } };
 }
 
@@ -444,6 +465,7 @@ function toRendered(w, c, m) {
   const simId = `msg:${m.id}`;
   if (m.kind === 'template') return { type: 'template', simId, title: m.title, rows: m.fields || [], action: '查看详情' };
   if (m.kind === 'system') return { type: 'system', text: m.text || '' };
+  if (m.kind === 'recall') return m.from === 'me' ? { type: 'recall', simId, reedit: m.text ? undefined : false } : { type: 'recall', simId, sender: m.from }; // rules recallOwn / recallOther
   const mine = m.from === 'me';
   const sender = c.kind === 'group' && !mine ? m.from : m.kind === 'kf' && c.kind !== 'kf' ? m.agent : undefined;
   const avatar = mine ? (w.me.avatar || 'auto') : m.avatar || (m.agent && c.agentAvatar) || (c.kind === 'group' ? `auto` : c.avatar);
@@ -452,6 +474,9 @@ function toRendered(w, c, m) {
   if (m.kind === 'miniprogram') return { ...base, type: 'miniprogram', appName: m.appName, appIcon: m.appIcon, title: m.title, cover: m.cover || { page: { tag: '页面', text: m.desc || m.title } } };
   if (m.kind === 'image') return { ...base, type: 'image', src: m.src, w: m.w, h: m.h };
   if (m.kind === 'broadcast') return { type: 'broadcast', simId, text: m.text || '' }; // rule broadcastCard
+  if (m.kind === 'voice') return { ...base, type: 'voice', seconds: m.seconds || 3, played: m.played ? true : undefined }; // rule voiceMessage
+  if (m.kind === 'sticker') return { ...base, type: 'sticker', sticker: m.sticker || 'dice-5', src: m.src }; // rule stickerMessage
+  if (m.quote) base.quote = m.quote; // rule quoteReply
   return { ...base, type: 'text', text: m.text || '', failed: mine && m.failed ? true : undefined,
     menu: m.menu && m.menu.length ? m.menu.map((o) => ({ id: o.id, text: o.text, prefix: o.prefix, simId: `msgmenu:${m.id}.${o.id}` })) : undefined };
 }
@@ -750,12 +775,25 @@ export function act(w0, a) {
         if (id === 'articles') { c.articles = c.articles === false; log(`接收文章推送：${c.articles === false ? '关闭（通知类消息不受影响）' : '打开'}`, 'serviceSettings'); break; }
         if (id === 'location') { c.location = !c.location; log(`在聊天中使用位置信息：${c.location ? '打开' : '关闭'}`, 'serviceSettings'); break; }
       }
+      if (t.screen === 'chat' && t.msgMenu == null && kind === 'input' && id === 'send' && t.draft?.text) { const text = t.draft.text; t.draft = { ...t.draft, text: '' }; log('点「发送」', 'sendButton'); return act(w, { type: 'user-message', chat: t.chat, text }); }
+      if (t.screen === 'chat' && t.msgMenu == null && (kind === 'input' || kind === 'panel' || kind === 'reedit')) { inputTap(w, t, kind, id, log); break; }
       if (kind === 'msghold' && t.screen === 'chat') {
         const m = chat(w, t.chat).messages.find((x) => String(x.id) === id); if (!m) throw new Error(`no message ${id}`);
         t.msgMenu = m.id; log(`长按消息：弹出菜单${m.kind === 'link' ? '（链接没有「复制」）' : '，整段文字选中'}`, 'msgLongPress'); break;
       }
       if (t.screen === 'chat' && t.msgMenu != null) {
         const held = chat(w, t.chat).messages.find((x) => x.id === t.msgMenu); t.msgMenu = null;
+        if (kind === 'msgact' && id === 'recall' && held && held.from === 'me') { // rule recallOwn
+          if (String(w.version).startsWith('android')) { recallMessage(held); log('点「撤回」：消息变成「你撤回了一条消息 重新编辑」（安卓不再确认）', 'recallOwn'); break; }
+          w.sheet = { kind: 'actions', title: '撤回该条消息?', items: [{ text: '撤回', red: true, simId: 'sheet:recall' }], simId: 'sheet:cancel', button: '取消', recall: held.id };
+          log('点「撤回」：底部弹出「撤回该条消息?」', 'recallOwn'); break;
+        }
+        if (kind === 'msgact' && id === 'quote' && held) { // rule quoteReply
+          const c = chat(w, t.chat);
+          t.draft = { ...(t.draft || {}), quote: { sender: held.from === 'me' ? (w.me.name || '我') : (held.from || c.name), text: quoteText(held) } };
+          t.inputMode = null; t.panel = null;
+          log(`点「引用」：输入框下出现灰框「${t.draft.quote.sender}：${t.draft.quote.text}」`, 'quoteReply'); break;
+        }
         if (kind === 'msgact' && id === 'copy' && held && (held.kind || 'text') === 'text') {
           w.clipboard = held.text || ''; if (String(w.version).startsWith('android')) { w.toast = '已复制'; w.toastApp = 'wechat'; }
           log(String(w.version).startsWith('android') ? '点「复制」：菜单收起，系统提示「已复制」' : '点「复制」：菜单淡出，没有任何提示（已复制到剪贴板）', 'copyToast'); break;
@@ -817,6 +855,7 @@ export function act(w0, a) {
         const m = c?.messages.find((x) => x.id === id) || w.notices.find((x) => x.id === id);
         if (!m) throw new Error(`no message ${id}`);
         if (m.kind === 'image') { w.stack.push({ screen: 'image-viewer', image: m.src, qr: m.qr }); log('点图片：黑底大图', 'imageQrSheet'); break; }
+        if (m.kind === 'voice') { const was = !m.played && m.from !== 'me'; m.played = true; log(`播放 ${m.seconds || 3}" 语音${was ? '，红点消失' : ''}（未在真机上点过）`, 'voicePlay'); break; }
         if (m.kind === 'miniprogram') { const app = (w.apps || {})[m.appName] || {}; const warm = String(w.version).startsWith('android') && (w.warmApps || []).includes(m.appName || m.title); w.warmApps = [...new Set([...(w.warmApps || []), m.appName || m.title])]; if (warm) log(`安卓：小程序还在后台，直接进入页面，没有启动页`, 'mpWarmStartAndroid'); const android = String(w.version).startsWith('android'); if (android && !warm) log('安卓：没有图标启动页，先是导航栏、胶囊和绿色进度条', 'mpWarmStartAndroid'); w.stack.push({ screen: 'miniprogram', splash: !android, loading: android && !warm, appName: m.appName || m.title, appIcon: m.appIcon || app.appIcon, title: m.title, page: m.page || app.entry, company: m.company || app.company }); log(`打开小程序「${m.appName || m.title}」${android ? '' : '：先显示启动页'}`, 'mpCardOpens'); }
         else if (m.kind === 'template' || (!m.kind && m.fields)) { w.stack.push({ screen: 'webview', url: m.link, title: m.title }); log(`点「查看详情」：在微信里打开网页`, 'detailOpensWeb'); }
         else if (m.kind === 'link' || m.link || m.url) { w.stack.push({ screen: 'webview', url: m.url || m.link, title: m.title }); log(`打开链接「${m.title || m.url}」`); }
@@ -939,9 +978,18 @@ export function act(w0, a) {
       break;
     }
 
+    case 'recall': { // someone in the chat recalls their message (rule recallOther); from: 'me' is my own (rule recallOwn)
+      const c = chat(w, a.chat); if (!c) throw new Error(`no chat ${a.chat}`);
+      const m = c.messages.find((x) => String(x.id) === String(a.message)); if (!m) throw new Error(`no message ${a.message}`);
+      recallMessage(m); log(m.from === 'me' ? '你撤回了一条消息' : `"${m.from}" 撤回了一条消息`, m.from === 'me' ? 'recallOwn' : 'recallOther');
+      break;
+    }
+
     case 'user-message': {
       const acc = chat(w, a.chat); if (!acc) throw new Error(`no chat ${a.chat}`);
-      acc.messages.push({ id: `u${acc.messages.length}`, from: 'me', text: a.text, at: w.now });
+      const tt = top(w), draft = tt.screen === 'chat' && tt.chat === acc.id ? tt.draft : null;
+      acc.messages.push({ id: `u${acc.messages.length}`, from: 'me', text: a.text, at: w.now, ...(draft?.quote ? { quote: draft.quote } : {}) });
+      if (draft) { if (draft.quote) log(`带引用发送：气泡下方灰框「${draft.quote.sender}：${draft.quote.text}」`, 'quoteReply'); tt.draft = null; }
       acc.readAt = w.now; acc.lastUserActionAt = w.now;
       if (acc.kind === 'service') {
         acc.kfWindow = { until: w.now + 48 * H, quota: 5, left: 5 }; log(`用户给「${acc.name}」发消息：打开 48 小时、5 条的客服窗口`, 'kfWindow');
@@ -1108,6 +1156,13 @@ function rowMenuTap(w, t, id, log) {
 
 function sheetTap(w, t, kind, id, log) {
   const sh = w.sheet;
+  if (sh.recall != null) { // rule recallOwn (iOS confirm)
+    w.sheet = null;
+    const m = chat(w, t.chat)?.messages.find((x) => x.id === sh.recall);
+    if (kind === 'sheet' && id === 'recall' && m) { recallMessage(m); log('确认撤回：消息变成「你撤回了一条消息 重新编辑」', 'recallOwn'); }
+    else log('取消撤回', 'recallOwn');
+    return;
+  }
   if (sh.kind === 'web-menu') { // rule webMenu
     w.sheet = null;
     log(kind === 'web' ? `点「${WEB_TILE_LABEL[id] || id}」（之后的页面未建模）` : '取消', 'webMenu'); return;
@@ -1177,6 +1232,85 @@ function sheetTap(w, t, kind, id, log) {
 const WEB_TILE_LABEL = { star: '星标', search: '搜一搜', openwith: '用其他应用打开', float: '浮窗', saveimg: '保存为图片', warn: '投诉', reload: '刷新', translate: '全文翻译', find: '查找页面内容' };
 const MP_TILE_LABEL = { share: '转发给朋友', moments: '分享到朋友圈', star: '星标', fav: '收藏', mine: '添加到我的小程序', desktop: '添加到桌面', float: '浮窗', settings: '设置', warn: '反馈与投诉', reload: '重新进入小程序', link: '复制链接', translate: '翻译' };
 // What can be tapped on the current screen, as stable ids an agent can use.
+// ---------- input area (rules voiceHold / emojiPanel / plusPanel / stickerMessage / reedit) ----------
+const PANEL_TILES = {
+  ios: [['photo', 'camera', 'voip', 'location', 'redpacket', 'gift', 'transfer', 'fav'], ['grouptools', 'solitaire', 'live', 'card', 'file', 'music']],
+  android: [['album', 'camera', 'voip', 'location', 'redpacket', 'transfer', 'fav', 'grouptools'], ['solitaire', 'live', 'card', 'file', 'music']],
+};
+const PANEL_TILE_LABEL = { photo: '照片', album: '相册', camera: '拍摄', voip: '语音通话', location: '位置', redpacket: '红包', gift: '礼物', transfer: '转账', fav: '收藏', grouptools: '群工具', solitaire: '接龙', live: '直播', card: '个人名片', file: '文件', music: '音乐' };
+const PAYMENT_TILES = new Set(['redpacket', 'gift', 'transfer']);
+const EMOJI_TAB_LABEL = { search: '搜索表情', emoji: '所有表情', fav: '收藏的表情', capture: '拍摄表情' };
+function quoteText(m) {
+  return { voice: `[语音] ${m.seconds || 3}"`, sticker: '[动画表情]', image: '[图片]', link: `[链接] ${m.title || ''}`, miniprogram: `[小程序] ${m.title || ''}` }[m.kind] ?? (m.text || '');
+}
+function recallMessage(m) {
+  if (m.kind === 'recall') return;
+  m.recalled = { kind: m.kind, text: m.text }; m.kind = 'recall';
+}
+function inputTap(w, t, kind, id, log) {
+  const c = chat(w, t.chat);
+  const android = String(w.version).startsWith('android');
+  if (kind === 'reedit') {
+    const m = c.messages.find((x) => String(x.id) === id); if (!m) throw new Error(`no message ${id}`);
+    t.draft = { ...(t.draft || {}), text: m.recalled?.text || m.text || '' }; t.inputMode = null; t.panel = null;
+    log(`点「重新编辑」：「${t.draft.text}」回到输入框（未在真机上点过）`, 'reedit'); return;
+  }
+  if (kind === 'input') {
+    if (id === 'voice') { t.inputMode = 'voice'; t.panel = null; log('点语音图标：输入框换成「按住 说话」，图标变成键盘', 'voiceHold'); return; }
+    if (id === 'keyboard') { const rule = t.panel === 'emoji' ? 'emojiPanel' : t.panel === 'plus' ? 'plusPanel' : 'voiceHold'; t.inputMode = null; t.panel = null; log('点键盘图标：收起，回到输入框', rule); return; }
+    if (id === 'emoji') { t.inputMode = null; t.panel = 'emoji'; t.panelTab = 'emoji'; t.panelPage = undefined; log('点表情图标：下方打开表情面板（所有表情），图标变成键盘', 'emojiPanel'); return; }
+    if (id === 'plus') { t.inputMode = null; t.panel = 'plus'; t.panelPage = 1; t.panelTab = undefined; log(`点 +：下方打开功能面板（${PANEL_TILES[android ? 'android' : 'ios'][0].map((k) => PANEL_TILE_LABEL[k]).join(' ')}）`, 'plusPanel'); return; }
+    if (id === 'hold') {
+      const secs = 3;
+      c.messages.push({ id: `u${c.messages.length}`, from: 'me', kind: 'voice', seconds: secs, at: w.now });
+      c.readAt = w.now; c.lastUserActionAt = w.now;
+      log(`按住说话再松手：发出一条 ${secs}" 语音${android ? '' : '（按住时屏幕变暗，绿色气泡显示声波，「松手 发送」）'}`, 'voiceHold'); return;
+    }
+    if (id === 'quote-close') { if (t.draft) t.draft.quote = null; log('点 ⓧ：去掉引用', 'quoteReply'); return; }
+    if (id === 'send') {
+      const text = t.draft?.text; if (!text) { log('输入框是空的：没有「发送」', 'sendButton'); return; }
+      return; // handled in act(): it becomes a user-message
+    }
+    if (id === 'field') { t.panel = null; t.inputMode = null; log('点输入框：弹出键盘（键盘没有建模）'); return; }
+  }
+  if (kind === 'panel') {
+    if (id === 'page1' || id === 'page2') { t.panelPage = Number(id.slice(4)); log(`功能面板翻到第 ${t.panelPage} 页`, 'plusPanel'); return; }
+    if (id.startsWith('tab-')) {
+      const tab = id.slice(4);
+      if (tab === 'emoji' || tab === 'fav') { t.panelTab = tab; log(`表情面板：切到「${EMOJI_TAB_LABEL[tab]}」${tab === 'fav' && android ? '（安卓的收藏页没有截图，仍显示所有表情）' : ''}`, 'emojiPanel'); return; }
+      log(`表情面板：「${EMOJI_TAB_LABEL[tab] || tab}」（没有建模）`, 'emojiPanel'); return;
+    }
+    if (id === 'sticker-dice') {
+      c.messages.push({ id: `u${c.messages.length}`, from: 'me', kind: 'sticker', sticker: 'dice-5', at: w.now });
+      c.readAt = w.now; c.lastUserActionAt = w.now;
+      log('点收藏里的骰子：直接发出，没有气泡（点数随机，这里画的是 5 点）', 'stickerMessage'); return;
+    }
+    if (PAYMENT_TILES.has(id)) throw new Error(`「${PANEL_TILE_LABEL[id]}」 is a payment tile: the simulator never opens it`);
+    log(`点「${PANEL_TILE_LABEL[id] || id}」（之后的页面没有建模）`, 'plusPanel'); return;
+  }
+  log(`点 ${kind}:${id}（没有建模）`);
+}
+function inputTargets(w, s) {
+  if (s.menu && s.menuMode !== 'keyboard') return [];
+  const android = String(w.version).startsWith('android');
+  const out = [];
+  out.push(s.inputMode === 'voice' ? { id: 'input:keyboard', label: '键盘图标（回到输入框）' } : { id: 'input:voice', label: '语音图标（按住说话）' });
+  if (s.inputMode === 'voice') out.push({ id: 'input:hold', label: '按住 说话（松手发出语音）' });
+  out.push(s.panel === 'emoji' ? { id: 'input:keyboard', label: '键盘图标（收起表情面板）' } : { id: 'input:emoji', label: '表情图标' });
+  if (android && s.input?.text) out.push({ id: 'input:send', label: '发送' });
+  else out.push(s.panel === 'plus' ? { id: 'input:keyboard', label: '收起功能面板' } : { id: 'input:plus', label: '+（功能面板）' });
+  if (s.input?.quote) out.push({ id: 'input:quote-close', label: '去掉引用 ⓧ' });
+  if (s.panel === 'plus') {
+    const page = s.panelPage === 2 ? 2 : 1;
+    out.push(...PANEL_TILES[android ? 'android' : 'ios'][page - 1].filter((k) => !PAYMENT_TILES.has(k)).map((k) => ({ id: `panel:${k}`, label: PANEL_TILE_LABEL[k] })), { id: `panel:page${page === 1 ? 2 : 1}`, label: `翻到第 ${page === 1 ? 2 : 1} 页` });
+  }
+  if (s.panel === 'emoji') {
+    out.push(...['search', 'emoji', 'fav', 'capture'].map((k) => ({ id: `panel:tab-${k}`, label: EMOJI_TAB_LABEL[k] })));
+    if (s.panelTab === 'fav' && !android) out.push({ id: 'panel:sticker-dice', label: '发送骰子' });
+  }
+  return out;
+}
+
 export function targets(w) {
   const s = view(w);
   const hot = (s.hotspots || []).map((h) => ({ id: h.target, label: h.label || h.target }));
@@ -1234,10 +1368,13 @@ function targetsNoBanner(w, s, hot) {
   if (s.screen === 'service-folder') return [{ id: 'nav:back', label: '返回' }, ...(s.read ? [{ id: 'notices:list', label: '通知' }] : s.notices.map((n) => ({ id: n.simId, label: `${n.account}: ${n.title}` })))];
   if (s.screen === 'miniprogram') return s.splash || s.loading ? [{ id: 'mp:continue', label: '等待加载完成' }, { id: 'capsule:close', label: '关闭' }] : [...(s.back ? [{ id: 'mp:back', label: '返回' }] : !s.customNav ? [{ id: 'mp:home', label: '回到首页' }] : []), ...hot, { id: 'capsule:more', label: '···' }, { id: 'capsule:close', label: '关闭' }];
   if (s.screen === 'chat' && s.msgMenu) return [...s.msgMenu.items.map((x) => ({ id: `msgact:${MSG_ACT[x] || x}`, label: x })), { id: 'msgact:close', label: '收起' }];
-  if (s.screen === 'chat') return [...chatTargets(s), ...s.messages.filter((m) => ['text', 'link'].includes(m.type) && m.simId).map((m) => ({ id: `msghold:${m.simId.slice(4)}`, label: `长按「${(m.title || m.text || '').slice(0, 12)}」` }))];
+  if (s.screen === 'chat') return [...chatTargets(s), ...inputTargets(w, s),
+    ...s.messages.filter((m) => m.type === 'voice' && m.simId).map((m) => ({ id: m.simId, label: `播放 ${m.seconds}" 语音` })),
+    ...s.messages.filter((m) => m.type === 'recall' && !m.sender && m.reedit !== false && m.simId).map((m) => ({ id: `reedit:${m.simId.slice(4)}`, label: '重新编辑' })),
+    ...s.messages.filter((m) => ['text', 'link', 'voice', 'sticker'].includes(m.type) && m.simId).map((m) => ({ id: `msghold:${m.simId.slice(4)}`, label: `长按「${(m.type === 'voice' ? `${m.seconds}" 语音` : m.type === 'sticker' ? '表情' : m.title || m.text || '').slice(0, 12)}」` }))];
   return [];
 }
-const MSG_ACT = { 复制: 'copy', 转发: 'forward', 收藏: 'fav', 删除: 'delete', 多选: 'multi', 引用: 'quote', 提醒: 'remind', 连续朗读: 'read', 翻译: 'translate', 搜一搜: 'search' };
+const MSG_ACT = { 复制: 'copy', 转发: 'forward', 收藏: 'fav', 删除: 'delete', 撤回: 'recall', 多选: 'multi', 引用: 'quote', 提醒: 'remind', 连续朗读: 'read', 翻译: 'translate', 搜一搜: 'search' };
 function chatTargets(s) {
   return [{ id: 'nav:back', label: '返回' }, ...((s.right || []).includes('person') ? [{ id: 'nav:person', label: '资料页' }] : []), ...(s.chatInfo ? [{ id: 'nav:more', label: '···（聊天详情）' }] : []), ...(s.newMessages ? [{ id: 'pill:new-messages', label: '点「N条新消息」' }] : []), ...(s.typing || s.pendingReplies ? [{ id: 'wait:replies', label: '等对方回复' }] : []), ...(s.submenu != null ? [...s.menu[s.submenu].sub.map((m, i) => ({ id: `submenu:${i}`, label: `子菜单「${m.title}」` })), { id: 'submenu:close', label: '收起子菜单' }] : s.menu && s.menuMode !== 'keyboard' ? [...s.menu.map((m, i) => ({ id: `menu:${i}`, label: `菜单「${m.title}」` })), { id: 'menu:keyboard', label: '切换到输入框' }] : s.menu ? [{ id: 'menu:toggle', label: '切回菜单' }] : []), ...s.messages.filter((m) => ['link', 'miniprogram', 'template', 'image'].includes(m.type)).map((m) => ({ id: m.simId, label: m.title || m.text || '图片' })), ...s.messages.flatMap((m) => (m.menu || []).map((o) => ({ id: o.simId, label: `${o.prefix ?? '选：'}${o.text}` })))];
 }

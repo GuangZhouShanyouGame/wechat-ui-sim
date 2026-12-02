@@ -18,5 +18,9 @@
  {
   "file": "row-actions.json",
   "label": "会话行操作：置顶、标为未读（安卓长按 / iOS 左滑）"
+ },
+ {
+  "file": "group-chat-input.json",
+  "label": "群聊输入区：语音、表情、+ 面板、引用、撤回、@我"
  }
 ]

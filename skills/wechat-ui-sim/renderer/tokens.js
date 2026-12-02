@@ -54,6 +54,13 @@ export const TOKENS = {
       sysSize: 14, sysLine: 23, sysColor: '#a5a5a5', sysLink: '#576b95', sysPadX: 32, sysGap: 9.5, sysAfterTime: -1,
       // 「内容由第三方 AI 生成」: 11.3pt, 2.5pt more room below it (service-chat-kw-resub.png).
       aiGap: 5, aiSize: 11.3, aiAfter: 2.5, aiColor: '#a5a5a5', minBubble: 45, shortAlign: 'flex-start',
+      // two of my own bubbles in a row sit 17pt apart, not 18 (group-chat-mine-loop18.png, 2026-12-02)
+      meGap: 17,
+      // voice / sticker / 引用 / 撤回 (loop 18, group-chat-*-loop18 goldens, 2026-12-02). Voice: 3 s = 92.5pt wide; per-second growth assumed.
+      voice: { w3: 92.5, perSec: 7, perTen: 1.6, maxW: 222, h: 41, pad: 18, gap: 9, size: 15.5, dot: 9, dotGap: 8, transcribe: false, pillGap: 8, pillH: 20, pillPad: 8, pillSize: 12 },
+      sticker: { size: 50, namedTop: 13 },
+      quote: { gap: 4, h: 33, padX: 12, size: 14, bg: '#e1e1e1', color: '#666666', radius: 4 },
+      recall: { linkGap: 6, before: 10, gap: 11 },
     },
     // Half-screen sheets (oa-follow-reddot-sheet.png, miniprogram-capsule-menu.png); sheet-relative pt.
     sheets: {
@@ -69,7 +76,14 @@ export const TOKENS = {
     miniProgram: { capX: 321, capY: 54, capW: 87, capH: 32, homeX: 18, titleWeight: 600, ring: 64.5, splashIcon: 48, splashCenter: 330.5, nameGap: 15, nameSize: 17 },
     // Mini-program card in a chat (group-chat-miniprogram-card.png).
     mpCard: { width: 258, padX: 6, headPadX: 10, headTop: 10, icon: 20, appNameSize: 13, appNameColor: '#7f7f7f', titleSize: 17, cover: 246, coverH: 196.8, footer: 32, footerSize: 12, footerColor: '#7f7f7f' },
-    inputBar: { height: 56, bg: '#f6f6f6', line: '#dddddd', fieldTop: 7, fieldHeight: 39, fieldLeft: 48.5, fieldRight: 89, iconSize: 32, keyboard: 301, kbMic: 19.5, micRight: 11.2, caret: { x: 9.5, h: 21 } },
+    inputBar: { height: 56, bg: '#f6f6f6', line: '#dddddd', fieldTop: 7, fieldHeight: 39, fieldLeft: 48.5, fieldRight: 89, iconSize: 32, keyboard: 301, kbMic: 19.5, micRight: 11.2, caret: { x: 9.5, h: 21 },
+      // Input-area states (chat-voice-mode / chat-emoji-panel / chat-plus-panel / chat-quote-input .png, 2026-12-02):
+      // 按住 说话 is a white pill 46.5pt in from the left, 86.5pt from the right, 1.5pt lower than the text field; the
+      // 表情 / + panels sit right under the 56pt bar (heights from the panel art); a 引用 draft adds a grey box under
+      // the field and makes the bar 31pt taller.
+      hold: { left: 46.5, right: 86.5, dy: 1.5, h: 39, size: 16, weight: 600, color: '#1a1a1a' },
+      panels: { emoji: 386, plus: 274 },
+      quoteBox: { extra: 31, gap: 4, h: 29, padX: 12, size: 14, bg: '#eaeaea', color: '#6a6a6a', close: 12.5, closeRight: 15, closeColor: '#a3a3a3' } },
     // Full-width template-message card inside a service chat.
     templateCard: { x: 14, radius: 5, padTop: 22, padX: 19, titleSize: 17, rowSize: 15, rowHeight: 30, valueX: 99.5, labelColor: '#888888', iconColor: '#b2b2b2', actionHeight: 44, actionSize: 14 },
     // Link card (article / page) in a chat bubble.
@@ -124,8 +138,18 @@ TOKENS['android-8.0.79'] = {
   // service-chat-ai-label-history.png: a one-character bubble is 31dp wide (minBubble; iOS 45), and a switch next to a named
   // bubble is 13.7dp (AI label → my bubble 34dp bubble-to-bubble, my bubble → named reply 30dp; iOS keeps 17).
   // A time stamp sits 2.3dp further below a template card and 2dp closer above one (service-chat-template-cards.png, service-chat-scan-subscribed.png).
-  chat: { ...IOS.chat, shortAlign: 'center', meBubble: '#a9ea7a', wxEmojiShift: -0.3, linkMark: { size: 21.5, ml: 9.7, mr: 9, shift: -2.5 }, beforeTime: 15, afterTime: 14, timeSize: 11.6, timeColor: '#a5a5a5', cardAfterTime: 4, cardGap: 6, beforeTimeAfterCard: 17.33, afterCard: 14.4, afterSystem: 12.5, sysBefore: 13, namedTop: 16, plainGap: 12, plainAfterTime: 10.3, gap: 11, maxBubble: 275, tracking: -0.7, wordSpacing: -1, plainLine: 24.5, plainPadV: 8.3, bookMarkLine: 0.25, aiSize: 12, aiAfter: 0, minBubble: 31, switchGap: 13.7, namedGap: 15.3, failed: '#e66b66', failedSize: 21.7, failedGap: 8.3, menuColor: '#576b95' },
-  inputBar: { ...IOS.inputBar, keyboard: 321, height: 56.3, bg: '#f7f7f7', line: '#d2d2d2', fieldTop: 9, fieldHeight: 39, fieldLeft: 48.7, fieldRight: 88.7, iconSize: 32, voiceX: 24, emojiX: 336, plusX: 376, mic: 20, micRight: 12 },
+  chat: { ...IOS.chat, shortAlign: 'center', meBubble: '#a9ea7a', wxEmojiShift: -0.3, linkMark: { size: 21.5, ml: 9.7, mr: 9, shift: -2.5 }, beforeTime: 15, afterTime: 14, timeSize: 11.6, timeColor: '#a5a5a5', cardAfterTime: 4, cardGap: 6, beforeTimeAfterCard: 17.33, afterCard: 14.4, afterSystem: 12.5, sysBefore: 13, namedTop: 16, plainGap: 12, plainAfterTime: 10.3, gap: 11, maxBubble: 275, tracking: -0.7, wordSpacing: -1, plainLine: 24.5, plainPadV: 8.3, bookMarkLine: 0.25, aiSize: 12, aiAfter: 0, minBubble: 31, switchGap: 13.7, namedGap: 15.3, meGap: null,
+    voice: { w3: 84, perSec: 6.5, perTen: 1.5, maxW: 210, h: 40, pad: 8.7, gap: 8.5, size: 14.3, dot: 10, dotGap: 8, transcribe: true, pillGap: 8, pillH: 20, pillPad: 9.7, pillSize: 12 },
+    sticker: { size: 65, namedTop: 15 },
+    quote: { gap: 4, h: 28.7, padX: 8.7, size: 13.6, bg: '#e1e1e1', color: '#666666', radius: 4 },
+    recall: { linkGap: 8, gap: 15 }, failed: '#e66b66', failedSize: 21.7, failedGap: 8.3, menuColor: '#576b95' },
+  // 按住 说话 takes the field's own box; typing turns + into a green 发送 button (chat-typed-send-button.png) and
+  // pulls the field and the emoji icon left. The panels are 362.7dp (表情) and 318.7dp (+) tall.
+  inputBar: { ...IOS.inputBar, keyboard: 321, height: 56.3, bg: '#f7f7f7', line: '#d2d2d2', fieldTop: 9, fieldHeight: 39, fieldLeft: 48.7, fieldRight: 88.7, iconSize: 32, voiceX: 24, emojiX: 336, plusX: 376, mic: 20, micRight: 12,
+    hold: { left: 48.67, right: 88.67, dy: 0, h: 38.67, size: 16.3, weight: 600, color: '#1a1a1a' },
+    panels: { emoji: 362.67, plus: 318.67 },
+    textPad: 13.2,
+    send: { left: 340, top: 12.3, w: 49.7, h: 31.7, radius: 5, bg: '#58be6a', size: 16, fieldRight: 110.67, emojiX: 313.8 } },
   sheets: { ...IOS.sheets,
     // mp-subscribe-auth-popup.png / mp-privacy-sheet.png (Android): sheets sit higher, 24dp side padding, buttons 117dp / 132dp.
     auth: { ...IOS.sheets.auth, top: 509.3, x: 24, headTop: 533.5, icon: 24, iconML: 0, iconMR: 1.7, nameTracking: -0.55, reqML: 3.5, headWeight: 400, headSize: 16.2, titleTop: 595.2, rowTop: 633.3, rowH: 57, keepGap: 25, ck: 13, btnGap: 83, btnW: 117.4, denyX: 72.3, allowX: 210.3, green: '#58be6a', denyColor: '#474747', btnWeight: 400 },

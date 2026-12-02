@@ -60,6 +60,16 @@ const SCENARIOS = [
       { tap: /^chat:coffee$/, on: 'ios' }, { type: 'back', on: 'ios' },
     ],
   },
+  {
+    // The input area of a group chat: 表情 / + panels, 按住 说话, 引用 and 撤回 (iOS asks first, Android does not).
+    id: 'input', label: '群聊输入区', world: 'group-chat-input.json',
+    prompt: '群里有人 @ 了用户、发了语音。用户回一句引用、发个表情，再撤回一条，界面会怎么变？',
+    demo: [
+      { tap: /^chat:hike$/ }, { tap: /^input:emoji$/ }, { tap: /^panel:tab-fav$/, on: 'ios' }, { tap: /^panel:sticker-dice$/, on: 'ios' },
+      { tap: /^input:keyboard$/ }, { tap: /^input:plus$/ }, { tap: /^input:keyboard$/ },
+      { tap: /^msghold:a1$/ }, { tap: /^msgact:quote$/ },
+    ],
+  },
 ];
 const SRC = { verified: '已验证', doc: '文档', assumed: '推测' };
 

@@ -71,9 +71,11 @@ Customer-service chats (微信客服 / 小程序客服, kf-chat.png on Android) 
 | `muted` | false | muted bell after the title (an account or chat with 消息免打扰 on) |
 | `backBadge` | | number in the grey pill next to the back arrow |
 | `msgsTop` | | offset of the first message from the top of the message area (points): pins the list there instead of anchoring it to the bottom, to reproduce a chat scrolled into its history |
-| `msgMenu` | | long-press menu on a message (Android 8.0.79; iOS 8.0.80 has its own geometry and filled glyphs): `{at, items, left, top, arrowX, below}`. `at` = the held message's `simId`; without `top` the menu is placed on it (above, or below when there is no room). `items` default to the text-message set 复制 转发 收藏 删除 多选 / 引用 提醒 连续朗读 翻译 搜一搜; a link card has no 复制. Each action is `data-sim="msgact:<copy|forward|fav|delete|multi|quote|remind|read|translate|search>"`; the backdrop is `msgact:close`. On the held message set `selected: true` (text: highlighted with two green handles) or `pressed: true` (link card: greyed) |
+| `msgMenu` | | long-press menu on a message (Android 8.0.79; iOS 8.0.80 has its own geometry and filled glyphs): `{at, items, left, top, arrowX, below}`. `at` = the held message's `simId`; without `top` the menu is placed on it (above, or below when there is no room). `items` default to the text-message set 复制 转发 收藏 删除 多选 / 引用 提醒 连续朗读 翻译 搜一搜; a link card has no 复制. Each action is `data-sim="msgact:<copy|forward|fav|delete|recall|multi|quote|remind|read|translate|search>"` (a message of mine under 2 minutes old has 撤回 in place of 删除; iOS draws the panel 337.5pt wide over my own message); the backdrop is `msgact:close`. On the held message set `selected: true` (text: highlighted with two green handles) or `pressed: true` (link card: greyed) |
 | `navDivider` | false | hairline under the nav bar (WeChat shows it once messages scroll under it) |
-| `input` | | `{"placeholder": "可按住 转文字"}` or `{"text": "…"}` for the input bar |
+| `input` | | `{"placeholder": "可按住 转文字"}` or `{"text": "…"}` for the input bar. `caret: true` draws the green caret after the text (always with `keyboard`). `quote: {sender, text}` is a 引用 draft: a grey 「sender：text」 box with ⓧ (`input:quote-close`) under the field, the bar 31pt taller (iOS). The mic leaves the field once there is text. Android with `text`: + becomes a green 「发送」 (`input:send`) and the field and smiley move left |
+| `inputMode` | | `"voice"`: the field becomes the white 「按住 说话」 pill (`input:hold`) and the voice icon a keyboard icon (`input:keyboard`) |
+| `panel` | | `"emoji"` or `"plus"`: the 表情 / + panel under the input bar (WeChat's own art; iOS 386 / 274pt, Android 362.7 / 318.7dp tall). With `emoji` the smiley becomes a keyboard icon. `panelTab: "fav"` shows the 收藏 tab (iOS: 骰子 at `panel:sticker-dice`); `panelPage: 2` the + panel's second page. Hotspots: `panel:tab-<search\|emoji\|fav\|capture>`, `panel:<tile>` (照片/相册 `photo`/`album`, `camera`, `voip`, `location`, `fav`, `grouptools`, `solitaire`, `live`, `card`, `file`, `music`), `panel:page1` / `panel:page2`. 红包 / 礼物 / 转账 are drawn but have no hotspot |
 | `messages` | [] | top to bottom; when they overflow, the page sticks to the bottom like the phone |
 | `menu` | | service-account custom menu instead of the input bar: `[{"title": "在线咨询", "mini": true}]`, 1–3 items; `mini` draws the mini-program mark, `mark: "chat"` a small speech bubble (Android); `sub: [{title, mark}]` (≤5) draws ≡ after the title and makes the item open a sub-menu (`mark`: `link` default, `mini`, `chat`, `none`). Keyboard toggle is `data-sim="menu:keyboard"`, items `menu:<i>`. Calibrated with one item (腾讯客服) and three items with sub-menus (招商银行), iOS 8.0.80 |
 | `submenu` | | index of the item whose sub-menu is open: a #f7f7f7 card above the item, kept 8.5pt from the edge, rows `submenu:<i>`, tapping outside is `submenu:close` |
@@ -93,9 +95,12 @@ Message kinds (`type`):
 | `text` | `from` (`them` \| `me`), `avatar`, `sender`, `text`, `failed`, `menu` | `sender` draws the grey name above the bubble (customer-service messages); the account's own replies have no name. `\n` breaks lines. `from: "me"` (green, right side) is not calibrated yet |
 | `link` | `from`, `avatar`, `sender`, `title`, `desc`, `thumb` (any avatar value), `source` | article / page card in a bubble, 258×122pt |
 | `image` | `from`, `avatar`, `sender`, `src` (any avatar/image value), `w`, `h` | picture message, no bubble, 4pt corners; default 128×205 (a portrait poster) |
+| `voice` | `from`, `avatar`, `sender`, `seconds`, `played`, `transcribe` | voice message: the seconds and a three-arc glyph (mirrored on my side), wider with length (iOS 92.5pt / Android 84dp at 3"; per second beyond that assumed). Their unplayed voice gets a red dot; Android also the 「转文字」 pill (`transcribe: false` hides it, `played: true` drops both) |
+| `sticker` | `from`, `avatar`, `sender`, `sticker` (official key after `sticker-`, e.g. `dice-5`), `src` (any image value), `size` | big emoji / sticker with no bubble: iOS 50pt, Android 65dp |
+| `recall` | `sender`, `reedit`, `simId` | 撤回 notice: without `sender` 「你撤回了一条消息 重新编辑」 (重新编辑 in link blue, `data-sim="reedit:<id>"`; `reedit: false` drops it), with `sender` 「"sender" 撤回了一条消息」 |
 | `broadcast` | `text` | Android: an account's 群发 text as a full-width white card, no avatar or tail, text inset ~32dp; `\n` pins the line breaks (Android 8.0.79, service-chat-welcome-history.png) |
 
-Any `text` message also takes `links: ["点这里进群"]` (those substrings are drawn in link blue; an item can be `{text, mark: true, simId}` to put the grey-circled mini-program link glyph in front, as in welcome texts) and `aiLabel: true` (adds 「内容由第三方 AI 生成」 under the bubble; Android writes 「内容由第三方AI生成」, no spaces). Short texts get a 45pt minimum bubble with the text centred.
+Any `text` message also takes `quote: {sender, text}` (引用: a grey 「sender：text」 box under the bubble, on the bubble's own side, cut with … when long), `links: ["点这里进群"]` (those substrings are drawn in link blue; an item can be `{text, mark: true, simId}` to put the grey-circled mini-program link glyph in front, as in welcome texts) and `aiLabel: true` (adds 「内容由第三方 AI 生成」 under the bubble; Android writes 「内容由第三方AI生成」, no spaces). Short texts get a 45pt minimum bubble with the text centred.
 
 WeChat's own emoji are written the way WeChat stores them: `"text": "收到[捂嘴笑]"`. A known name (微笑, 撇嘴, 色, 发呆, 流泪, 害羞, 呲牙, 偷笑, 捂嘴笑, 捂脸, 奸笑, 机智, 皱眉, 耶, 强, 握手, 抱拳, OK, 玫瑰, 爱心, 旺柴, 庆祝, 红包) draws WeChat's image when the official-asset directory has it (key `emoji-<pinyin>`, see below; 捂嘴笑 ships), otherwise the closest Unicode emoji (`[捂嘴笑]` → 🤭). Unknown names stay as bracket text, as WeChat shows them. Plain Unicode emoji (👋 ✅) are drawn by the system emoji font, as on the phone.
 
@@ -295,7 +300,7 @@ Nav: back, search, ··· (`nav:more`). Combine with `sheet: {kind: "actions", i
 
 ## `sheet: {kind: "actions"}` — bottom action sheet
 
-`items: [{text, red?, simId?}]`, then a gap and 取消 (`sheet:cancel`). Dims the page at 60%. Measured on Android 8.0.79 (service-profile-more-*.png).
+`items: [{text, red?, simId?}]`, then a gap and 取消 (`sheet:cancel`). `title` adds a grey question above the rows (iOS 撤回: 「撤回该条消息?」, 64.5pt). Dims the page at 60%. Measured on Android 8.0.79 (service-profile-more-*.png).
 
 ## `oa-folder` extras
 

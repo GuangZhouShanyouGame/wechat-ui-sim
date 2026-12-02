@@ -532,6 +532,69 @@
   },
   {
    "platform": "android",
+   "key": "panel-emoji",
+   "file": "android/panel-emoji.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/chat-emoji-panel.png",
+   "crop": [
+    0,
+    1520,
+    1200,
+    1088
+   ],
+   "px": [
+    1200,
+    1088
+   ],
+   "pt": [
+    400.0,
+    362.67
+   ],
+   "note": "表情 panel (tabs + 所有表情 grid + delete key)"
+  },
+  {
+   "platform": "android",
+   "key": "panel-plus-1",
+   "file": "android/panel-plus-1.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/chat-plus-panel.png",
+   "crop": [
+    0,
+    1652,
+    1200,
+    956
+   ],
+   "px": [
+    1200,
+    956
+   ],
+   "pt": [
+    400.0,
+    318.67
+   ],
+   "note": "+ panel page 1 (相册 拍摄 语音通话 位置 / 红包 转账 收藏 群工具)"
+  },
+  {
+   "platform": "android",
+   "key": "panel-plus-2",
+   "file": "android/panel-plus-2.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/chat-plus-panel-p2.png",
+   "crop": [
+    0,
+    1652,
+    1200,
+    956
+   ],
+   "px": [
+    1200,
+    956
+   ],
+   "pt": [
+    400.0,
+    318.67
+   ],
+   "note": "+ panel page 2 (接龙 直播 个人名片 文件 / 音乐), group chat"
+  },
+  {
+   "platform": "android",
    "key": "service-folder",
    "px": [
     144,
@@ -613,6 +676,27 @@
     44.67,
     44.67
    ]
+  },
+  {
+   "platform": "android",
+   "key": "sticker-dice-5",
+   "file": "android/sticker-dice-5.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/group-chat-voice-quote-recall.png",
+   "crop": [
+    189,
+    1295,
+    198,
+    198
+   ],
+   "px": [
+    198,
+    198
+   ],
+   "pt": [
+    66.0,
+    66.0
+   ],
+   "note": "dice sticker (face 5) on the chat ground, 66dp cell"
   },
   {
    "platform": "android",
@@ -1198,6 +1282,90 @@
   },
   {
    "platform": "ios",
+   "key": "panel-emoji",
+   "file": "ios/panel-emoji.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/chat-emoji-panel.png",
+   "crop": [
+    0,
+    1020,
+    828,
+    772
+   ],
+   "px": [
+    828,
+    772
+   ],
+   "pt": [
+    414.0,
+    386.0
+   ],
+   "note": "表情 panel (tabs + 所有表情 grid + 删除/发送), below the input bar"
+  },
+  {
+   "platform": "ios",
+   "key": "panel-emoji-fav",
+   "file": "ios/panel-emoji-fav.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/chat-emoji-fav.png",
+   "crop": [
+    0,
+    1020,
+    828,
+    772
+   ],
+   "px": [
+    828,
+    772
+   ],
+   "pt": [
+    414.0,
+    386.0
+   ],
+   "note": "表情 panel, 收藏 (heart) tab: 添加的单个表情 with + / 骰子 / 石头剪刀布"
+  },
+  {
+   "platform": "ios",
+   "key": "panel-plus-1",
+   "file": "ios/panel-plus-1.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/chat-plus-panel.png",
+   "crop": [
+    0,
+    1244,
+    828,
+    548
+   ],
+   "px": [
+    828,
+    548
+   ],
+   "pt": [
+    414.0,
+    274.0
+   ],
+   "note": "+ panel page 1 (照片 拍摄 语音通话 位置 / 红包 礼物 转账 收藏)"
+  },
+  {
+   "platform": "ios",
+   "key": "panel-plus-2",
+   "file": "ios/panel-plus-2.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/chat-plus-panel-p2.png",
+   "crop": [
+    0,
+    1244,
+    828,
+    548
+   ],
+   "px": [
+    828,
+    548
+   ],
+   "pt": [
+    414.0,
+    274.0
+   ],
+   "note": "+ panel page 2 (群工具 接龙 直播 个人名片 / 文件 音乐), group chat"
+  },
+  {
+   "platform": "ios",
    "key": "plusmenu-add",
    "file": "ios/plusmenu-add.png",
    "source": "ios-26.7.3_wechat-8.0.80_iphone11/chatlist-plus-menu.png",
@@ -1372,6 +1540,27 @@
     45.0,
     45.0
    ]
+  },
+  {
+   "platform": "ios",
+   "key": "sticker-dice-5",
+   "file": "ios/sticker-dice-5.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/group-chat-mine-sticker-voice.png",
+   "crop": [
+    596,
+    1373,
+    100,
+    100
+   ],
+   "px": [
+    100,
+    100
+   ],
+   "pt": [
+    50.0,
+    50.0
+   ],
+   "note": "dice sticker (face 5) on the chat ground, 50pt cell"
   },
   {
    "platform": "ios",
@@ -1648,6 +1837,48 @@
     18.0,
     15.0
    ]
+  },
+  {
+   "platform": "ios",
+   "key": "msgmenu-recall",
+   "file": "ios/msgmenu-recall.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/chat-msg-menu-recallable.png",
+   "crop": [
+    575,
+    687,
+    44,
+    44
+   ],
+   "px": [
+    44,
+    44
+   ],
+   "pt": [
+    22.0,
+    22.0
+   ],
+   "note": "message long-press menu glyph 撤回 (own message within 2 minutes)"
+  },
+  {
+   "platform": "android",
+   "key": "msgmenu-recall",
+   "file": "android/msgmenu-recall.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/chat-msg-menu-recallable.png",
+   "crop": [
+    868,
+    1815,
+    66,
+    66
+   ],
+   "px": [
+    66,
+    66
+   ],
+   "pt": [
+    22.0,
+    22.0
+   ],
+   "note": "message long-press menu glyph 撤回 (own message within 2 minutes)"
   }
  ]
 }

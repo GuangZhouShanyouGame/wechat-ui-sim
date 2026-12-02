@@ -11,7 +11,7 @@ export const ICON_NAMES = [
   'me-filled', 'me-outlined', 'comment-filled', 'comment-outlined',
   'back-outlined', 'voice-outlined', 'sticker-outlined', 'add2-outlined',
   'bellring-on-outlined', 'more-outlined', 'arrow-outlined',
-  'setting-outlined', 'close-outlined', 'mike-outlined',
+  'setting-outlined', 'close-outlined', 'mike-outlined', 'keyboard-outlined',
 ];
 
 export function createRenderer({ icons = {}, avatars = [], avatarSrc = () => '', official = () => null } = {}) {
@@ -444,6 +444,16 @@ function message(m, t, prev) {
   // service-chat-new-msg-divider-loop15.png iOS, 2026-12-02): #a5a5a5 13px text between two #d5d5d5 hairlines of fixed length.
   if (m.type === 'divider') { const a = t.platform === 'android'; const ln = `<i style="display:block;width:${a ? 66.7 : 106.5}px;height:1px;background:#d5d5d5;transform:scaleY(${a ? 0.34 : 0.5})"></i>`; return `<div class="m-div" style="margin-top:${m.gapTop ?? (prev ? c.beforeTime : 0)}px;gap:${a ? 8.3 : 15.5}px${a ? ';font-size:12px;margin-bottom:8px' : ''}">${ln}<span>${esc(m.text || '以下为新消息')}</span>${ln}</div>`; }
   if (m.type === 'time') return `<div class="m-time" style="margin-top:${prev ? (prev.type === 'template' && c.beforeTimeAfterCard != null ? c.beforeTimeAfterCard : c.beforeTime) : 0}px">${esc(m.text)}</div>`;
+  // 撤回 notice (group-chat-self-recall.png / group-chat-other-recall.png iOS, group-chat-self-recall.png Android, 2026-12-02): my own
+  // recall reads 「你撤回了一条消息」 + the blue 「重新编辑」 (text messages only, for a few minutes); someone else's
+  // 「"X" 撤回了一条消息」 with straight quotes. Set like the grey system notices.
+  if (m.type === 'recall') {
+    const v = c.recall || {};
+    const mine = !m.sender || m.from === 'me';
+    const txt = mine ? `你撤回了一条消息${m.reedit === false ? '' : `<span class="m-sys-l" data-sim="${esc(m.simId ? m.simId.replace(/^msg:/, 'reedit:') : 'reedit')}" style="margin-left:${v.linkGap ?? 6}px">重新编辑</span>`}` : `"${esc(m.sender)}" 撤回了一条消息`;
+    const top = m.gapTop ?? (prev ? (prev.type === 'time' ? c.sysAfterTime : prev.type === 'recall' ? (v.gap ?? c.sysGap) : prev.type === 'system' ? c.sysGap : (v.before ?? c.sysBefore ?? c.beforeTime)) : 0);
+    return `<div class="m-sys m-rc"${sim(m)} style="margin-top:${top}px">${txt}</div>`;
+  }
   if (m.type === 'system') {
     // Grey centred notice (邀请入群 / 安全提示); names in `links` are drawn in link blue.
     let txt = esc(m.text || '');
@@ -478,7 +488,7 @@ function message(m, t, prev) {
   const name = m.sender && !me ? `<div class="m-name">${esc(m.sender)}</div>` : '';
   // Un-named bubbles in a 1:1 chat sit closer on Android (kf-chat.png): plainGap / plainAfterTime.
   const plain = !name && c.plainGap != null && prev && !['time', 'system', 'template'].includes(prev.type) && !(prev.sender && prev.from !== 'me');
-  const top = prev ? (prev.type === 'time' ? (!name && c.plainAfterTime != null ? c.plainAfterTime : c.afterTime) : prev.type === 'system' && c.afterSystem != null ? c.afterSystem : prev.type === 'template' && c.afterCard != null ? c.afterCard : plain ? c.plainGap : c.switchGap != null && !['time', 'system', 'template'].includes(prev.type) && (prev.from === 'me') !== (m.from === 'me') ? c.switchGap : name && c.namedGap != null && prev.sender && prev.from !== 'me' && prev.type === 'text' && m.type === 'text' ? c.namedGap : c.msgGap) : c.msgGap;
+  const top = prev ? (prev.type === 'time' ? (!name && c.plainAfterTime != null ? c.plainAfterTime : c.afterTime) : prev.type === 'system' && c.afterSystem != null ? c.afterSystem : prev.type === 'template' && c.afterCard != null ? c.afterCard : plain ? c.plainGap : c.switchGap != null && !['time', 'system', 'template'].includes(prev.type) && (prev.from === 'me') !== (m.from === 'me') ? c.switchGap : name && c.namedGap != null && prev.sender && prev.from !== 'me' && ['text', 'voice', 'sticker'].includes(prev.type) && ['text', 'voice', 'sticker'].includes(m.type) ? c.namedGap : me && c.meGap != null && prev.from === 'me' && !['time', 'system', 'template'].includes(prev.type) ? c.meGap : c.msgGap) : c.msgGap;
   let body;
   if (m.type === 'miniprogram') {
     const mp = t.mpCard;
@@ -492,6 +502,23 @@ function message(m, t, prev) {
       <div class="lc-title">${esc(m.title || '')}</div>
       <div class="lc-mid"><div class="lc-desc">${esc(m.desc || '')}</div><div class="lc-thumb">${avatarInner(m.thumb ?? 'auto:scenery', m.title, t)}</div></div>
       <div class="lc-src">${linkIcon('#737373')}<span>${esc(m.source || '')}</span></div>${m.pressed ? '<i class="m-pressed"></i>' : ''}</div>`;
+  } else if (m.type === 'voice') {
+    // Voice message (group-chat-mine-sticker-voice.png iOS mine, group-chat-voice-quote-recall.png Android theirs, 2026-12-02):
+    // the bubble is sized by the length, 「3"」 and the sound glyph (a wedge + two arcs) facing the sender's side; theirs
+    // unplayed carries a red dot after the bubble, and Android also a grey 「转文字」 pill. Width per second beyond 3 s assumed.
+    const v = c.voice, sec = Math.max(1, Math.round(m.seconds || m.duration || 1));
+    const w = Math.min(v.maxW, v.w3 + v.perSec * (Math.min(sec, 10) - 3) + v.perTen * Math.max(0, Math.min(sec, 60) - 10));
+    const gl = `<span class="vc-g"${me ? ' style="transform:scaleX(-1)"' : ''}>${VOICE_GLYPH}</span>`;
+    const secs = `<span class="vc-s">${sec}"</span>`;
+    body = `<div class="bubble vc${me ? ' me' : ''}${name ? ' named' : ''}"${sim(m)} style="width:${w}px">${me ? secs + gl : gl + secs}</div>`;
+    const extra = !me && m.unplayed !== false && !m.played ? `<span class="vc-dot"></span>${(m.transcribe ?? v.transcribe) ? '<span class="vc-tt" data-sim="voice:transcribe">转文字</span>' : ''}` : '';
+    if (extra) body = `<div class="m-row vc-row${name ? ' named' : ''}">${body}${extra}</div>`;
+  } else if (m.type === 'sticker') {
+    // 表情 / sticker (group-chat-mine-sticker-voice.png iOS, group-chat-voice-quote-recall.png Android): no bubble, the art on the
+    // chat ground. \`src\` = an image or avatar-library id; \`sticker: "dice-5"\` uses WeChat's own dice art (renderer/official).
+    const sz = m.size ?? c.sticker.size;
+    const art = m.sticker ? offArt('sticker-' + m.sticker, t, sz, sz) : null;
+    body = `<div class="m-stk${name ? ' named' : ''}"${sim(m)} style="width:${sz}px;height:${sz}px">${art || avatarInner(m.src ?? 'auto:cartoon', m.title || 'sticker', t)}</div>`;
   } else if (m.type === 'image') {
     // Picture messages have no bubble: the image itself, rounded, at its own aspect.
     const w = m.w || 128, h = m.h || Math.round(w * 1.6);
@@ -513,6 +540,9 @@ function message(m, t, prev) {
     if (m.selected) text = `<span class="tx-hl"><i class="tx-hd l"></i>${text}<i class="tx-hd r"></i></span>`;
     body = `<div class="bubble tx${me ? ' me' : ''}${name ? ' named' : ''}${menu ? ' has-menu' : ''}"${sim(m)}><span class="tx-in">${text}${menu}</span></div>`;
   }
+  // 引用: the quoted message in a grey box under the bubble, aligned to the bubble's own side (group-chat-quote-sent.png iOS,
+  // group-chat-voice-quote-recall.png Android, 2026-12-02): 「sender：text」 on one line, cut with … when long.
+  const quote = m.quote ? `<div class="m-qt"${sim({ simId: m.quote.simId })}><span>${esc(m.quote.sender ? m.quote.sender + '：' : '')}${esc(m.quote.text || '')}</span></div>` : '';
   // Android writes the label without spaces (rule aiLabel, Android 8.0.79).
   const ai = m.aiLabel ? `<div class="m-ai">${esc(m.aiLabel === true ? (t.platform === 'android' ? '内容由第三方AI生成' : '内容由第三方 AI 生成') : m.aiLabel)}</div>` : '';
   // A message that could not be sent: red round「!」 left of my bubble (kf-chat.png).
@@ -520,8 +550,9 @@ function message(m, t, prev) {
   if (failed) body = `<div class="m-row">${failed}${body}</div>`;
   return `<div class="msg${me ? ' me' : ''}" style="margin-top:${top}px">
     <div class="m-av">${avatarInner(m.avatar, m.sender || m.from || 'them', t)}</div>
-    <div class="m-body">${name}${body}${ai}</div></div>`;
+    <div class="m-body${quote ? ' has-qt' : ''}">${name}${body}${quote}${ai}</div></div>`;
 }
+const VOICE_GLYPH = `<svg width="11.5" height="16" viewBox="0 0 11.5 16" style="display:block"><path d="M.3 8 3.6 5.2a3.7 3.7 0 0 1 0 5.6z" fill="currentColor"/><path d="M5.1 3.4a6.4 6.4 0 0 1 0 9.2M7.9.9a10 10 0 0 1 0 14.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
 // Keyboard-mode bar of an account with a menu (service-chat-menu-keyboard.png):
 // a list-in-circle icon with a small caret switches back to the menu.
 // Mini-program text link glyph (service-chat-menu-3.png, iOS and Android): the blue-violet
@@ -551,16 +582,18 @@ function newMessagesPill(v, t, dev, kbd) {
 // white 24dp glyphs over 13sp labels, and a small arrow pointing at the message. No scrim. Text messages get
 // 复制 转发 收藏 删除 多选 / 引用 提醒 连续朗读 翻译 搜一搜 with the whole text selected; a link card has no 复制
 // (转发 收藏 引用 删除 多选 / 提醒 连续朗读) and is greyed while pressed. 复制 shows the phone's toast 「已复制」.
-const MSG_MENU_KEYS = { 复制: 'copy', 转发: 'forward', 收藏: 'fav', 删除: 'delete', 多选: 'multi', 引用: 'quote', 提醒: 'remind', 连续朗读: 'read', 翻译: 'translate', 搜一搜: 'search' };
+const MSG_MENU_KEYS = { 复制: 'copy', 转发: 'forward', 收藏: 'fav', 删除: 'delete', 撤回: 'recall', 多选: 'multi', 引用: 'quote', 提醒: 'remind', 连续朗读: 'read', 翻译: 'translate', 搜一搜: 'search' };
 function msgMenu(mm, t) {
   const items = mm.items || ['复制', '转发', '收藏', '删除', '多选', '引用', '提醒', '连续朗读', '翻译', '搜一搜'];
   // iOS 8.0.80 (chat-msg-menu-text.png, 2026-12-01): the same items and colours, a wider panel (305.5pt, radius 8)
   // on a 58.1pt pitch with 73pt rows, filled glyphs, 14pt labels and a smaller arrow.
   const ios = t.platform !== 'android';
-  const G = ios ? { w: 305.5, x0: 7.45, pitch: 58.1, rowH: 73, divH: 73, hAdd: -0.5 } : { w: 288, x0: 4.25, pitch: 55.9, rowH: 72.7, divH: 72.3, hAdd: 0.3 };
+  // iOS draws the panel wider over my own message (chat-msg-menu-mine.png / -recallable.png, 2026-12-02): 337.5pt on a
+  // 66.1pt pitch. Android keeps 288dp either way. A fresh message of mine (under 2 minutes) has 撤回 in place of 删除.
+  const G = ios ? (mm.mine ? { w: 337.5, x0: 3.75, pitch: 66.1, rowH: 73, divH: 73, hAdd: -0.5 } : { w: 305.5, x0: 7.45, pitch: 58.1, rowH: 73, divH: 73, hAdd: -0.5 }) : { w: 288, x0: 4.25, pitch: 55.9, rowH: 72.7, divH: 72.3, hAdd: 0.3 };
   const left = mm.left ?? 70, top = mm.top ?? 210, w = mm.width ?? G.w, rows = Math.ceil(items.length / 5), h = rows * (ios ? 73 : 72) + G.hAdd;
   const glyph = (k) => offArt('msgmenu-' + MSG_MENU_KEYS[k], t, 22, 22) || `<svg width="22" height="22" viewBox="0 0 22 22" style="display:block"><circle cx="11" cy="11" r="8" fill="none" stroke="#fff" stroke-width="1.6"/></svg>`;
-  const cells = items.map((k, i) => `<div class="mm-i" data-sim="msgact:${esc(MSG_MENU_KEYS[k] || k)}" style="left:${G.x0 + (i % 5) * G.pitch}px;top:${Math.floor(i / 5) * G.rowH}px"><span class="mm-g">${glyph(k)}</span><span class="mm-l">${esc(k)}</span></div>`).join('');
+  const cells = items.map((k, i) => `<div class="mm-i" data-sim="msgact:${esc(MSG_MENU_KEYS[k] || k)}" style="width:${G.pitch}px;left:${G.x0 + (i % 5) * G.pitch}px;top:${Math.floor(i / 5) * G.rowH}px"><span class="mm-g">${glyph(k)}</span><span class="mm-l">${esc(k)}</span></div>`).join('');
   const lines = Array.from({ length: rows - 1 }, (_, r) => `<i class="mm-div" style="top:${(r + 1) * G.divH}px"></i>`).join('');
   const ax = (mm.arrowX ?? left + w / 2) - left;
   const aw = ios ? 4.75 : 6;
@@ -572,22 +605,65 @@ function msgMenu(mm, t) {
     p.style.left=L+'px';p.style.top=T+'px';var a=p.querySelector('.mm-ar');a.style.left=(cx+2-L-6)+'px';if(up)a.classList.add('up')})()</script>` : '';
   return `<div class="mm-x" data-sim="msgact:close"></div><div class="mm" style="left:${left}px;top:${top}px;width:${w}px;height:${h}px">${cells}${lines}${arrow}</div>${place}`;
 }
+// Tiles of the + panel (group chat, 2026-12-02): centres in pt from the panel's top. 红包 / 礼物 / 转账 are drawn but
+// carry no tap target: the simulator never fakes a payment.
+const PANEL_TILES = {
+  ios: { x: [56, 156, 257, 358], y: [47, 144], size: 64, dots: 223, pages: [['photo', 'camera', 'voip', 'location', 'redpacket', 'gift', 'transfer', 'fav'], ['grouptools', 'solitaire', 'live', 'card', 'file', 'music']], tabs: { y: 26, x: [30, 82, 134, 185] }, favSticker: { x: 127, y: 148 } },
+  android: { x: [61.6, 153.6, 245.6, 337.6], y: [67.7, 174.9], size: 60, dots: 282, pages: [['album', 'camera', 'voip', 'location', 'redpacket', 'transfer', 'fav', 'grouptools'], ['solitaire', 'live', 'card', 'file', 'music']], tabs: { y: 30.3, x: [29.6, 81.7, 133.9, 186.1] } },
+};
+const PANEL_TILE_LABEL = { photo: '照片', album: '相册', camera: '拍摄', voip: '语音通话', location: '位置', redpacket: '红包', gift: '礼物', transfer: '转账', fav: '收藏', grouptools: '群工具', solitaire: '接龙', live: '直播', card: '个人名片', file: '文件', music: '音乐' };
+const PAYMENT_TILES = new Set(['redpacket', 'gift', 'transfer']);
+const EMOJI_TABS = ['search', 'emoji', 'fav', 'capture'];
+function inputPanel(scene, t, h, W) {
+  const plat = t.platform === 'android' ? 'android' : 'ios', P = PANEL_TILES[plat];
+  const fav = scene.panel === 'emoji' && scene.panelTab === 'fav' && plat === 'ios';
+  const page = scene.panelPage === 2 ? 2 : 1;
+  const key = scene.panel === 'emoji' ? (fav ? 'panel-emoji-fav' : 'panel-emoji') : `panel-plus-${page}`;
+  const art = offArt(key, t, '100%', h) || '';
+  const spot = (id, x, y, s, label) => `<div class="pn-h" data-sim="${esc(id)}" title="${esc(label || '')}" style="left:${x - s / 2}px;top:${y - s / 2}px;width:${s}px;height:${s}px"></div>`;
+  let spots = '';
+  if (scene.panel === 'plus') {
+    spots = P.pages[page - 1].map((k, i) => PAYMENT_TILES.has(k) ? '' : spot(`panel:${k}`, P.x[i % 4], P.y[Math.floor(i / 4)], P.size, PANEL_TILE_LABEL[k])).join('')
+      + spot(`panel:page${page === 1 ? 2 : 1}`, W / 2, P.dots, 40);
+  } else {
+    spots = EMOJI_TABS.map((k, i) => spot(`panel:tab-${k}`, P.tabs.x[i], P.tabs.y, 40)).join('')
+      + (fav && P.favSticker ? spot('panel:sticker-dice', P.favSticker.x, P.favSticker.y, 60, '骰子') : '');
+  }
+  return `<div class="pn" style="height:${h}px">${art}${spots}</div>`;
+}
 function chatPage(scene, t, dev) {
   const ib = t.inputBar;
   const msgs = scene.messages || [];
   const html = msgs.map((m, i) => message(m, t, msgs[i - 1])).join('');
+  const panel = scene.panel === 'emoji' || scene.panel === 'plus' ? scene.panel : null;
+  const panelArt = panel && official(panel === 'emoji' ? 'panel-emoji' : 'panel-plus-1', t.platform === 'android' ? 'android' : 'ios');
+  const panelH = panel ? (panelArt?.h ?? ib.panels?.[panel] ?? 300) : 0;
+  const voice = scene.inputMode === 'voice' && !panel;
+  const quote = !voice && scene.input?.quote;
+  const extra = quote ? ib.quoteBox.extra : 0;
+  const send = !voice && ib.send && scene.input?.text ? ib.send : null; // Android: typing turns + into 发送
+  const below = scene.keyboard ? ib.keyboard : panel ? panelH : (scene.inputFlush ? 0 : dev.homeIndicator);
   const field = scene.input?.text
-    ? `<span class="ib-text">${esc(scene.input.text)}</span>`
+    ? `<span class="ib-text">${esc(scene.input.text)}${(scene.keyboard || scene.input.caret) && ib.caret ? '<i class="ib-caret-i"></i>' : ''}</span>`
     : scene.input?.placeholder ? `<span class="ib-ph">${esc(scene.input.placeholder)}</span>` : '';
+  const showMic = !scene.input?.text && (ib.mic || ((scene.keyboard || panel) && ib.kbMic)); // the mic goes once there is text
+  const hold = ib.hold || {};
+  const fieldHtml = voice
+    ? `<div class="ib-hold" data-sim="input:hold" style="left:${hold.left}px;right:${hold.right}px;top:${ib.fieldTop + (hold.dy || 0)}px;height:${hold.h}px;border-radius:${hold.h / 2}px">按住 说话</div>`
+    : `<div class="ib-f" data-sim="input:field"${send ? ` style="right:${send.fieldRight}px"` : ''}>${field}${scene.keyboard && !scene.input?.text && ib.caret ? '<span class="ib-caret"></span>' : ''}${showMic ? `<span class="ib-mic">${icon('mike-outlined', ib.mic || ib.kbMic, '#737373')}</span>` : ''}</div>`;
+  const qb = ib.quoteBox || {};
+  const quoteHtml = quote ? `<div class="ib-qt" style="left:${ib.fieldLeft}px;right:${ib.fieldRight}px;top:${ib.fieldTop + ib.fieldHeight + qb.gap}px;height:${qb.h}px"><span>${esc(quote.sender ? `${quote.sender}：${quote.text || ''}` : quote.text || '')}</span><i class="ib-qx" data-sim="input:quote-close" style="right:${qb.closeRight}px"><svg width="${qb.close}" height="${qb.close}" viewBox="0 0 12 12" style="display:block"><circle cx="6" cy="6" r="6" fill="${qb.closeColor}"/><path d="M4 4l4 4M8 4l-4 4" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></svg></i></div>` : '';
+  const emojiX = send ? send.emojiX : (ib.emojiX ?? 350);
+  const ibHtml = `<div class="ib${scene.menu && scene.menu.length ? ' ib-menu' : ''}" style="height:${ib.height + extra + (scene.keyboard || panel ? 0 : (scene.inputFlush ? 0 : dev.homeIndicator))}px;bottom:${scene.keyboard ? ib.keyboard : panel ? panelH : 0}px">
+      ${scene.menu && scene.menu.length ? (t.platform === 'android' ? `<span class="ib-ic ib-mt" data-sim="menu:toggle" style="left:10.7px;top:14.7px">${ANDROID_MENU_TOGGLE}</span><span class="ib-mdiv"></span>` : `<span class="ib-ic ib-mt" data-sim="menu:toggle" style="left:12.5px;top:15px">${MENU_TOGGLE}</span><span class="ib-mdiv"></span>`) : ''}<span class="ib-ic" data-sim="${voice ? 'input:keyboard' : 'input:voice'}" style="left:${(scene.menu && scene.menu.length ? 72 : (ib.voiceX ?? 24)) - ib.iconSize / 2}px">${icon(voice ? 'keyboard-outlined' : 'voice-outlined', ib.iconSize, t.color.navText)}</span>
+      ${fieldHtml}${quoteHtml}
+      <span class="ib-ic" data-sim="${panel === 'emoji' ? 'input:keyboard' : 'input:emoji'}" style="left:${emojiX - ib.iconSize / 2}px">${icon(panel === 'emoji' ? 'keyboard-outlined' : 'sticker-outlined', ib.iconSize, t.color.navText)}</span>
+      ${send ? `<span class="ib-send" data-sim="input:send" style="left:${send.left}px;top:${send.top}px;width:${send.w}px;height:${send.h}px;border-radius:${send.radius}px;background:${send.bg};font-size:${send.size}px">发送</span>` : `<span class="ib-ic" data-sim="${panel === 'plus' ? 'input:keyboard' : 'input:plus'}" style="left:${(ib.plusX ?? 390) - ib.iconSize / 2}px">${icon('add2-outlined', ib.iconSize, t.color.navText)}</span>`}
+    </div>`;
   return `${innerNav({ title: scene.typing ? '对方正在输入...' : scene.title, subtitle: scene.typing ? undefined : scene.subtitle, titleArrow: !scene.typing && scene.titleArrow, backBadge: scene.backBadge, right: scene.right || ['person'], bg: t.chat.bg, divider: scene.navDivider, sb: scene.statusBar, muted: scene.muted }, t, dev)}
-    <div class="msgs" style="top:${dev.statusBar + t.nav.height}px;bottom:${ib.height + (scene.keyboard ? ib.keyboard : (scene.inputFlush ? 0 : dev.homeIndicator))}px${scene.msgsTop != null ? ';justify-content:flex-start' : ''}"><div class="msgs-in"${scene.msgsTop != null ? ` style="margin-top:${scene.msgsTop}px"` : ''}>${html}</div></div>
-    ${scene.keyboard ? `<div class="kb" style="height:${ib.keyboard}px"></div>` : ''}
-    ${scene.menu && scene.menu.length && scene.menuMode !== 'keyboard' ? menuBar(scene.menu, ib, dev, scene.submenu, t) : `<div class="ib${scene.menu && scene.menu.length ? ' ib-menu' : ''}" style="height:${ib.height + (scene.keyboard ? 0 : (scene.inputFlush ? 0 : dev.homeIndicator))}px;bottom:${scene.keyboard ? ib.keyboard : 0}px">
-      ${scene.menu && scene.menu.length ? (t.platform === 'android' ? `<span class="ib-ic ib-mt" data-sim="menu:toggle" style="left:10.7px;top:14.7px">${ANDROID_MENU_TOGGLE}</span><span class="ib-mdiv"></span>` : `<span class="ib-ic ib-mt" data-sim="menu:toggle" style="left:12.5px;top:15px">${MENU_TOGGLE}</span><span class="ib-mdiv"></span>`) : ''}<span class="ib-ic" style="left:${(scene.menu && scene.menu.length ? 72 : (ib.voiceX ?? 24)) - ib.iconSize / 2}px">${icon('voice-outlined', ib.iconSize, t.color.navText)}</span>
-      <div class="ib-f">${field}${scene.keyboard && !scene.input?.text && ib.caret ? '<span class="ib-caret"></span>' : ''}${(ib.mic || (scene.keyboard && ib.kbMic)) ? `<span class="ib-mic">${icon('mike-outlined', ib.mic || ib.kbMic, '#737373')}</span>` : ''}</div>
-      <span class="ib-ic" style="left:${(ib.emojiX ?? 350) - ib.iconSize / 2}px">${icon('sticker-outlined', ib.iconSize, t.color.navText)}</span>
-      <span class="ib-ic" style="left:${(ib.plusX ?? 390) - ib.iconSize / 2}px">${icon('add2-outlined', ib.iconSize, t.color.navText)}</span>
-    </div>`}${scene.newMessages ? newMessagesPill(scene.newMessages, t, dev, scene.keyboard) : ''}${scene.msgMenu ? msgMenu(scene.msgMenu, t) : ''}${t.platform === 'android' ? '<div class="gesture"></div>' : ''}${html.includes('class="cp"') ? FIT_PUNCT : ''}${html.includes('<wbr>') || html.includes('m-url') ? FIT_URL : ''}`;
+    <div class="msgs" style="top:${dev.statusBar + t.nav.height}px;bottom:${ib.height + extra + below}px${scene.msgsTop != null ? ';justify-content:flex-start' : ''}"><div class="msgs-in"${scene.msgsTop != null ? ` style="margin-top:${scene.msgsTop}px"` : ''}>${html}</div></div>
+    ${scene.keyboard ? `<div class="kb" style="height:${ib.keyboard}px"></div>` : ''}${panel ? inputPanel(scene, t, panelH, dev.width) : ''}
+    ${scene.menu && scene.menu.length && scene.menuMode !== 'keyboard' ? menuBar(scene.menu, ib, dev, scene.submenu, t) : ibHtml}${scene.newMessages ? newMessagesPill(scene.newMessages, t, dev, scene.keyboard) : ''}${scene.msgMenu ? msgMenu({ mine: msgs.some((m) => m.simId && m.simId === scene.msgMenu.at && m.from === 'me'), ...scene.msgMenu }, t) : ''}${t.platform === 'android' && !panel ? '<div class="gesture"></div>' : ''}${html.includes('class="cp"') ? FIT_PUNCT : ''}${html.includes('<wbr>') || html.includes('m-url') ? FIT_URL : ''}`;
 }
 
 // Service-account custom menu (1–3 items) instead of the input bar: keyboard
@@ -844,6 +920,14 @@ const SCREEN_CSS = {
   .tx-hd.r{right:-5px;bottom:-9px}
   .m-img{border-radius:4px;overflow:hidden;background:#f2f2f2}
   .m-img.named{margin-top:13px}
+  .bubble.vc{display:flex;align-items:center;height:${c.voice.h}px;gap:${c.voice.gap}px;padding:0 ${c.voice.pad}px;color:${t.color.text};font-size:${c.voice.size}px;letter-spacing:0}
+  .msg.me .bubble.vc{justify-content:flex-end}.vc-g{display:flex;flex:none}.vc-s{line-height:1}
+  .m-row.vc-row{gap:0}.vc-row.named{margin-top:${c.namedTop ?? 13}px}.vc-row.named>.bubble.named{margin-top:0}.vc-dot{flex:none;width:${c.voice.dot}px;height:${c.voice.dot}px;border-radius:50%;background:${t.color.red};margin-left:${c.voice.dotGap}px}
+  .vc-tt{flex:none;margin-left:${c.voice.pillGap}px;height:${c.voice.pillH}px;line-height:${c.voice.pillH}px;padding:0 ${c.voice.pillPad}px;border-radius:${c.voice.pillH / 2}px;background:#e1e1e1;color:#4c4c4c;font-size:${c.voice.pillSize}px}
+  .m-stk{flex:none}.m-stk.named{margin-top:${c.sticker.namedTop}px}.msg.me .m-stk{margin-left:auto}
+  .m-body.has-qt{display:flex;flex-direction:column;align-items:flex-start}.msg.me .m-body.has-qt{align-items:flex-end}
+  .m-qt{display:flex;margin-top:${c.quote.gap}px;max-width:100%}.msg.me .m-qt{justify-content:flex-end}
+  .m-qt>span{display:block;height:${c.quote.h}px;line-height:${c.quote.h}px;padding:0 ${c.quote.padX}px;border-radius:${c.quote.radius}px;background:${c.quote.bg};color:${c.quote.color};font-size:${c.quote.size}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;letter-spacing:${c.quote.tracking ?? 0}px}
   .m-img>img,.m-img>div,.m-img>svg{width:100%!important;height:100%!important}
   .nt2{display:flex;flex-direction:column;align-items:center;margin-top:-3px}.nt2-t{display:flex;align-items:center;line-height:22px}.nt2-a{display:flex;margin-left:1px;margin-right:-6px}.nt2-s{font-size:14px;line-height:18px;color:#6b6b6b;font-weight:400}
   .m-row{display:flex;align-items:center;gap:${c.failedGap || 8}px}.msg.me .m-row{flex-direction:row}.m-fail{flex:none}
@@ -917,7 +1001,13 @@ const SCREEN_CSS = {
   .ib-mic{position:absolute;right:${ib.micRight ?? 14}px;top:50%;transform:translateY(-50%);display:flex}
   .ib-caret{position:absolute;left:${(ib.caret || {}).x}px;top:50%;width:2px;height:${(ib.caret || {}).h}px;margin-top:${-((ib.caret || {}).h || 0) / 2}px;border-radius:1px;background:${t.color.green}}
   .ib-f{position:absolute;left:${ib.fieldLeft}px;right:${ib.fieldRight}px;top:${ib.fieldTop}px;height:${ib.fieldHeight}px;background:#fff;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:15px;letter-spacing:-0.24px}
-  .ib-ph{color:#b2b2b2}.ib-text{color:${t.color.text};align-self:center;margin-right:auto;padding-left:10px}
+  .ib-ph{color:#b2b2b2}.ib-text{color:${t.color.text};align-self:center;margin-right:auto;padding-left:${ib.textPad ?? 10}px}
+  .ib-hold{position:absolute;background:#fff;display:flex;align-items:center;justify-content:center;font-size:${(ib.hold || {}).size}px;font-weight:${(ib.hold || {}).weight};color:${(ib.hold || {}).color};letter-spacing:.2px;white-space:pre}
+  .ib-qt{position:absolute;background:${(ib.quoteBox || {}).bg};border-radius:4px;display:flex;align-items:center;padding:0 ${(ib.quoteBox || {}).padX}px;font-size:${(ib.quoteBox || {}).size}px;color:${(ib.quoteBox || {}).color};box-sizing:border-box}
+  .ib-qt>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 30px)}.ib-qx{position:absolute;top:50%;transform:translateY(-50%);display:flex}
+  .ib-caret-i{display:inline-block;vertical-align:middle;width:2px;height:${(ib.caret || {}).h}px;margin:-2px 0 0 1px;border-radius:1px;background:${t.color.green}}
+  .ib-send{position:absolute;display:flex;align-items:center;justify-content:center;color:#fff}
+  .pn{position:absolute;left:0;right:0;bottom:0;overflow:hidden;background:${ib.bg}}.pn>img{position:absolute;left:0;top:0}.pn-h{position:absolute}
   `;
   },
   'image-viewer': () => 'body{background:#000}',
@@ -1143,10 +1233,12 @@ function sheetHTML(sh, t, dev) {
     // under a grey label (「前往图中包含的公众号」 + avatar + name, 83.5pt; webview-qr-longpress-sheet.png, iOS).
     const sec = sh.section;
     const secH = sec ? 83.5 + a.gap : 0;
-    const top = a.bottom - items.length * a.rowH - a.gap - a.cancelH - secH;
+    // `title`: a grey question above the rows — 撤回 asks 「撤回该条消息?」 (chat-recall-sheet.png, iOS 8.0.80): 64.5pt, 15pt #737373.
+    const titleH = sh.title ? (a.titleH ?? 64.5) : 0;
+    const top = a.bottom - items.length * a.rowH - a.gap - a.cancelH - secH - titleH;
     const rows = items.map((x, i) => `<div class="sx-row${x.red ? ' red' : ''}" data-sim="${esc(x.simId || `sheet:item:${i}`)}">${esc(x.text)}</div>`).join('');
     const secHTML = sec ? `<div class="sx-gap"></div><div data-sim="${esc(sec.simId || 'sheet:code')}" style="position:relative;height:83.5px;background:#fff"><div style="position:absolute;left:0;right:0;top:${739.25 - 714 - 10}px;height:20px;line-height:20px;text-align:center;font-size:15px;color:#b2b2b2">${esc(sec.label || '前往图中包含的公众号')}</div><div style="position:absolute;left:0;right:0;top:${770 - 714 - 12}px;height:24px;display:flex;align-items:center;justify-content:center;gap:8.5px"><span style="width:24px;height:24px;border-radius:50%;overflow:hidden;flex:none">${avatarInner(sec.avatar, sec.name, t)}</span><span style="font-size:17px;color:#191919">${esc(sec.name || '')}</span></div></div>` : '';
-    return `<div class="sh-dim" style="background:rgba(0,0,0,${a.dim})"></div><div class="sx" style="top:${top}px">${rows}${secHTML}<div class="sx-gap"></div><div class="sx-row sx-c" data-sim="${esc(sh.simId || 'sheet:cancel')}">${esc(sh.cancel || '取消')}</div></div>${t.platform === 'android' ? '<div class="gesture" style="z-index:12"></div>' : ''}`;
+    return `<div class="sh-dim" style="background:rgba(0,0,0,${a.dim})"></div><div class="sx" style="top:${top}px">${sh.title ? `<div class="sx-row sx-t" style="height:${titleH}px;font-size:15px;color:#737373">${esc(sh.title)}</div>` : ''}${rows}${secHTML}<div class="sx-gap"></div><div class="sx-row sx-c" data-sim="${esc(sh.simId || 'sheet:cancel')}">${esc(sh.cancel || '取消')}</div></div>${t.platform === 'android' ? '<div class="gesture" style="z-index:12"></div>' : ''}`;
   }
   if (sh.kind === 'capsule-menu' && t.platform === 'android') {
     const m = k.menu;
