@@ -55,7 +55,7 @@ export const TOKENS = {
     },
     // Half-screen sheets (oa-follow-reddot-sheet.png, miniprogram-capsule-menu.png); sheet-relative pt.
     sheets: {
-      auth: { top: 535, radius: 12, headTop: 570, icon: 18, titleTop: 615, rowTop: 653, rowH: 56, swW: 40, swH: 24, keepGap: 16, btnGap: 73 },
+      auth: { top: 535, radius: 12, headTop: 570, icon: 23.5, iconMR: 0, headWeight: 500, titleTop: 615, rowTop: 653, rowH: 56, swW: 40, swH: 24, keepGap: 16, btnGap: 73 },
       privacy: { top: 556.5, radius: 12, titleTop: 594, bodyTop: 632, btnTop: 750 },
       confirm: { top: 354, radius: 12, headTop: 372, toTop: 407, cardX: 117, cardTop: 463, inTop: 682, btnTop: 750 },
       shareImage: { imgX: 57, imgY: 189, imgW: 300, imgH: 407, tileTop: 682, tileX: 22, pitch: 78.5, closeTop: 806 },
@@ -121,7 +121,7 @@ TOKENS['android-8.0.79'] = {
   inputBar: { ...IOS.inputBar, height: 56.3, bg: '#f7f7f7', line: '#d2d2d2', fieldTop: 9, fieldHeight: 39, fieldLeft: 48.7, fieldRight: 88.7, iconSize: 32, voiceX: 24, emojiX: 336, plusX: 376, mic: 20, micRight: 12 },
   sheets: { ...IOS.sheets,
     // mp-subscribe-auth-popup.png / mp-privacy-sheet.png (Android): sheets sit higher, 24dp side padding, buttons 117dp / 132dp.
-    auth: { ...IOS.sheets.auth, top: 509.3, x: 24, headTop: 533.5, icon: 18, titleTop: 595.2, rowTop: 633.3, rowH: 57, keepGap: 25, ck: 13, btnGap: 83, btnW: 117.4, denyX: 72.3, allowX: 210.3, green: '#58be6a', denyColor: '#58be6a' },
+    auth: { ...IOS.sheets.auth, top: 509.3, x: 24, headTop: 533.5, icon: 21.6, iconML: -2.3, iconMR: 1.3, headWeight: 400, headSize: 16.2, titleTop: 595.2, rowTop: 633.3, rowH: 57, keepGap: 25, ck: 13, btnGap: 83, btnW: 117.4, denyX: 72.3, allowX: 210.3, green: '#58be6a', denyColor: '#1a1a1a' },
     // mp-share-image-sheet.png (Android): image 51–349 × 188.3–551.7, tiles every 75dp from 22dp.
     shareImage: { ...IOS.sheets.shareImage, imgX: 51, imgY: 188.3, imgW: 298, imgH: 363.4, tileTop: 675, tileX: 22, pitch: 75, closeTop: 797.8, closeX: 183.8 },
     // mp-share-confirm.png (Android): 「发送给：」, 40dp avatar, 174.6×208.3 card, 312dp field, 119.7dp buttons.
@@ -145,7 +145,7 @@ const ACTIONS = { bottom: 869, rowH: 56.67, gap: 8, gapBg: '#f7f7f7', cancelH: 7
 for (const k of Object.keys(TOKENS)) {
   TOKENS[k].profile = { ...PROFILE, statsLine: 0, statsGap: 0, statsSize: 14, statsColor: '#7f7f7f', feedHeadH: 51, feedHeadPadL: 12, feedHeadPadR: 13, feedHeadSize: 15, tileGap: 8, tileH: 339, tileImgH: 263, ...(k.startsWith('ios') ? IOS_PROFILE : {}), ...(TOKENS[k].profile || {}) };
   TOKENS[k].settings = { ...SETTINGS, ...(k.startsWith('ios') ? IOS_SETTINGS : {}), ...(TOKENS[k].settings || {}) };
-  TOKENS[k].sheets = { ...TOKENS[k].sheets, actions: { ...ACTIONS, ...((TOKENS[k].sheets || {}).actions || {}), ...(k.startsWith('ios') ? { bottom: 896, cancelH: 90, rowH: 53.6, gap: 6.4 } : {}) } };
+  TOKENS[k].sheets = { ...TOKENS[k].sheets, actions: { ...ACTIONS, ...((TOKENS[k].sheets || {}).actions || {}), ...(k.startsWith('ios') ? { bottom: 896, cancelH: 90, rowH: 53.6, gap: 6.4, red: '#e64340' } : {}) } };
 }
 export const DEVICES = {
   iphone11: { width: 414, height: 896, scale: 2, statusBar: 48, homeIndicator: 34, notch: true },

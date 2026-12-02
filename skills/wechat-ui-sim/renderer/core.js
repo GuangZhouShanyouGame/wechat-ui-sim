@@ -842,7 +842,7 @@ function sheetHTML(sh, t, dev) {
     const items = sh.items || [];
     const top = a.bottom - items.length * a.rowH - a.gap - a.cancelH;
     const rows = items.map((x, i) => `<div class="sx-row${x.red ? ' red' : ''}" data-sim="${esc(x.simId || `sheet:item:${i}`)}">${esc(x.text)}</div>`).join('');
-    return `<div class="sh-dim" style="background:rgba(0,0,0,${a.dim})"></div><div class="sx" style="top:${top}px">${rows}<div class="sx-gap"></div><div class="sx-row sx-c" data-sim="${esc(sh.simId || 'sheet:cancel')}">${esc(sh.cancel || '取消')}</div></div>`;
+    return `<div class="sh-dim" style="background:rgba(0,0,0,${a.dim})"></div><div class="sx" style="top:${top}px">${rows}<div class="sx-gap"></div><div class="sx-row sx-c" data-sim="${esc(sh.simId || 'sheet:cancel')}">${esc(sh.cancel || '取消')}</div></div>${t.platform === 'android' ? '<div class="gesture" style="z-index:12"></div>' : ''}`;
   }
   if (sh.kind === 'capsule-menu' && t.platform === 'android') {
     const m = k.menu;
@@ -894,7 +894,8 @@ function sheetHTML(sh, t, dev) {
     return `<div class="sh-dim"></div><div class="shx"><div class="shx-bg pv" style="top:${p.top}px"></div>
       <div class="pv-t">${esc(sh.title || '用户隐私保护提示')}</div>
       <div class="pv-b">在你使用 ${esc(sh.appName || '')} 服务之前，请仔细阅读<br><span class="pv-l">《${esc(sh.guide || `${sh.appName || ''}小程序隐私保护指引`)}》</span><br>如你同意该指引，请点击“同意”开始使用本小程序。</div>
-      <div class="pv-btn deny" data-sim="sheet:deny">拒绝</div><div class="pv-btn ok" data-sim="sheet:allow">同意</div></div>`;
+      <div class="pv-btn deny" data-sim="sheet:deny">拒绝</div><div class="pv-btn ok" data-sim="sheet:allow">同意</div></div>
+      <style>.cap{z-index:12;background:#c0c0bf;border-color:#c0c0bf}</style>`;
   }
   if (sh.kind === 'share-confirm') {
     const c = k.confirm;
@@ -941,14 +942,14 @@ const SHEET_CSS = (t) => {
   .sx-row{position:relative;height:${k.actions.rowH}px;display:flex;align-items:center;justify-content:center;font-size:${k.actions.size}px;color:#191919}
   .sx-row+.sx-row::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;transform:scaleY(.67);transform-origin:top;background:#e5e5e5}
   .sx-row.red{color:${k.actions.red}}
-  .sx-gap{height:${k.actions.gap}px;background:${k.actions.gapBg};border-top:.67px solid #e5e5e5}
+  .sx-gap{height:${k.actions.gap}px;background:${k.actions.gapBg}${t.platform === 'android' ? ';border-top:.67px solid #e5e5e5' : ''}}
   .sx-gap+.sx-row::before{display:none}
   .sh{position:absolute;left:0;right:0;bottom:0;z-index:11;background:#fff;border-radius:${k.radius}px ${k.radius}px 0 0}
   .shf-t,.shf-s{position:absolute;left:0;right:0;text-align:center}
   .shf-t{font-size:${f.titleSize}px;line-height:24px;font-weight:600;color:#1a1a1a;letter-spacing:-0.3px}
   .shf-s{font-size:${f.subSize}px;line-height:22px;color:#737373;letter-spacing:-0.2px}
   .shf-ill{position:absolute;left:${f.illLeft}px}
-  .shf-b{position:absolute;left:${f.btnLeft}px;width:${f.btnW}px;height:${f.btnH}px;border-radius:8px;background:#f2f2f2;color:${t.color.green};font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center}
+  .shf-b{position:absolute;left:${f.btnLeft}px;width:${f.btnW}px;height:${f.btnH}px;border-radius:8px;background:#f2f2f2;color:${t.color.green};font-size:16.5px;font-weight:500;display:flex;align-items:center;justify-content:center}
   .sm{background:#f7f7f7;overflow:hidden}
   .sm-h{position:relative;height:${m.headH}px;background:#fff}
   .sm-ic{position:absolute;left:${m.iconLeft ?? 16}px;top:${m.iconTop}px;width:28px;height:28px;border-radius:50%;overflow:hidden}
@@ -972,10 +973,10 @@ const SHEET_CSS = (t) => {
     .shx{position:absolute;left:0;right:0;top:0;bottom:0;z-index:11}
   .shx-bg{position:absolute;left:0;right:0;bottom:-400px;background:#fff}
   .sa{border-radius:${k.auth.radius}px ${k.auth.radius}px 0 0}
-  .sa-h{position:absolute;left:${k.auth.x ?? 20}px;top:${k.auth.headTop}px;height:18px;display:flex;align-items:center;gap:6px;font-size:15px;color:#1a1a1a;letter-spacing:-0.2px}
-  .sa-ic{width:${k.auth.icon}px;height:${k.auth.icon}px;border-radius:50%;overflow:hidden;margin-right:3px}
+  .sa-h{position:absolute;left:${k.auth.x ?? 20}px;top:${k.auth.headTop}px;height:18px;display:flex;align-items:center;gap:6px;font-size:${k.auth.headSize ?? 15}px;font-weight:${k.auth.headWeight ?? 400};color:#1a1a1a;letter-spacing:-0.2px}
+  .sa-ic{flex:none;width:${k.auth.icon}px;height:${k.auth.icon}px;border-radius:50%;overflow:hidden;margin:0 ${k.auth.iconMR ?? 3}px 0 ${k.auth.iconML ?? 0}px}
   .sa-req{margin-left:-1px}
-  .sa-t{position:absolute;left:${k.auth.x ?? 20}px;top:${k.auth.titleTop}px;font-size:${k.auth.titleSize ?? 17}px;line-height:20px;font-weight:600;color:#1a1a1a;letter-spacing:-0.3px}
+  .sa-t{position:absolute;left:${k.auth.x ?? 20}px;top:${k.auth.titleTop}px;font-size:${k.auth.titleSize ?? 17}px;line-height:20px;font-weight:500;color:#1a1a1a;letter-spacing:-0.3px}
   .sa-row{position:absolute;left:${k.auth.x ?? 20}px;right:${k.auth.x ?? 20}px;height:${k.auth.rowH}px;border-top:.5px solid #e5e5e5;border-bottom:.5px solid #e5e5e5;display:flex;align-items:center;justify-content:space-between;font-size:17px;color:#1a1a1a;letter-spacing:-0.3px}
   .sa-row+.sa-row{border-top:0}
   .sa-sw{position:relative;width:${k.auth.swW}px;height:${k.auth.swH}px;border-radius:${k.auth.swH / 2}px;background:#e9e9ea}
@@ -984,15 +985,15 @@ const SHEET_CSS = (t) => {
   .sa-keep{position:absolute;left:${k.auth.x ?? 20}px;height:17px;display:flex;align-items:center;gap:6px;font-size:${k.auth.keepSize ?? 14}px;color:#7f7f7f}
   .sa-ck{width:${k.auth.ck ?? 16}px;height:${k.auth.ck ?? 16}px;border-radius:50%;background:${t.color.green};display:flex;align-items:center;justify-content:center}
   .sa-ck.off{background:#fff;border:1px solid #c7c7c7;box-sizing:border-box}
-  .sa-b{position:absolute;width:${k.auth.btnW ?? 120}px;height:48px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;letter-spacing:-0.3px}
+  .sa-b{position:absolute;width:${k.auth.btnW ?? 120}px;height:48px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500;letter-spacing:-0.3px}
   .sa-b.deny{left:${k.auth.denyX ?? 79}px;background:#f2f2f2;color:${k.auth.denyColor ?? t.color.green}}
   .sa-b.allow{left:${k.auth.allowX ?? 215}px;background:${k.auth.green ?? t.color.green};color:#fff}
   .sa-b.allow.off{background:#f2f2f2;color:#c4c4c4}
   .pv{border-radius:${k.privacy.radius}px ${k.privacy.radius}px 0 0}
-  .pv-t{position:absolute;left:${k.privacy.x ?? 24}px;top:${k.privacy.titleTop}px;font-size:17px;line-height:24px;font-weight:600;color:#1a1a1a;letter-spacing:-0.3px}
+  .pv-t{position:absolute;left:${k.privacy.x ?? 24}px;top:${k.privacy.titleTop}px;font-size:17px;line-height:24px;font-weight:500;color:#1a1a1a;letter-spacing:-0.3px}
   .pv-b{position:absolute;left:${k.privacy.x ?? 24}px;right:${k.privacy.x ?? 24}px;top:${k.privacy.bodyTop}px;font-size:14px;line-height:20px;color:#7f7f7f;letter-spacing:-0.2px}
   .pv-l{color:#576b95}
-  .pv-btn{position:absolute;top:${k.privacy.btnTop}px;width:${k.privacy.btnW ?? 135}px;height:48px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600}
+  .pv-btn{position:absolute;top:${k.privacy.btnTop}px;width:${k.privacy.btnW ?? 135}px;height:48px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500}
   .pv-btn.deny{left:${k.privacy.denyX ?? 63.5}px;background:${k.privacy.denyBg ?? '#f2f2f2'};color:#1a1a1a}
   .pv-btn.ok{left:${k.privacy.okX ?? 215.5}px;background:${k.privacy.green ?? t.color.green};color:#fff}
   .sc{background:#ededed;border-radius:${k.confirm.radius}px ${k.confirm.radius}px 0 0}
