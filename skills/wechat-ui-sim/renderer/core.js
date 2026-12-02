@@ -807,6 +807,26 @@ const MENU_TILES_ANDROID = [
   [['转发给朋友', 'share'], ['分享到朋友圈', 'moments', true], ['收藏', 'fav'], ['添加到\n我的小程序', 'mine'], ['添加到桌面', 'desktop']],
   [['浮窗', 'dots'], ['设置', 'gear'], ['反馈与投诉', 'warn'], ['重新进入\n小程序', 'reload'], ['复制链接', 'link'], ['翻译', 'translate']],
 ];
+// 分享到朋友圈 aperture: eight coloured shutter blades around a dark hole (mp-share-image-sheet.png).
+const APERTURE = (() => {
+  const C = ['#fa5151', '#7d5bf5', '#2f8bf5', '#10aeff', '#07c160', '#91d300', '#ffc300', '#fa9d3b'];
+  const R = 13, r = 4.6, f = (v) => v.toFixed(2);
+  const pt = (rad, a) => [14 + rad * Math.cos(a), 14 + rad * Math.sin(a)];
+  let d = '';
+  for (let i = 0; i < 8; i++) {
+    const a0 = -Math.PI / 2 + (i * Math.PI) / 4, a1 = a0 + Math.PI / 4;
+    const [x0, y0] = pt(R, a0), [x1, y1] = pt(R, a1);
+    d += `<path d="M14 14L${f(x0)} ${f(y0)}A${R} ${R} 0 0 1 ${f(x1)} ${f(y1)}Z" fill="${C[i]}"/>`;
+  }
+  for (let i = 0; i < 8; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 4;
+    const [x0, y0] = pt(r, a), len = Math.sqrt(R * R - r * r);
+    d += `<path d="M${f(x0)} ${f(y0)}l${f(len * Math.cos(a + Math.PI / 2))} ${f(len * Math.sin(a + Math.PI / 2))}" stroke="#2c2c2c" stroke-width="1.4"/>`;
+  }
+  return `<svg width="28" height="28" viewBox="0 0 28 28" style="transform:scale(.97)">${d}<circle cx="14" cy="14" r="${r}" fill="#2c2c2c"/></svg>`;
+})();
+// wx.showShareImageMenu tiles draw their glyphs larger than the capsule-menu tiles.
+const SHARE_IMAGE_SCALE = { share: 1.07, 'moments-c': 1, fav: 1.2, save: 1.16, sticker: 1.6 };
 function tileIcon(k) {
   const s = (d) => `<svg width="28" height="28" viewBox="0 0 28 28">${d}</svg>`;
   const line = 'fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"';
@@ -916,7 +936,7 @@ function sheetHTML(sh, t, dev) {
   if (sh.kind === 'share-image') {
     const g = k.shareImage;
     const tiles = [['发送给朋友', 'share'], ['分享到朋友圈', 'moments-c'], ['收藏', 'fav'], ['保存图片', 'save'], ['转发为贴图', 'sticker']]
-      .map(([l, ic], i) => `<div class="si-t" data-sim="share-image:${i}" style="left:${g.tileX + i * g.pitch}px"><div class="si-i">${tileIcon(ic)}</div><div class="si-l">${l}</div></div>`).join('');
+      .map(([l, ic], i) => `<div class="si-t" data-sim="share-image:${i}" style="left:${g.tileX + i * g.pitch}px"><div class="si-i"><span style="display:flex;transform:scale(${SHARE_IMAGE_SCALE[ic] ?? 1})">${ic === 'moments-c' ? APERTURE : tileIcon(ic)}</span></div><div class="si-l">${l}</div></div>`).join('');
     return `<div class="si-dim"></div>${sh.image ? `<div class="si-img" style="left:${g.imgX}px;top:${g.imgY}px;width:${g.imgW}px;height:${g.imgH}px">${avatarInner(sh.image, 'poster', t)}</div>` : ''}
       <div class="si-row" style="top:${g.tileTop}px">${tiles}</div>
       <div class="si-x" data-sim="sheet:cancel" style="top:${g.closeTop}px${g.closeX != null ? `;left:${g.closeX}px` : ''}"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2 2 12" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></div>`;
