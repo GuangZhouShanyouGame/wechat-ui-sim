@@ -133,7 +133,7 @@ TOKENS['android-8.0.79'] = {
   mpCard: { ...IOS.mpCard, footer: 33.3, footerPadT: 12.3, footerSize: 10.5, footerIcon: '#7a8bdc', footerIconW: 9.6, footerGap: 3.7, footerPadL: 6.7, footerLine: { inset: 6.3, top: 12 } },
   serviceFolder: { ...IOS.serviceFolder, tile: 187.3, tileGap: 8.3, tileImage: 250, tileHeight: 331 },
   miniProgram: { ...IOS.miniProgram, capX: 294.7, capY: 56, capW: 96, capH: 32, homeX: 14, backX: 16, titleWeight: 500 },
-  templateCard: { ...IOS.templateCard, x: 16, radius: 8, padTop: 15.7, padX: 16.7, titleSize: 16.5, rowSize: 15, rowHeight: 31, valueX: 87.3, tracking: -0.6, wrapLine: 21, chevColor: '#e3e3e3', actionHeight: 44.3, rowsTop: 18.5, rowsBottom: 20.5, actionSize: 15 },
+  templateCard: { ...IOS.templateCard, x: 16, radius: 8, padTop: 15.7, padX: 16.7, titleSize: 16.5, rowSize: 15, rowHeight: 31, valueX: 87.3, tracking: -0.6, wrapLine: 21, moreRight: 16.5, chevColor: '#e3e3e3', actionHeight: 44.3, rowsTop: 18.5, rowsBottom: 20.5, actionSize: 15 },
 };
 
 
