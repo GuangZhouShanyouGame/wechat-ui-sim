@@ -451,6 +451,8 @@ function chatPage(scene, t, dev) {
 
 // Service-account custom menu (1–3 items) instead of the input bar: keyboard
 // toggle on the left, items share the rest. Calibrated on iOS 8.0.80 (腾讯客服).
+// Small speech bubble after a menu item that opens a customer-service chat (Android service-chat-pinned-muted.png).
+const CHAT_MARK = '<svg width="10" height="9" viewBox="0 0 10 9" style="display:block"><path d="M5 .45C2.5.45.45 1.95.45 3.85c0 1.1.7 2.05 1.75 2.65L1.9 8.4 3.9 7.15c.35.07.73.1 1.1.1 2.5 0 4.55-1.5 4.55-3.4S7.5.45 5 .45z" fill="none" stroke="#b2b2b2" stroke-width=".8" stroke-linejoin="round"/></svg>';
 function menuBar(items, ib, dev, sub, t) {
   const android = t && t.platform === 'android';
   const kbd = android ? ANDROID_KBD : `<svg width="26" height="26" viewBox="0 0 26 26" style="display:block"><circle cx="13" cy="14" r="11" fill="none" stroke="#191919" stroke-width="1.4"/><path d="M11.4 2.6 13 1l1.6 1.6z" fill="#191919"/><g fill="#191919"><rect x="7" y="9.6" width="2.3" height="2" rx=".3"/><rect x="10.3" y="9.6" width="2.3" height="2" rx=".3"/><rect x="13.6" y="9.6" width="2.3" height="2" rx=".3"/><rect x="16.9" y="9.6" width="2.3" height="2" rx=".3"/><rect x="7" y="12.8" width="2.3" height="2" rx=".3"/><rect x="10.3" y="12.8" width="2.3" height="2" rx=".3"/><rect x="13.6" y="12.8" width="2.3" height="2" rx=".3"/><rect x="16.9" y="12.8" width="2.3" height="2" rx=".3"/><rect x="9" y="16.6" width="8.2" height="2" rx=".3"/></g></svg>`;
@@ -461,7 +463,7 @@ function menuBar(items, ib, dev, sub, t) {
     : `<svg width="6" height="8" viewBox="0 0 6 8" style="display:block"><path d="M0 1h6M0 4h6M0 7h6" stroke="#b2b2b2" stroke-width=".9"/></svg>`;
   const shown = items.slice(0, 3);
   const cells = shown.map((it, i) =>
-    `<div class="mb-it${it.sub ? ' has-sub' : ''}" data-sim="menu:${i}">${i ? '<span class="mb-div"></span>' : ''}<span class="mb-t">${esc(it.title)}</span>${it.mini ? `<span class="mb-mk">${mark}</span>` : ''}${it.sub ? `<span class="mb-sub">${lines}</span>` : ''}</div>`).join('');
+    `<div class="mb-it${it.sub ? ' has-sub' : ''}" data-sim="menu:${i}">${i ? '<span class="mb-div"></span>' : ''}<span class="mb-t">${esc(it.title)}</span>${it.mini ? `<span class="mb-mk">${mark}</span>` : ''}${it.mark === 'chat' ? `<span class="mb-mk mb-chat">${CHAT_MARK}</span>` : ''}${it.sub ? `<span class="mb-sub">${lines}</span>` : ''}</div>`).join('');
   return `<div class="mb" style="height:${56 + dev.homeIndicator}px"><span class="mb-kb" data-sim="menu:keyboard">${kbd}</span><span class="mb-div0"></span><div class="mb-items">${cells}</div></div>${sub != null && shown[sub]?.sub ? subMenu(shown[sub].sub, sub, shown.length, dev, android) : ''}`;
 }
 
@@ -706,7 +708,8 @@ const SCREEN_CSS = {
   .nmp-a .nmp-n{margin-right:0}
   .mb .mb-kb{left:10.7px;top:14.7px}
   .mb .mb-div0,.mb .mb-div{top:12px;height:31.7px;width:.67px}
-  .mb .mb-it{font-size:16px;letter-spacing:-0.1px;gap:0}
+  .mb .mb-it{font-size:16.5px;letter-spacing:-0.1px;gap:0}
+  .mb .mb-chat{margin-left:6px}
   .mb .mb-sub{margin-left:9.7px;margin-top:0}
   .sm.sm-a{background:#fff;border-radius:0;padding:0;box-shadow:0 0 7px rgba(0,0,0,.13)}
   .sm-a .sm-r{height:56.2px;padding:0 17px 0 17px;font-size:17px;letter-spacing:-0.3px}
