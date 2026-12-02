@@ -358,7 +358,7 @@ export function view(w) {
 function profileScene(w, t) {
   const c = chat(w, t.account); const p = c.profile || {};
   return { screen: 'service-profile', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) },
-    name: c.name, avatar: c.avatar, company: p.company || '', region: p.region, renamedFrom: p.renamedFrom, desc: p.desc || '', descLines: p.descLines,
+    name: c.name, avatar: c.avatar, company: p.company || '', region: p.region, renamedFrom: p.renamedFrom, desc: p.desc || '', descLines: p.descLines, stats: p.stats, feed: p.feed, feedTitle: p.feedTitle,
     followed: !!c.followed, tabs: p.tabs || ['文章', '服务'], posts: p.posts || [] };
 }
 function settingsScene(w, t) {
