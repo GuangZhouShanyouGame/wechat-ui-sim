@@ -69,9 +69,16 @@ async function boot() {
   for (const b of document.querySelectorAll('[data-plat]')) b.addEventListener('click', () => {
     platform = b.dataset.plat;
     for (const x of document.querySelectorAll('[data-plat]')) x.classList.toggle('on', x === b);
-    start();
+    if (seed) start();
   });
   for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', () => copy($(b.dataset.copy).textContent, '已复制'));
+  for (const b of document.querySelectorAll('[data-inst]')) b.addEventListener('click', () => {
+    for (const x of document.querySelectorAll('[data-inst]')) {
+      x.setAttribute('aria-selected', String(x === b));
+      $(`cmd-${x.dataset.inst}`).hidden = x !== b;
+    }
+    $('cmd-copy').dataset.copy = `cmd-${b.dataset.inst}`;
+  });
   $('btn-back').addEventListener('click', () => step({ type: 'back' }));
   $('btn-undo').addEventListener('click', undo);
   $('btn-reset').addEventListener('click', () => start());
@@ -221,7 +228,7 @@ function drawCalls() {
     ol.append(li);
   }
   ol.append(el('li', { class: 'now' }, el('code', { text: 'wechat_screen({ screenshot: true })' }),
-    el('div', { class: 'ret', text: `→ 左边这张图（${view(world).screen}）` })));
+    el('div', { class: 'ret', text: `→ 手机上这张图（${view(world).screen}）` })));
   ol.scrollTop = ol.scrollHeight;
 }
 

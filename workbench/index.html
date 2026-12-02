@@ -9,64 +9,68 @@
 </head>
 <body>
 <header class="hero">
-  <div class="hero-top">
-    <div class="brand"><b>微信模拟器</b><span class="tag">给 Agent 用的 SKILL</span></div>
-    <nav class="links"><a href="https://github.com/GuangZhouShanyouGame/wechat-ui-sim" target="_blank" rel="noopener">GitHub ↗</a></nav>
-  </div>
-  <p class="pitch">让你的 Agent 看见用户在微信里<b>真正看到的样子</b>：推一条服务号通知、发一张小程序卡片，它能一步步点给你看，按 iOS / 安卓真机校准，每条规则都标明在真机上验证过没有。</p>
+  <div class="eyebrow"><span>微信模拟器 · 给 Agent 用的 SKILL</span><a href="https://github.com/GuangZhouShanyouGame/wechat-ui-sim" target="_blank" rel="noopener">GitHub ↗</a></div>
+  <h1>让 Agent 看见用户在微信里看到的样子</h1>
+  <p class="pitch">按 iOS / 安卓真机校准。Agent 一步步点给你看，每条规则都标明来源。</p>
   <div class="install">
-    <div class="cmd"><span class="muted small">Claude Code</span><code id="cmd-cc">/plugin marketplace add GuangZhouShanyouGame/wechat-ui-sim
-/plugin install wechat-ui-sim@wechat-ui-sim</code><button type="button" class="ghost" data-copy="cmd-cc">复制</button></div>
-    <div class="cmd"><span class="muted small">其他 Agent（MCP）</span><code id="cmd-mcp">node skills/wechat-ui-sim/scripts/mcp-server.mjs</code><button type="button" class="ghost" data-copy="cmd-mcp">复制</button></div>
-    <p class="muted small">或者把 <a href="https://github.com/GuangZhouShanyouGame/wechat-ui-sim/blob/main/skills/wechat-ui-sim/SKILL.md" target="_blank" rel="noopener">SKILL.md</a> 交给你的 Agent。下面是它在 Agent 手里的样子，可以直接点手机试。</p>
+    <div class="inst-tabs" role="tablist" aria-label="安装方式">
+      <button type="button" role="tab" data-inst="cc" aria-selected="true">Claude Code</button><button type="button" role="tab" data-inst="mcp" aria-selected="false">其他 Agent（MCP）</button>
+    </div>
+    <div class="cmd">
+      <code id="cmd-cc">/plugin marketplace add GuangZhouShanyouGame/wechat-ui-sim
+/plugin install wechat-ui-sim@wechat-ui-sim</code>
+      <code id="cmd-mcp" hidden>node skills/wechat-ui-sim/scripts/mcp-server.mjs</code>
+      <button type="button" class="link" id="cmd-copy" data-copy="cmd-cc">复制</button>
+    </div>
+    <p class="muted small">或者把 <a href="https://github.com/GuangZhouShanyouGame/wechat-ui-sim/blob/main/skills/wechat-ui-sim/SKILL.md" target="_blank" rel="noopener">SKILL.md</a> 交给你的 Agent。</p>
   </div>
 </header>
 
 <main class="layout">
-  <section class="phone-col" aria-label="手机">
+  <div class="stage-bar">
     <div class="scenes" id="scenes" role="tablist" aria-label="场景"></div>
     <div class="seg" role="group" aria-label="平台">
       <button type="button" data-plat="ios" class="on">iOS</button><button type="button" data-plat="android">安卓</button>
     </div>
+  </div>
+
+  <div class="ask">
+    <span class="label">你对 Agent 说</span>
+    <p class="prompt" id="prompt"></p>
+  </div>
+
+  <section class="phone-col" aria-label="手机">
     <div class="phone-wrap" id="phone-wrap">
       <iframe id="phone" title="模拟的微信界面" width="414" height="896"></iframe>
     </div>
     <div class="phone-ctl">
-      <button id="btn-back" type="button">返回</button>
-      <button id="btn-undo" type="button">撤销</button>
-      <button id="btn-reset" type="button">重来</button>
+      <button id="btn-back" type="button" class="link">返回</button>
+      <button id="btn-undo" type="button" class="link">撤销</button>
+      <button id="btn-reset" type="button" class="link">重来</button>
     </div>
     <p class="muted small center" id="screen-note"></p>
   </section>
 
-  <section class="side" aria-label="Agent 视角">
-    <div class="card ask">
-      <span class="muted small">你对 Agent 说</span>
-      <p class="prompt" id="prompt"></p>
-    </div>
+  <section class="agent" aria-label="Agent 视角">
+    <h2>Agent 这样调用</h2>
+    <p class="legend small">规则来源 <span class="nw"><span class="src verified">已验证</span>真机看到过</span> <span class="nw"><span class="src doc">文档</span>官方文档</span> <span class="nw"><span class="src assumed">推测</span>未验证</span></p>
+    <ol id="calls" class="calls"></ol>
 
-    <div class="card">
-      <div class="row-between"><h2>Agent 这样调用</h2><button id="btn-copy" type="button" class="ghost">复制回放脚本</button></div>
-      <p class="legend small">每一步的返回带规则来源：<span class="src verified">已验证</span>真机看到过 <span class="src doc">文档</span>官方文档写的 <span class="src assumed">推测</span>还没验证</p>
-      <ol id="calls" class="calls"></ol>
-    </div>
-
-    <div class="card">
-      <h2>手机外面发生的事</h2>
+    <div class="events">
+      <span class="label">手机外面</span>
       <div class="ev-btns" id="ev-btns"></div>
     </div>
 
-    <div class="card">
-      <div class="ev-btns">
-        <button id="dl-png" type="button" class="primary">导出 PNG</button>
-        <button id="copy-scene" type="button">复制当前界面的场景 JSON</button>
-      </div>
-      <details class="adv">
-        <summary>高级：直接改场景（world JSON）</summary>
-        <textarea id="world-json" rows="12" spellcheck="false"></textarea>
-        <div class="ev-btns"><button id="world-apply" type="button">应用并重来</button><a class="small" href="https://github.com/GuangZhouShanyouGame/wechat-ui-sim/blob/main/skills/wechat-ui-sim/references/scene-schema.md" target="_blank" rel="noopener">格式说明 ↗</a></div>
-      </details>
+    <div class="tools">
+      <button id="dl-png" type="button" class="link">导出 PNG</button>
+      <button id="copy-scene" type="button" class="link">复制场景 JSON</button>
+      <button id="btn-copy" type="button" class="link">复制回放脚本</button>
     </div>
+    <details class="adv">
+      <summary>改场景（world JSON）</summary>
+      <textarea id="world-json" rows="12" spellcheck="false"></textarea>
+      <div class="tools"><button id="world-apply" type="button" class="link">应用并重来</button><a class="small" href="https://github.com/GuangZhouShanyouGame/wechat-ui-sim/blob/main/skills/wechat-ui-sim/references/scene-schema.md" target="_blank" rel="noopener">格式说明 ↗</a></div>
+    </details>
   </section>
 </main>
 <footer class="foot muted small">界面图标为微信原图（© Tencent），仅用于模拟；本项目与腾讯无关。导出图默认带「效果图」角标，请勿用于伪造聊天记录或通知。</footer>
