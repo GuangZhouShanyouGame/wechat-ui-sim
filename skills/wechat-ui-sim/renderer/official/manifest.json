@@ -1,0 +1,717 @@
+{
+ "scale": {
+  "ios": 2,
+  "android": 3
+ },
+ "note": "Cropped from screenshots of WeChat (iOS 8.0.80 on iPhone 11, Android 8.0.79 on Xiaomi 17 Pro Max) and WeCom 5.0.7. Artwork © Tencent; included only so simulated screens match the real app.",
+ "assets": [
+  {
+   "platform": "android",
+   "key": "emoji-wuzuixiao",
+   "px": [
+    69,
+    65
+   ],
+   "pt": [
+    23.0,
+    21.67
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "file-helper",
+   "px": [
+    144,
+    144
+   ],
+   "pt": [
+    48.0,
+    48.0
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "kf-folder",
+   "px": [
+    144,
+    144
+   ],
+   "pt": [
+    48.0,
+    48.0
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "menu-chat-mark",
+   "px": [
+    30,
+    27
+   ],
+   "pt": [
+    10.0,
+    9.0
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "menu-mini-mark",
+   "px": [
+    33,
+    33
+   ],
+   "pt": [
+    11.0,
+    11.0
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "mp-glyph",
+   "px": [
+    29,
+    27
+   ],
+   "pt": [
+    9.67,
+    9.0
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "mp-link-mark",
+   "px": [
+    64,
+    64
+   ],
+   "pt": [
+    21.33,
+    21.33
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "service-folder",
+   "px": [
+    144,
+    144
+   ],
+   "pt": [
+    48.0,
+    48.0
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "service-notice",
+   "px": [
+    144,
+    144
+   ],
+   "pt": [
+    48.0,
+    48.0
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "shareimg-fav",
+   "px": [
+    102,
+    102
+   ],
+   "pt": [
+    34.0,
+    34.0
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "shareimg-moments-c",
+   "px": [
+    84,
+    84
+   ],
+   "pt": [
+    28.0,
+    28.0
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "shareimg-save",
+   "px": [
+    98,
+    98
+   ],
+   "pt": [
+    32.67,
+    32.67
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "shareimg-share",
+   "px": [
+    90,
+    90
+   ],
+   "pt": [
+    30.0,
+    30.0
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "shareimg-sticker",
+   "px": [
+    134,
+    134
+   ],
+   "pt": [
+    44.67,
+    44.67
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "submenu-chat-mark",
+   "px": [
+    32,
+    29
+   ],
+   "pt": [
+    10.67,
+    9.67
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "submenu-link-mark",
+   "px": [
+    43,
+    43
+   ],
+   "pt": [
+    14.33,
+    14.33
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "tile-desktop",
+   "px": [
+    84,
+    84
+   ],
+   "pt": [
+    28.0,
+    28.0
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "tile-dots",
+   "px": [
+    84,
+    84
+   ],
+   "pt": [
+    28.0,
+    28.0
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "tile-fav",
+   "px": [
+    84,
+    84
+   ],
+   "pt": [
+    28.0,
+    28.0
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "tile-gear",
+   "px": [
+    84,
+    84
+   ],
+   "pt": [
+    28.0,
+    28.0
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "tile-link",
+   "px": [
+    84,
+    84
+   ],
+   "pt": [
+    28.0,
+    28.0
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "tile-mine",
+   "px": [
+    84,
+    84
+   ],
+   "pt": [
+    28.0,
+    28.0
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "tile-moments",
+   "px": [
+    84,
+    84
+   ],
+   "pt": [
+    28.0,
+    28.0
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "tile-reload",
+   "px": [
+    84,
+    84
+   ],
+   "pt": [
+    28.0,
+    28.0
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "tile-share",
+   "px": [
+    84,
+    84
+   ],
+   "pt": [
+    28.0,
+    28.0
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "tile-translate",
+   "px": [
+    84,
+    84
+   ],
+   "pt": [
+    28.0,
+    28.0
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "tile-warn",
+   "px": [
+    86,
+    84
+   ],
+   "pt": [
+    28.67,
+    28.0
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "verified-badge",
+   "px": [
+    48,
+    48
+   ],
+   "pt": [
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "wecom-robot",
+   "px": [
+    114,
+    114
+   ],
+   "pt": [
+    38.0,
+    38.0
+   ]
+  },
+  {
+   "platform": "android",
+   "key": "wecom-tag",
+   "px": [
+    54,
+    45
+   ],
+   "pt": [
+    18.0,
+    15.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "avatar-tencent-news",
+   "px": [
+    96,
+    96
+   ],
+   "pt": [
+    48.0,
+    48.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "emoji-wuzuixiao",
+   "px": [
+    44,
+    41
+   ],
+   "pt": [
+    22.0,
+    20.5
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "file-helper",
+   "px": [
+    96,
+    96
+   ],
+   "pt": [
+    48.0,
+    48.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "menu-mini-mark",
+   "px": [
+    22,
+    22
+   ],
+   "pt": [
+    11.0,
+    11.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "mp-glyph",
+   "px": [
+    25,
+    24
+   ],
+   "pt": [
+    12.5,
+    12.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "mp-link-mark",
+   "px": [
+    34,
+    34
+   ],
+   "pt": [
+    17.0,
+    17.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "oa-folder",
+   "px": [
+    96,
+    96
+   ],
+   "pt": [
+    48.0,
+    48.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "service-folder",
+   "px": [
+    96,
+    96
+   ],
+   "pt": [
+    48.0,
+    48.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "shareimg-fav",
+   "px": [
+    68,
+    68
+   ],
+   "pt": [
+    34.0,
+    34.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "shareimg-moments-c",
+   "px": [
+    58,
+    58
+   ],
+   "pt": [
+    29.0,
+    29.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "shareimg-save",
+   "px": [
+    66,
+    66
+   ],
+   "pt": [
+    33.0,
+    33.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "shareimg-share",
+   "px": [
+    60,
+    60
+   ],
+   "pt": [
+    30.0,
+    30.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "shareimg-sticker",
+   "px": [
+    90,
+    90
+   ],
+   "pt": [
+    45.0,
+    45.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "submenu-chat-mark",
+   "px": [
+    24,
+    22
+   ],
+   "pt": [
+    12.0,
+    11.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "submenu-link-mark",
+   "px": [
+    22,
+    22
+   ],
+   "pt": [
+    11.0,
+    11.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "tile-desktop",
+   "px": [
+    56,
+    58
+   ],
+   "pt": [
+    28.0,
+    29.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "tile-fav",
+   "px": [
+    56,
+    58
+   ],
+   "pt": [
+    28.0,
+    29.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "tile-float",
+   "px": [
+    56,
+    56
+   ],
+   "pt": [
+    28.0,
+    28.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "tile-gear",
+   "px": [
+    58,
+    58
+   ],
+   "pt": [
+    29.0,
+    29.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "tile-link",
+   "px": [
+    56,
+    56
+   ],
+   "pt": [
+    28.0,
+    28.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "tile-mine",
+   "px": [
+    56,
+    56
+   ],
+   "pt": [
+    28.0,
+    28.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "tile-moments",
+   "px": [
+    56,
+    56
+   ],
+   "pt": [
+    28.0,
+    28.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "tile-reload",
+   "px": [
+    56,
+    58
+   ],
+   "pt": [
+    28.0,
+    29.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "tile-share",
+   "px": [
+    56,
+    56
+   ],
+   "pt": [
+    28.0,
+    28.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "tile-star",
+   "px": [
+    60,
+    58
+   ],
+   "pt": [
+    30.0,
+    29.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "tile-translate",
+   "px": [
+    58,
+    58
+   ],
+   "pt": [
+    29.0,
+    29.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "tile-warn",
+   "px": [
+    60,
+    56
+   ],
+   "pt": [
+    30.0,
+    28.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "verified-badge",
+   "px": [
+    32,
+    32
+   ],
+   "pt": [
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "platform": "ios",
+   "key": "wecom-tag",
+   "px": [
+    36,
+    30
+   ],
+   "pt": [
+    18.0,
+    15.0
+   ]
+  }
+ ]
+}

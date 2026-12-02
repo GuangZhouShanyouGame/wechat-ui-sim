@@ -58,7 +58,7 @@ See [`calibration/RUNBOOK.md`](calibration/RUNBOOK.md). Every WeChat version get
 
 Output carries a 「效果图 · mockup」 mark by default. Don't use this to fake chat records, payments or notifications.
 
-Icons in `renderer/icons` are from [WeUI icon](https://github.com/weui/weui-icon) (MIT). Avatars in `renderer/avatars` were generated for this project with an image model; all people, pets and brands are fictional. Other drawings are our own. WeChat is a trademark of Tencent; this project is not affiliated with Tencent. The renderer can optionally take official artwork from a private directory you supply (`WECHAT_SIM_ASSETS`, see [`scene-schema.md`](skills/wechat-ui-sim/references/scene-schema.md)); none ships here, and without it our own drawings are used.
+Icons in `renderer/icons` are from [WeUI icon](https://github.com/weui/weui-icon) (MIT). Avatars in `renderer/avatars` were generated for this project with an image model; all people, pets and brands are fictional. WeChat's own artwork in `renderer/official` (entry icons, logos, menu marks, sheet tiles, emoji, one Tencent account avatar) was cropped from screenshots of the real app so simulated screens match it; that artwork is © Tencent and is not covered by this repo's MIT license. Ask and we will remove any of it. Other drawings are our own, and are used when `WECHAT_SIM_ASSETS=off` (see [`scene-schema.md`](skills/wechat-ui-sim/references/scene-schema.md)). WeChat is a trademark of Tencent; this project is not affiliated with Tencent.
 
 ## License
 

@@ -23,10 +23,12 @@ function avatarSrc(id) {
   return uriCache.get(id);
 }
 
-// Optional official artwork: WECHAT_SIM_ASSETS=<dir> holding <dir>/<ios|android>/<key>.png
-// (native pixels; <dir>/manifest.json may give {"scale": {"ios": 2, "android": 3}}).
-// Nothing like it ships with this repo; without it every key falls back to our drawings.
-const ASSET_DIR = process.env.WECHAT_SIM_ASSETS;
+// Official WeChat artwork (logos, entry icons, menu marks, sheet tiles, emoji), cropped from real
+// screens: renderer/official/<ios|android>/<key>.png at native pixels, scale in manifest.json.
+// WECHAT_SIM_ASSETS=<dir> points at another directory of the same shape; WECHAT_SIM_ASSETS=off
+// renders our own stand-in drawings only. A key missing from the directory falls back to the drawing.
+const ENV_ASSETS = process.env.WECHAT_SIM_ASSETS;
+const ASSET_DIR = ENV_ASSETS === 'off' ? null : ENV_ASSETS || join(here, 'official');
 const assetScale = { ios: 2, android: 3 };
 if (ASSET_DIR && existsSync(join(ASSET_DIR, 'manifest.json')))
   Object.assign(assetScale, JSON.parse(readFileSync(join(ASSET_DIR, 'manifest.json'), 'utf8')).scale || {});
