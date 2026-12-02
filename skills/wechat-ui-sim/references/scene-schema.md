@@ -213,6 +213,7 @@ Measured on Android 8.0.79 and iOS 8.0.80 (service-profile-followed.png on each 
 | `stats` | | grey line under the description, e.g. 「20篇原创内容」 (iOS) |
 | `feed`, `feedTitle` | [], `贴图` | 贴图 section: header 「贴图 … 全部」 and up to two cards `{image, title, date, likes}` side by side (iOS 8.0.80) |
 | `posts` | [] | `{date, title, image, meta}` cards below |
+| `pager` | false | the 「— • —」 page indicator under the posts (Android) |
 
 Nav: back, search, ··· (`nav:more`). Combine with `sheet: {kind: "actions", items: [...]}` for the ··· menu.
 

@@ -1372,7 +1372,7 @@ function serviceProfile(scene, t, dev) {
       <div class="pf-ground" style="top:${p.groundTop + shift}px">
         ${scene.expect === false ? '' : `<div class="pf-exp"><span>${esc(scene.expectText || '作者近期没有发表内容')}</span><span class="pf-eb">${icon('bellring-on-outlined', 18, p.expectColor)}<span>期待更新</span></span></div>`}
         ${feed ? `<div class="pf-fh"><span>${esc(scene.feedTitle || '贴图')}</span><span class="pf-fa">全部</span></div><div class="pf-feed">${feed}</div>` : ''}
-        ${posts}
+        ${posts}${scene.pager ? '<div class="pf-pager"><i></i><b></b><i></i></div>' : ''}
       </div>
     </div>${t.platform === 'android' ? '<div class="gesture"></div>' : ''}`;
 }
@@ -1402,10 +1402,11 @@ SCREEN_CSS['service-profile'] = (t, dev) => {
   .pf-ground{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#fff 0, #ededed ${p.fade}px);padding:${p.groundPad}px ${p.cardX}px 0}
   .pf-exp{height:${p.expH}px;background:#fff;border-radius:${p.cardRadius}px;display:flex;align-items:center;justify-content:space-between;padding:0 ${p.expPadR}px 0 ${p.expPadL}px;font-size:${p.expSize}px;color:${t.color.text}}
   .pf-eb{display:flex;align-items:center;gap:6px;color:${p.expectColor}}
-  .pf-post{margin-top:${p.postGap}px;background:#fff;border-radius:${p.cardRadius}px;padding:12px 14.7px 14px;min-height:240px}
+  .pf-post{margin-top:${p.postGap}px;background:#fff;border-radius:${p.cardRadius}px;padding:12px 14.7px ${p.postPadB ?? 14}px;min-height:240px}
   .pf-date{font-size:16px;color:#b2b2b2;line-height:22px}
-  .pf-img{margin:${p.postImgGap ?? 10}px -14.7px 0;height:150px;overflow:hidden}
-  .pf-pt{margin-top:10px;font-size:17px;line-height:24px;color:${t.color.text}}
+  .pf-img{margin:${p.postImgGap ?? 10}px -14.7px 0;height:${p.postImgH ?? 150}px;overflow:hidden}
+  .pf-pager{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:44.7px}.pf-pager i{width:24px;height:1px;background:#d5d5d5}.pf-pager b{width:4px;height:4px;border-radius:2px;background:#d5d5d5}
+  .pf-pt{margin-top:${p.postTitleGap ?? 10}px;font-size:17px;line-height:24px;color:${t.color.text}}
   .pf-pm{font-size:13px;color:#b2b2b2;line-height:20px}
   .pf-st{position:absolute;left:20px;font-size:${p.statsSize}px;line-height:${p.statsLine}px;color:${p.statsColor}}
   .pf-fh{height:${p.feedHeadH}px;display:flex;align-items:center;justify-content:space-between;padding:${p.feedHeadPadT || 0}px ${p.feedHeadPadR}px 0 ${p.feedHeadPadL}px;font-size:${p.feedHeadSize}px;color:${t.color.text}}
