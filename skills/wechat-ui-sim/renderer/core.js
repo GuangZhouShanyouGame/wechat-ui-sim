@@ -171,14 +171,51 @@ function chatRow(c, t, isLast) {
   const nameTag = c.tag === 'wecom'
     ? `<span class="tag-wecom">${wecomMark(t)}</span>`
     : c.tag ? `<span class="tag">${esc(c.tag)}</span>` : '';
-  return `<div class="row${c.pinned ? ' pinned' : ''}"${sim(c)}>
-    <div class="av-wrap"><div class="av">${avatarInner(c.avatar, c.name, t)}</div>${avBadge}</div>
-    <div class="row-main">
+  const main = `<div class="row-main">
       <div class="row-top"><span class="name"${c.nameColor ? ` style="color:${c.nameColor === 'link' ? t.color.link : esc(c.nameColor)}"` : ''}>${esc(c.name)}</span>${nameTag}<span class="time">${esc(c.time || '')}</span></div>
       <div class="row-bottom"><span class="preview">${at}${draft}${notice}${esc(c.preview || '')}</span>${mutedIcon}</div>
-    </div>
+    </div>`;
+  if (c.swipe) return swipedRow(c, t, main);
+  return `<div class="row${c.pinned ? ' pinned' : ''}${c.pressed ? ' pressed' : ''}"${sim(c)}>
+    <div class="av-wrap"><div class="av">${avatarInner(c.avatar, c.name, t)}</div>${avBadge}</div>
+    ${main}
     ${isLast && !c.pinned ? '' : ''}<div class="divider"></div>
   </div>`;
+}
+
+// iOS left swipe on a chat row (chatlist-swipe-actions.png, iOS 8.0.80): the row's text slides 59.5pt left,
+// the title greyed to the preview colour, cut off where the buttons start; avatar and badge are gone. Buttons from the right edge:
+// 删除 red 80pt, 不显示 orange 80pt, 标为未读 / 标为已读 blue 92pt, white 15pt labels.
+const SWIPE_ACTS = [
+  { key: 'unread', w: 92, bg: '#3d83e6' },
+  { key: 'hide', text: '不显示', w: 80, bg: '#eda150' },
+  { key: 'delete', text: '删除', w: 80, bg: '#e75d58' },
+];
+function swipedRow(c, t, main) {
+  const sw = typeof c.swipe === 'object' ? c.swipe : {};
+  const items = (sw.items || SWIPE_ACTS.map((a) => ({ ...a, text: a.text || (c.unread || c.dot ? '标为已读' : '标为未读') }))).map((it, i) => (typeof it === 'string' ? { ...SWIPE_ACTS[i], text: it } : { ...SWIPE_ACTS[i], ...it }));
+  const total = items.reduce((n, it) => n + (it.w || 80), 0);
+  const acts = items.map((it) => `<div class="sw-act"${it.simId ? ` data-sim="${esc(it.simId)}"` : ''} style="width:${it.w || 80}px;background:${it.bg || '#888'}">${esc(it.text)}</div>`).join('');
+  return `<div class="row swiped"${sim(c)}>
+    <div class="sw-clip" style="width:calc(100% - ${total}px)"><div class="sw-in">${main}</div></div>
+    <div class="sw-acts">${acts}</div>
+  </div>`;
+}
+
+// Android long-press menu on a chat row (chatlist-longpress-menu.png, Android 8.0.79): a square white
+// card 146dp wide with 56dp rows of 17sp text, its left edge 10.7dp left of the finger; it opens 21.7dp
+// below the finger, or ends 22.4dp above it when there is no room above the tab bar. The pressed row
+// turns #e7e7e7 (#d5d5d5 when pinned).
+function rowPopup(p, ordered, t, dev) {
+  const items = (p.items || []).map((it) => (typeof it === 'string' ? { text: it } : it));
+  const idx = Math.max(0, ordered.findIndex((c) => c.pressed));
+  const head = t.platform === 'android' ? 96 : dev.statusBar + t.nav.height + t.search.stripHeight;
+  const tx = p.x ?? 200, ty = p.y ?? head + t.chatRow.height * idx + t.chatRow.height / 2;
+  const w = 146, h = items.length * 56;
+  const tabTop = dev.height - t.tabbar.height - dev.homeIndicator;
+  const top = ty + 21.7 + h <= tabTop ? ty + 21.7 : ty - 22.4 - h;
+  const left = Math.min(tx - 10.7, dev.width - w - 8);
+  return `<div class="rpop" style="left:${left}px;top:${top}px;width:${w}px">${items.map((it) => `<div class="rpop-i"${it.simId ? ` data-sim="${esc(it.simId)}"` : ''}>${esc(it.text)}</div>`).join('')}</div>${p.closeSimId ? `<div class="rpop-x" data-sim="${esc(p.closeSimId)}"></div>` : ''}`;
 }
 
 function chatTabIcon(on, col, size) {
@@ -230,6 +267,15 @@ function css(t, dev) {
   .list{background:${c.surface}}
   .row{position:relative;height:${r.height}px;display:flex;background:${c.surface}}
   .row.pinned{background:${c.pinned}}
+  .row.pressed{background:#e7e7e7}.row.pinned.pressed{background:#d5d5d5}
+  .row.swiped{overflow:hidden}
+  .sw-clip{position:absolute;left:0;top:0;bottom:0;overflow:hidden}
+  .sw-in{position:absolute;left:-59.5px;top:0;width:100vw;height:100%}.sw-in .name{color:#afafaf}
+  .sw-acts{position:absolute;right:0;top:0;bottom:0;display:flex}
+  .sw-act{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px}
+  .rpop-x{position:absolute;inset:0;z-index:8}
+  .rpop{position:absolute;z-index:9;background:#fff;box-shadow:0 0 7px rgba(0,0,0,.1)}
+  .rpop-i{height:56px;display:flex;align-items:center;padding-left:17px;font-size:17px;color:#1a1a1a}
   .av-wrap{position:absolute;left:${r.padX}px;top:${(r.height - r.avatar) / 2}px;width:${r.avatar}px;height:${r.avatar}px}
   .av{width:100%;height:100%;border-radius:${r.avatarRadius}px;overflow:hidden;background:#eee}
   .badge{position:absolute;right:${t.badge.right ?? -7}px;top:${t.badge.top ?? -7}px;min-width:${t.badge.minWidth}px;height:${t.badge.height}px;padding:0 ${t.badge.padX ?? 7}px;border-radius:9px;background:${c.red};color:#fff;font-size:${t.badge.fontSize}px;line-height:${t.badge.height}px;text-align:center;font-weight:500}
@@ -270,7 +316,7 @@ function chatList(scene, t, dev) {
         <div class="anav-right"><span class="anav-ic">${icon('search-outlined', 24, t.color.navText)}</span><span class="plus">${icon('add-outlined', 15, t.color.navText)}</span></div></div>
     </div>
     <div class="list">${ordered.map((c, i) => chatRow(c, t, i === ordered.length - 1)).join('')}</div>
-    ${tabbar({ active: 'chats', labels: scene.tabLabels, badges: { chats: total || null, ...(scene.tabBadges || {}) } }, dev, t)}`;
+    ${tabbar({ active: 'chats', labels: scene.tabLabels, badges: { chats: total || null, ...(scene.tabBadges || {}) } }, dev, t)}${scene.popup ? rowPopup(scene.popup, ordered, t, dev) : ''}`;
   }
   const title = (scene.title || '微信') + (total ? ` (${total > 99 ? '99+' : total})` : '');
   return `
@@ -280,7 +326,7 @@ function chatList(scene, t, dev) {
       <div class="search"><div class="search-f">${icon('search-outlined', 22, t.color.placeholder)}<span>搜索</span></div></div>
     </div>
     <div class="list">${ordered.map((c, i) => chatRow(c, t, i === ordered.length - 1)).join('')}</div>
-    ${tabbar({ active: 'chats', badges: { chats: total || null, ...(scene.tabBadges || {}) } }, dev, t)}`;
+    ${tabbar({ active: 'chats', badges: { chats: total || null, ...(scene.tabBadges || {}) } }, dev, t)}${scene.popup ? rowPopup(scene.popup, ordered, t, dev) : ''}`;
 }
 
 // ---------- shared nav for inner pages ----------
@@ -1592,7 +1638,44 @@ SCREEN_CSS['wecom-group'] = (t, dev) => {
   .wc-f{position:absolute;left:42px;right:87px;top:10.3px;height:36px;background:#fff;border-radius:6px}
   `;
 };
-const SCREENS = { 'wecom-group': wecomGroup, 'oa-more': oaMore, 'service-profile': serviceProfile, 'service-settings': serviceSettings, 'kf-folder': kfFolder, 'oa-folder': oaFolder, webview, 'share-picker': sharePicker, 'service-notifications': serviceNotifications, 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder, miniprogram: miniProgram };
+// 「最近」 drawer: pulling the chat list down (recent-drawer.png, iOS 8.0.80). No status bar; a dark blurred backdrop,
+// 「最近」, a 搜索小程序 field, the 听一听 hint, 「最近使用的小程序」 as a 4-column grid of round icons
+// (体验版 tag on trial builds), an empty-state line, and the chat list peeking up from the bottom as a
+// rounded sheet with 「微信」 and +, which closes the drawer.
+function recentDrawer(scene, t, dev) {
+  const apps = (scene.apps || []).slice(0, 8).map((a, i) => {
+    const x = 16 + Math.round(i % 4 * 98.33), y = 289 + Math.floor(i / 4) * 89;
+    return `<div class="rd-app"${a.simId ? ` data-sim="${esc(a.simId)}"` : ''} style="left:${x}px;top:${y}px">
+      <div class="rd-ic">${avatarInner(a.icon, a.name, t)}</div>${a.tag ? `<span class="rd-tag">${esc(a.tag === true ? '体验版' : a.tag)}</span>` : ''}
+      <div class="rd-name">${esc(a.name)}</div></div>`;
+  }).join('');
+  const hint = scene.hint === false ? '' : `<div class="rd-hint">${esc(scene.hint || '听音乐可前往「发现 > 听一听」')}<svg width="8" height="13" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></div>`;
+  return `<div class="rd">
+    <div class="rd-title">${esc(scene.title || '最近')}</div>
+    <div class="rd-search">${icon('search-outlined', 22, 'rgba(255,255,255,.55)')}<span>${esc(scene.searchPlaceholder || '搜索小程序')}</span></div>
+    ${hint}
+    ${apps.length ? `<div class="rd-sec">${esc(scene.sectionTitle || '最近使用的小程序')}</div>${apps}` : ''}
+    <div class="rd-empty">${esc(scene.emptyText ?? '刚刚看过的直播、视频、文章等将出现在这里。')}</div>
+    <div class="rd-peek" data-sim="drawer:close"><span>${esc(scene.peekTitle || '微信')}</span><span class="rd-plus">${icon('add-outlined', 14, 'rgba(255,255,255,.5)')}</span></div>
+  </div>`;
+}
+SCREEN_CSS['recent-drawer'] = () => `
+  body{background:linear-gradient(129.2deg,rgb(13,13,25),rgb(66,61,84))}
+  .rd{position:absolute;inset:0}
+  .rd-title{position:absolute;left:0;right:0;top:48px;height:44px;line-height:44px;text-align:center;font-size:17px;font-weight:600;color:rgba(255,255,255,.9)}
+  .rd-search{position:absolute;left:16px;top:116px;width:382px;height:40px;border-radius:8px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;gap:4px;font-size:14.5px;color:rgba(255,255,255,.55)}
+  .rd-hint{position:absolute;left:0;right:0;top:196px;height:18px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:11.3px;color:rgba(255,255,255,.3)}
+  .rd-sec{position:absolute;left:16px;top:255px;font-size:13.5px;color:rgba(255,255,255,.5)}
+  .rd-app{position:absolute;width:86px;height:73px}
+  .rd-ic{position:absolute;left:19px;top:0;width:48px;height:48px;border-radius:50%;overflow:hidden;background:#fff}
+  .rd-tag{position:absolute;left:43px;top:38px;height:10px;padding:0 1.5px;border-radius:2px;background:rgba(0,0,0,.45);color:#fff;font-size:7.5px;line-height:10px}
+  .rd-name{position:absolute;left:0;right:0;top:55px;text-align:center;font-size:13px;color:rgba(255,255,255,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rd-empty{position:absolute;left:0;right:0;top:636px;text-align:center;font-size:11.5px;color:rgba(255,255,255,.33)}
+  .rd-peek{position:absolute;left:0;right:0;top:806px;bottom:0;border-radius:12px 12px 0 0;background:#686577}
+  .rd-peek>span:first-child{position:absolute;left:0;right:0;top:22px;text-align:center;font-size:17px;font-weight:500;color:rgba(255,255,255,.5)}
+  .rd-plus{position:absolute;right:18px;top:24px;width:20px;height:20px;border:1.3px solid rgba(255,255,255,.5);border-radius:50%;display:flex;align-items:center;justify-content:center}
+`;
+const SCREENS = { 'recent-drawer': recentDrawer, 'wecom-group': wecomGroup, 'oa-more': oaMore, 'service-profile': serviceProfile, 'service-settings': serviceSettings, 'kf-folder': kfFolder, 'oa-folder': oaFolder, webview, 'share-picker': sharePicker, 'service-notifications': serviceNotifications, 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder, miniprogram: miniProgram };
 
 function renderHTML(scene) {
   const t = TOKENS[scene.version || DEFAULT_VERSION];

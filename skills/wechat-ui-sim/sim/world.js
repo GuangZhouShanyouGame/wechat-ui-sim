@@ -10,6 +10,12 @@
 //   assumed   — our best guess; shown with a 「未验证」 mark
 
 export const RULES = {
+  rowActions: { source: 'verified', note: 'Chat-row actions. Android 8.0.79: long-press opens a small white menu at the finger — 标为未读 / 置顶该聊天 / 不显示该聊天 / 删除该聊天; on a pinned service account 标为未读 / 取消置顶 / 不再关注 / 不显示该聊天 / 删除该聊天; the pressed row turns grey. iOS 8.0.80: a left swipe shows 标为未读 (blue) / 不显示 (orange) / 删除 (red), no pin action; a long-press there opened the chat. Once a row is unread the first action reads 标为已读 (both 2026-12-01).' },
+  markUnread: { source: 'verified', note: '标为未读 puts an unread mark on the row without moving it: a red 「1」 that counts toward 微信 (N) and the tab badge on an unmuted chat, a red dot and no change to 微信 (N) on a muted one; 标为已读 removes it (iOS 8.0.80 文件传输助手, Android 8.0.79 文件传输助手 and the muted 24小助理, 2026-12-01).' },
+  markUnreadOpen: { source: 'assumed', note: 'Opening a chat marked unread clears the mark (not checked on its own on a device).' },
+  rowHide: { source: 'assumed', note: '不显示（该聊天）: the row leaves the list and comes back with the next message; not triggered on a device.' },
+  rowDelete: { source: 'assumed', note: '删除（该聊天）: the row and its messages go; not triggered on a device (it would really delete history).' },
+  recentDrawer: { source: 'verified', note: 'Pulling the iOS chat list down opens 「最近」: no status bar, dark blurred backdrop, 搜索小程序, the 「听音乐可前往「发现 > 听一听」」 hint, 「最近使用的小程序」 as round icons four per row (体验版 tag on trial builds), 「刚刚看过的直播、视频、文章等将出现在这里。」, and the chat list peeking up as a 「微信 ⊕」 bar that closes it (iOS 8.0.80, 2026-12-01). Android not captured.' },
   kfFolder: { source: 'verified', note: 'Customer-service conversations (mini programs, WeCom 微信客服) are folded into a 「客服消息」 entry; opening it lists each conversation (Android 8.0.79, 2026-12-01).' },
   kfChatShape: { source: 'verified', note: 'A customer-service chat shows the agent name with 「>」 and the company under it; unsent messages carry a red 「!」; 「已接入智能助手」 appears as a grey system line (Android 8.0.79).' },
   kfMenu: { source: 'verified', note: 'Tapping a msgmenu 「选：…」 line sends exactly that text as the user\'s message; 小叶同学 first says 「我看看哈，稍等～」, the grey 「已接入智能助手」 line appears, then the answer arrives (Android 8.0.79, 2026-12-01). Nothing is executed without 「确认执行」 (our code, core/space/src/kf/pipeline.ts).' },
@@ -111,6 +117,7 @@ export function createWorld(seed = {}) {
     serviceNotifications: (seed.serviceNotifications || []).map((n, i) => ({ id: n.id || `sn${i}`, read: false, ...n, at: Date.parse(n.at || seed.now) })),
     pages: seed.pages || {},
     apps: seed.apps || {},
+    recentApps: seed.recentApps || [], // 「最近」 drawer: [{name, icon, tag}] used before this session
     toast: null,
     stack: [{ screen: 'chat-list' }],
     sheet: null,
@@ -174,7 +181,8 @@ export function listScene(w) {
   for (const c of w.chats) {
     if (c.kind === 'service' || c.kind === 'subscription' || c.kind === 'kf') continue; // folded (rules serviceFolder / oaFolder / kfFolder)
     const last = c.messages[c.messages.length - 1];
-    const unread = unreadOf(w, c);
+    if (c.hiddenAt != null && !(last && last.at > c.hiddenAt)) continue; // rules rowHide / rowDelete (assumed)
+    const unread = unreadOf(w, c) || (c.markedUnread ? 1 : 0); // rule markUnread
     if (!c.muted) total += unread;
     rows.push({
       id: c.id, at: last?.at || 0, pinned: c.pinned,
@@ -194,7 +202,7 @@ export function listScene(w) {
     const useNotice = lastN && (!lastMsg || lastN.at >= lastMsg.at);
     const at = useNotice ? lastN.at : lastMsg?.at || 0;
     const muted = svcMuted(c);
-    const unreadN = ns.filter((n) => !n.read && !n.pinSeen && n.at > (c.readAt || 0)).length + unreadOf(w, c);
+    const unreadN = ns.filter((n) => !n.read && !n.pinSeen && n.at > (c.readAt || 0)).length + unreadOf(w, c) || (c.markedUnread ? 1 : 0);
     if (!muted) total += unreadN;
     rows.push({ id: c.id, at, pinned: true, row: {
       simId: `chat:${c.id}`, name: c.name, nameColor: 'link', avatar: c.avatar, pinned: true, muted,
@@ -250,12 +258,37 @@ export function listScene(w) {
     });
   }
   rows.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.at - a.at);
-  return {
+  const scene = {
     screen: 'chat-list', version: w.version, device: w.device,
     statusBar: { time: fmtTime(w, w.now) },
     unreadTotal: total,
     chats: rows.map((r) => r.row),
   };
+  // A held / swiped row (rule rowActions): Android draws the pressed row and the long-press menu,
+  // iOS the row slid left with its buttons.
+  const held = top(w).rowMenu && rows.find((r) => r.id === top(w).rowMenu);
+  if (held) {
+    const items = rowMenuItems(w, chat(w, held.id), held.row);
+    if (String(w.version).startsWith('android')) { held.row.pressed = true; scene.popup = { items, closeSimId: 'rowmenu:close' }; }
+    else held.row.swipe = { items };
+  }
+  return scene;
+}
+
+function rowMenuItems(w, c, row) {
+  const unread = row.unread || row.dot;
+  const first = unread ? { text: '标为已读', simId: 'rowmenu:read' } : { text: '标为未读', simId: 'rowmenu:unread' };
+  if (String(w.version).startsWith('ios')) return [first, { text: '不显示', simId: 'rowmenu:hide' }, { text: '删除', simId: 'rowmenu:delete' }];
+  const account = c.kind === 'service' || c.kind === 'subscription';
+  return [first, c.pinned ? { text: '取消置顶', simId: 'rowmenu:unpin' } : { text: '置顶该聊天', simId: 'rowmenu:pin' },
+    ...(account ? [{ text: '不再关注', simId: 'rowmenu:unfollow' }] : []),
+    { text: '不显示该聊天', simId: 'rowmenu:hide' }, { text: '删除该聊天', simId: 'rowmenu:delete' }];
+}
+
+// Mini programs for the 「最近」 drawer: the ones opened in this session first, then the world's recentApps.
+function recentApps(w) {
+  const names = [...new Set([...(w.warmApps || []).slice().reverse(), ...(w.recentApps || []).map((a) => (typeof a === 'string' ? a : a.name))])];
+  return names.slice(0, 8).map((n, i) => { const seed = (w.recentApps || []).find((a) => a && a.name === n) || {}; const app = (w.apps || {})[n] || {}; return { name: n, icon: seed.icon || app.appIcon, tag: seed.tag, simId: `recent:${i}` }; });
 }
 
 export function serviceFolderScene(w) {
@@ -353,6 +386,7 @@ export function view(w) {
     : t.screen === 'kf-folder' ? kfFolderScene(w)
     : t.screen === 'service-profile' ? profileScene(w, t)
     : t.screen === 'service-settings' ? settingsScene(w, t)
+    : t.screen === 'recent-drawer' ? { screen: 'recent-drawer', version: w.version, device: w.device, apps: recentApps(w) }
     : { screen: t.screen };
   if (w.sheet) scene.sheet = w.sheet;
   if (w.toast) scene.toast = w.toast;
@@ -449,6 +483,7 @@ export function act(w0, a) {
   switch (a.type) {
     case 'back':
       if (w.sheet) { w.sheet = null; log('关闭半屏'); break; }
+      if (t.rowMenu) { t.rowMenu = null; log('收起会话菜单'); break; }
       if (w.stack.length > 1) { w.stack.pop(); log('返回'); }
       break;
 
@@ -456,6 +491,23 @@ export function act(w0, a) {
       const [kind, id] = String(a.target).split(':');
       if (kind === 'nav' && id === 'back') return act(w0, { type: 'back' });
       if (w.sheet) { sheetTap(w, t, kind, id, log); break; }
+      if (t.screen === 'chat-list' && t.rowMenu) { rowMenuTap(w, t, kind === 'rowmenu' ? id : 'close', log); break; }
+      if (kind === 'hold' && t.screen === 'chat-list') {
+        const c = chat(w, id); if (!c) throw new Error(`no chat ${id}`);
+        t.rowMenu = id; const android = String(w.version).startsWith('android');
+        log(android ? `长按「${c.name}」：弹出菜单（标为未读 / 置顶 / 不显示 / 删除）` : `左滑「${c.name}」：露出 标为未读 / 不显示 / 删除`, 'rowActions'); break;
+      }
+      if (kind === 'drawer' && id === 'open' && t.screen === 'chat-list') { w.stack.push({ screen: 'recent-drawer' }); log('下拉会话列表：打开「最近」（最近使用的小程序）', 'recentDrawer'); break; }
+      if (t.screen === 'recent-drawer') {
+        if (kind === 'drawer' && id === 'close') { w.stack.pop(); log('点底部「微信」：收起「最近」', 'recentDrawer'); break; }
+        if (kind === 'recent') {
+          const a = recentApps(w)[Number(id)]; if (!a) throw new Error(`no recent app ${id}`);
+          const app = (w.apps || {})[a.name] || {}; const android = String(w.version).startsWith('android');
+          w.stack.pop(); w.stack.push({ screen: 'miniprogram', splash: !android, loading: android, appName: a.name, appIcon: a.icon || app.appIcon, page: app.entry, company: app.company });
+          w.warmApps = [...new Set([...(w.warmApps || []), a.name])];
+          log(`从「最近」打开小程序「${a.name}」`, 'mpCardOpens'); break;
+        }
+      }
       if (kind === 'nav' && id === 'person' && t.screen === 'chat' && chat(w, t.chat)?.kind === 'service') {
         w.stack.push({ screen: 'service-profile', account: t.chat }); log(`打开「${chat(w, t.chat).name}」的资料页`); break;
       }
@@ -485,6 +537,7 @@ export function act(w0, a) {
       if (kind === 'chat') {
         const c = chat(w, id); if (!c) throw new Error(`no chat ${id}`);
         const unreadBefore = unreadOf(w, c);
+        if (c.markedUnread) { c.markedUnread = false; log('打开会话：「标为未读」的标记清除', 'markUnreadOpen'); }
         c.readAt = w.now; c.lastUserActionAt = w.now;
         w.stack.push({ screen: 'chat', chat: id, newAbove: unreadBefore >= 10 ? unreadBefore : 0 }); log(`打开会话「${c.name}」`);
         if (unreadBefore >= 10) log(`有 ${unreadBefore} 条未读：右上角显示「${unreadBefore}条新消息」`, 'newMsgPillTop');
@@ -732,6 +785,18 @@ function doHotspot(w, t, h, log) {
   else if (d.close) { while (top(w).screen === 'miniprogram') w.stack.pop(); log('关闭小程序', 'mpCapsuleClose'); }
   else log(h.label || '点按（没有建模的动作）');
 }
+function rowMenuTap(w, t, id, log) {
+  const c = chat(w, t.rowMenu); t.rowMenu = null;
+  const muted = c.kind === 'service' ? svcMuted(c) : c.muted;
+  if (id === 'unread') { c.markedUnread = true; log(`标为未读：「${c.name}」${muted ? '显示红点，微信 (N) 不变' : '显示红色「1」，计入微信 (N) 和底部角标'}，位置不变`, 'markUnread'); return; }
+  if (id === 'read') { c.markedUnread = false; c.readAt = w.now; for (const n of w.notices.filter((x) => x.account === c.id)) n.pinSeen = true; log(`标为已读：「${c.name}」的未读标记清除`, 'markUnread'); return; }
+  if (id === 'pin' || id === 'unpin') { c.pinned = id === 'pin'; log(`${c.pinned ? '置顶' : '取消置顶'}「${c.name}」`, 'rowActions'); return; }
+  if (id === 'hide') { c.hiddenAt = w.now; log(`不显示该聊天：「${c.name}」从列表里拿掉，有新消息时再出现`, 'rowHide'); return; }
+  if (id === 'delete') { c.hiddenAt = w.now; c.messages = []; log(`删除该聊天：「${c.name}」和它的聊天记录一起删掉`, 'rowDelete'); return; }
+  if (id === 'unfollow') { log('「不再关注」：未建模（会真的取消关注）'); return; }
+  log(String(w.version).startsWith('android') ? '点菜单外：收起菜单' : '点别处：行滑回原位');
+}
+
 function sheetTap(w, t, kind, id, log) {
   const sh = w.sheet;
   if (sh.kind === 'subscribe-auth') {
@@ -790,7 +855,15 @@ export function targets(w) {
   if (s.screen === 'service-settings') return [{ id: 'nav:back', label: '返回' }, ...s.groups.flatMap((g) => g.rows.filter((r) => r.simId).map((r) => ({ id: r.simId, label: `${r.switch ? '关闭' : '打开'}「${r.title}」` })))];
   if (s.screen === 'share-picker') return [{ id: 'picker:close', label: '关闭' }, ...s.chats.map((c) => ({ id: c.simId, label: c.name }))];
   if (s.screen === 'service-notifications') return [{ id: 'nav:back', label: '返回' }, ...s.items.filter((x) => x.simId).map((x) => ({ id: x.simId, label: `查看详情：${x.title}` }))];
-  if (s.screen === 'chat-list') return s.chats.map((c) => ({ id: c.simId, label: c.name }));
+  if (s.screen === 'chat-list') {
+    const held = s.chats.find((c) => c.pressed || c.swipe);
+    if (held) return [...(s.popup?.items || held.swipe?.items || []).map((x) => ({ id: x.simId, label: x.text })), { id: 'rowmenu:close', label: '收起' }];
+    const holdable = new Set(w.chats.filter((c) => !['service', 'subscription', 'kf'].includes(c.kind) || c.pinned).map((c) => `chat:${c.id}`));
+    return [...s.chats.map((c) => ({ id: c.simId, label: c.name })),
+      ...s.chats.filter((c) => holdable.has(c.simId)).map((c) => ({ id: `hold:${c.simId.slice(5)}`, label: `${String(w.version).startsWith('android') ? '长按' : '左滑'}「${c.name}」` })),
+      ...(String(w.version).startsWith('ios') ? [{ id: 'drawer:open', label: '下拉：「最近」' }] : [])];
+  }
+  if (s.screen === 'recent-drawer') return [{ id: 'drawer:close', label: '收起（点底部「微信」）' }, ...s.apps.map((a) => ({ id: a.simId, label: `打开「${a.name}」` }))];
   if (s.screen === 'oa-folder') return [{ id: 'nav:back', label: '返回' }, ...(s.card ? [{ id: s.card.simId, label: s.card.title }] : [])];
   if (s.screen === 'kf-folder') return [{ id: 'nav:back', label: '返回' }, ...s.chats.map((c) => ({ id: c.simId, label: c.name }))];
   if (s.screen === 'service-folder') return [{ id: 'nav:back', label: '返回' }, ...(s.read ? [{ id: 'notices:list', label: '通知' }] : s.notices.map((n) => ({ id: n.simId, label: `${n.account}: ${n.title}` })))];

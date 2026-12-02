@@ -28,7 +28,7 @@ PNG is rendered at the device's real scale (iPhone 11 → 828×1792). The HTML h
 
 ## Try-it page for people
 
-https://guangzhoushanyougame.github.io/wechat-ui-sim/workbench/ runs the same engine and renderer in a browser: a person taps the phone and sees the matching `wechat_*` calls and rule sources. It loads a world with `?world=<url>` (and `&platform=android`), so to let a person click through a world you wrote, host the JSON and send that link. Its 「复制回放脚本」 and 「复制当前界面的场景 JSON」 give you back exactly what they did or saw.
+https://guangzhoushanyougame.github.io/wechat-ui-sim/workbench/ runs the same engine and renderer in a browser: a person taps the phone and sees the matching `wechat_*` calls and rule sources. It loads a world with `?world=<url>` (and `&platform=android`), so to let a person click through a world you wrote, host the JSON and send that link. Its 「复制回放脚本」 and 「复制场景 JSON」 give you back exactly what they did or saw.
 
 ## Scene format
 
@@ -78,6 +78,8 @@ Rules the renderer applies for you, matching the client:
 | `toast` on any screen (`toast: "…"`) — the mini program's dark centred toast | calibrated: iOS · 8.0.80 |
 | `hotspots` on any screen — tappable rectangles over your own content images (used by the interactive mode) | — |
 | `oa-more` — 「更多消息」 inside 「公众号」 | calibrated: iOS · 8.0.80 (empty state) |
+| chat-list row actions — iOS left swipe (`swipe`: 标为未读/标为已读 · 不显示 · 删除), Android long-press menu (`pressed` row + list `popup`), rows marked unread | calibrated: iOS · 8.0.80 (1.9%); Android · 8.0.79 (1.8–2.0%) |
+| `recent-drawer` — 「最近」 pulled down from the chat list: 搜索小程序, recently used mini programs, empty state | calibrated: iOS · 8.0.80 (1.0%). Android not built |
 | `wecom-group` — **企业微信 5.0.7**, not WeChat: a WeCom group chat with a 群机器人 (webhook) news card | calibrated: Android 16 · 企业微信 5.0.7 (2.0%, cover masked). iOS WeCom and other robot message types not built |
 | phone-number / user-info authorisation half-screens | not built (no device capture yet) |
 

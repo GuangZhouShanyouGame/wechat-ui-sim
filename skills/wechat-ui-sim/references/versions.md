@@ -25,6 +25,8 @@
 | `ios-8.0.80` | iPhone 11 | iOS 26.7.3 | 8.0.80 | 2026-12-01 | service-account profile (followed: 「N篇原创内容」, 贴图 cards; pictures masked); ··· sheet 置顶服务号 variant; 设置 page (with the 消息免打扰 note); 「公众号」 with a 看一看 card on top; 「更多消息」 empty | 1.3%; 0.3%; 1.7%; 1.7%; 0.05% |
 | `android-8.0.79` | Xiaomi 17 Pro Max | Android 16 | 8.0.79 | 2026-12-02 | chat list after a template notice to the pinned account (pinned row updated, 服务号 unchanged); the pinned chat with that notice (wrapped values, no bell) and a login text | 1.8%; 2.5% ††† |
 | `android-8.0.79` (status bar only) | Xiaomi 17 Pro Max | Android 16 | **企业微信 5.0.7** | 2026-12-02 | `wecom-group`: WeCom group chat with a 群机器人 news card (cover masked) | 1.7% |
+| `ios-8.0.80` | iPhone 11 | iOS 26.7.3 | 8.0.80 | 2026-12-01 | chat-list: left-swiped row (标为未读 and 标为已读 variants); a row marked unread; `recent-drawer` (「最近」, mini-program icons masked) | 1.9%, 1.9%; 1.9%; 1.0% |
+| `android-8.0.79` | Xiaomi 17 Pro Max | Android 16 | 8.0.79 | 2026-12-01 | chat-list: long-press menu on a chat and on a pinned account (pressed row, `popup`); a muted row marked unread (dot) next to an unmuted one (count) | 1.9%, 2.0%; 1.8% |
 \* Share of differing pixels with status bar and photo avatars masked. Almost all of it is glyph anti-aliasing (headless Chromium vs iOS CoreText); element positions match to within 1pt.
 
 ‡ The mini-program card's cover and app icon are the mini program's own artwork and are masked; the cover box (246×196.8pt, 5:4) is compared. Positions below the 星期日 16:49 separator sit about 1pt low.

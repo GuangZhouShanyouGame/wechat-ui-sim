@@ -26,7 +26,7 @@ Three ways in, one engine (`sim/world.js`):
 
 ## Targets (what can be tapped)
 
-`chat:<id>` · `folder:service` · `folder:notifications` · `folder:oa` · `folder:kf` · `msgmenu:<msgId>.<optionId>` · `oa:<article id>` · `menu:<i>` · `menu:keyboard` · `notice:<id>` · `notices:list` · `detail:<id>` · `msg:<id>` · `wait:replies` · `nav:back` · `web:close` · `mp:back` · `mp:continue` · `hot:<i>` · `capsule:more` · `capsule:close` · `picker:close` · `pick:<chatId>` · `switch:<i>` · `sheet:keep|allow|deny|ok|cancel|send` · `nav:person` (service chat → profile) · `nav:more` (profile → ··· sheet) · `sheet:pin|unpin|settings|recommend|info|complain|unfollow` · `profile:chat|follow` · `setting:mute|articles|location`. `wechat_screen` lists the ones on screen now.
+`chat:<id>` · `folder:service` · `folder:notifications` · `folder:oa` · `folder:kf` · `msgmenu:<msgId>.<optionId>` · `oa:<article id>` · `menu:<i>` · `menu:keyboard` · `notice:<id>` · `notices:list` · `detail:<id>` · `msg:<id>` · `wait:replies` · `nav:back` · `web:close` · `mp:back` · `mp:continue` · `hot:<i>` · `capsule:more` · `capsule:close` · `picker:close` · `pick:<chatId>` · `switch:<i>` · `sheet:keep|allow|deny|ok|cancel|send` · `nav:person` (service chat → profile) · `nav:more` (profile → ··· sheet) · `sheet:pin|unpin|settings|recommend|info|complain|unfollow` · `profile:chat|follow` · `setting:mute|articles|location` · `hold:<chatId>` (long-press on Android, left swipe on iOS) · `rowmenu:unread|read|pin|unpin|unfollow|hide|delete|close` · `drawer:open` / `drawer:close` (iOS 「最近」) · `recent:<i>`. `wechat_screen` lists the ones on screen now.
 
 ## Events
 
@@ -62,6 +62,10 @@ An account in a world may carry `menu: [{title, type: "miniprogram" | "view" | "
 ## Customer-service chats and msgmenu
 
 A chat with `kind: "kf"` (and `company`) is a customer-service conversation: it does not get its own row but is folded under 「客服消息」 (`folder:kf`, verified on Android), and its chat shows the agent name with 「>」 and the company. Messages may carry `failed: true` and `menu: [{id, text, prefix, reply, send}]`; tapping `msgmenu:<msgId>.<optionId>` sends the option as your message (opens the 48 h window) and delivers `reply` (string or messages). A message with `menuExpired: true` (or `menuExpiresAt` in the past) answers 「已过期，没有执行任何操作。」 instead. The reply after 「确认执行」 is marked `assumed`: we have not triggered a real action on a device.
+
+## Row actions and the 「最近」 drawer
+
+`hold:<chatId>` opens a row's actions: on Android the long-press menu (标为未读 / 置顶该聊天 / 不显示该聊天 / 删除该聊天; a pinned account adds 不再关注 and reads 取消置顶), on iOS the swiped row (标为未读 / 不显示 / 删除). `rowmenu:unread` marks the chat unread (a 「1」 counted in 微信 (N), or a dot when muted; verified), `rowmenu:read` clears it; opening the chat also clears it (assumed). `rowmenu:hide` and `rowmenu:delete` take the row away until the next message (assumed: not triggered on a device); `rowmenu:unfollow` is not modelled. On iOS `drawer:open` pulls down 「最近」: mini programs opened in this session first, then the world's `recentApps: [{name, icon, tag}]`; `recent:<i>` opens one.
 
 ## Pinning a service account
 

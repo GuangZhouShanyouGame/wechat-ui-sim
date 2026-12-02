@@ -1,0 +1,19 @@
+{
+ "screen": "recent-drawer",
+ "name": "下拉会话列表：「最近」",
+ "apps": [
+  {
+   "name": "小林学习",
+   "icon": "brand-books"
+  },
+  {
+   "name": "小林咖啡",
+   "icon": "brand-coffee",
+   "tag": true
+  },
+  {
+   "name": "城市漫游",
+   "icon": "mountain-mist"
+  }
+ ]
+}

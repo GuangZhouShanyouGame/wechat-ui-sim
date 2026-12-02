@@ -1,0 +1,82 @@
+{
+ "screen": "chat-list",
+ "name": "安卓长按会话：菜单",
+ "version": "android-8.0.79",
+ "device": "xiaomi17promax",
+ "statusBar": {
+  "time": "9:41"
+ },
+ "chats": [
+  {
+   "name": "小林咖啡",
+   "avatar": "brand-coffee",
+   "preview": "你的周报已更新",
+   "time": "09:30",
+   "pinned": true
+  },
+  {
+   "name": "项目群",
+   "avatar": {
+    "group": [
+     "王",
+     "李",
+     "张",
+     "陈"
+    ]
+   },
+   "preview": "王总: 收到",
+   "time": "09:12",
+   "unread": 3
+  },
+  {
+   "name": "公众号",
+   "avatar": "oa-folder",
+   "preview": "城市漫游: 周末去哪儿",
+   "time": "08:50",
+   "dot": true
+  },
+  {
+   "name": "妈妈",
+   "avatar": "auto",
+   "preview": "晚上回来吃饭吗",
+   "time": "08:41"
+  },
+  {
+   "name": "服务号",
+   "avatar": "service-folder",
+   "preview": "小林学习: 课程提醒",
+   "time": "08:20"
+  },
+  {
+   "name": "读书会",
+   "avatar": {
+    "group": [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e",
+     "f"
+    ]
+   },
+   "preview": "阿杰: 下周读哪本？",
+   "time": "昨天",
+   "muted": true
+  },
+  {
+   "name": "文件传输助手",
+   "avatar": "file-helper",
+   "preview": "[文件] 周报.pdf",
+   "time": "昨天",
+   "pressed": true
+  }
+ ],
+ "popup": {
+  "items": [
+   "标为未读",
+   "置顶该聊天",
+   "不显示该聊天",
+   "删除该聊天"
+  ]
+ }
+}

@@ -53,6 +53,10 @@ Android (`version: android-8.0.79`): the title has no space before the count (`�
 | `draft` | false | red `[草稿]` prefix |
 | `nameColor` | | `link` (the blue-grey #576b95 seen on some contacts) or any CSS colour for the name |
 | `tag` | | `wecom` draws the WeCom (企业微信) group mark; any other string is drawn as small blue text |
+| `pressed` | false | the row under a finger: #e7e7e7 (#d5d5d5 when pinned); pair with the list's `popup` (Android long-press) |
+| `swipe` | | iOS left swipe: `true` draws 标为未读 (标为已读 when the row has `unread`/`dot`) / 不显示 / 删除 on the right and slides the row's text 59.5pt left; `{items: [{text, simId, w, bg}]}` overrides the buttons |
+
+`popup` on the chat list (Android long-press menu): `{items: ["标为未读", …] or [{text, simId}], x, y, closeSimId}`. `x`/`y` are the finger (default x 200, y the middle of the `pressed` row); the 146dp menu starts 10.7dp left of it and opens 21.7dp below, or ends 22.4dp above when the tab bar is in the way. Calibrated on Android 8.0.79.
 
 ## `chat` — service-account or 1:1 chat page
 
@@ -233,6 +237,15 @@ Nav: back, search, ··· (`nav:more`). Combine with `sheet: {kind: "actions", i
 ## `oa-more` — 「更多消息」 inside 「公众号」
 
 `title` (default `更多消息`), `chats`: ordinary chat rows. With no `chats` it is the empty page WeChat shows (nav bar only). Calibrated on iOS 8.0.80 (empty state).
+
+## `recent-drawer` — 「最近」, pulled down from the chat list (iOS)
+
+| field | | |
+|---|---|---|
+| `apps` | [] | up to 8 recently used mini programs, four per row: `{name, icon (any avatar value), tag (true = 体验版, or text), simId}` |
+| `title`, `searchPlaceholder`, `hint`, `sectionTitle`, `emptyText`, `peekTitle` | 最近, 搜索小程序, 听音乐可前往「发现 > 听一听」, 最近使用的小程序, 刚刚看过的直播、视频、文章等将出现在这里。, 微信 | `hint: false` hides the hint |
+
+No status bar; the bottom 「微信 ⊕」 bar is `data-sim="drawer:close"`. Calibrated on iOS 8.0.80 (1.0%, icons masked). Android not built.
 
 ## `wecom-group` — 企业微信 5.0.7 group chat with a group-robot news card
 
