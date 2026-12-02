@@ -143,7 +143,7 @@ function badge(b, t, style = '') {
   if (b === 'dot' || b === true)
     return `<span class="dot" style="${style}"></span>`;
   const txt = typeof b === 'number' && b > 99 ? '99+' : String(b);
-  return `<span class="badge" style="${style}">${esc(txt)}</span>`;
+  return `<span class="badge${txt.length === 1 ? ' one' : ''}" style="${style}">${esc(txt)}</span>`;
 }
 
 const sim = (o) => (o && o.simId ? ` data-sim="${esc(o.simId)}"` : '');
@@ -187,7 +187,7 @@ function tabbar(tb = {}, dev, t) {
     const icCol = on ? col : t.color.tabIcon || col;
     const ic = x.key === 'chats' ? chatTabIcon(on, icCol, t.tabbar.iconSize) : icon(on ? x.on : x.off, t.tabbar.iconSize, icCol);
     const label = (tb.labels || {})[x.key] || x.label;
-    return `<div class="tab"><div class="tab-ic">${ic}${badge(badges[x.key], t, badges[x.key] === 'dot' ? 'right:-3px;top:-1px' : 'left:20px;top:-6px;right:auto')}</div><div class="tab-l" style="color:${col}">${esc(label)}</div></div>`;
+    return `<div class="tab"><div class="tab-ic">${ic}${badge(badges[x.key], t, badges[x.key] === 'dot' ? (t.tabbar.dotStyle || 'right:0;top:0;width:8px;height:8px') : `left:${t.tabbar.badgeX ?? 16}px;top:${t.tabbar.badgeY ?? -4}px;right:auto`)}</div><div class="tab-l" style="color:${col}">${esc(label)}</div></div>`;
   }).join('');
   const gesture = t.platform === 'android' ? '<div class="gesture"></div>' : '';
   return `<div class="tabbar" style="height:${t.tabbar.height + dev.homeIndicator}px">${items}${gesture}</div>`;
@@ -219,8 +219,9 @@ function css(t, dev) {
   .row.pinned{background:${c.pinned}}
   .av-wrap{position:absolute;left:${r.padX}px;top:${(r.height - r.avatar) / 2}px;width:${r.avatar}px;height:${r.avatar}px}
   .av{width:100%;height:100%;border-radius:${r.avatarRadius}px;overflow:hidden;background:#eee}
-  .badge{position:absolute;right:-5px;top:-7px;min-width:${t.badge.minWidth}px;height:${t.badge.height}px;padding:0 6px;border-radius:9px;background:${c.red};color:#fff;font-size:${t.badge.fontSize}px;line-height:${t.badge.height}px;text-align:center;font-weight:500}
-  .dot{position:absolute;right:-3px;top:-3px;width:${t.badge.dot}px;height:${t.badge.dot}px;border-radius:50%;background:${c.red}}
+  .badge{position:absolute;right:${t.badge.right ?? -7}px;top:${t.badge.top ?? -7}px;min-width:${t.badge.minWidth}px;height:${t.badge.height}px;padding:0 ${t.badge.padX ?? 7}px;border-radius:9px;background:${c.red};color:#fff;font-size:${t.badge.fontSize}px;line-height:${t.badge.height}px;text-align:center;font-weight:500}
+  .badge.one{width:${t.badge.height}px;padding:0}
+  .dot{position:absolute;right:${t.badge.dotRight ?? -3}px;top:-3px;width:${t.badge.dot}px;height:${t.badge.dot}px;border-radius:50%;background:${c.red}}
   .row-main{position:absolute;left:${r.textX}px;right:16px;top:0;height:100%}
   .row-top{position:absolute;left:0;right:0;top:${r.titleTop}px;height:25px;display:flex;align-items:center}
   .name{font-size:${r.titleSize}px;color:${c.text};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -1237,8 +1238,11 @@ function androidCss(t, dev) {
   .row.pinned .divider{background:${c.pinnedDivider};height:1px;transform:scaleY(.34);transform-origin:bottom}
   .divider{height:1px;transform:scaleY(.34);transform-origin:bottom}
   .muted{margin-left:4px;margin-right:-1px}
+  .preview{letter-spacing:${r.previewTracking ?? 0}px}
+  .preview:last-child{margin-right:19px} /* a truncated preview's 「…」 ends near 365dp (chatlist.png) */
+  .kf-list .preview{letter-spacing:0} /* the 「客服消息」 list (kf-folder.png) is not condensed like the chat list */
   .tabbar{padding-top:${tb.top}px}
-  .tab-l{margin-top:2px}
+  .tab-l{margin-top:${tb.labelGap ?? 2}px}
   .sf-h{height:50.7px;padding-top:15.5px}
   .sf-card{padding:13.8px 0 10.2px}
   .sf-head{padding:0 15px 0 11.7px;margin-bottom:8px}
@@ -1264,7 +1268,7 @@ function androidCss(t, dev) {
 function kfFolder(scene, t, dev) {
   const rows = (scene.chats || []).map((c, i, a) => chatRow(c, t, i === a.length - 1)).join('');
   return `${innerNav({ title: scene.title || '客服消息', right: ['search'], bg: t.color.bg, sb: scene.statusBar }, t, dev)}
-    <div class="list" style="position:absolute;left:0;right:0;top:${dev.statusBar + t.nav.height}px">${rows}</div>${t.platform === 'android' ? '<div class="gesture"></div>' : ''}`;
+    <div class="list kf-list" style="position:absolute;left:0;right:0;top:${dev.statusBar + t.nav.height}px">${rows}</div>${t.platform === 'android' ? '<div class="gesture"></div>' : ''}`;
 }
 SCREEN_CSS['kf-folder'] = (t) => `
   .back{position:absolute;left:16px;top:0;height:100%;display:flex;align-items:center}

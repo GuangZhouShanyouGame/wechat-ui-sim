@@ -112,9 +112,9 @@ TOKENS['android-8.0.79'] = {
     tabIcon: '#000000',
   },
   nav: { height: 48, titleSize: 16.5, titleWeight: 500 },
-  chatRow: { ...IOS.chatRow, avatarRadius: 4.5, textX: 76.5, titleTop: 13, previewTop: 37.5, titleSize: 16.5, previewSize: 13.5, timeSize: 12 },
-  badge: { height: 18, minWidth: 18, fontSize: 12, dot: 9.7 },
-  tabbar: { height: 56, homeIndicator: 16, iconSize: 28, labelSize: 12, top: 7 },
+  chatRow: { ...IOS.chatRow, avatarRadius: 4.5, textX: 76.5, titleTop: 13, previewTop: 37.5, titleSize: 16.5, previewSize: 13.5, previewTracking: -0.9, timeSize: 12 },
+  badge: { height: 18, minWidth: 18, fontSize: 12, dot: 9.7, right: -5, top: -4, dotRight: -4 },
+  tabbar: { height: 56, homeIndicator: 16, iconSize: 28, labelSize: 12, top: 5.4, labelGap: -0.6, badgeX: 20, badgeY: -0.5, dotStyle: 'right:-3px;top:1px;width:8px;height:8px' },
   // Chat page, measured from service-chat-template-cards.png (Android golden).
   // kf-chat.png: un-named bubbles 12dp apart, 24dp text lines with 8.3dp padding, 9dp after a time stamp.
   chat: { ...IOS.chat, beforeTime: 14, afterTime: 14, cardAfterTime: 6, namedTop: 16, plainGap: 12, plainAfterTime: 9, maxBubble: 278, plainLine: 24, plainPadV: 8.3, failed: '#e66b66', failedSize: 21.7, failedGap: 8.3, menuColor: '#576b95' },
