@@ -307,6 +307,7 @@ function cjkText(raw) {
     .split('\n')
     .map((para) =>
       esc(para)
+        .replace(/^ +/, (sp) => '&nbsp;'.repeat(sp.length))
         .replace(/[「『（【]/g, (ch) => `<span class="po">${ch}</span>`)
         .replace(/[」』）】]/g, (ch) => `<span class="pc">${ch}</span>`)
         .replace(/([^>])([。！？])$/, '<span class="nw">$1<span class="ph">$2</span></span>')
@@ -387,7 +388,7 @@ function message(m, t, prev) {
     links.forEach((l, i) => { raw = raw.split(l.text).join(`\u0001${i}\u0002`); });
     let text = cjkText(raw);
     links.forEach((l, i) => {
-      text = text.split(`\u0001${i}\u0002`).join(`<span class="m-link"${sim({ simId: l.simId })}>${l.mark ? `<span class="m-lmk">${MP_LINK_MARK}</span>` : ''}${esc(l.text)}</span>`);
+      text = text.split(`\u0001${i}\u0002`).join(`<span class="m-link"${sim({ simId: l.simId })}>${l.mark ? `<span class="m-lmk">${MP_LINK_MARK(t.chat.linkMark?.size ?? 17.2)}</span>` : ''}${esc(l.text)}</span>`);
     });
     // msgmenu (WeChat customer-service choice links, kf-chat.png): one blue line per choice under the text.
     const choices = m.menu || m.choices || [];
@@ -404,8 +405,9 @@ function message(m, t, prev) {
 }
 // Keyboard-mode bar of an account with a menu (service-chat-menu-keyboard.png):
 // a list-in-circle icon with a small caret switches back to the menu.
-// Mini-program text link glyph (service-chat-menu-3.png): a chain link in a pale circle.
-const MP_LINK_MARK = `<svg width="18" height="18" viewBox="0 0 18 18" style="display:block"><circle cx="9" cy="9" r="9" fill="#ebebf3"/><path d="M8 10 10 8M7.3 8.7 6.2 9.8a1.6 1.6 0 0 0 2.3 2.3l1.1-1.1M10.7 9.3l1.1-1.1a1.6 1.6 0 0 0-2.3-2.3L8.4 7" stroke="#576b95" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>`;
+// Mini-program text link glyph (service-chat-menu-3.png, iOS and Android): the blue-violet
+// mini-program 「S」 (two open loops on one stem) in a pale grey circle.
+const MP_LINK_MARK = (size) => `<svg width="${size}" height="${size}" viewBox="0 0 18 18" style="display:block"><circle cx="9" cy="9" r="9" fill="#f2f2f2"/><path d="M12.3 9.15A2.2 2.2 0 1 0 9 7.25V10.85A2.2 2.2 0 1 1 5.7 8.95" fill="none" stroke="#7a8bdc" stroke-width="1.3" stroke-linecap="round"/></svg>`;
 // Android 8.0.79 (service-chat-menu-3 / -keyboard.png, Xiaomi): same toggles in a 26.3dp
 // circle without the caret, keys and list measured from the phone.
 const ANDROID_KBD = `<svg width="26.3" height="26.3" viewBox="0 0 26.3 26.3" style="display:block"><circle cx="13.15" cy="13.15" r="12.45" fill="none" stroke="#191919" stroke-width="1.33"/><g fill="#191919"><rect x="6" y="7.9" width="2.6" height="2.5"/><rect x="10" y="7.9" width="2.6" height="2.5"/><rect x="14" y="7.9" width="2.6" height="2.5"/><rect x="18" y="7.9" width="2.6" height="2.5"/><rect x="6" y="11.9" width="2.6" height="2.5"/><rect x="10" y="11.9" width="2.6" height="2.5"/><rect x="14" y="11.9" width="2.6" height="2.5"/><rect x="18" y="11.9" width="2.6" height="2.5"/><rect x="9.3" y="17.2" width="8" height="2.6"/></g></svg>`;
@@ -694,7 +696,7 @@ const SCREEN_CSS = {
   .sm-a .sm-m{margin-left:8.7px;transform:scale(.8);transform-origin:left center}
   .msgs-in{padding-top:10px}` : ''}
   .ib-mdiv{position:absolute;left:48px;top:8px;width:.5px;height:40px;background:#dedede}
-  .m-lmk{display:inline-block;vertical-align:-3px;margin-right:3px}
+  .m-lmk{display:inline-block;vertical-align:${c.linkMark?.shift ?? -2.6}px;margin:0 ${c.linkMark?.mr ?? 1.6}px 0 ${c.linkMark?.ml ?? 4}px}
   .ib-ic{position:absolute;top:${ib.fieldTop + ib.fieldHeight / 2 - ib.iconSize / 2}px}
   .ib-mic{position:absolute;right:${ib.micRight ?? 14}px;top:50%;transform:translateY(-50%);display:flex}
   .ib-f{position:absolute;left:${ib.fieldLeft}px;right:${ib.fieldRight}px;top:${ib.fieldTop}px;height:${ib.fieldHeight}px;background:#fff;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:15px;letter-spacing:-0.24px}
