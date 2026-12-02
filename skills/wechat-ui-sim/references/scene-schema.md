@@ -88,7 +88,7 @@ Message kinds (`type`):
 Any `text` message also takes `links: ["点这里进群"]` (those substrings are drawn in link blue; an item can be `{text, mark: true, simId}` to put the grey-circled mini-program link glyph in front, as in welcome texts) and `aiLabel: true` (adds 「内容由第三方 AI 生成」 under the bubble). Short texts get a 45pt minimum bubble with the text centred.
 
 Chat-level extras: `typing: true` replaces the title with 「对方正在输入...」; `keyboard: true` lifts the input bar above a 301pt keyboard placeholder.
-| `template` | `title`, `rows` (`[[label, value], …]`), `action` (default `查看详情`) | full-width template-message card with bell and ··· icons |
+| `template` | `title`, `rows` (`[[label, value], …]`), `action` (default `查看详情`), `bell` (false hides the bell), `wrap` (true lets long values wrap instead of fading) | full-width template-message card with bell and ··· icons |
 | `system` | `text`, `links` (substrings drawn in link blue) | grey centred notice, 14pt, e.g. 「"阿杰"邀请你加入了群聊…」 or the safety notice |
 | `miniprogram` | `from`, `avatar`, `sender`, `appName`, `appIcon` (any avatar value), `title`, `cover` (any avatar/image value, or `{page:{tag,text,footer}}` for a dark page card) | mini-program card, 258pt wide, cover 246×196.8 (5:4), footer 「小程序」 |
 
@@ -198,7 +198,7 @@ Add `"sheet": {…}` to any scene; the screen underneath is dimmed.
 
 ## `service-profile` — a service account's profile page
 
-Measured on Android 8.0.79 (service-profile-followed.png); iOS drawn the same, not calibrated.
+Measured on Android 8.0.79 and iOS 8.0.80 (service-profile-followed.png on each phone).
 
 | field | | |
 |---|---|---|
@@ -210,14 +210,31 @@ Measured on Android 8.0.79 (service-profile-followed.png); iOS drawn the same, n
 | `followed` | true | 已关注服务号 + 私信 (`data-sim="profile:chat"`), or a green 关注服务号 (`profile:follow`) |
 | `tabs`, `tab` | `["文章","服务"]`, 0 | tabs under the buttons; 服务 gets ≡ |
 | `expect`, `expectText` | true | the 「作者近期没有发表内容 · 期待更新」 card |
+| `stats` | | grey line under the description, e.g. 「20篇原创内容」 (iOS) |
+| `feed`, `feedTitle` | [], `贴图` | 贴图 section: header 「贴图 … 全部」 and up to two cards `{image, title, date, likes}` side by side (iOS 8.0.80) |
 | `posts` | [] | `{date, title, image, meta}` cards below |
 
 Nav: back, search, ··· (`nav:more`). Combine with `sheet: {kind: "actions", items: [...]}` for the ··· menu.
 
 ## `service-settings` — a service account's 设置 page
 
-`groups: [{rows: [{title, switch?: bool, simId?}], note?}]`; rows without `switch` get a chevron. `muted: true` puts the muted bell after the title. Measured on Android 8.0.79 (service-settings.png).
+`groups: [{rows: [{title, switch?: bool, simId?}], note?}]`; rows without `switch` get a chevron. `muted: true` puts the muted bell after the title. Measured on Android 8.0.79 and iOS 8.0.80 (service-settings.png). On iOS each switch sits in its own group with its own note; 消息免打扰's note reads 「开启后，所有通知将用红点显示，不再显示未读数字」.
 
 ## `sheet: {kind: "actions"}` — bottom action sheet
 
 `items: [{text, red?, simId?}]`, then a gap and 取消 (`sheet:cancel`). Dims the page at 60%. Measured on Android 8.0.79 (service-profile-more-*.png).
+
+## `oa-more` — 「更多消息」 inside 「公众号」
+
+`title` (default `更多消息`), `chats`: ordinary chat rows. With no `chats` it is the empty page WeChat shows (nav bar only). Calibrated on iOS 8.0.80 (empty state).
+
+## `wecom-group` — 企业微信 5.0.7 group chat with a group-robot news card
+
+Not WeChat: this is the WeCom app (企业微信 5.0.7, Android), for checking what a 群机器人 webhook `msgtype: news` message looks like in a WeCom group. Use `version: "android-8.0.79"`, `device: "xiaomi17promax"` for the status bar.
+
+| field | | |
+|---|---|---|
+| `title` | | nav title, e.g. 「项目群(3)」 |
+| `messages` | [] | `{type: "time", text}`; `{type: "system", text, links: [...]}` (grey centred lines, `links` drawn blue); `{type: "news", sender, avatar?, title, desc, image}` — robot avatar (default blue robot icon), sender name, 256dp-wide white card: cover cropped to 256×156, title up to two lines, grey description up to four lines |
+
+Calibrated against one Android 16 · WeCom 5.0.7 capture (2.0%, cover masked). iOS WeCom, multi-article news, markdown / text / template_card robot messages are not built.

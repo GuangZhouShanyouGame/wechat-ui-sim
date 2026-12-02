@@ -22,6 +22,9 @@
 | `android-8.0.79` | Xiaomi 17 Pro Max | Android 16 | 8.0.79 | 2026-12-01 | service-account pinning: profile page; ··· action sheet (置顶服务号 and 取消置顶 variants); 设置 page; chat list with a pinned service account (and with 「24小助理」 pinned); chat title with the muted bell (messages masked) | 1.2%; 0.4%, 0.4%; 1.9%; 2.5%, 2.8%; 0.5% |
 | `ios-8.0.80` | iPhone 11 | iOS 26.7.3 | 8.0.80 | 2026-12-01 | service-account pinning: chat list with a pinned muted account after a new kf card (red dot, no count; 服务号 entry unchanged); profile ··· sheet (取消置顶, 投诉 before 设置; profile behind masked); 「公众号」 scrolled to the 看一看 feed (pictures and the 听 icon masked) | 2.1%; 0.3%; 1.6% |
 
+| `ios-8.0.80` | iPhone 11 | iOS 26.7.3 | 8.0.80 | 2026-12-01 | service-account profile (followed: 「N篇原创内容」, 贴图 cards; pictures masked); ··· sheet 置顶服务号 variant; 设置 page (with the 消息免打扰 note); 「公众号」 with a 看一看 card on top; 「更多消息」 empty | 1.4%; 0.3%; 1.7%; 1.7%; 0.05% |
+| `android-8.0.79` | Xiaomi 17 Pro Max | Android 16 | 8.0.79 | 2026-12-02 | chat list after a template notice to the pinned account (pinned row updated, 服务号 unchanged); the pinned chat with that notice (wrapped values, no bell) and a login text | 2.5%; 3.9% ††† |
+| `android-8.0.79` (status bar only) | Xiaomi 17 Pro Max | Android 16 | **企业微信 5.0.7** | 2026-12-02 | `wecom-group`: WeCom group chat with a 群机器人 news card (cover masked) | 2.0% |
 \* Share of differing pixels with status bar and photo avatars masked. Almost all of it is glyph anti-aliasing (headless Chromium vs iOS CoreText); element positions match to within 1pt.
 
 ‡ The mini-program card's cover and app icon are the mini program's own artwork and are masked; the cover box (246×196.8pt, 5:4) is compared. Positions below the 星期日 16:49 separator sit about 1pt low.
@@ -42,3 +45,4 @@
 
 
 ¶¶ Android text bubbles: 24dp lines with 8.3dp padding, un-named bubbles 12dp apart, 9dp after a time stamp, at most 278dp wide, and no hanging of a sentence-final 「？」 (iOS hangs it). Photo avatars masked. The rest is glyph shapes (MiSans on the phone, PingFang here).
+††† The top of that capture is a half-scrolled link card (masked); the text bubble below it wraps one character earlier in Chromium than in MiSans, which moves the lines under it.

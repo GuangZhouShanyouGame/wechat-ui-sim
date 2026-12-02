@@ -137,11 +137,14 @@ TOKENS['android-8.0.79'] = {
 // (service-profile-followed.png, service-settings.png, service-profile-more-*.png); the iOS
 // values are the same numbers, not yet checked against an iPhone.
 const PROFILE = { avTop: 104, av: 80, textX: 108.7, nameTop: 113, nameSize: 21, nameLine: 24, coTop: 139.5, coSize: 15, vSize: 16, vGap: 3, vColor: '#3e83e6', regionTop: 157.5, regionSize: 14.5, renameShift: 20, descTop: 199, descSize: 16, descLine: 22, btnTop: 238.7, btnH: 40, btnGap: 8.6, btnBg: '#f2f2f2', btnRadius: 6, btnSize: 16, followBg: '#58be6a', tabTop: 302, tabSize: 15.5, tabGap: 24, ulTop: 21.5, ulH: 1.7, groundTop: 326.7, fade: 58, groundPad: 10.6, cardX: 10, cardRadius: 8, expH: 48, expPadL: 14.7, expPadR: 16, expSize: 16, expectColor: '#5b6a92', postGap: 16, navRightPad: 8 };
+// iOS 8.0.80 (service-profile-followed.png / service-settings.png, iPhone 11, 2026-12-01).
+const IOS_PROFILE = { avTop: 100, nameTop: 109, nameSize: 19, nameLine: 24, coTop: 133.5, coSize: 14, regionTop: 152.5, regionSize: 14, descTop: 195, descSize: 14.5, descLine: 20.5, statsGap: 0.5, statsLine: 20, statsSize: 14, statsColor: '#7f7f7f', btnTop: 234.5, btnH: 40, btnGap: 8, btnSize: 14, tabTop: 297, tabSize: 14, tabGap: 22, ulTop: 23, ulH: 1.5, groundTop: 322.5, fade: 42, groundPad: 11.5, cardX: 8, cardRadius: 8, expH: 48, expPadL: 16, expPadR: 15, expSize: 15, feedHeadH: 50, feedHeadPadT: 9.5, feedHeadPadL: 12, feedHeadPadR: 13, feedHeadSize: 15, tileGap: 8, tileH: 339, tileImgH: 263 };
+const IOS_SETTINGS = { topGap: 15, navLine: false, rowH: 55, padL: 16, padR: 16, notePadT: 3, notePadB: 16, noteSize: 13, lineW: 0.5, rowGap: 1, noteLine: 18, noteColor: '#737373', swW: 51, swH: 31, green: '#07c160', offBg: '#e9e9eb', chevR: 2 };
 const SETTINGS = { rowH: 56, padL: 16.7, padR: 16.3, size: 17, lineColor: '#e5e5e5', divL: 16, chevR: 5, notePadT: 10.6, notePadB: 12.8, noteSize: 13.5, noteLine: 20, noteColor: '#a5a5a5', gap: 8, swW: 50.7, swH: 30.7, green: '#58be6a', navLine: true };
 const ACTIONS = { bottom: 869, rowH: 56.67, gap: 8, gapBg: '#f7f7f7', cancelH: 71.7, size: 17, red: '#ea3323', radius: 12, dim: 0.6 };
 for (const k of Object.keys(TOKENS)) {
-  TOKENS[k].profile = { ...PROFILE, ...(TOKENS[k].profile || {}) };
-  TOKENS[k].settings = { ...SETTINGS, ...(TOKENS[k].settings || {}) };
+  TOKENS[k].profile = { ...PROFILE, statsLine: 0, statsGap: 0, statsSize: 14, statsColor: '#7f7f7f', feedHeadH: 51, feedHeadPadL: 12, feedHeadPadR: 13, feedHeadSize: 15, tileGap: 8, tileH: 339, tileImgH: 263, ...(k.startsWith('ios') ? IOS_PROFILE : {}), ...(TOKENS[k].profile || {}) };
+  TOKENS[k].settings = { ...SETTINGS, ...(k.startsWith('ios') ? IOS_SETTINGS : {}), ...(TOKENS[k].settings || {}) };
   TOKENS[k].sheets = { ...TOKENS[k].sheets, actions: { ...ACTIONS, ...((TOKENS[k].sheets || {}).actions || {}), ...(k.startsWith('ios') ? { bottom: 896, cancelH: 90, rowH: 53.6, gap: 6.4 } : {}) } };
 }
 export const DEVICES = {

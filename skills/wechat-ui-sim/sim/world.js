@@ -19,8 +19,9 @@ export const RULES = {
   servicePinnedRow: { source: 'verified', note: 'A pinned service account gets its own pinned row at the top (blue-grey name, muted bell, preview = its latest message of any kind without the account prefix: a template notice title, or a free-form kf link card such as 「[链接] …」 that never shows in 「服务号」); it still appears in 「服务号」 too (Android 8.0.79 and iOS 8.0.80, 2026-12-01).' },
   servicePinnedNotice: { source: 'verified', note: 'A new message to a pinned, muted service account updates its own row (preview and time) with a red dot and no count; 微信 (N) does not change, and a free-form kf message leaves the folded 「服务号」 entry untouched (iOS 8.0.80, 2026-12-01, a kf link card inside the 48h window).' },
   servicePinnedTemplate: { source: 'verified', note: 'A template notice to a pinned account lands in that account\'s own chat and pinned row; the folded 「服务号」 entry does not change (Android 8.0.79, 2026-12-01: 「公文已生成通知 V4」 arrived while 「服务号」 kept showing the previous day\'s notice).' },
-  serviceMuteOff: { source: 'assumed', note: 'Turning 消息免打扰 off in the account settings is assumed to make its pinned row show a count instead of the muted bell.' },
-  serviceSettings: { source: 'verified', note: 'The account 设置 page: 消息免打扰, 接收文章推送 (with a note that notices still arrive), 在聊天中使用位置信息, 添加到桌面, 清空内容, 通知消息管理, 个人信息与权限使用记录; there is no pin switch there (Android 8.0.79).' },
+  serviceMuteMeaning: { source: 'verified', note: 'What 消息免打扰 does, in WeChat\'s own words under the switch: 「开启后，所有通知将用红点显示，不再显示未读数字」 — on = red dot, off = unread number (iOS 8.0.80 设置 page, 2026-12-01).' },
+  serviceMuteOff: { source: 'verified', note: 'Turning 消息免打扰 off makes the account show an unread number instead of a dot: stated by the iOS 8.0.80 设置 page text (serviceMuteMeaning). How the pinned row draws that number after unmuting has not been seen on a device; the simulator draws an ordinary unread badge.' },
+  serviceSettings: { source: 'verified', note: 'The account 设置 page. Android 8.0.79: 消息免打扰 + 接收文章推送 (one note), 在聊天中使用位置信息, 添加到桌面, 清空内容, 通知消息管理, 个人信息与权限使用记录. iOS 8.0.80: 消息免打扰 (note: 红点, no number), 接收文章推送 (note), 通知消息管理 / 在聊天中使用位置信息 / 清空内容, 已获取的信息, 个人信息与权限使用记录. Neither has a pin switch (2026-12-01).' },
   listOrder: { source: 'verified', note: 'Pinned first, then by latest message time.' },
   titleCount: { source: 'verified', note: '微信 (N) counts unread messages in unmuted chats only.' },
   mutedDot: { source: 'verified', note: 'Muted chats show a dot instead of a count.' },
@@ -363,7 +364,12 @@ function profileScene(w, t) {
 function settingsScene(w, t) {
   const c = chat(w, t.account);
   return { screen: 'service-settings', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) }, title: '设置', muted: svcMuted(c),
-    groups: [
+    groups: String(w.version).startsWith('ios') ? [
+      // iOS 8.0.80 (2026-12-01): each switch has its own note; no 添加到桌面
+      { rows: [{ title: '消息免打扰', switch: svcMuted(c), simId: 'setting:mute' }], note: '开启后，所有通知将用红点显示，不再显示未读数字' },
+      { rows: [{ title: '接收文章推送', switch: c.articles !== false, simId: 'setting:articles' }], note: '若关闭此开关，你将不再收到该服务号的文章消息，但其他通知类消息不受影响' },
+      { rows: [{ title: '通知消息管理' }, { title: '在聊天中使用位置信息', switch: !!c.location, simId: 'setting:location' }, { title: '清空内容' }] },
+      { rows: [{ title: '已获取的信息' }] }, { rows: [{ title: '个人信息与权限使用记录' }] }] : [
       { rows: [{ title: '消息免打扰', switch: svcMuted(c), simId: 'setting:mute' }, { title: '接收文章推送', switch: c.articles !== false, simId: 'setting:articles' }], note: '若关闭此开关，你将不再收到该服务号的文章信息，但其他通知类消息不受影响' },
       { rows: [{ title: '在聊天中使用位置信息', switch: !!c.location, simId: 'setting:location' }, { title: '添加到桌面' }, { title: '清空内容' }] },
       { rows: [{ title: '通知消息管理' }] }, { rows: [{ title: '个人信息与权限使用记录' }] }] };

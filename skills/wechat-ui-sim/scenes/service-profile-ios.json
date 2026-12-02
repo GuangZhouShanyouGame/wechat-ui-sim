@@ -1,0 +1,4 @@
+{"title":"服务号资料页（iOS · 已关注）","screen":"service-profile","version":"ios-8.0.80","device":"iphone11","statusBar":{"time":"9:41","battery":82},
+ "name":"小林咖啡","avatar":"brand-coffee","company":"小林咖啡餐饮管理有限公司（虚构）","region":"广东",
+ "desc":"小林咖啡的会员积分、新品和到店提醒都在这里推送。","stats":"12篇原创内容","followed":true,"tabs":["全部","贴图","文章"],
+ "feedTitle":"贴图","feed":[{"image":"latte","title":"冬季新品：桂花拿铁","date":"11月28日","likes":12},{"image":"noodles","title":"店里的午市套餐上新了","date":"11月20日","likes":3}],"posts":[]}

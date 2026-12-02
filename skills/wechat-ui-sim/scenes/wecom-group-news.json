@@ -1,0 +1,6 @@
+{"screen":"wecom-group","version":"android-8.0.79","device":"xiaomi17promax","statusBar":{"time":"9:41","battery":82},
+ "title":"门店运营群(5)",
+ "messages":[
+  {"type":"time","text":"9:30"},
+  {"type":"system","text":"你添加了消息推送：门店日报 撤销","links":["撤销"]},
+  {"type":"news","sender":"门店日报","title":"小林咖啡 · 12月2日门店日报","desc":"昨日营业额较上周同期 +8%；桂花拿铁售罄两次，建议加备料；周末会员日活动海报已上线。（虚构示例）","image":"latte"}]}
