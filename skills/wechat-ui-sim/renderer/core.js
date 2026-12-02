@@ -1238,6 +1238,8 @@ function serviceNotifications(scene, t, dev) {
   const items = (scene.items || [])
     .map((it) => {
       if (it.type === 'time') return `<div class="sn-time">${esc(it.text)}</div>`;
+      // a free-form kf message in the 「通知」 list: one line, logo + 「<account>: <preview>」 + 查看 (Android 8.0.79, rule kfNoticeLines)
+      if (it.type === 'line') return `<div class="sn-ban sn-line"${sim(it)}><span class="sn-bi">${avatarInner(it.avatar ?? 'auto:brand', it.text, t)}</span><span class="sn-bt">${esc(it.text || '')}</span><span class="sn-ba">${esc(it.action || '查看')}</span></div>`;
       const rows = (it.rows || []).map(([k, v]) => `<div class="sn-row"><span class="sn-k">${esc(k)}</span><span class="sn-v">${esc(v)}</span></div>`).join('');
       const acts = (it.actions || ['查看详情']).map((a, i) => `<div class="sn-act"${i === 0 && it.simId ? sim(it) : ''}><span>${esc(a)}</span>${icon('arrow-outlined', n.chevSize ?? 18, n.chevron)}</div>`).join('');
       return `<div class="sn-card${it.divider ? ' sa' : ''}"><div class="sn-app${it.divider ? ' div' : ''}"><span class="sn-ic">${avatarInner(it.appIcon ?? 'auto:brand', it.appName, t)}</span><span class="sn-an">${esc(it.appName || '')}</span><span class="sn-more">${icon('more-outlined', 20, n.more)}</span></div>
@@ -1245,7 +1247,7 @@ function serviceNotifications(scene, t, dev) {
     })
     .join('');
   return `${innerNav({ title: scene.title || '服务通知', right: scene.right || ['search', 'menu'], bg: t.color.bg, divider: true, sb: scene.statusBar, slots: { menu: (scene.right || [])[0] === 'menu' ? 48 : 40 }, padR: (scene.right || [])[0] === 'menu' ? undefined : t.notifCard.navRightPad - 3.5 }, t, dev)}
-    <div class="sn" style="top:${dev.statusBar + t.nav.height}px">${scene.banner ? `<div class="sn-ban"${sim(scene.banner)}><span class="sn-bi">${avatarInner(scene.banner.avatar ?? 'auto:brand', scene.banner.text, t)}</span><span class="sn-bt">${esc(scene.banner.text || '')}</span><span class="sn-ba">${esc(scene.banner.action || '查看')}</span></div>` : ''}${items}</div>${t.platform === 'android' ? '<div class="gesture"></div>' : ''}`;
+    <div class="sn" style="top:${dev.statusBar + t.nav.height}px">${scene.banner ? `<div class="sn-ban"${sim(scene.banner)}><span class="sn-bi">${avatarInner(scene.banner.avatar ?? 'auto:brand', scene.banner.text, t)}</span><span class="sn-bt">${esc(scene.banner.text || '')}</span><span class="sn-ba">${esc(scene.banner.action || '查看')}</span></div>` : ''}${scene.scrollY ? `<div style="transform:translateY(${-scene.scrollY}px)">${items}</div>` : items}</div>${t.platform === 'android' ? '<div class="gesture"></div>' : ''}`;
 }
 SCREEN_CSS['service-notifications'] = (t, dev) => {
   const n = t.notifCard;
@@ -1281,6 +1283,8 @@ SCREEN_CSS['service-notifications'] = (t, dev) => {
   .sn-ban{position:relative;margin:12px ${n.x}px 8px;height:56px;background:#fff;border-radius:${n.radius}px;display:flex;align-items:center;padding:0 17px 0 16px}
   .sn-bi{flex:none;width:32px;height:32px;border-radius:50%;overflow:hidden;margin-right:8.7px}
   .sn-bt{flex:1;font-size:16px;color:${t.color.text}}
+  .sn-line{margin:0 ${n.x}px 8px}.sn-time+.sn-line{margin-top:-1.2px}
+  .sn-line .sn-bt{min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:4px}.sn-line .sn-ba{font-size:15px}.sn-line{padding-right:15.6px}.sn-line .sn-bi{margin-right:8px}
   .sn-ba{flex:none;font-size:16px;color:#576b95}
   .sn-rows{padding:${n.rowsTop}px ${n.padX}px ${n.rowsBottom}px ${n.textX}px}
   .sn-row{display:flex;height:${n.rowH}px;align-items:center;font-size:${n.rowSize}px}
@@ -1298,6 +1302,7 @@ function serviceNotificationsIOS(scene, t, dev) {
   const items = (scene.items || [])
     .map((it) => {
       if (it.type === 'time') return `<div class="sni-time">${esc(it.text)}</div>`;
+      if (it.type === 'line') return ''; // kf rows: Android only (rule kfNoticeLines)
       const rows = (it.rows || []).map(([k, v]) => `<div class="sni-row"><span class="sni-k">${esc(k)}</span><span class="sni-v">${esc(v)}</span></div>`).join('');
       const acts = (it.actions || ['查看详情']).map((a, i) => `<div class="sni-act"${i === 0 && it.simId ? sim(it) : ''}><span>${esc(a)}</span><span class="sni-chev">${icon('arrow-outlined', 24, n.chevron)}</span></div>`).join('');
       return `<div class="sni-card"><div class="sni-app"${it.appSimId ? sim({ simId: it.appSimId }) : ''}><span class="sni-ic">${avatarInner(it.appIcon ?? 'auto:brand', it.appName, t)}</span><span class="sni-an">${esc(it.appName || '')}</span><span class="sni-more">${icon('more-outlined', 24, n.more)}</span></div>
