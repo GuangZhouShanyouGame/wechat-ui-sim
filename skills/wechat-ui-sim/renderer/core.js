@@ -601,7 +601,7 @@ function serviceFolder(scene, t, dev) {
     .map((n) => {
       const rows = (n.rows || []).map(([k, v]) => `<div class="sf-row"><span class="sf-k">${esc(k)}</span><span class="sf-v">${esc(v)}</span></div>`).join('');
       return `<div class="sf-card"${sim(n)}><div class="sf-head"><span class="sf-av">${avatarInner(n.avatar ?? { text: (n.account || '?').slice(0, 1), color: '#c9c9c9' }, n.account, t)}</span>
-        <span class="sf-title">${esc(n.account || '')}: ${esc(n.title || '')}</span><span class="sf-time">${esc(n.time || '')}</span>${t.platform === 'android' ? `<span class="sf-bell">${icon('bellring-on-outlined', 18, sf.moreColor)}</span>` : ''}</div>${rows}</div>`;
+        <span class="sf-title">${esc(n.account || '')}: ${esc(n.title || '')}</span><span class="sf-time">${esc(n.time || '')}</span>${t.platform === 'android' ? `<span class="sf-bell">${icon('bellring-on-outlined', 18, scene.tip ? '#888888' : sf.moreColor)}</span>` : ''}</div>${rows}</div>`;
     })
     .join('');
   const feed = (scene.feed || [])
@@ -618,7 +618,7 @@ function serviceFolder(scene, t, dev) {
   const tab = scene.feedTab === 'following' ? 1 : 0;
   return `${innerNav({ title: scene.title || '服务号', right: ['search', 'person'], bg: sf.bg, sb: scene.statusBar, slots: t.platform === 'android' ? {} : { search: 56 } }, t, dev)}
     <div class="sf" style="top:${dev.statusBar + t.nav.height}px">
-      ${t.platform === 'android' && scene.tip ? `<div class="sf-tip">${esc(scene.tip === true ? '轻触可设置重要通知' : scene.tip)}<span class="sf-tipx">×</span></div>` : ''}${scene.read && notices[0] ? `<div class="sf-c"${scene.notificationsSimId ? sim({ simId: scene.notificationsSimId }) : ''}><span class="sf-cl">通知</span><span class="sf-cr">${esc(notices[0].account || '')} : ${esc(notices[0].title || '')}</span><span class="sf-cc">${icon('arrow-outlined', 18, sf.moreColor)}</span></div>` : count ? `<div class="sf-h">${esc(count)}条通知</div>${cards}<div class="sf-more">全部通知 ${icon('arrow-outlined', 18, sf.moreColor)}</div>` : ''}
+      ${t.platform === 'android' && scene.tip ? `<div class="sf-tip">${esc(scene.tip === true ? '轻触可设置重要通知' : scene.tip)}<span class="sf-tipx"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9" stroke="#b2b2b2" stroke-width="1"/></svg></span></div>` : ''}${scene.read && notices[0] ? `<div class="sf-c"${scene.notificationsSimId ? sim({ simId: scene.notificationsSimId }) : ''}><span class="sf-cl">通知</span><span class="sf-cr">${esc(notices[0].account || '')} : ${esc(notices[0].title || '')}</span><span class="sf-cc">${icon('arrow-outlined', 18, sf.moreColor)}</span></div>` : count ? `<div class="sf-h">${esc(count)}条通知</div>${cards}<div class="sf-more">全部通知 ${icon('arrow-outlined', 18, sf.moreColor)}</div>` : ''}
       <div class="sf-feedh${scene.read ? ' c' : ''}"><span class="sf-h2">贴图</span><span class="sf-tabs"><span class="${tab === 0 ? 'on' : ''}">推荐</span><span class="${tab === 1 ? 'on' : ''}">关注</span></span></div>
       <div class="sf-feed">${feed}</div>
     </div>`;
@@ -1342,9 +1342,9 @@ function androidCss(t, dev) {
   .sf-k{width:80.3px}
   .sf-more{height:50px;padding-top:11px}
   .sf-feedh{height:54.6px}
-  .sf-tip{position:absolute;right:8px;top:21px;height:32px;padding:0 34px 0 13px;display:flex;align-items:center;background:#fff;border-radius:8px;font-size:14px;color:${t.color.text};box-shadow:0 1px 6px rgba(0,0,0,.06);z-index:2}
-  .sf-tip::after{content:"";position:absolute;right:24px;bottom:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
-  .sf-tipx{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:20px;color:#b2b2b2}
+  .sf-tip{position:absolute;right:14px;top:17px;height:39.5px;padding:0 33px 0 12.5px;display:flex;align-items:center;background:#fff;border-radius:8px;font-size:13.7px;color:${t.color.text};box-shadow:0 1px 6px rgba(0,0,0,.06);z-index:2}
+  .sf-tip::after{content:"";position:absolute;right:9px;bottom:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
+  .sf-tipx{position:absolute;right:10.5px;top:50%;transform:translateY(-50%);display:flex}
   .tx{letter-spacing:${t.chat.tracking ?? -0.41}px} /* MiSans sets CJK about 16.1dp apart at 17sp */
   .msg:has(.m-name) .m-av{margin-top:-3px} /* a named sender's avatar sits 3dp above the name line (group-chat-miniprogram-card.png) */
   .tc-act{margin:0 16px}.tc-chev{margin-right:-3.4px} /* 查看详情 rule inset 16dp both sides, chevron 15.3dp from the card edge */
