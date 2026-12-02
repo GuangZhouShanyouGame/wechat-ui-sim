@@ -1585,5 +1585,5 @@ SCREEN_STATUS['kf-folder'] = { calibrated: false, against: 'iOS 未截到真机'
 SCREEN_STATUS.miniprogram.android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（页面导航栏、胶囊、胶囊菜单含「转发给」）', uncalibrated: '安卓冷启动的启动页还没截到（热启动直接进页面）' };
 
 SCREEN_STATUS['service-profile'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（已关注的服务号资料页：「N篇原创内容」、按钮、全部/贴图/文章、贴图两列卡片；「···」菜单置顶/取消置顶两态）', uncalibrated: 'iOS 贴图卡片里的图片和点赞图标在遮罩区；未关注态和文章列表没截到',  android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（服务号资料页、「···」置顶菜单）', uncalibrated: '文章卡片里的图片没有比对' } };
-SCREEN_STATUS['service-settings'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（服务号「设置」页，含消息免打扰说明「开启后，所有通知将用红点显示，不再显示未读数字」）', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（服务号「设置」页）', uncalibrated: '关闭状态开关的灰边略浅' } };
+SCREEN_STATUS['service-settings'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（服务号「设置」页，含消息免打扰说明「开启后，所有通知将用红点显示，不再显示未读数字」）', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（服务号「设置」页）' } };
 export { TOKENS, DEVICES, DEFAULT_VERSION, DEFAULT_DEVICE };
