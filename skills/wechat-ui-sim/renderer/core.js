@@ -478,7 +478,7 @@ function subMenu(items, parent, count, dev, android) {
     mini: `<svg width="11" height="11" viewBox="0 0 11 11" style="display:block"><circle cx="5.5" cy="5.5" r="4.9" fill="none" stroke="#b2b2b2" stroke-width=".9"/><path d="M4.6 6.4 6.4 4.6M4 5.4 3.4 6a1.1 1.1 0 0 0 1.6 1.6l.6-.6M7 5.6l.6-.6A1.1 1.1 0 0 0 6 3.4l-.6.6" stroke="#b2b2b2" stroke-width=".8" fill="none" stroke-linecap="round"/></svg>`,
     chat: `<svg width="12" height="11" viewBox="0 0 12 11" style="display:block"><path d="M6 1.2C3 1.2.8 3 .8 5.2c0 1.2.7 2.3 1.8 3L2.2 9.8l2-1c.6.2 1.2.3 1.8.3 3 0 5.2-1.8 5.2-4S9 1.2 6 1.2z" fill="none" stroke="#b2b2b2" stroke-width=".9"/></svg>`,
   };
-  const rows = items.map((it, i) => `<div class="sm-r" data-sim="submenu:${i}">${i ? '<span class="sm-l"></span>' : ''}<span class="sm-t">${esc(it.title)}</span>${it.mark !== 'none' ? `<span class="sm-m">${marks[it.mark || 'link'] || ''}</span>` : ''}</div>`).join('');
+  const rows = items.map((it, i) => `<div class="sm-r" data-sim="submenu:${i}">${i ? '<span class="sm-l"></span>' : ''}<span class="sm-t">${esc(it.title)}</span>${it.mark !== 'none' ? `<span class="sm-m sm-${it.mark || 'link'}">${marks[it.mark || 'link'] || ''}</span>` : ''}</div>`).join('');
   // Android: square white card sitting on the menu bar, no arrow, 11dp from the edge.
   if (android) return `<div class="sm-shade" data-sim="submenu:close"></div><div class="sm sm-a" data-center="${center}" style="bottom:${56 + dev.homeIndicator}px">${rows}</div>
   <script>(function(){var m=document.querySelector('.sm'),c=+m.dataset.center,w=m.offsetWidth,W=${dev.width};var l=Math.min(Math.max(c-w/2,11),W-11-w);m.style.left=l+'px'})();</script>`;
@@ -715,6 +715,7 @@ const SCREEN_CSS = {
   .sm-a .sm-r{height:56.2px;padding:0 17px 0 17px;font-size:17px;letter-spacing:-0.3px}
   .sm-a .sm-l{left:0;right:0;height:.33px;background:#e5e5e5}
   .sm-a .sm-m{margin-left:8.7px;transform:scale(.8);transform-origin:left center}
+  .sm-a .sm-link{margin-left:3.6px;transform:scale(1.3)}.sm-a .sm-chat{margin-left:7.7px;transform:scale(.89)}
   .msgs-in{padding-top:10px}` : ''}
   .ib-mdiv{position:absolute;left:48px;top:8px;width:.5px;height:40px;background:#dedede}
   .m-lmk{display:inline-block;vertical-align:${c.linkMark?.shift ?? -2.6}px;margin:0 ${c.linkMark?.mr ?? 1.6}px 0 ${c.linkMark?.ml ?? 4}px}
