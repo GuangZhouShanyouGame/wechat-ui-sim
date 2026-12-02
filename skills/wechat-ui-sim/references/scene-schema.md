@@ -208,7 +208,7 @@ Over a webview (iOS 8.0.80):
 |---|---|---|
 | `image` | | any avatar/image value |
 | `imageW`, `imageH`, `imageTop` | screen width, = width, centred | the picture's box |
-| `spinnerToast` | | `{text, top}`: WeChat's blocking spinner toast, 132dp wide #4c4c4c, 40dp ring over 17sp white text (「已扫描，正在处理...」, 「正在加载」) |
+| `spinnerToast` | | `{text, top, minH, padT, padB, radius}`: WeChat's blocking spinner toast, 132dp wide #4c4c4c, 40dp ring over 17sp white text (「已扫描，正在处理...」, 「正在加载」; the follow toast 「正在添加...」 is `minH: 134.7, radius: 8`). Works on any screen; add `dim: true` (or an alpha) to darken the whole page under it |
 
 Black page, dark status bar, grey gesture bar. The picture is `data-sim="image:longpress"`. `sheet: {kind: "image-actions", recents, code}` is the Android long-press sheet: 「转发给」 with up to four `recents: [{name, avatar}]` and a dashed more tile, two rows of WeChat's tiles (`image:send` … `image:chats`), then the code it found, `code: {avatar, name, sub}` (default sub 「公众号二维码」, `image:code`), and 取消. Calibrated on Android 8.0.79 (0.3–0.8%, the picture masked); iOS not seen.
 
@@ -281,7 +281,7 @@ Measured on Android 8.0.79 and iOS 8.0.80 (service-profile-followed.png on each 
 | `pinned` | | the 「置顶」 section first in the feed: `{count}` = a collapsed 「N条内容 ⌄」 row (followed), `{card: {image, title, meta}}` = the pinned article card (not followed); `profile:pinned` |
 | `grid` | | `[{image, title, date, likes}]`: the 贴图 tab as a 2-column tile grid with no header (service account with tabs) |
 
-Subscription-account profile and the tabbed service profile: iOS 8.0.80 (oa-sub-profile-followed / -unfollowed, service-profile-with-tabs-unfollowed; 1.9–2.6%, photos masked). Set `expect: false` when `pinned` or `grid` is given (the engine does).
+Subscription-account profile and the tabbed service profile: iOS 8.0.80 (oa-sub-profile-followed / -unfollowed, service-profile-with-tabs-unfollowed; 1.9–2.6%, photos masked). Android 8.0.79 (36氪, 1.8%): a subscription account uses the `profile.sub` tokens (14dp description, short 「关注」 on a wider green button, tighter 置顶 block); Android keeps `pinned.card` after following. Set `expect: false` when `pinned` or `grid` is given (the engine does).
 
 Nav: back, search, ··· (`nav:more`). Combine with `sheet: {kind: "actions", items: [...]}` for the ··· menu.
 
@@ -301,7 +301,7 @@ Nav: back, search, ··· (`nav:more`). Combine with `sheet: {kind: "actions", i
 
 `noticePill: {avatar, text, simId}` puts the grey 「N条新通知 >」 pill (round account avatar, 15pt text) above the article card; the card then starts 20pt below it. WeChat shows it after a followed account sends a 私信 such as its welcome; it opens `oa-messages`. Calibrated on iOS 8.0.80.
 
-## `oa-messages` — 留言 / 赞 / 私信 (iOS)
+## `oa-messages` — 留言 / 赞 / 私信
 
 | field | | |
 |---|---|---|
@@ -310,7 +310,7 @@ Nav: back, search, ··· (`nav:more`). Combine with `sheet: {kind: "actions", i
 | `messages` | [] | `{name, avatar, time, text, links: [...]}`: 40pt round avatar, name + grey time, then the text (16pt, `\n` for line breaks, `links` drawn blue) |
 | `end` | true | the 「— · —」 mark under the last message |
 
-Calibrated on iOS 8.0.80 (a subscription account's welcome 私信). Long CJK text may wrap one character earlier than on the phone.
+Calibrated on iOS 8.0.80 (a subscription account's welcome 私信). Long CJK text may wrap one character earlier than on the phone. Android 8.0.79 (`t.oaMsg`): 15dp text on 21dp lines, no bracket squeeze or CJK/Latin spacing, tabs 89dp apart (2.8% with the phone's line breaks written as `\n`; links may contain `\n`).
 
 ## `oa-more` — 「更多消息」 inside 「公众号」
 

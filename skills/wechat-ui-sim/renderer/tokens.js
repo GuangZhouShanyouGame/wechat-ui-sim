@@ -91,6 +91,7 @@ export const TOKENS = {
 const IOS = TOKENS['ios-8.0.80'];
 TOKENS['android-8.0.79'] = {
   ...IOS,
+  oaMsg: { tabX: 106.2, tabDX: 89, tabSize: 14.5, tabTrack: 0, ulBottom: 6, ulW: 38, textSize: 15, textLine: 21, textTrack: 0, plain: true, endTop: 42 },
   platform: 'android',
   source: 'Xiaomi 17 Pro Max · Android 16 · WeChat 8.0.79 · captured 2026-12-01',
   font: 'MiSans, Roboto, "Noto Sans SC", -apple-system, "PingFang SC", sans-serif',
@@ -154,11 +155,16 @@ const IOS_PROFILE = { followBg: '#07c160', avTop: 100, nameTop: 109, nameSize: 1
   channelLine: 21, likesLine: 20.5, channelColor: '#002666', likesColor: '#737373', shopGap: 8.5, shopH: 48, shopBlock: 57, shopBg: '#fafafa', shopPadL: 17, shopPadR: 18.5, shopIconGap: 4, shopSize: 15.5, shopActSize: 14.5, shopActColor: '#717171',
   pinHeadH: 41.5, pinHeadPadT: 10.5, pinRowH: 44, pinRowPadR: 22, pinImgH: 169, pinTitlePadT: 14.75, pinCardPadB: 14, pinPostGap: 12,
   gridTop: 10, gridTileH: 333, gridImgH: 253.5, gridTitlePadT: 8 };
+// Android subscription-account profile (oa-sub-profile-*.png, Android 8.0.79, 2026-12-02): the description is 14dp on
+// ~19.85dp lines; 「视频号」 and 「共获得」 lines 24 / 22dp apart; unfollowed the green button reads just 「关注」 and is a
+// little wider than 私信 (180 vs 172dp).
+const ANDROID_SUB_PROFILE = { descTop: 200, descSize: 14, descLine: 19.85, statsGap: 1.4, channelLine: 28, likesLine: 18.7, tabTop: 300.6, pinHeadPadT: 3.8, pinHeadH: 30.5, pinImgH: 164.7, pinCardPadB: 19, pinPostGap: 19, descTracking: -0.33, followText: '关注', followGrow: 1.0465 };
 const IOS_SETTINGS = { topGap: 15, navLine: false, rowH: 55, padL: 16, padR: 16, notePadT: 3, notePadB: 16, noteSize: 13, lineW: 0.5, rowGap: 1, noteLine: 18, noteColor: '#737373', swW: 51, swH: 31, green: '#07c160', offBg: '#e9e9eb', chevR: 2 };
 const SETTINGS = { rowH: 56, padL: 16.7, padR: 16.3, size: 17, lineColor: '#e5e5e5', lineW: 0.34, offBg: '#e5e5e5', divL: 16, chevR: 2.3, notePadT: 10.6, notePadB: 12.8, noteSize: 13.5, noteLine: 20, noteColor: '#a5a5a5', gap: 8, swW: 50.7, swH: 30.7, green: '#58be6a', navLine: true };
 const ACTIONS = { bottom: 869, rowH: 56.67, gap: 8, gapBg: '#f7f7f7', cancelH: 71.7, size: 17, red: '#ea3323', radius: 12, dim: 0.6 };
 for (const k of Object.keys(TOKENS)) {
   TOKENS[k].profile = { ...PROFILE, channelLine: 21, likesLine: 20.5, channelColor: '#576b95', likesColor: '#7f7f7f', shopGap: 8.5, shopH: 48, shopBlock: 57, shopBg: '#fafafa', shopPadL: 17, shopPadR: 18.5, shopIconGap: 4, shopSize: 15.5, shopActSize: 14.5, shopActColor: '#7f7f7f', pinHeadH: 41.5, pinHeadPadT: 10.5, pinRowH: 44, pinRowPadR: 22, pinImgH: 169, pinTitlePadT: 14.75, pinCardPadB: 14, pinPostGap: 12, gridTop: 10, gridTileH: 333, gridImgH: 253.5, gridTitlePadT: 8, statsLine: 0, statsGap: 0, statsSize: 14, statsColor: '#7f7f7f', feedHeadH: 51, feedHeadPadL: 12, feedHeadPadR: 13, feedHeadSize: 15, feedHeadWeight: 500, tileGap: 8, tileH: 339, tileImgH: 263, ...(k.startsWith('ios') ? IOS_PROFILE : {}), ...(TOKENS[k].profile || {}) };
+  if (!k.startsWith('ios')) TOKENS[k].profile.sub = { ...ANDROID_SUB_PROFILE, ...(TOKENS[k].profile.sub || {}) };
   TOKENS[k].settings = { ...SETTINGS, ...(k.startsWith('ios') ? IOS_SETTINGS : {}), ...(TOKENS[k].settings || {}) };
   TOKENS[k].sheets = { ...TOKENS[k].sheets, actions: { ...ACTIONS, ...((TOKENS[k].sheets || {}).actions || {}), ...(k.startsWith('ios') ? { bottom: 896, cancelH: 90, rowH: 53.6, gap: 6.4, red: '#e64340' } : {}) } };
 }

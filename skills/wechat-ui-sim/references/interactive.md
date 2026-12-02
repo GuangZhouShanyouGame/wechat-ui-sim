@@ -7,7 +7,7 @@ The simulator keeps a **world**: chats, followed accounts, notices, the clock an
 A behaviour seen on one phone is not verified on the other. A rule's `source` in `sim/world.js` is either one value for both platforms or one per platform:
 
 ```js
-oaWelcomeDm: { source: { ios: 'verified', android: 'assumed' }, note: '… (iOS 8.0.80, 36氪, 2026-12-01) … Android not captured …' }
+oaWelcomeDm: { source: { ios: 'verified', android: 'verified' }, note: '… (iOS 8.0.80, 36氪, 2026-12-01) … Android 8.0.79 (2026-12-02, 36氪) differs on the list …' }
 listOrder:   { source: 'verified', note: '… iOS 8.0.80 and Android 8.0.79.' }
 ```
 
@@ -88,7 +88,7 @@ Chat → person icon (`nav:person`) → profile → ··· (`nav:more`) → 置�
 
 ## Profiles, browser menus and pictures (loop 13)
 
-- A subscription account's profile (screen `service-profile` on a `kind: "subscription"` chat) has 私信 also before following, plus `profile:shop`, `profile:channel` and `profile:pinned`, which only log (rule oaSubProfile, iOS verified). Give the account `profile: {channel, likes: {up, heart}, shop: {name}, pinned: [{title, meta, image}]}`; the engine draws 置顶 as a collapsed row once followed and as the article card before. A service account's `profile.grid` draws the headerless 贴图 grid (serviceProfileTabs).
+- A subscription account's profile (screen `service-profile` on a `kind: "subscription"` chat) has 私信 also before following, plus `profile:shop`, `profile:channel` and `profile:pinned`, which only log (rule oaSubProfile, iOS verified). Give the account `profile: {channel, likes: {up, heart}, shop: {name}, pinned: [{title, meta, image}]}`; the engine draws 置顶 as a collapsed row once followed and as the article card before (Android keeps the card). On Android `profile:follow` on a subscription account first dims the page under 「正在添加...」 (target `profile:continue`, 等待), then follows and shows the HyperOS 「已关注」 toast for one step (rule oaFollowNoSheet, Android verified). A service account's `profile.grid` draws the headerless 贴图 grid (serviceProfileTabs).
 - In WeChat's browser, `web:more` opens the ··· sheet (iOS; rule webMenu); its tiles `web:<icon>` only log. A page hotspot with `do: {qr: {account, code}}` stands for long-pressing a picture that holds that account's code: the action sheet with 「前往图中包含的公众号」 opens, and `sheet:code` opens the account chat over the page and delivers the code's `replies` (rule webQrSheet, iOS verified; full-screen vs half-screen not recorded).
 - A tap on the in-app banner while a web page is open docks that chat over the page as a half-screen sheet (`halfchat:close` back to the page, `halfchat:full` to the full chat). The look is verified on iOS; the entry is assumed (halfScreenChatEntry). Android opens the chat full-screen as before.
 - `msg:<id>` on an image message opens the picture (`image-viewer`). On Android `image:longpress` opens the picture sheet; an image message with `qr: {account, code}` adds the code row, and `image:code` → 「已扫描，正在处理...」 → `image:continue` → 「正在加载」 → `image:continue` → the account chat with the code's replies (rule imageQrSheet, Android verified).
