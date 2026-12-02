@@ -597,7 +597,7 @@ function serviceFolder(scene, t, dev) {
       const pic = f.image ? avatarInner(f.image, f.title, t) : '';
       return `<div class="sf-tile" style="left:${x}px;top:${y}px"><div class="sf-pic">${pic}</div>
         <div class="sf-tt">${esc(f.title || '')}</div>
-        <div class="sf-au"><span class="sf-aav">${f.authorAvatar ? avatarInner(f.authorAvatar, f.author, t) : ''}</span><span class="sf-an">${esc(f.author || '')}</span><span class="sf-lk">${esc(f.likes ?? '')}</span></div></div>`;
+        <div class="sf-au"><span class="sf-aav">${f.authorAvatar ? avatarInner(f.authorAvatar, f.author, t) : ''}</span><span class="sf-an">${esc(f.author || '')}</span><span class="sf-lk">${f.image && f.likes ? icon('like-outlined', 14, sf.timeColor) : ''}${esc(f.likes ?? '')}</span></div></div>`;
     })
     .join('');
   const tab = scene.feedTab === 'following' ? 1 : 0;
@@ -804,7 +804,7 @@ const SCREEN_CSS = {
   .sf-tt{padding:8px 8px 0 6px;letter-spacing:-0.24px;font-size:15px;line-height:21px;color:${t.color.text};display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:50px}
   .sf-au{position:absolute;left:6px;right:6px;bottom:8px;height:20px;display:flex;align-items:center;gap:5px;font-size:13px;color:${sf.timeColor}}
   .sf-aav{flex:none;width:16px;height:16px;border-radius:50%;overflow:hidden;background:#e5e5e5}
-  .sf-an{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sf-lk{flex:none}
+  .sf-an{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sf-lk{flex:none;display:flex;align-items:center;gap:3px}
   `;
   },
 };

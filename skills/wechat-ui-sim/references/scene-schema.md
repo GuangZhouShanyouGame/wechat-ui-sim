@@ -102,7 +102,7 @@ Text wraps like iOS: 17pt body tracking, compressed 「」, and a paragraph-fina
 |---|---|---|
 | `notices` | [] | each `{account, avatar, title, time, rows: [[label, value], …]}`; shown under 「N条通知」 |
 | `noticeCount` | `notices.length` | the N in 「N条通知」 |
-| `feed` | [] | 贴图 tiles, first four drawn: `{title, author, likes, image, authorAvatar}`; without `image` the tile shows the grey loading placeholder seen on the phone |
+| `feed` | [] | 贴图 tiles, first four drawn: `{title, author, likes, image, authorAvatar}`; without `image` the tile shows the grey loading placeholder seen on the phone; a loaded tile (with `image`) puts a thumbs-up before `likes` |
 | `feedTab` | `recommend` | `following` underlines 关注 instead of 推荐 |
 | `tip` | | Android only: `true` shows the 「轻触可设置重要通知」 bubble with × (or pass your own text) |
 
