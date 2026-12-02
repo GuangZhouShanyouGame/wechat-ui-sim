@@ -41,6 +41,9 @@ export const RULES = {
   kfWindow: { source: 'doc', note: 'Customer-service messages: a user message opens 48 h for 5 messages; follow, scan or a click/scan menu tap opens 1 min for 3. Menu taps never open the 48 h window.' },
   subscribeOnce: { source: 'doc', note: 'One-time subscription: each user authorisation allows exactly one message, no expiry.' },
   subscriptionWhere: { source: 'doc', note: 'Subscription notices go into the account for followers, into 「服务通知」 for non-followers.' },
+  mpSubscribeKeep: { source: 'doc', note: 'With 「总是保持以上选择」 ticked, later requests for the same templates no longer show the sheet and reuse the last choice (wx.requestSubscribeMessage docs).' },
+  templateToMp: { source: 'doc', note: 'A template message may carry a miniprogram (appid + pagepath); 查看详情 then opens the mini program instead of the url (template message API docs).' },
+  h5OpenTag: { source: 'doc', note: 'A web page inside WeChat opens a mini program or an app only through the JS-SDK open tags wx-open-launch-weapp / wx-open-launch-app (certified service account, bound domain); outside WeChat it uses URL Scheme / URL Link.' },
   mpSubscribe: { source: 'doc', note: 'Mini-program subscribe messages land in 「服务通知」; 查看详情 opens the mini program.' },
   templateAllowed: { source: 'doc', note: 'Template messages: certified service accounts only, user-triggered service notices only; no marketing, promotion, red packets or coupons.' },
   serviceNotificationsCount: { source: 'verified', note: '「服务通知」 shows a red count and adds to 微信 (N) (Android 8.0.79, 2026-12-01).' },
@@ -456,6 +459,7 @@ export function act(w0, a) {
       if (kind === 'nav' && id === 'person' && t.screen === 'chat' && chat(w, t.chat)?.kind === 'service') {
         w.stack.push({ screen: 'service-profile', account: t.chat }); log(`打开「${chat(w, t.chat).name}」的资料页`); break;
       }
+      if (kind === 'nav' && id === 'profile' && t.screen === 'chat') { log('点会话标题：客服资料页（没有建模，停在原处）'); break; }
       if (kind === 'nav' && id === 'more' && t.screen === 'service-profile') {
         const c = chat(w, t.account);
         w.sheet = { kind: 'actions', simId: 'sheet:cancel', button: '取消', items: [
@@ -548,7 +552,12 @@ export function act(w0, a) {
         w.stack.push({ screen: 'service-notifications', source: 'oa' }); log('点「通知」：打开「服务号通知」', 'noticesRow');
       } else if (kind === 'detail') {
         const n = w.notices.find((x) => x.id === id); if (!n) throw new Error(`no notice ${id}`);
-        n.read = true; w.stack.push({ screen: 'webview', url: n.link, title: n.title }); log('点「查看详情」：在微信里打开网页', 'detailOpensWeb');
+        n.read = true;
+        const apps = w.apps || {}, j = n.miniprogram;
+        const mpName = j && (apps[j.appName] ? j.appName : Object.keys(apps).find((k) => j.appid && apps[k].appid === j.appid));
+        if (j && !mpName) log(`模板带了小程序跳转，但这个世界里没有这个小程序（${j.appName || j.appid}）：改开网页`, 'templateToMp');
+        if (mpName) { const mp = apps[mpName]; w.stack.push({ screen: 'miniprogram', splash: !String(w.version).startsWith('android'), appName: mpName, appIcon: mp.appIcon, page: j.page || j.pagepath || mp.entry, company: mp.company }); log(`点「查看详情」：打开小程序「${mpName}」`, 'templateToMp'); }
+        else { w.stack.push({ screen: 'webview', url: n.link, title: n.title }); log('点「查看详情」：在微信里打开网页', 'detailOpensWeb'); }
       } else if (kind === 'sdetail') {
         const n = w.serviceNotifications.find((x) => x.id === id); if (!n) throw new Error(`no notification ${id}`);
         if (n.appName && (w.apps || {})[n.appName]) { const app = w.apps[n.appName]; w.stack.push({ screen: 'miniprogram', splash: true, appName: n.appName, appIcon: app.appIcon, page: n.page || app.entry, company: app.company }); log(`点「查看详情」：打开小程序「${n.appName}」`, 'mpSubscribe'); }
@@ -707,6 +716,11 @@ function doHotspot(w, t, h, log) {
   const app = (w.apps || {})[t.appName] || {};
   if (d.page) { w.stack.push({ screen: 'miniprogram', appName: t.appName, appIcon: t.appIcon, page: d.page, company: t.company }); log(`${h.label || '点按'} → 「${app.pages?.[d.page]?.title || d.page}」`, d.rule); }
   else if (d.back) { w.stack.pop(); log(h.label || '返回'); }
+  else if (d.subscribe && app.subscribeKeep && d.subscribe.every((x) => x.title in app.subscribeKeep)) {
+    app.subscribed = (app.subscribed || 0) + (d.subscribe.some((x) => app.subscribeKeep[x.title]) ? 1 : 0);
+    if (d.returnOnAllow) w.stack.pop();
+    log(`${h.label || '点按'}：之前勾了「总是保持以上选择」，不再弹窗，按上次的选择处理`, 'mpSubscribeKeep');
+  }
   else if (d.subscribe) { w.sheet = { kind: 'subscribe-auth', appName: t.appName, appIcon: t.appIcon || app.appIcon, items: d.subscribe.map((x) => ({ ...x })), keep: true, returnOnAllow: !!d.returnOnAllow, simId: 'sheet:deny', button: '拒绝' }; log(`${h.label || '点按'}：微信弹出订阅消息授权`, 'mpSubscribeAuth'); }
   else if (d.copy) {
     if (!app.privacyAgreed) { w.sheet = { kind: 'privacy', appName: t.appName, guide: app.privacyGuide, pendingToast: d.copy, simId: 'sheet:deny', button: '拒绝' }; log(`${h.label || '复制'}：第一次用剪贴板，先弹「用户隐私保护提示」`, 'privacyBeforeClipboard'); }
@@ -726,7 +740,7 @@ function sheetTap(w, t, kind, id, log) {
     if (kind === 'sheet' && id === 'allow') {
       const on = sh.items.filter((x) => x.on);
       if (!on.length) { log('「允许」是灰的：先打开至少一个开关', 'mpSubscribeAuth'); return; }
-      w.sheet = null; const app = (w.apps || {})[sh.appName]; if (app) app.subscribed = (app.subscribed || 0) + 1;
+      w.sheet = null; const app = (w.apps || {})[sh.appName]; if (app) { app.subscribed = (app.subscribed || 0) + 1; if (sh.keep) app.subscribeKeep = Object.fromEntries(sh.items.map((x) => [x.title, !!x.on])); }
       if (sh.returnOnAllow && top(w).screen === 'miniprogram') w.stack.pop();
       log(`允许：订阅 ${on.map((x) => `「${x.title}」`).join('')} 一次，回到正文`, 'mpSubscribeAllowReturns'); return;
     }
