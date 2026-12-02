@@ -583,7 +583,7 @@ const SCREEN_CSS = {
   .nav.inner{justify-content:center}
   .nav.inner.div{border-bottom:.5px solid #d6d6d6}
   .back{position:absolute;left:16px;top:0;height:100%;display:flex;align-items:center;gap:8px}
-  .nb{min-width:30px;height:30px;padding:0 9px;border-radius:15px;background:#dcdcdc;font-size:17px;line-height:30px;text-align:center;color:${t.color.navText}}
+  .nb{min-width:24px;height:24px;margin-left:-4px;padding:0 7px;border-radius:12px;background:#d6d6d6;font-size:14px;line-height:24px;text-align:center;color:${t.color.navText}}
   .nav-right2{position:absolute;right:0;top:0;height:100%;display:flex;align-items:center;padding-right:8px}
   .ni{display:flex;justify-content:center}
   .msgs{position:absolute;left:0;right:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
