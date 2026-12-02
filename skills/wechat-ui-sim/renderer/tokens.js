@@ -122,7 +122,7 @@ TOKENS['android-8.0.79'] = {
   inputBar: { ...IOS.inputBar, height: 56.3, bg: '#f7f7f7', line: '#d2d2d2', fieldTop: 9, fieldHeight: 39, fieldLeft: 48.7, fieldRight: 88.7, iconSize: 32, voiceX: 24, emojiX: 336, plusX: 376, mic: 20, micRight: 12 },
   sheets: { ...IOS.sheets,
     // mp-subscribe-auth-popup.png / mp-privacy-sheet.png (Android): sheets sit higher, 24dp side padding, buttons 117dp / 132dp.
-    auth: { ...IOS.sheets.auth, top: 509.3, x: 24, headTop: 533.5, icon: 21.6, iconML: -2.3, iconMR: 1.3, headWeight: 400, headSize: 16.2, titleTop: 595.2, rowTop: 633.3, rowH: 57, keepGap: 25, ck: 13, btnGap: 83, btnW: 117.4, denyX: 72.3, allowX: 210.3, green: '#58be6a', denyColor: '#1a1a1a' },
+    auth: { ...IOS.sheets.auth, top: 509.3, x: 24, headTop: 533.5, icon: 21.6, iconML: -2.3, iconMR: 1.3, headWeight: 400, headSize: 16.2, titleTop: 595.2, rowTop: 633.3, rowH: 57, keepGap: 25, ck: 13, btnGap: 83, btnW: 117.4, denyX: 72.3, allowX: 210.3, green: '#58be6a', denyColor: '#474747', btnWeight: 400 },
     // mp-share-image-sheet.png (Android): image 51–349 × 188.3–551.7, tiles every 75dp from 22dp.
     shareImage: { ...IOS.sheets.shareImage, imgX: 51, imgY: 188.3, imgW: 298, imgH: 363.4, tileTop: 675, tileX: 22, pitch: 75, closeTop: 797.8, closeX: 183.8 },
     // mp-share-confirm.png (Android): 「发送给：」, 40dp avatar, 174.6×208.3 card, 312dp field, 119.7dp buttons.

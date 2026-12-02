@@ -1046,7 +1046,7 @@ const SHEET_CSS = (t) => {
   .sa-keep{position:absolute;left:${k.auth.x ?? 20}px;height:17px;display:flex;align-items:center;gap:6px;font-size:${k.auth.keepSize ?? 14}px;color:#7f7f7f}
   .sa-ck{width:${k.auth.ck ?? 16}px;height:${k.auth.ck ?? 16}px;border-radius:50%;background:${t.color.green};display:flex;align-items:center;justify-content:center}
   .sa-ck.off{background:#fff;border:1px solid #c7c7c7;box-sizing:border-box}
-  .sa-b{position:absolute;width:${k.auth.btnW ?? 120}px;height:48px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500;letter-spacing:-0.3px}
+  .sa-b{position:absolute;width:${k.auth.btnW ?? 120}px;height:48px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:${k.auth.btnWeight ?? 500};letter-spacing:-0.3px}
   .sa-b.deny{left:${k.auth.denyX ?? 79}px;background:#f2f2f2;color:${k.auth.denyColor ?? t.color.green}}
   .sa-b.allow{left:${k.auth.allowX ?? 215}px;background:${k.auth.green ?? t.color.green};color:#fff}
   .sa-b.allow.off{background:#f2f2f2;color:#c4c4c4}
