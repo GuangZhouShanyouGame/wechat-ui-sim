@@ -211,6 +211,7 @@ function noteFor(screen) {
     webview: '网页（页面内容是占位）',
     'oa-folder': '点「N条新通知」看私信',
     'oa-messages': '留言 / 赞 / 私信；左上角返回',
+    'oa-following': '只列订阅号；左上角返回',
   }[screen] || '';
 }
 

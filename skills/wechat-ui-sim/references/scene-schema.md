@@ -35,6 +35,7 @@ Android (`version: android-8.0.79`): the title has no space before the count (`�
 | `unreadTotal` | sum of unmuted `unread` | number in `微信 (N)` and on the tab; 0 hides it |
 | `tabBadges` | | extra tab badges, e.g. `{"discover": "dot", "contacts": 1}` |
 | `chats` | [] | rows, in display order; pinned rows are moved to the top |
+| `scrollY` | 0 | the list scrolled up by this many points under a fixed header. iOS: the search strip scrolls away with the rows and a hairline appears under the nav; past the strip (scrollY > 52) a search icon joins the + (`navSearch` forces it on or off). Android: rows slide under the header. Calibrated: iOS 8.0.80 (58pt 2.2%, 52pt 2.0%), Android 8.0.79 (379dp, the end of a 15-row list, 1.6–1.8%) |
 
 ### chat row
 
@@ -199,6 +200,20 @@ Grey page, back and a 「设置」 text button (`rightText`), then white rounded
 ## `miniprogram` extras
 
 `back: true` puts a back arrow (`mp:back`) where the home button is, for pages below the first. `customNav: true` is a page that draws its own top bar (navigationStyle custom): WeChat keeps only the status bar and the capsule, and `content` starts right under the status bar. `loading: true` (or a width in pt) draws the green progress line under an empty nav bar — Android shows this instead of the icon splash.
+
+## `msgBanner` — in-app message banner (any screen)
+
+`msgBanner: {name, avatar, text, simId}` drops WeChat's own message banner over the top of the screen: a #f1f1f1 card 16pt from the sides at y 56–112 (radius 14, soft shadow), 40pt avatar, the chat name (15pt semibold) over a one-line preview. Seen when a reply arrived while a link page was open (iOS 8.0.80, webview-msg-banner.png, 0.3%); it goes away by itself after about 4 s. Android not seen.
+
+## `oa-following` — 「我关注的公众号」
+
+| field | | |
+|---|---|---|
+| `tabs` / `active` | `["最近更新", "最近关注"]` / 0 | the two grey pills (`oafollow:tab0`, `oafollow:tab1`) |
+| `accounts` | [] | followed **subscription** accounts only: `{name, avatar, verified (default true: the blue mark), time, preview, simId}`; 72pt rows with a round 48pt avatar on white, then a 「— • —」 end mark |
+| `emptyText` | `暂无关注的公众号` | shown on the grey page when `accounts` is empty |
+
+Calibrated: iOS 8.0.80 (one account, 0.5%), Android 8.0.79 (empty, 0.1%).
 
 ## `toast` and `hotspots`
 
