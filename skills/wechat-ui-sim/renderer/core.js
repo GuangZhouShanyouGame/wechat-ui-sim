@@ -1525,8 +1525,8 @@ function wecomGroup(scene, t, dev) {
   return `<div class="top" style="background:${W.bg}">${statusBar(scene.statusBar || {}, dev, t)}
     <div class="wc-nav"><span class="wc-back" data-sim="nav:back">${back}</span><div class="wc-title">${esc(scene.title || '')}</div><span class="wc-spark">${spark}</span><span class="wc-dots">${dots}</span></div></div>
     ${items}
-    <div class="wc-ib" style="top:${W.inputTop}px"><span class="wc-ic" style="left:${21 - 13}px">${icon('voice-outlined', 26, '#0e1116')}</span><div class="wc-f"></div>
-      <span class="wc-ic" style="left:${338 - 13}px">${icon('sticker-outlined', 26, '#0e1116')}</span><span class="wc-ic" style="left:${376 - 13}px">${icon('add2-outlined', 26, '#0e1116')}</span></div>
+    <div class="wc-ib" style="top:${W.inputTop}px"><span class="wc-ic" style="left:${21 - 14.5}px">${icon('voice-outlined', 29, '#0e1116')}</span><div class="wc-f"></div>
+      <span class="wc-ic" style="left:${337.5 - 14.5}px">${icon('sticker-outlined', 29, '#0e1116')}</span><span class="wc-ic" style="left:${375.5 - 14.5}px">${icon('add2-outlined', 29, '#0e1116')}</span></div>
     <div class="gesture"></div>`;
 }
 SCREEN_CSS['wecom-group'] = (t, dev) => {
@@ -1548,7 +1548,7 @@ SCREEN_CSS['wecom-group'] = (t, dev) => {
   .wc-d{margin:7.5px 12px 0;font-size:${W.dSize}px;line-height:${W.dLine}px;color:${W.dColor};display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
   .wc-ib{position:absolute;left:0;right:0;bottom:0;background:#f5f6f7;border-top:.34px solid #e5e7e9}
   .wc-ic{position:absolute;top:13px}
-  .wc-f{position:absolute;left:44px;right:82px;top:8px;height:40px;background:#fff;border-radius:6px}
+  .wc-f{position:absolute;left:42px;right:87px;top:10.3px;height:36px;background:#fff;border-radius:6px}
   `;
 };
 const SCREENS = { 'wecom-group': wecomGroup, 'oa-more': oaMore, 'service-profile': serviceProfile, 'service-settings': serviceSettings, 'kf-folder': kfFolder, 'oa-folder': oaFolder, webview, 'share-picker': sharePicker, 'service-notifications': serviceNotifications, 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder, miniprogram: miniProgram };
