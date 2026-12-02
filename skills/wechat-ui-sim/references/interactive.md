@@ -6,7 +6,7 @@ Three ways in, one engine (`sim/world.js`):
 
 | who | how |
 |---|---|
-| People | 微信试玩 page: https://guangzhoushanyougame.github.io/wechat-ui-sim/workbench/play.html — tap the phone, fire outside events (push, scan a code, send a keyword), undo, copy the run as a replay script; `?world=<url>` loads your own world |
+| People | Try-it page: https://guangzhoushanyougame.github.io/wechat-ui-sim/workbench/ — tap the phone, fire outside events (push, scan a code), undo, see each step as the matching `wechat_*` call, copy the run as a replay script; `?world=<url>` loads your own world |
 | Agents (MCP) | `claude mcp add wechat-sim -- node skills/wechat-ui-sim/scripts/mcp-server.mjs`; tools `wechat_reset`, `wechat_screen`, `wechat_tap`, `wechat_back`, `wechat_event`, `wechat_compare`, `wechat_log`, `wechat_rules`; `screenshot: true` returns a PNG |
 | Agents (shell) | `scripts/sim.mjs new|screen|tap|back|event|log` (state in a session file), `scripts/compare-plans.mjs plans.json [--png dir]` |
 
@@ -20,7 +20,7 @@ Three ways in, one engine (`sim/world.js`):
 
 ### Pages and mini programs
 
-`pages: {url: {title, domain, content, hotspots}}` — what a link or 查看详情 opens in the WeChat browser. `apps: {appName: {appIcon, company, entry, privacyGuide, pages: {id: {title, back, content, hotspots}}}}` — a mini program as a page graph. Each hotspot is `{x, y, w, h, label, do}` in screen points; `do` is one of `{page: id}`, `{back: true}`, `{subscribe: [{title}], returnOnAllow: true}`, `{copy: "toast text"}` (shows 「用户隐私保护提示」 the first time), `{toast: "…"}`, `{picker: true, card}` (发给朋友), `{shareImage: image}`, `{close: true}`. Content can be HTML or an image; relative image paths resolve against the world file when it is loaded with `play.html?world=<url>`.
+`pages: {url: {title, domain, content, hotspots}}` — what a link or 查看详情 opens in the WeChat browser. `apps: {appName: {appIcon, company, entry, privacyGuide, pages: {id: {title, back, content, hotspots}}}}` — a mini program as a page graph. Each hotspot is `{x, y, w, h, label, do}` in screen points; `do` is one of `{page: id}`, `{back: true}`, `{subscribe: [{title}], returnOnAllow: true}`, `{copy: "toast text"}` (shows 「用户隐私保护提示」 the first time), `{toast: "…"}`, `{picker: true, card}` (发给朋友), `{shareImage: image}`, `{close: true}`. Content can be HTML or an image; relative image paths resolve against the world file when it is loaded with `workbench/?world=<url>`.
 
 `noticeTemplate: {title, fields, link}` makes the play page's 「推模板消息」 send that notice.
 
