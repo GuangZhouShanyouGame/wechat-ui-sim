@@ -1037,7 +1037,8 @@ const SHEET_CSS = (t) => {
   .sa{border-radius:${k.auth.radius}px ${k.auth.radius}px 0 0}
   .sa-h{position:absolute;left:${k.auth.x ?? 20}px;top:${k.auth.headTop}px;height:18px;display:flex;align-items:center;gap:6px;font-size:${k.auth.headSize ?? 15}px;font-weight:${k.auth.headWeight ?? 400};color:#1a1a1a;letter-spacing:-0.2px}
   .sa-ic{flex:none;width:${k.auth.icon}px;height:${k.auth.icon}px;border-radius:50%;overflow:hidden;margin:0 ${k.auth.iconMR ?? 3}px 0 ${k.auth.iconML ?? 0}px}
-  .sa-req{margin-left:-1px}
+  .sa-an{letter-spacing:${k.auth.nameTracking ?? -0.2}px}
+  .sa-req{margin-left:${k.auth.reqML ?? -1}px}
   .sa-t{position:absolute;left:${k.auth.x ?? 20}px;top:${k.auth.titleTop}px;font-size:${k.auth.titleSize ?? 17}px;line-height:20px;font-weight:500;color:#1a1a1a;letter-spacing:-0.3px}
   .sa-row{position:absolute;left:${k.auth.x ?? 20}px;right:${k.auth.x ?? 20}px;height:${k.auth.rowH}px;border-top:.5px solid #e5e5e5;border-bottom:.5px solid #e5e5e5;display:flex;align-items:center;justify-content:space-between;font-size:17px;color:#1a1a1a;letter-spacing:-0.3px}
   .sa-row+.sa-row{border-top:0}
