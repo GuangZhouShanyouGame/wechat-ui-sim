@@ -480,7 +480,8 @@ function message(m, t, prev) {
     if (m.selected) text = `<span class="tx-hl"><i class="tx-hd l"></i>${text}<i class="tx-hd r"></i></span>`;
     body = `<div class="bubble tx${me ? ' me' : ''}${name ? ' named' : ''}${menu ? ' has-menu' : ''}"${sim(m)}><span class="tx-in">${text}${menu}</span></div>`;
   }
-  const ai = m.aiLabel ? `<div class="m-ai">${esc(m.aiLabel === true ? '内容由第三方 AI 生成' : m.aiLabel)}</div>` : '';
+  // Android writes the label without spaces (rule aiLabel, Android 8.0.79).
+  const ai = m.aiLabel ? `<div class="m-ai">${esc(m.aiLabel === true ? (t.platform === 'android' ? '内容由第三方AI生成' : '内容由第三方 AI 生成') : m.aiLabel)}</div>` : '';
   // A message that could not be sent: red round「!」 left of my bubble (kf-chat.png).
   const failed = m.failed && me ? `<span class="m-fail" data-sim="${esc(m.simId ? m.simId.replace(/^msg:/, 'resend:') : 'resend')}"><svg viewBox="0 0 22 22" width="${c.failedSize || 21}" height="${c.failedSize || 21}" style="display:block"><circle cx="11" cy="11" r="11" fill="${c.failed || '#fa5151'}"/><rect x="9.9" y="5" width="2.2" height="8.5" rx="1.1" fill="#fff"/><circle cx="11" cy="16.4" r="1.3" fill="#fff"/></svg></span>` : '';
   if (failed) body = `<div class="m-row">${failed}${body}</div>`;
@@ -707,6 +708,7 @@ function notePill(p, t) {
 }
 
 // ---------- inside the 「服务号」 entry ----------
+const KF_BELL = '<svg width="11.4" height="14.4" viewBox="0 0 11.4 14.4" style="display:block"><circle cx="5.7" cy="1.3" r="1.25" fill="#f6c543"/><path d="M5.7 1C3.1 1 1.9 3 1.9 5.6V10L.2 12.4H11.2L9.5 10V5.6C9.5 3 8.3 1 5.7 1Z" fill="#f6c543"/><path d="M4.6 12.4H6.8L5.7 14.2Z" fill="#f6c543"/></svg>';
 function serviceFolder(scene, t, dev) {
   const sf = t.serviceFolder;
   const notices = scene.notices || [];
@@ -714,8 +716,12 @@ function serviceFolder(scene, t, dev) {
   const cards = notices
     .map((n) => {
       const rows = (n.rows || []).map(([k, v]) => `<div class="sf-row"><span class="sf-k">${esc(k)}</span><span class="sf-v">${esc(v)}</span></div>`).join('');
-      return `<div class="sf-card"${sim(n)}><div class="sf-head"><span class="sf-av">${avatarInner(n.avatar ?? { text: (n.account || '?').slice(0, 1), color: '#c9c9c9' }, n.account, t)}</span>
-        <span class="sf-title">${esc(n.account || '')}: ${esc(n.title || '')}</span><span class="sf-time">${esc(n.time || '')}</span>${t.platform === 'android' ? `<span class="sf-bell">${icon('bellring-on-outlined', 18, scene.tip ? '#888888' : sf.moreColor)}</span>` : ''}</div>${rows}</div>`;
+      // A customer-service message (n.kf, Android) is a one-line card with a filled yellow bell; an older unread
+      // one peeks out underneath with a ⌄ (rule serviceFreeformSilent, Android 8.0.79).
+      const bell = n.kf ? `<span class="sf-bell kf">${KF_BELL}</span>` : t.platform === 'android' ? `<span class="sf-bell">${icon('bellring-on-outlined', 18, scene.tip ? '#888888' : sf.moreColor)}</span>` : '';
+      const peek = n.kf && n.peek ? `<div class="sf-peek"><span class="sf-pt">${esc(n.peek)}</span><span class="sf-pc"><svg width="9" height="5" viewBox="0 0 9 5"><path d="M.5.5 4.5 4.3 8.5.5" fill="none" stroke="#b0b0b0" stroke-width="1"/></svg></span></div>` : '';
+      return `<div class="sf-card${n.kf ? ' kf' : ''}"${sim(n)}><div class="sf-head"><span class="sf-av">${avatarInner(n.avatar ?? { text: (n.account || '?').slice(0, 1), color: '#c9c9c9' }, n.account, t)}</span>
+        <span class="sf-title">${esc(n.account || '')}: ${esc(n.title || '')}</span><span class="sf-time">${esc(n.time || '')}</span>${bell}</div>${n.kf ? '' : rows}</div>${peek}`;
     })
     .join('');
   const feed = (scene.feed || [])
@@ -1464,6 +1470,10 @@ function androidCss(t, dev) {
   .sf-av{width:18px;height:18px;margin-right:11px}
   .sf-time{color:${t.serviceFolder.timeColor}}
   .sf-bell{flex:none;margin-left:14px;display:flex}.sf-bell>svg{width:15.5px;height:15.5px}
+  .sf-bell.kf{margin-left:16px;margin-right:2px}.sf-bell.kf>svg{width:11.4px;height:14.4px}
+  .sf-card.kf{padding:16.7px 0 16.6px}.sf-card.kf .sf-head{margin-bottom:0}
+  .sf-peek{position:relative;margin:0 14px;height:36px;background:#fcfcfc;border-radius:0 0 8px 8px;display:flex;align-items:center;padding:0 0 0 8.3px;font-size:14px;color:#b0b0b0;box-shadow:inset 0 3px 3px -2px rgba(0,0,0,.03)}
+  .sf-pt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-0.2px}.sf-pc{flex:none;display:flex;margin:0 11px 0 14px}
   .sf-row{padding:0 12px 0 12.7px}
   .sf-k{width:80.3px;color:#7f7f7f}
   .sf-more{height:50px;padding-top:11px}
@@ -1477,7 +1487,7 @@ function androidCss(t, dev) {
   .mb-mk:not(.mb-chat){margin-left:5.6px} /* mini-program mark ~6dp after the menu title */
   .tc-act{margin:0 16px}.tc-chev{margin-right:-3.4px} /* 查看详情 rule inset 16dp both sides, chevron 15.3dp from the card edge */
   .ph{display:inline;width:auto} /* Android does not hang a paragraph-final 。！？ past the bubble edge (kf-chat.png) */
-  .bubble.tx:not(.named){line-height:${t.chat.plainLine || t.chat.lineHeight}px;padding-top:${(t.chat.plainPadV ?? t.chat.padV) + 0.5}px;padding-bottom:${(t.chat.plainPadV ?? t.chat.padV) - 0.5}px}
+  .bubble.tx{line-height:${t.chat.plainLine || t.chat.lineHeight}px;padding-top:${(t.chat.plainPadV ?? t.chat.padV) + 0.5}px;padding-bottom:${(t.chat.plainPadV ?? t.chat.padV) - 0.5}px}
   .gesture{position:absolute;left:50%;bottom:7.3px;width:151.6px;height:3.4px;margin-left:-75.8px;border-radius:2px;background:${c.gestureBar}}
   .mm-x{position:absolute;inset:0;z-index:18}
   .mm{position:absolute;z-index:19;background:#4c4c4c;border-radius:4px}

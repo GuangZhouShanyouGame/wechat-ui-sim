@@ -91,13 +91,13 @@ Message kinds (`type`):
 | `link` | `from`, `avatar`, `sender`, `title`, `desc`, `thumb` (any avatar value), `source` | article / page card in a bubble, 258×122pt |
 | `image` | `from`, `avatar`, `sender`, `src` (any avatar/image value), `w`, `h` | picture message, no bubble, 4pt corners; default 128×205 (a portrait poster) |
 
-Any `text` message also takes `links: ["点这里进群"]` (those substrings are drawn in link blue; an item can be `{text, mark: true, simId}` to put the grey-circled mini-program link glyph in front, as in welcome texts) and `aiLabel: true` (adds 「内容由第三方 AI 生成」 under the bubble). Short texts get a 45pt minimum bubble with the text centred.
+Any `text` message also takes `links: ["点这里进群"]` (those substrings are drawn in link blue; an item can be `{text, mark: true, simId}` to put the grey-circled mini-program link glyph in front, as in welcome texts) and `aiLabel: true` (adds 「内容由第三方 AI 生成」 under the bubble; Android writes 「内容由第三方AI生成」, no spaces). Short texts get a 45pt minimum bubble with the text centred.
 
 WeChat's own emoji are written the way WeChat stores them: `"text": "收到[捂嘴笑]"`. A known name (微笑, 撇嘴, 色, 发呆, 流泪, 害羞, 呲牙, 偷笑, 捂嘴笑, 捂脸, 奸笑, 机智, 皱眉, 耶, 强, 握手, 抱拳, OK, 玫瑰, 爱心, 旺柴, 庆祝, 红包) draws WeChat's image when the official-asset directory has it (key `emoji-<pinyin>`, see below; 捂嘴笑 ships), otherwise the closest Unicode emoji (`[捂嘴笑]` → 🤭). Unknown names stay as bracket text, as WeChat shows them. Plain Unicode emoji (👋 ✅) are drawn by the system emoji font, as on the phone.
 
 Official artwork. The Node host draws WeChat's logos, entry icons, menu marks, sheet tiles and emoji from `renderer/official/` (cropped from real screens; `manifest.json` lists what each platform has). `WECHAT_SIM_ASSETS=off` uses our own stand-in drawings instead; `WECHAT_SIM_ASSETS=<dir>` uses another directory of the same shape: `<dir>/<ios|android>/<key>.png` at native device pixels (iOS @2x, Android @3x; `<dir>/manifest.json` may set `{"scale": {"ios": 2, "android": 3}}`). Keys: `oa-folder`, `service-folder`, `file-helper`, `kf-folder`, `service-notice`, `mp-glyph`, `mp-link-mark`, `menu-mini-mark`, `menu-chat-mark`, `submenu-link-mark`, `submenu-mini-mark`, `submenu-chat-mark`, `wecom-tag`, `verified-badge`, `wecom-robot`, `tile-<name>` (capsule ··· menu), `shareimg-<name>` (wx.showShareImageMenu), `emoji-<pinyin>`. A key missing for a platform falls back to the drawing. The Tencent News avatar ships as `ios/avatar-tencent-news.png`; use it in a scene with a data URI or your host's image hook.
 
-Chat-level extras: `typing: true` replaces the title with 「对方正在输入...」; `keyboard: true` lifts the input bar above a 301pt keyboard placeholder.
+Chat-level extras: `typing: true` replaces the title with 「对方正在输入...」 (iOS only: Android 8.0.79 keeps the plain title while a reply is prepared, so the engine never sets it there and sets `pendingReplies: true` instead); `keyboard: true` lifts the input bar above a 301pt keyboard placeholder.
 | `template` | `title`, `rows` (`[[label, value], …]`), `action` (default `查看详情`), `bell` (false hides the bell), `wrap` (true lets long values wrap instead of fading), `valueX` (label column width; WeChat widens it for 5-character labels, e.g. 110 on Android for 「公文发布人」) | full-width template-message card with bell and ··· icons |
 | `system` | `text`, `links` (substrings drawn in link blue) | grey centred notice, 14pt, e.g. 「"阿杰"邀请你加入了群聊…」 or the safety notice |
 | `miniprogram` | `from`, `avatar`, `sender`, `appName`, `appIcon` (any avatar value), `title`, `cover` (any avatar/image value, or `{page:{tag,text,footer}}` for a dark page card) | mini-program card, 258pt wide, cover 246×196.8 (5:4), footer 「小程序」 |
@@ -110,7 +110,7 @@ Text wraps like iOS: 17pt body tracking, compressed 「」, and a paragraph-fina
 
 | field | | |
 |---|---|---|
-| `notices` | [] | each `{account, avatar, title, time, rows: [[label, value], …]}`; shown under 「N条通知」 |
+| `notices` | [] | each `{account, avatar, title, time, rows: [[label, value], …]}`; shown under 「N条通知」. A customer-service message is `{account, avatar, title, time, kf: true, peek}`: a one-line card 「<account>: <title>」 with a filled yellow bell and no rows, with `peek` (the previous unread item's text) showing underneath with a ⌄ (Android 8.0.79) |
 | `noticeCount` | `notices.length` | the N in 「N条通知」 |
 | `feed` | [] | 贴图 tiles, first four drawn: `{title, author, likes, image, authorAvatar}`; without `image` the tile shows the grey loading placeholder seen on the phone; a loaded tile (with `image`) puts a thumbs-up before `likes` |
 | `feedTab` | `recommend` | `following` underlines 关注 instead of 推荐 |

@@ -41,7 +41,7 @@ Three ways in, one engine (`sim/world.js`):
 
 ## Events
 
-`notice {account,title,fields,link,purpose}` · `kf {account,text,agent}` · `user-message {chat,text}` (triggers keyword replies) · `scan {account,code}` · `receive {chat,message}` · `follow {account}` (a `subscription` account: no sheet, its `welcome` goes to 私信) · `open-profile {account}` (an account's profile from outside a chat, e.g. search) · `subscribe-auth {account,count}` · `subscription-notice {account,title,fields}` · `mp-subscribe-message {appName,title,fields}` · `advance {hours,minutes}`.
+`notice {account,title,fields,link,purpose}` · `kf {account,text,agent}` (an unpinned, followed account on Android also lifts 「服务号」: with 消息免打扰 off it adds a dot and 「[<account>通知]」; on iOS the list stays as it is) · `user-message {chat,text}` (triggers keyword replies; until `wait:replies` the chat shows 「对方正在输入...」 on iOS and its plain title on Android) · `scan {account,code}` · `receive {chat,message}` · `follow {account}` (a `subscription` account: no sheet, its `welcome` goes to 私信) · `open-profile {account}` (an account's profile from outside a chat, e.g. search) · `subscribe-auth {account,count}` · `subscription-notice {account,title,fields}` · `mp-subscribe-message {appName,title,fields}` · `advance {hours,minutes}`.
 
 Open chats can show the 「N条新消息」 pill: opening a chat with 10+ unread shows it at the top (iOS golden: 15; the threshold is assumed), and on Android a message arriving in the open chat shows it at the bottom. `pill:new-messages` taps it away.
 

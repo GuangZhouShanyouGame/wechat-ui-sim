@@ -62,15 +62,15 @@ export const RULES = {
   mutedDot: { source: 'verified', note: 'Muted chats show a dot instead of a count. iOS 8.0.80 and Android 8.0.79 (muted 24小助理).' },
   serviceFolder: { source: 'verified', note: 'Service accounts have no row of their own; they live in the 「服务号」 entry. iOS 8.0.80 and Android 8.0.79 (2026-12-01).' },
   serviceNoticeLifts: { source: 'verified', note: 'A template notice moves 「服务号」 up with [N条通知] and a dot; the title count does not change. iOS 8.0.80 (2026-12-01); on Android 8.0.79 the entry carried the dot and [N条通知] that opening it cleared (serviceFolderClears).' },
-  serviceFreeformSilent: { source: { ios: 'verified', android: 'assumed' }, note: 'Customer-service / free-form messages from a service account do not change the list. Seen on iOS 8.0.80 (2026-12-01, two kf messages at 02:28 left the list unchanged). Not confirmed on Android: on 8.0.79 (2026-12-02) an unpinned account\'s customer-service reply moved 「服务号」 up with its preview (no dot, no count), which the simulator does not model.' },
+  serviceFreeformSilent: { source: { ios: 'verified', android: 'verified' }, note: 'Customer-service (free-form) messages to an unpinned account. iOS 8.0.80 (2026-12-01, two kf messages at 02:28 right after following, 消息免打扰 on by default): the list did not change. Android 8.0.79 differs: the folded 「服务号」 entry always moves up by time with 「<account>: <message preview>」; with 消息免打扰 on that is all (2026-12-02 18:10, kf link card), with it off the entry also gets a red dot and a red 「[<account>通知]」 prefix, 「[<account>等N条通知]」 for several — not the template wording 「[N条通知]」 — and 微信 (N) stays the same (2026-12-01 22:19: a 小叶同学 kf text, i.e. message/custom/send with customservice.kf_account and aimsgcontext.is_ai_msg=1, then a kf image). Inside, 「N条通知」 shows a one-line card 「<account>: <preview>」 with a yellow bell over a peek of the previous one. A passive reply (the account answering a keyword instantly, no agent name) arrives while the chat is open, so it was not observed from the list. iOS was also seen with a dot and 「[二四 活页通知]」 once (2026-12-02 18:31, 免打扰 off) but that is not modelled on iOS.' },
   serviceFolderClears: { source: 'verified', note: 'Opening 「服务号」 clears its dot and [N条通知]; the preview keeps the last notice title (iOS 8.0.80 and Android 8.0.79, 2026-12-01).' },
   mpWarmStartAndroid: { source: 'verified', note: 'On Android a mini program opens straight to the page shell without the icon splash, warm or cold (after force-stopping WeChat): just the nav bar, capsule and a green progress line until the page loads (8.0.79, 2026-12-01).' },
-  mpHome: { source: { ios: 'verified', android: 'assumed' }, note: 'The house button left of the title (回到首页) relaunches the mini program on its home page (活页 LivePage → 微信读者, iOS 8.0.80). Android not checked.' },
+  mpHome: { source: { ios: 'verified', android: 'verified' }, note: 'The house button left of the title (回到首页) relaunches the mini program on its home page, which draws its own top bar (活页 LivePage → 微信读者 / the reader\'s workspace home). iOS 8.0.80 (2026-12-01); Android 8.0.79 (2026-12-01 22:21: a page opened from a group\'s mini-program card, house → home at once, no splash, no progress line).' },
   mpSubscribeDeny: { source: { ios: 'assumed', android: 'verified' }, note: 'Tapping 拒绝 in the subscribe popup returns to the page body with no message (Android 8.0.79; the 「没开提醒，下次再点也行」 toast in our code was not seen). iOS 拒绝 not captured.' },
   privacyDenySilent: { source: { ios: 'assumed', android: 'verified' }, note: 'Tapping 拒绝 in the privacy prompt silently does nothing: no copy, no toast (Android 8.0.79, 活页 复制链接). iOS 拒绝 not captured.' },
   pickerRecentsAndroid: { source: 'verified', note: 'On Android 「选择聊天」 starts with a 「最近转发」 row of recent targets, closes with a ⌄ button, and the list header reads 创建聊天 | 转到WeCom (8.0.79).' },
   mpMenuRecentsAndroid: { source: 'verified', note: 'On Android the capsule ··· menu starts with a 「转发给」 row of recent chats; there is no 星标 tile (8.0.79).' },
-  noticeOpensChat: { source: { ios: 'verified', android: 'assumed' }, note: 'Tapping a notice card inside 「服务号」 opens that account chat. Seen on iOS 8.0.80 (2026-12-01); Android not checked.' },
+  noticeOpensChat: { source: { ios: 'verified', android: 'verified' }, note: 'Tapping a notice card inside 「服务号」 opens that account chat. iOS 8.0.80 (2026-12-01); Android 8.0.79 (2026-12-01 22:20: the unread 「二四 活页: [图片]」 card opened the 二四 活页 chat at its newest messages; from the read 「通知」 list, tapping a card\'s account header opens the chat scrolled to that notice).' },
   followSheet: { source: { ios: 'verified', android: 'assumed' }, note: 'Following shows 「公众号消息将用小红点提醒」. Seen on iOS 8.0.80 (2026-12-01, 二四 活页). Android not captured; the simulator shows the iOS sheet there.' },
   kfWindow: { source: 'doc', note: 'Customer-service messages: a user message opens 48 h for 5 messages; follow, scan or a click/scan menu tap opens 1 min for 3. Menu taps never open the 48 h window.' },
   subscribeOnce: { source: 'doc', note: 'One-time subscription: each user authorisation allows exactly one message, no expiry.' },
@@ -86,7 +86,7 @@ export const RULES = {
   newMsgPillTop: { source: { ios: 'verified', android: 'assumed' }, note: 'Opening a chat with many unread messages shows 「N条新消息」 with an up chevron at the top right (iOS 8.0.80, 15 unread). The threshold used here (10) is assumed. Android not captured: the top pill there uses the iOS position.' },
   newMsgPillBottom: { source: 'verified', note: 'On Android 8.0.79 a message arriving in the open chat shows 「N条新消息」 with a down chevron at the bottom right; on iOS 8.0.80 replies arriving in an open service chat showed no pill.' },
   mpCapsuleMenu: { source: 'verified', note: 'The capsule ··· opens a sheet: mini program name and company, 转发给朋友 / 分享到朋友圈 / 星标 / 收藏 / 添加到我的小程序 / 添加到桌面 / 浮窗 / 设置 / 反馈与投诉 / 重新进入小程序 / 复制链接 / 翻译, 取消. iOS 8.0.80; Android has its own menu (mpMenuRecentsAndroid).' },
-  welcomeKf: { source: { ios: 'verified', android: 'assumed' }, note: 'After following, the account greets through a customer-service message (agent name + avatar above the bubble). Seen on iOS 8.0.80 (2026-12-01, 二四 活页); Android not captured.' },
+  welcomeKf: { source: { ios: 'verified', android: 'assumed' }, note: 'After following, the account greets through a customer-service message (agent name + avatar above the bubble). Seen on iOS 8.0.80 (2026-12-01, 二四 活页). Android not captured: the Android test account followed on 2026-10-24, before 二四 活页 sent as 小叶同学 (2026-10-31), and its welcome there is the account\'s own text with no name, so it does not tell.' },
   scanOpensChat: { source: { ios: 'verified', android: 'assumed' }, note: 'Scanning an account parameter QR (e.g. a subscribe code) as a follower opens that account chat; replies arrive there. Seen on iOS 8.0.80 (2026-12-01); Android not checked.' },
   menuBar: { source: 'verified', note: 'A service account with a custom menu shows a keyboard toggle and 1–3 menu items instead of the input bar (iOS 8.0.80, 腾讯客服). 二四 活页 has no menu on the device. Android 8.0.79 too (招商银行, 2026-12-01).' },
   menuTap: { source: 'doc', note: 'Menu item types: view opens a web page, miniprogram opens the mini program (linked mini programs only), click sends an event that opens a 1-minute, 3-message customer-service window. At most 3 top-level items × 5 sub-items.' },
@@ -94,8 +94,8 @@ export const RULES = {
   menuSub: { source: 'verified', note: 'A top-level item with ≡ opens a sub-menu card above it (one row per item, each with a link / mini-program / chat mark); tapping outside closes it (iOS 8.0.80, 招商银行). Android 8.0.79 too (招商银行, 2026-12-01).' },
   pushCode: { source: { ios: 'verified', android: 'assumed' }, note: 'Scanning a LivePage push code as a follower: the account sends only the page card; the extra 「你在电脑上扫码的那一页…」 text in our code was not seen on the device (iOS 8.0.80, 2026-12-01). Android not checked.' },
   keywordReplies: { source: 'verified', note: 'Keyword replies arrive in the account chat: link cards and texts from the agent, mini-program cards, image messages, texts with blue links. Reply kinds seen on iOS 8.0.80 (2026-12-01, 二四 活页); on Android 8.0.79 a reply to 「1」 arrived in the chat (2026-12-02).' },
-  typingTitle: { source: { ios: 'verified', android: 'assumed' }, note: 'While the account prepares a reply, the chat title reads 「对方正在输入...」. Seen on iOS 8.0.80 (2026-12-01); Android not captured, drawn with the iOS title.' },
-  aiLabel: { source: { ios: 'verified', android: 'assumed' }, note: 'AI-written customer-service replies carry 「内容由第三方 AI 生成」 under the bubble. Seen on iOS 8.0.80 (2026-12-01); Android not captured, drawn the iOS way.' },
+  typingTitle: { source: { ios: 'verified', android: 'verified' }, note: 'iOS 8.0.80 (2026-12-01): while the account prepares a reply the chat title reads 「对方正在输入...」. Android 8.0.79 does not show it: two AI replies from 二四 活页 took about 8 s and 13 s, our server sends the Typing command for them (core/space/src/agent/kf.ts), and screenshots every 0.4 s showed the title unchanged throughout (2026-12-01 22:15–22:16). The simulator keeps the plain title on Android.' },
+  aiLabel: { source: { ios: 'verified', android: 'verified' }, note: 'AI-written customer-service replies (aimsgcontext.is_ai_msg=1) carry a grey line under the bubble. iOS 8.0.80 (2026-12-01) reads 「内容由第三方 AI 生成」; Android 8.0.79 reads 「内容由第三方AI生成」 with no spaces, #a5a5a5, about 12sp, left-aligned with the bubble (2026-12-01, 二四 活页 小叶同学 replies).' },
   noticesRow: { source: 'verified', note: 'Once its notices are read, 「服务号」 shows a compact 「通知」 row; it opens the 「服务号通知」 list. iOS 8.0.80; Android 8.0.79 also opens 「服务号」 on a 「通知」 row (2026-12-02).' },
   detailOpensWeb: { source: 'verified', note: '查看详情 on a template notice opens the linked page in the WeChat browser (× close, title over domain, ···) (iOS 8.0.80). Android 8.0.79 (2026-12-01): the same for a 服务通知 card (企业微信 → exmail.qq.com) and a 二四 活页 notice in 「通知」; tapping anywhere on a 服务通知 card does the same as 查看详情; while loading the title is the bare domain with a 3dp green line under the nav.' },
   mpSubscribeAuth: { source: 'verified', note: 'wx.requestSubscribeMessage shows 「<小程序> 申请 · 发送一次以下消息」 with one switch per template; 允许 stays grey until a switch is on; 总是保持以上选择 is pre-ticked. iOS 8.0.80 and Android 8.0.79 (2026-12-01).' },
@@ -205,6 +205,13 @@ function groupMembers(c) {
   return names.slice(0, 9);
 }
 
+// Unread items on 「服务号」: template notices read 「[N条通知]」; customer-service messages (Android, rule
+// serviceFreeformSilent) read 「[<account>通知]」 / 「[<account>等N条通知]」 with the newest account's name.
+function folderNotice(w, unread) {
+  if (unread.some((n) => !n.kf)) return `[${unread.length}条通知]`;
+  const name = chat(w, [...unread].reverse().sort((a, b) => b.at - a.at)[0].account)?.name || '';
+  return unread.length > 1 ? `[${name}等${unread.length}条通知]` : `[${name}通知]`;
+}
 // Service accounts default to 「公众号消息将用小红点提醒」 (muted) until the user turns 消息免打扰 off.
 const svcMuted = (c) => (c.muteSet ? !!c.muted : true);
 export function listScene(w) {
@@ -228,7 +235,7 @@ export function listScene(w) {
   }
   // Pinned service accounts also get their own pinned row (rule servicePinnedRow).
   for (const c of w.chats.filter((x) => x.kind === 'service' && x.followed && x.pinned)) {
-    const ns = w.notices.filter((n) => n.account === c.id).reverse().sort((a, b) => b.at - a.at);
+    const ns = w.notices.filter((n) => n.account === c.id && !n.kf).reverse().sort((a, b) => b.at - a.at);
     const lastMsg = c.messages[c.messages.length - 1];
     const lastN = ns[0];
     const useNotice = lastN && (!lastMsg || lastN.at >= lastMsg.at);
@@ -246,12 +253,12 @@ export function listScene(w) {
     // Notices sent while their account was pinned stay out of the folder (rule servicePinnedTemplate).
     const inFolder = w.notices.filter((n) => !n.pinnedAtSend);
     const unreadN = inFolder.filter((n) => !n.read && !n.folderSeen);
-    const last = [...inFolder].sort((a, b) => b.at - a.at)[0];
+    const last = [...inFolder].reverse().sort((a, b) => b.at - a.at)[0]; // ties: the newest pushed wins
     rows.push({
       id: 'service-folder', at: last?.at || 0,
       row: {
         simId: 'folder:service', name: '服务号', avatar: 'service-folder',
-        notice: unreadN.length ? `[${unreadN.length}条通知]` : undefined,
+        notice: unreadN.length ? folderNotice(w, unreadN) : undefined,
         preview: last ? `${chat(w, last.account)?.name}: ${last.title}` : w.serviceFeedPreview,
         time: fmtTime(w, last?.at), dot: unreadN.length > 0,
       },
@@ -328,13 +335,14 @@ function recentApps(w) {
 
 export function serviceFolderScene(w) {
   const unread = w.notices.filter((n) => !n.read);
-  const latest = [...w.notices].sort((a, b) => b.at - a.at)[0];
+  const latest = [...w.notices].reverse().sort((a, b) => b.at - a.at)[0];
   return {
     screen: 'service-folder', version: w.version, device: w.device,
     statusBar: { time: fmtTime(w, w.now) },
     notices: latest ? [{
       simId: `notice:${latest.id}`, account: chat(w, latest.account)?.name, avatar: chat(w, latest.account)?.avatar,
       title: latest.title, rows: latest.fields || [], time: relTime(w, latest.at),
+      ...(latest.kf ? { kf: true, peek: [...unread].filter((n) => n !== latest).reverse().sort((a, b) => b.at - a.at)[0]?.title } : {}),
     }] : [],
     noticeCount: unread.length || (latest ? 1 : 0),
     read: !!latest && unread.length === 0,
@@ -361,7 +369,7 @@ function withPill(scene, t) {
 export function chatScene(w, id) {
   const c = chat(w, id);
   const msgs = [...c.messages];
-  if (c.kind === 'service') for (const n of w.notices.filter((n) => n.account === id)) msgs.push({ id: n.id, kind: 'template', at: n.at, title: n.title, fields: n.fields, link: n.link });
+  if (c.kind === 'service') for (const n of w.notices.filter((n) => n.account === id && !n.kf)) msgs.push({ id: n.id, kind: 'template', at: n.at, title: n.title, fields: n.fields, link: n.link });
   msgs.sort((a, b) => a.at - b.at);
   const out = [];
   let lastAt = 0;
@@ -378,7 +386,8 @@ export function chatScene(w, id) {
     menu: c.menu && c.menu.length ? c.menu.map((m) => ({ title: m.title, mini: m.type === 'miniprogram', sub: m.sub ? m.sub.map((x) => ({ title: x.title, mark: x.type === 'miniprogram' ? 'mini' : x.type === 'click' ? 'chat' : 'link' })) : undefined })) : undefined,
     menuMode: c.menu && c.menu.length && c.menuKeyboard ? 'keyboard' : undefined,
     submenu: c.menu && c.menu.length && !c.menuKeyboard && c.openSub != null ? c.openSub : undefined,
-    typing: !!c.pending,
+    typing: !!c.pending && !String(w.version).startsWith('android'), // rule typingTitle: Android shows no 「对方正在输入...」
+    pendingReplies: c.pending ? true : undefined,
     ...(c.kind === 'service' && c.muted === true ? { muted: true } : {}), // seeded or turned on in 设置
     ...(c.kind === 'kf' ? { subtitle: c.company, titleArrow: true, right: ['more'], inputFlush: String(w.version).startsWith('android') } : {}),
     messages: out,
@@ -517,7 +526,7 @@ function notificationsScene(w, t) {
       items: w.serviceNotifications.flatMap((n) => [{ type: 'time', text: fmtTime(w, n.at) }, { type: 'card', simId: `sdetail:${n.id}`, appName: n.from, appIcon: n.avatar, title: n.title, rows: n.fields || [] }]) };
   }
   return { screen: 'service-notifications', title: '服务号通知', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) },
-    items: [...w.notices].sort((a, b) => a.at - b.at).flatMap((n) => [{ type: 'time', text: fmtTime(w, n.at) },
+    items: [...w.notices].filter((n) => !n.kf).sort((a, b) => a.at - b.at).flatMap((n) => [{ type: 'time', text: fmtTime(w, n.at) },
       { type: 'card', simId: `detail:${n.id}`, appName: chat(w, n.account)?.name, appIcon: chat(w, n.account)?.avatar, title: n.title, rows: n.fields || [] }]) };
 }
 function pickerScene(w, t) {
@@ -744,7 +753,12 @@ export function act(w0, a) {
       acc.messages.push({ id: `k${acc.messages.length}`, kind: a.kind || 'kf', from: a.agent || acc.name, agent: a.agent, text: a.text, title: a.title, appName: a.appName, at: w.now });
       if (top(w).screen === 'chat' && top(w).chat === acc.id) acc.readAt = w.now;
       if (acc.pinned && acc.followed) log(`「${acc.name}」发来客服消息（窗口剩 ${win.left} 条）：它的置顶行换成这条和新时间${svcMuted(acc) ? '，免打扰只有红点，微信 (N) 不变' : '，显示未读数'}；「服务号」入口不变`, 'servicePinnedNotice');
-      else log(`「${acc.name}」发来客服消息（窗口剩 ${win.left} 条）：列表不变`, 'serviceFreeformSilent');
+      else if (String(w.version).startsWith('android') && acc.followed) {
+        // Android: the folded entry moves up; with 消息免打扰 off it also gets a dot and 「[<account>通知]」 (rule serviceFreeformSilent).
+        const m = acc.messages.at(-1); const quiet = svcMuted(acc);
+        w.notices.push({ id: `kf${w.notices.length}`, kf: true, account: acc.id, title: previewOf(m, acc), fields: [], at: w.now, read: quiet, folderSeen: quiet });
+        log(`「${acc.name}」发来客服消息（窗口剩 ${win.left} 条）：安卓「服务号」入口上浮，预览换成这条${quiet ? '（免打扰：没有红点）' : `，红点 + 「[${acc.name}通知]」，微信 (N) 不变`}`, 'serviceFreeformSilent');
+      } else log(`「${acc.name}」发来客服消息（窗口剩 ${win.left} 条）：列表不变`, 'serviceFreeformSilent');
       break;
     }
 
@@ -755,7 +769,7 @@ export function act(w0, a) {
       if (acc.kind === 'service') {
         acc.kfWindow = { until: w.now + 48 * H, quota: 5, left: 5 }; log(`用户给「${acc.name}」发消息：打开 48 小时、5 条的客服窗口`, 'kfWindow');
         const replies = (acc.keywords || {})[String(a.text).trim()];
-        if (replies) { acc.pending = replies; log(`「${acc.name}」正在回复（标题显示「对方正在输入...」）`, 'typingTitle'); }
+        if (replies) { acc.pending = replies; log(String(w.version).startsWith('android') ? `「${acc.name}」正在准备回复（安卓标题不变，不显示「对方正在输入...」）` : `「${acc.name}」正在回复（标题显示「对方正在输入...」）`, 'typingTitle'); }
       } else log(`用户给「${acc.name}」发消息`);
       break;
     }
@@ -970,5 +984,5 @@ export function targets(w) {
 }
 const MSG_ACT = { 复制: 'copy', 转发: 'forward', 收藏: 'fav', 删除: 'delete', 多选: 'multi', 引用: 'quote', 提醒: 'remind', 连续朗读: 'read', 翻译: 'translate', 搜一搜: 'search' };
 function chatTargets(s) {
-  return [{ id: 'nav:back', label: '返回' }, ...((s.right || []).includes('person') ? [{ id: 'nav:person', label: '资料页' }] : []), ...(s.newMessages ? [{ id: 'pill:new-messages', label: '点「N条新消息」' }] : []), ...(s.typing ? [{ id: 'wait:replies', label: '等对方回复' }] : []), ...(s.submenu != null ? [...s.menu[s.submenu].sub.map((m, i) => ({ id: `submenu:${i}`, label: `子菜单「${m.title}」` })), { id: 'submenu:close', label: '收起子菜单' }] : s.menu && s.menuMode !== 'keyboard' ? [...s.menu.map((m, i) => ({ id: `menu:${i}`, label: `菜单「${m.title}」` })), { id: 'menu:keyboard', label: '切换到输入框' }] : s.menu ? [{ id: 'menu:toggle', label: '切回菜单' }] : []), ...s.messages.filter((m) => ['link', 'miniprogram', 'template'].includes(m.type)).map((m) => ({ id: m.simId, label: m.title || m.text })), ...s.messages.flatMap((m) => (m.menu || []).map((o) => ({ id: o.simId, label: `${o.prefix ?? '选：'}${o.text}` })))];
+  return [{ id: 'nav:back', label: '返回' }, ...((s.right || []).includes('person') ? [{ id: 'nav:person', label: '资料页' }] : []), ...(s.newMessages ? [{ id: 'pill:new-messages', label: '点「N条新消息」' }] : []), ...(s.typing || s.pendingReplies ? [{ id: 'wait:replies', label: '等对方回复' }] : []), ...(s.submenu != null ? [...s.menu[s.submenu].sub.map((m, i) => ({ id: `submenu:${i}`, label: `子菜单「${m.title}」` })), { id: 'submenu:close', label: '收起子菜单' }] : s.menu && s.menuMode !== 'keyboard' ? [...s.menu.map((m, i) => ({ id: `menu:${i}`, label: `菜单「${m.title}」` })), { id: 'menu:keyboard', label: '切换到输入框' }] : s.menu ? [{ id: 'menu:toggle', label: '切回菜单' }] : []), ...s.messages.filter((m) => ['link', 'miniprogram', 'template'].includes(m.type)).map((m) => ({ id: m.simId, label: m.title || m.text })), ...s.messages.flatMap((m) => (m.menu || []).map((o) => ({ id: o.simId, label: `${o.prefix ?? '选：'}${o.text}` })))];
 }
