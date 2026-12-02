@@ -333,7 +333,7 @@ function chatList(scene, t, dev) {
   // #6b6b6b 14px text at x 77, a monitor glyph at x 30, hairline below. `desktopBar: true` or the text.
   const dbar = scene.desktopBar ? `<div class="dbar" data-sim="desktop:bar"><span class="dbar-ic"><svg width="20" height="17" viewBox="0 0 20 17" style="display:block"><rect x=".7" y=".7" width="18.6" height="12.1" rx="1" fill="none" stroke="${t.platform === 'android' ? '#808080' : '#6b6b6b'}" stroke-width="1.3"/><path d="M6.5 16.3h7" stroke="${t.platform === 'android' ? '#808080' : '#6b6b6b'}" stroke-width="1.3"/></svg></span><span class="dbar-t">${esc(scene.desktopBar === true ? '已登录Mac，手机通知已关闭' : scene.desktopBar)}</span></div>` : '';
   const listBody = sy ? `<div class="list" style="position:absolute;left:0;right:0;top:${96 - sy}px">${dbar}${rowsHTML}</div>` : `<div class="list">${dbar}${rowsHTML}</div>`;
-  const searchStrip = `<div class="search"><div class="search-f">${icon('search-outlined', 22, t.color.placeholder)}<span>搜索</span></div></div>`;
+  const searchStrip = `<div class="search" data-sim="search:open"><div class="search-f">${icon('search-outlined', 22, t.color.placeholder)}<span>搜索</span></div></div>`;
   const navSearch = scene.navSearch ?? sy > t.search.stripHeight;
   if (t.platform === 'android') {
     // Android: no space before the count, search and + in the nav, no search strip.
@@ -341,7 +341,7 @@ function chatList(scene, t, dev) {
     return `
     <div class="top atop"${sy ? ' style="position:relative;z-index:3"' : ''}>${statusBar(scene.statusBar, dev, t)}
       <div class="nav anav"><div class="nav-title">${esc(atitle)}</div>
-        <div class="anav-right"><span class="anav-ic">${icon('search-outlined', 24, t.color.navText)}</span><span class="plus">${icon('add-outlined', 15, t.color.navText)}</span></div></div>
+        <div class="anav-right"><span class="anav-ic" data-sim="search:open">${icon('search-outlined', 24, t.color.navText)}</span><span class="plus" data-sim="plus:open">${icon('add-outlined', 15, t.color.navText)}</span></div></div>
     </div>
     ${listBody}
     ${tabbar({ active: 'chats', labels: scene.tabLabels, badges: { chats: total || null, ...(scene.tabBadges || {}) } }, dev, t)}${scene.popup ? rowPopup(scene.popup, ordered, t, dev) : ''}`;
@@ -350,7 +350,7 @@ function chatList(scene, t, dev) {
   return `
     <div class="top"${sy ? ` style="position:relative;z-index:3;box-shadow:0 .5px 0 ${t.color.navLine || '#d5d5d5'}"` : ''}>${statusBar(scene.statusBar, dev, t)}
       <div class="nav"><div class="nav-title">${esc(title)}</div>
-        <div class="nav-right">${navSearch ? `<span class="nav-srch">${icon('search-outlined', 24, t.color.navText)}</span>` : ''}<div class="plus" data-sim="plus:open">${icon('add-outlined', 14, t.color.navText)}</div></div></div>
+        <div class="nav-right">${navSearch ? `<span class="nav-srch" data-sim="search:open">${icon('search-outlined', 24, t.color.navText)}</span>` : ''}<div class="plus" data-sim="plus:open">${icon('add-outlined', 14, t.color.navText)}</div></div></div>
       ${sy ? '' : searchStrip}
     </div>
     ${sy ? `<div class="list" style="position:absolute;left:0;right:0;top:${dev.statusBar + t.nav.height - sy}px">${searchStrip}${dbar}${rowsHTML}</div>` : `<div class="list">${dbar}${rowsHTML}</div>`}
@@ -886,6 +886,21 @@ function miniProgram(scene, t, dev) {
     <div class="mp-body" style="top:${top + t.nav.height}px;background:${scene.bodyBg || '#fff'}">${content}</div>${scene.loading ? `<div style="position:absolute;left:0;top:${top + t.nav.height}px;height:3px;width:${scene.loading === true ? (t.platform === 'android' ? 83 : 80) : scene.loading}px;background:${t.platform === 'android' ? '#58be6a' : '#00bf12'};z-index:6"></div>` : ''}${t.platform === 'android' ? (scene.content ? '<div class="gesture" style="z-index:12"></div>' : '<div style="position:absolute;left:0;right:0;bottom:0;height:15px;background:#f7f7f7;z-index:11"></div><div class="gesture" style="z-index:12;background:#949494"></div>') : ''}`;
 }
 
+// 「用微信昵称」 strip (mp-nickname-keyboard.png, iOS 8.0.80 + Android 8.0.79, 2026-12-02, 接龙管家 › 个人信息 › 昵称 pencil:
+// an <input type="nickname"> focused; not tapped). WeChat puts a #e5e5e5 band over the keyboard with a #f2f2f2 card: grey
+// 「用微信昵称」 over the account's nickname. iOS band 62pt (card x 8–406, 46pt, radius 8), keyboard 301; Android band 61.67dp
+// (card x 6.67–393.33, 46dp, radius 10), keyboard 318.67. `nicknameStrip: {name}`; the keyboard is a plain block.
+function nicknameStrip(ns, t, dev) {
+  const a = t.platform === 'android';
+  const L = a ? { kb: 318.67, band: 61.67, cardTop: 8.33, cardX: 6.67, cardH: 46, r: 10, labelY: 14.3, labelSize: 12.5, nameY: 32, nameSize: 13.3, kbBg: '#e3e5ea' }
+    : { kb: 301, band: 62, cardTop: 8, cardX: 8, cardH: 46, r: 8, labelY: 14.5, labelSize: 12, nameY: 32.3, nameSize: 12.5, kbBg: '#d1d4d9' };
+  const H = dev.height;
+  return `<div style="position:absolute;left:0;right:0;top:${H - L.kb - L.band}px;height:${L.band}px;background:#e5e5e5;z-index:14">
+    <div data-sim="mp:nickname" style="position:absolute;left:${L.cardX}px;right:${L.cardX}px;top:${L.cardTop}px;height:${L.cardH}px;border-radius:${L.r}px;background:#f2f2f2">
+      <span style="position:absolute;left:0;right:0;top:${L.labelY}px;transform:translateY(-50%);text-align:center;font-size:${L.labelSize}px;line-height:1.2;color:#7f7f7f">用微信昵称</span>
+      <span style="position:absolute;left:0;right:0;top:${L.nameY}px;transform:translateY(-50%);text-align:center;font-size:${L.nameSize}px;line-height:1.2;color:${t.color.text}">${esc(ns.name || '')}</span></div></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;height:${L.kb}px;background:${L.kbBg};z-index:14"></div>${a ? '<div class="gesture" style="z-index:15"></div>' : ''}`;
+}
 // ---------- inside the 「公众号」 entry ----------
 // The newest item as a card (source, headline, thumbnail, 查看余下), then
 // 「更多消息」 and the 「看一看」 header. Calibrated on iOS 8.0.80.
@@ -895,6 +910,9 @@ function oaFolder(scene, t, dev) {
       <div class="of-src"><span class="of-si">${avatarInner(c.sourceIcon ?? { text: (c.source || '?').slice(0, 1), color: '#fa5151' }, c.source, t)}</span><span class="of-sn">${esc(c.source || '')}</span><span class="of-x"><svg width="20" height="14" viewBox="0 0 20 14" style="display:block"><rect x=".5" y=".5" width="19" height="13" rx="6.5" fill="none" stroke="#d5d5d5"/><path d="M7.6 4.6l4.8 4.8M12.4 4.6 7.6 9.4" stroke="#b2b2b2" stroke-width="1"/></svg></span></div>
       <div class="of-body"><div class="of-txt"><div class="of-h">${esc(c.title || '')}</div><div class="of-m">${esc(c.meta || '')}</div></div><div class="of-th">${c.thumb ? avatarInner(c.thumb, c.title, t) : ''}</div></div>
       <div class="of-more"${sim({ simId: c.moreSimId })}><span>${esc(c.more || '查看余下')}</span>${icon('arrow-outlined', 24, '#b2b2b2')}</div></div>` : '';
+  // Android lists the pushes as cards (`groups`, as oa-more) with the end mark under them (oa-folder-article.png)
+  if (scene.groups) return `${innerNav({ title: scene.title || '公众号', right: scene.right || ['search', 'person'], bg: '#ededed', sb: scene.statusBar, personBadge: scene.personBadge }, t, dev)}
+    <div class="om3-list" style="top:${dev.statusBar + t.nav.height}px">${notePill(scene.noticePill, t)}${pushCards(scene.groups, t)}<div class="om-end"><i></i><b></b><i></i></div></div>${t.platform === 'android' ? '<div class="gesture"></div>' : ''}`;
   return `${innerNav({ title: scene.title || '公众号', right: scene.right || ['search', 'person'], bg: '#ededed', sb: scene.statusBar, personBadge: scene.personBadge }, t, dev)}
     ${scene.empty ? `<div class="of-empty" style="top:${dev.statusBar + t.nav.height + 107 + (scene.noticePill ? 64 : 0)}px">${esc(scene.empty === true ? '暂无消息' : scene.empty)}</div>` : ''}<div class="of" style="top:${dev.statusBar + t.nav.height}px">${scene.empty ? notePill(scene.noticePill, t) : `<div style="transform:translateY(${-(scene.scrollY || 0)}px)">${notePill(scene.noticePill, t)}${card}
       <div class="of-ms"${sim({ simId: scene.moreSimId })}>${esc(scene.moreLabel || '更多消息')} ${icon('arrow-outlined', 18, '#9a9a9a')}</div>
@@ -1118,7 +1136,7 @@ const SCREEN_CSS = {
   .mps-name{margin-top:${mp.nameGap}px;font-size:${mp.nameSize}px;font-weight:600;color:${t.color.text};letter-spacing:-0.3px}
   `;
   },
-  'oa-folder': (t, dev) => `
+  'oa-folder': (t, dev) => `${OM3_CSS(t)}
   .of-empty{position:absolute;left:0;right:0;text-align:center;font-size:13px;color:#7f7f7f;z-index:1} /* Android, nothing followed (oa-folder-empty.png) */
   body{background:#ededed}
   .back{position:absolute;left:16px;top:0;height:100%;display:flex;align-items:center}
@@ -1363,8 +1381,18 @@ function alertHTML(al, t, dev) {
     <div style="position:absolute;left:0;right:0;top:${bodyH}px;height:.5px;background:#e5e5e5"></div>
     ${btns.map((b, i) => `<div data-sim="${esc(b.simId || `alert:${i}`)}" style="position:absolute;left:${i * bw}px;width:${bw}px;top:${bodyH + 0.5}px;bottom:0;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500;color:${b.color || (and ? '#5b6a92' : '#576b95')}">${esc(b.text)}</div>`).join('')}</div>`;
 }
+// One-time tip sheet (group-chat-pat-tip.png, Android 8.0.79, 2026-12-02 12:51, right after the first 拍一拍): 60% dim, a white
+// sheet from y 595.7 (radius 12) with a 17dp title, a grey 15dp line and a 184×48 #f2f2f2 「我知道了」 button. `{kind: 'tip', title, text}`
+function tipSheet(sh, t, dev) {
+  const top = sh.top ?? 595.67;
+  return `<div style="position:absolute;inset:0;z-index:25;background:rgba(0,0,0,.6)"></div><div style="position:absolute;z-index:26;left:0;right:0;top:${top}px;bottom:0;border-radius:12px 12px 0 0;background:#fff">
+    <div style="position:absolute;left:0;right:0;top:${51.8}px;transform:translateY(-50%);text-align:center;font-size:17px;color:#191919">${esc(sh.title || '')}</div>
+    <div style="position:absolute;left:0;right:0;top:${80.2}px;transform:translateY(-50%);text-align:center;font-size:14px;letter-spacing:.2px;color:#b2b2b2">${esc(sh.text || '')}</div>
+    <div data-sim="${esc(sh.simId || 'sheet:ok')}" style="position:absolute;left:${(dev.width - 184) / 2}px;width:184px;top:${145.67}px;height:48px;border-radius:8px;background:#f2f2f2;display:flex;align-items:center;justify-content:center;font-size:17px;color:#353535">${esc(sh.button || '我知道了')}</div></div>${t.platform === 'android' ? '<div class="gesture" style="z-index:27"></div>' : ''}`;
+}
 function sheetHTML(sh, t, dev) {
   if (sh.kind === 'at-picker') return atPicker(sh, t, dev);
+  if (sh.kind === 'tip') return tipSheet(sh, t, dev);
   const k = t.sheets;
   if (sh.kind === 'follow-reddot') {
     const f = k.follow;
@@ -2168,22 +2196,25 @@ SCREEN_CSS['mp-settings'] = (t, dev) => SCREEN_CSS['service-settings'](t, dev);
 // cover 169pt tall across the card with its headline in white over it, then one 89pt row per article (17pt text on 24pt
 // lines, 64pt thumbnail 16.5pt from the right, 0.5pt #e5e5e5 line between rows from 24 to 313.5, to 390 above the footer), and while folded a 48.5pt
 // 「余下N篇 ⌄」 footer (tap: the rest unfold in place). A 「— · —」 mark 27.5pt under the last card ends the page.
-function oaMore(scene, t, dev) {
-  const rows = (scene.chats || []).map((c, i, a) => chatRow(c, t, i === a.length - 1)).join('');
+// One card per account push (oa-more `groups`, and Android's 「公众号」 entry, which lists pushes the same way).
+function pushCards(groups, t) {
   const chev = '<svg width="12" height="7" viewBox="0 0 12 7" style="display:block"><path d="M.8.8 6 6 11.2.8" fill="none" stroke="#bababa" stroke-width="1.4"/></svg>';
-  const cards = (scene.groups || []).map((g, gi) => {
+  return (groups || []).map((g, gi) => {
     const arts = g.articles || [];
     const rowsH = arts.map((a, i) => `<div class="om3-row${i === 0 ? ' first' : ''}${i === arts.length - 1 && !g.folded ? ' last' : ''}"${sim({ simId: a.simId || `oamore:${gi}:${i}` })}><div class="om3-rt">${cjkText(a.title || '', t)}</div><span class="om3-th">${a.thumb ? avatarInner(a.thumb, a.title, t) : ''}</span></div>`).join('');
     return `<div class="om3"${sim(g)}><div class="om3-h"><span class="om3-av">${avatarInner(g.avatar ?? 'auto', g.account, t)}</span><span class="om3-n">${esc(g.account || '')}</span><span class="om3-t">${esc(g.time || '')}</span></div>
       ${g.cover ? `<div class="om3-cv"${sim({ simId: g.cover.simId || `oamore:${gi}:cover` })}>${g.cover.image ? avatarInner(g.cover.image, g.cover.title, t) : ''}<div class="om3-ct">${esc(g.cover.title || '')}</div></div>` : ''}
       ${rowsH}${g.folded ? `<div class="om3-more"${sim({ simId: `oamore:${gi}:unfold` })}><span>余下${esc(g.folded)}篇</span>${chev}</div>` : ''}</div>`;
   }).join('');
+}
+function oaMore(scene, t, dev) {
+  const rows = (scene.chats || []).map((c, i, a) => chatRow(c, t, i === a.length - 1)).join('');
+  const cards = pushCards(scene.groups, t);
   const body = cards ? `<div class="om3-list" style="top:${dev.statusBar + t.nav.height}px">${cards}<div class="om-end"><i></i><b></b><i></i></div></div>` : rows ? `<div class="list" style="position:absolute;left:0;right:0;top:${dev.statusBar + t.nav.height}px">${rows}</div>` : '';
   return `${innerNav({ title: scene.title || '更多消息', right: [], bg: t.color.bg, sb: scene.statusBar }, t, dev)}
     ${body}${t.platform === 'android' ? '<div class="gesture"></div>' : ''}`;
 }
-SCREEN_CSS['oa-more'] = (t) => `
-  body{background:${t.color.bg}}
+const OM3_CSS = (t) => `
   .om3-list{position:absolute;left:8px;right:8px;bottom:0;overflow:hidden;padding-top:12px}
   .om3{background:#fff;border-radius:8px;overflow:hidden;margin-bottom:12px}
   .om3-h{position:relative;height:48px;display:flex;align-items:center}
@@ -2205,8 +2236,24 @@ SCREEN_CSS['oa-more'] = (t) => `
   .om3-more::before{content:"";position:absolute;left:16px;right:16px;top:0;height:.5px;background:#e5e5e5}
   .om-end{height:25px;margin-top:27.5px;display:flex;align-items:center;justify-content:center;gap:7px}
   .om-end i{width:36px;height:1px;background:#e5e5e5}.om-end b{width:4px;height:4px;border-radius:50%;background:#e5e5e5}
+${t.platform === 'android' ? OM3_ANDROID : ''}`;
+// Android 8.0.79 (oa-folder-article.png, 2026-12-02 12:57: 36氪's push inside 「公众号」): the same card, 50dp header with a 30dp
+// logo, 163.3dp cover, 96.3dp article rows, 48.3dp 「余下N篇」
+const OM3_ANDROID = `
+  .om3-h{height:50px}.om3-av{left:12px;top:10px;width:30px;height:30px}
+  .om3-n{left:50.5px;font-size:15.5px;color:#576b95}.om3-t{right:16.5px;font-size:15px;color:#b2b2b2}
+  .om3-cv{height:163.33px}.om3-ct{left:16.5px;right:16.5px;bottom:10.5px;font-size:17px;line-height:23px}
+  .om3-row,.om3-row.first,.om3-row.last{height:96.33px;padding:0 86px 0 16.7px}
+  .om3-row .om3-th,.om3-row.first .om3-th,.om3-row.last .om3-th{right:16px;margin-top:-32px}
+  .om3-rt{font-size:17px;line-height:21.7px;letter-spacing:0;top:3.5px}.om3-rt .po,.om3-rt .pc{margin:0}
+  .om3-more{height:48.33px;padding:0 17px 0 16.7px;font-size:15.5px}
+  .om3-more::before,.om3-row:not(:first-child)::before{height:.33px}`;
+SCREEN_CSS['oa-more'] = (t) => `
+  body{background:${t.color.bg}}
+  ${OM3_CSS(t)}
   .back{position:absolute;left:16px;top:0;height:100%;display:flex;align-items:center}
   .nav-right2{position:absolute;right:0;top:0}`;
+
 // WeCom (企业微信 5.0.7, Android) group chat with a group-robot (webhook) news card:
 // group-chat-webhook-news-card.png, Xiaomi 17 Pro Max, 2026-12-02. Not WeChat: its own grey
 // (#ebedf0) ground, ← back, ✦ and ⋮ on the right, a 38dp robot avatar and a 256dp-wide card
@@ -2541,6 +2588,19 @@ function plusMenu(t, dev) {
   const rows = PLUS_ITEMS.map(([k, label], i) => `<div class="pm-r" data-sim="plus:${k}">${i ? '<i class="pm-d"></i>' : ''}<span class="pm-i">${offArt('plusmenu-' + k, t, 24, 24) || '<svg width="22" height="22" viewBox="0 0 22 22" style="display:block"><circle cx="11" cy="11" r="8" fill="none" stroke="#fff" stroke-width="1.6"/></svg>'}</span><span class="pm-l">${label}</span></div>`).join('');
   return `<div class="pm" style="top:${dev.statusBar + 49}px"><svg class="pm-a" width="12" height="6" viewBox="0 0 12 6"><path d="M0 6 6 0l6 6z" fill="#4c4c4c"/></svg>${rows}</div>`;
 }
+// Android 8.0.79 (chatlist-plus-menu.png, 2026-12-02 13:20, opened and closed with back): a #4c4c4c panel at x 245–395,
+// y 102.67 (radius 5), four 56.67dp rows, arrow 13.3×6.7 up to the + (tip x 371.7), no dimming; glyphs centred at x 277,
+// white 17dp labels at x 302, #5e5e5e 0.67dp hairlines from x 301. Glyphs: official/android/plusmenu-*.
+function plusMenuAndroid(t, dev) {
+  const rows = PLUS_ITEMS.map(([k, label], i) => `<div class="pma-r" data-sim="plus:${k}">${i ? '<i class="pma-d"></i>' : ''}<span class="pma-i">${offArt('plusmenu-' + k, t, 28, 28) || '<svg width="22" height="22" viewBox="0 0 22 22" style="display:block;margin:3px"><circle cx="11" cy="11" r="8" fill="none" stroke="#fff" stroke-width="1.6"/></svg>'}</span><span class="pma-l">${label}</span></div>`).join('');
+  return `<div class="pma"><svg class="pma-a" width="13.4" height="6.8" viewBox="0 0 13.4 6.8"><path d="M0 6.8 5.9.5a1.1 1.1 0 0 1 1.6 0l5.9 6.3z" fill="#4c4c4c"/></svg>${rows}</div>`;
+}
+const PLUS_CSS_ANDROID = `.pma{position:absolute;z-index:25;left:245px;top:102.67px;width:150px;border-radius:5px;background:#4c4c4c}
+  .pma-a{position:absolute;left:119.9px;top:-6.7px;display:block}
+  .pma-r{position:relative;height:56.67px}
+  .pma-d{position:absolute;left:56px;right:0;top:-0.67px;height:0.67px;background:#5e5e5e}
+  .pma-i{position:absolute;left:18px;top:14.33px;width:28px;height:28px}
+  .pma-l{position:absolute;left:56px;top:-0.7px;line-height:56px;font-size:17px;color:#fff;white-space:nowrap}`;
 const PLUS_CSS = `.pm{position:absolute;z-index:25;left:270px;width:132px;border-radius:3px;background:#4c4c4c}
   .pm-a{position:absolute;right:13.5px;top:-5.5px;display:block}
   .pm-r{position:relative;height:53px;display:flex;align-items:center}
@@ -2559,11 +2619,15 @@ const BANNER_CSS = `.mbn{position:absolute;z-index:30;left:16px;right:16px;heigh
 function chatInfo(scene, t, dev) {
   const chev = `<svg width="8" height="14" viewBox="0 0 8 14" style="display:block"><path d="M1.2 1.2 6.8 7l-5.6 5.8" fill="none" stroke="#b2b2b2" stroke-width="1.5"/></svg>`;
   const members = (scene.members || [{ name: scene.name || '', avatar: scene.avatar }]).map((m) => `<div class="ci-m"><span class="ci-av">${avatarInner(m.avatar, m.name, t)}</span><span class="ci-mn">${esc(m.name)}</span></div>`).join('');
-  const rows = scene.rows || [{ title: '查找聊天内容', chevron: true }, { title: '置顶聊天', toggle: !!scene.pinned, simId: 'chatinfo:pin' }, { title: '设置当前聊天背景', chevron: true }, { title: '清空聊天记录' }];
+  // Android 8.0.79 (chat-info-filehelper.png, 2026-12-02 13:20, looked at only): titled 聊天信息, grey nav with a line,
+  // 56dp tile, 「查找聊天记录」, and 清空聊天记录 carries a chevron
+  const A = t.platform === 'android';
+  const rows = scene.rows || [{ title: A ? '查找聊天记录' : '查找聊天内容', chevron: true }, { title: '置顶聊天', toggle: !!scene.pinned, simId: 'chatinfo:pin' }, { title: '设置当前聊天背景', chevron: true }, { title: '清空聊天记录', chevron: A }];
   const sw = (on) => `<span class="ci-sw${on ? ' on' : ''}"><i></i></span>`;
   const html = rows.map((r) => `<div class="ci-g"><div class="ci-r"${sim(r)}><span>${esc(r.title)}</span>${r.toggle != null ? sw(r.toggle) : r.chevron ? chev : ''}</div></div>`).join('');
-  return `${innerNav({ title: scene.title || '聊天详情', right: [], bg: t.color.bg, sb: scene.statusBar }, t, dev)}
-    <div class="ci" style="top:${dev.statusBar + t.nav.height}px"><div class="ci-g ci-top">${members}</div>${html}</div>`;
+  const a = t.platform === 'android';
+  return `${innerNav({ title: scene.title || (a ? '聊天信息' : '聊天详情'), right: [], bg: t.color.bg, sb: scene.statusBar, divider: a }, t, dev)}
+    <div class="ci${a ? ' ci-a' : ''}" style="top:${dev.statusBar + t.nav.height}px"><div class="ci-g ci-top">${members}</div>${html}</div>`;
 }
 SCREEN_CSS['chat-info'] = (t) => `
   body{background:${t.color.bg}}
@@ -2579,6 +2643,18 @@ SCREEN_CSS['chat-info'] = (t) => `
   .ci-sw{position:relative;width:51px;height:31px;border-radius:16px;background:#e9e9ea;margin-right:-1px}
   .ci-sw i{position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16)}
   .ci-sw.on{background:#07c160}.ci-sw.on i{left:22px}
+  ${t.platform === 'android' ? `
+  .nav.div{box-shadow:0 .33px 0 #e5e5e5}
+  .ci-a{margin-top:8px}
+  .ci-a .ci-g{border:0;box-shadow:0 -.33px 0 #e5e5e5,0 .33px 0 #e5e5e5;margin-bottom:8.67px}
+  .ci-a .ci-top{height:106.33px;box-shadow:none;margin-bottom:8.33px}
+  .ci-a .ci-m{left:14px;top:20px;width:56px}
+  .ci-a .ci-av{width:56px;height:56px;border-radius:5px}
+  .ci-a .ci-mn{margin-top:8.5px;font-size:13.3px;line-height:14px;color:#b2b2b2;max-width:46px}
+  .ci-a .ci-r{height:55.67px;padding:0 18.67px 0 17px}
+  .ci-a .ci-sw{width:50.67px;height:30.67px;border-radius:15.33px;background:#e5e5e5;margin-right:-2.33px}
+  .ci-a .ci-sw i{left:2px;top:2px;width:26.67px;height:26.67px;box-shadow:none}
+  .ci-a .ci-sw.on{background:#07c160}.ci-a .ci-sw.on i{left:22px}` : ''}
 `;
 // 群聊信息 (the group's ··· → 「聊天信息(N)」): group-info-top / -bottom.png, iOS 8.0.80 and Android 8.0.79, 小叶同学 · 测试班,
 // 2026-12-02 (looked at only; nothing toggled). Members grid (5 a row) with the dashed + tile (− for the owner, assumed),
@@ -2795,7 +2871,180 @@ function momentsCompose(scene, t, dev) {
     ${a ? '<div class="gesture"></div>' : ''}`;
 }
 SCREEN_CSS['moments-compose'] = () => 'body{background:#fff}';
-const SCREENS = { discover: discoverPage, 'moments-compose': momentsCompose, me: mePage, contacts: contactsPage, 'group-info': groupInfo, 'image-viewer': imageViewer, 'mp-settings': mpSettings, 'oa-following': oaFollowing, 'chat-info': chatInfo, 'oa-me': oaMe, 'oa-messages': oaMessages, 'recent-drawer': recentDrawer, 'wecom-group': wecomGroup, 'oa-more': oaMore, 'service-profile': serviceProfile, 'service-settings': serviceSettings, 'kf-folder': kfFolder, 'oa-folder': oaFolder, webview, 'share-picker': sharePicker, 'service-notifications': serviceNotifications, 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder, miniprogram: miniProgram };
+// 搜索 page (search-empty / search-results.png, iOS 8.0.80 + Android 8.0.79, 2026-12-02 12:31, opened from the chat-list
+// search, typed 「测试班」, nothing tapped). Back chevron, a #f2f2f2 field (x 40 → right 16 iOS / 16 Android, y 58–106, radius
+// 8 / 10) with magnifier, 17pt placeholder 「搜索本地或网络结果」 and mic, or the query + green caret + ⓧ. Empty: 「最近在搜」
+// (+ trash; Android also 「展开 ⌄ |」) and a two-column grid of recent queries with clocks, then WeChat's AI pill above the
+// keyboard (iOS 「按住提问 找人或发消息」, Android green 「按住 说出你的问题」). With a query: one section per kind of local hit
+// (`sections: [{title: '群聊', rows: [{name, avatar, count}]}]`, the query part green), an 8pt band, 「搜索网络结果」 with
+// 搜一搜's mark and ··· , then suggestion rows (`suggestions`, the query prefix green; iOS fills the page, Android shows the
+// first only, grey below). Glyphs and pills are crops (official/<p>/search-*). The keyboard is a plain block (`keyboard`).
+const SEARCH = {
+  ios: { s: 2, ph: '#a9a9a9', label: '#b2b2b2', recent: '#737373', grey: '#737373', hl: '#06ae56', radius: 8, fieldR: 16, textX: 78, size: 17,
+    back: [28, 141], mag: [100, 144], mic: [728, 143], clear: [741, 145], labelY: 148.5, labelSize: 15, trash: [758, 279], recentY: 179, recentPitch: 32, recentSize: 15.5,
+    clockX: [33, 427], clockDY: -14.5, recentX: [36.5, 233.5], pill: [110, 1012], hdrY: 142.3, hdrSize: 14, groupTop: 159, rowH: 63.5, av: 40, avX: 16, nameX: 68.5,
+    band: 8.5, webH: 39.5, web: [35, -14.5], webX: 46.5, webSize: 14, webDY: 2.5, dots: [744, -19.5], sugH: 48, sug: [33, -18], sugX: 46.5, chev: [777, -13], lineX: 16, line: 0.5, fillGrey: false, kb: 301, caret: '#07c160' },
+  android: { s: 3, ph: '#a9a9a9', label: '#b2b2b2', recent: '#737373', grey: '#737373', hl: '#06ae56', radius: 10, fieldR: 16, textX: 77.5, size: 17,
+    back: [46, 214], mag: [152, 218], mic: [1066, 216], clear: [1056, 216], labelY: 151.8, labelSize: 15.5, trash: [1096, 430], expand: [876, 430], recentY: 184, recentPitch: 32, recentSize: 15.5,
+    clockX: [49, 619], clockDY: -22, recentX: [36.67, 226.67], pill: [228, 1466], hdrY: 138.2, hdrSize: 14.5, groupTop: 156, rowH: 64, av: 40, avX: 16, nameX: 71.67,
+    band: 8, webH: 40, web: [52, -26], webX: 48.7, webSize: 14.5, webDY: 1.8, dots: [1088, -16], sugH: 48, sug: [54, -29], sugX: 49, chev: [1118, -24], lineX: 0, line: 0.33, fillGrey: true, kb: 447.33, caret: '#07c160' },
+};
+function searchPage(scene, t, dev) {
+  const a = t.platform === 'android', L = SEARCH[a ? 'android' : 'ios'];
+  const art = (key, x, y) => { const im = offArt('search-' + key, t); return im ? `<span style="position:absolute;left:${x / L.s}px;top:${y / L.s}px">${im}</span>` : ''; };
+  const artY = (key, xpx, yc, dy) => art(key, xpx, (yc + dy / L.s) * L.s); // dy in px from the row centre
+  const q = scene.query || '';
+  // the query in green where it occurs; else (a suggestion) the longest common prefix with it, e.g. 「测试」版小微 for 测试班
+  const hl = (text) => { const s = String(text); let i = q ? s.indexOf(q) : -1, n = q.length; if (i < 0) { i = 0; n = 0; while (n < q.length && s[n] === q[n]) n++; }
+    return n ? `${esc(s.slice(0, i))}<b style="font-weight:inherit;color:${L.hl}">${esc(s.slice(i, i + n))}</b>${esc(s.slice(i + n))}` : esc(s); };
+  const txt = (x, yc, size, color, html, extra = '') => `<span style="position:absolute;left:${x}px;top:${yc}px;transform:translateY(-50%);font-size:${size}px;line-height:${size + 4}px;color:${color};white-space:nowrap;${extra}">${html}</span>`;
+  const line = (y, x = L.lineX) => `<i style="position:absolute;left:${x}px;right:0;top:${y}px;height:${L.line}px;background:#e5e5e5"></i>`;
+  let body = '';
+  const field = `<div style="position:absolute;left:40px;right:${L.fieldR}px;top:58px;height:48px;border-radius:${L.radius}px;background:#f2f2f2" data-sim="search:field"></div>
+    ${art('back', ...L.back).replace('<span ', '<span data-sim="nav:back" ')}${art('mag', ...L.mag)}
+    ${q ? `${txt(L.textX, 82, L.size, t.color.text, `${esc(q)}<i style="display:inline-block;width:${a ? 1.33 : 1.5}px;height:${a ? 22 : 21}px;margin-left:1px;vertical-align:-4px;background:${L.caret}"></i>`)}${art('clear', ...L.clear).replace('<span ', '<span data-sim="search:clear" ')}`
+      : `${a ? `<i style="position:absolute;left:${L.textX - 18.6}px;top:70.7px;width:1.33px;height:22.3px;background:${L.caret}"></i>` : ''}${txt(L.textX, 82, L.size, L.ph, '搜索本地或网络结果')}${art('mic', ...L.mic)}`}`;
+  if (!q) {
+    const recent = scene.recent || [];
+    body += txt(a ? 17 : 16.5, L.labelY, L.labelSize, L.label, '最近在搜') + (recent.length ? art('trash', ...L.trash) : '');
+    if (a && recent.length) body += `<i style="position:absolute;left:351px;top:146px;width:.67px;height:12px;background:#e0e0e0"></i>${recent.length > 6 || scene.recentMore ? art('expand', ...L.expand) : ''}`; // 「展开 ⌄」 when there are more than six
+    body += recent.slice(0, 6).map((r, i) => {
+      const col = i % 2, yc = L.recentY + Math.floor(i / 2) * L.recentPitch;
+      return `${artY('clock', L.clockX[col], yc, L.clockDY)}<span data-sim="search:recent:${i}">${txt(L.recentX[col], yc, L.recentSize, L.recent, esc(r))}</span>`;
+    }).join('');
+    if (scene.aiPill !== false) body += art('ai-pill', ...L.pill);
+  } else {
+    let y = L.groupTop - L.line - (a ? 0 : 0);
+    const secs = scene.sections || [];
+    body += secs.map((sec) => {
+      const head = txt(a ? 16.67 : 16.5, y - (L.groupTop - L.hdrY), L.hdrSize, L.grey, esc(sec.title)) + line(y - L.line, a ? 12.33 : 16);
+      const rows = (sec.rows || []).map((r, i) => {
+        const top = y + i * L.rowH;
+        return `<div data-sim="search:open:${esc(r.name)}" style="position:absolute;left:0;right:0;top:${top}px;height:${L.rowH}px"><span style="position:absolute;left:${L.avX}px;top:${(L.rowH - L.av) / 2}px;width:${L.av}px;height:${L.av}px;border-radius:${a ? 4 : 4}px;overflow:hidden">${avatarInner(r.avatar, r.name, t)}</span>${txt(L.nameX, L.rowH / 2, 17, t.color.text, hl(r.name) + (r.count ? `${a ? '' : ' '}(${r.count})` : ''))}</div>`;
+      }).join('');
+      y += (sec.rows || []).length * L.rowH;
+      return head + rows;
+    }).join('');
+    if (secs.length) { body += line(y - L.line, a ? 0 : 16) + `<i style="position:absolute;left:0;right:0;top:${y}px;height:${L.band}px;background:#ededed"></i>`; y += L.band; }
+    const wc = y + L.webH / 2;
+    body += artY('web', L.web[0], wc, L.web[1]) + txt(L.webX, wc + L.webDY, L.webSize, L.grey, '搜索网络结果') + artY('dots', L.dots[0], wc, L.dots[1]);
+    y += L.webH; body += line(y - (a ? 0 : L.line), a ? 12.33 : 16);
+    const sugs = scene.suggestions || [q];
+    body += sugs.map((sg, i) => {
+      const top = y + i * L.sugH, yc = top + L.sugH / 2;
+      return `<div data-sim="search:web:${i}" style="position:absolute;left:0;right:0;top:${top}px;height:${L.sugH}px"></div>${artY('sug', L.sug[0], yc, L.sug[1])}${txt(L.sugX, yc, 17, t.color.text, hl(sg))}${artY('chev', L.chev[0], yc, L.chev[1])}${i < sugs.length - 1 || !a ? line(top + L.sugH - L.line) : ''}`;
+    }).join('');
+    y += sugs.length * L.sugH;
+    if (L.fillGrey) body += `<i style="position:absolute;left:0;right:0;top:${y}px;bottom:0;background:#ededed"></i>`;
+  }
+  const kb = scene.keyboard === false ? '' : `<div style="position:absolute;left:0;right:0;bottom:0;height:${typeof scene.keyboard === 'number' ? scene.keyboard : L.kb}px;background:${a ? '#e3e5ea' : '#d1d4d9'};z-index:3"></div>`;
+  return `${statusBar(scene.statusBar, dev, t)}${field}${body}${kb}${a ? '<div class="gesture" style="z-index:4"></div>' : ''}`;
+}
+SCREEN_CSS.search = () => 'body{background:#fff}';
+// 公众号 article page (article-page.png, iOS 8.0.80 荆楚网 / Android 8.0.79 36氪, 2026-12-02 12:57–12:58, read only): white
+// nav with only ‹ and ···, the article itself (`content`: an image or HTML, the account's page), and WeChat's bottom bar
+// under a hairline: round logo, account name + verified mark (iOS red V, Android blue check), iOS 「+关注」 when not followed,
+// then 赞 / 分享 / 推荐 / 留言 with their counts (iOS shows 「写留言」 when `comments` is a label). Glyphs: official/<p>/article-*.
+// `account: {name, avatar, verified, followed}`, `counts: [like, share, recommend, comments]`.
+const ARTICLE = {
+  ios: { s: 2, back: [28, 118], more: [748, 128], barTop: 806, line: 0.5, logo: 32, logoX: 20, logoY: 820, nameX: 60.5, nameY: 834.5, nameSize: 16.5, nameWeight: 600, vGap: 1, followGap: 10.5,
+    icons: [[470, 1628], [556, 1630], [641, 1632], [727, 1633]], cx: [245.3, 288.5, 331, 374.5], countY: 843, countSize: 13.5 },
+  android: { s: 3, back: [40, 186], more: [1084, 205], barTop: 810.33, line: 0.33, logo: 32, logoX: 19.67, logoY: 824, nameX: 60.7, nameY: 839.3, nameSize: 16, nameWeight: 500, vGap: 2.3, followGap: 10,
+    icons: [[666, 2458], [794, 2461], [922, 2464], [1050, 2465]], cx: [232.2, 274.8, 317.7, 360.3], countY: 851.7, countSize: 13.5 },
+};
+function articlePage(scene, t, dev) {
+  const a = t.platform === 'android', L = ARTICLE[a ? 'android' : 'ios'];
+  const art = (key, x, y, simId) => { const im = offArt('article-' + key, t); return im ? `<span${simId ? ` data-sim="${simId}"` : ''} style="position:absolute;left:${x / L.s}px;top:${y / L.s}px">${im}</span>` : ''; };
+  const acc = scene.account || {};
+  const top = dev.statusBar + t.nav.height;
+  const c = scene.content;
+  const body = typeof c === 'string' && /^\s*</.test(c) ? c : c ? avatarInner(c, scene.title, t) : '';
+  const counts = scene.counts || [];
+  const keys = ['like', 'share', 'heart', 'comment'];
+  return `${statusBar(scene.statusBar, dev, t)}${art('back', ...L.back, 'nav:back')}${art('more', ...L.more, 'nav:more')}
+    <div class="ar-body" style="top:${top}px;height:${L.barTop - top}px">${body}</div>
+    <div style="position:absolute;left:0;right:0;top:${L.barTop}px;bottom:0;background:#fff;box-shadow:0 -${L.line}px 0 #e5e5e5"></div>
+    <span data-sim="article:profile" style="position:absolute;left:${L.logoX}px;top:${L.logoY}px;width:${L.logo}px;height:${L.logo}px;border-radius:50%;overflow:hidden">${avatarInner(acc.avatar ?? 'auto', acc.name, t)}</span>
+    <span style="position:absolute;left:${L.nameX}px;top:${L.nameY}px;transform:translateY(-50%);display:flex;align-items:center;white-space:nowrap"><span style="font-size:${L.nameSize}px;font-weight:${L.nameWeight};color:${t.color.text}">${esc(acc.name || '')}</span>${acc.verified !== false ? `<span style="margin-left:${L.vGap}px">${offArt('article-verified', t) || ''}</span>` : ''}${!a && acc.followed === false ? `<span data-sim="article:follow" style="margin-left:${L.followGap}px">${offArt('article-follow', t) || ''}</span>` : ''}</span>
+    ${keys.map((k, i) => `${art(k, ...L.icons[i], `article:${k}`)}<span style="position:absolute;left:${L.cx[i] - 40}px;width:80px;top:${L.countY}px;transform:translateY(-50%);text-align:center;font-size:${L.countSize}px;color:${t.color.text};white-space:nowrap">${esc(counts[i] ?? '')}</span>`).join('')}
+    ${a ? '<div class="gesture" style="z-index:4"></div>' : ''}`;
+}
+SCREEN_CSS.article = () => 'body{background:#fff}.ar-body{position:absolute;left:0;right:0;overflow:hidden}.ar-body>*{width:100%!important;height:100%!important}';
+// 朋友圈 feed (moments-feed*.png, Android 8.0.79, 2026-12-02 12:56 + 13:22: 发现 › 朋友圈, scrolled only, nothing tapped).
+// Top of the feed: the cover picture (0–360dp) with white ‹ and camera, the user's name (white, 22px) left of a 68dp
+// avatar that hangs over the cover's edge; the first post starts at 422dp. Scrolled (`top` set): a grey nav with
+// 「朋友圈」, posts from `top` (may be negative to show the end of a post). Each post, below a full-width hairline:
+// 40dp avatar at (20, +12.3), the name in #5b6a92 and the text (17px, 21.67 pitch) at x 71, then pictures (one: 150×200
+// portrait or 200×150 landscape; several: 99dp cells, 3dp gaps, three a row, four as 2×2), or a link / music card
+// (#f7f7f7, 56.7dp, 50dp thumbnail), then 「3天前」 (+ blue location) beside the ·· box, then the like / comment box.
+// `posts: [{name, avatar, text, images: [img], orient, link: {title, thumb}, time, location, likes: [names], comments: [{name, text}]}]`.
+const MOMENTS = { coverH: 360, firstTop: 422.33, av: 40, avX: 20, avY: 12.33, x: 71, nameC: 23.5, text1C: 49.67, pitch: 21.67, mediaGap: 21.67, emojiName: 8.67,
+  cell: 99, gap: 3, cardH: 56.67, dotsW: 32, dotsH: 20, dotsX: 354, boxX: 70, boxR: 14, rowH: 32, afterMedia: { pics: 12, single: 8, card: 10.5, text: 9 } };
+function momentsPage(scene, t, dev) {
+  const M = MOMENTS, posts = scene.posts || [], W = dev.width, dotsX = W - 400 + M.dotsX;
+  const backSvg = (c) => `<svg width="13" height="20" viewBox="0 0 13 20"><path d="M10 2 2.5 10 10 18" fill="none" stroke="${c}" stroke-width="1.8"/></svg>`;
+  const camSvg = (c) => `<svg width="24" height="20" viewBox="0 0 24 20"><path d="M2 5h5l2-3h6l2 3h5v13H2z" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="11" r="3.6" fill="none" stroke="${c}" stroke-width="1.6"/></svg>`;
+  const cover = scene.top == null;
+  let y = cover ? M.firstTop : scene.top;
+  const abs = (x, top, w, h, inner, extra = '') => `<div style="position:absolute;left:${x}px;top:${top}px;width:${w}px;height:${h}px;${extra}">${inner}</div>`;
+  const txt = (x, yc, size, color, html, extra = '') => `<span style="position:absolute;left:${x}px;top:${yc}px;transform:translateY(-50%);font-size:${size}px;line-height:${size + 5}px;color:${color};white-space:nowrap;${extra}">${html}</span>`;
+  const out = [];
+  posts.forEach((p, pi) => {
+    const S = y;
+    if (!(cover && pi === 0)) out.push(`<i style="position:absolute;left:0;right:0;top:${S}px;height:.33px;background:#e5e5e5"></i>`);
+    out.push(`<span data-sim="moments:profile:${pi}" style="position:absolute;left:${M.avX}px;top:${S + M.avY}px;width:${M.av}px;height:${M.av}px;border-radius:4px;overflow:hidden">${avatarInner(p.avatar, p.name, t)}</span>`);
+    out.push(txt(M.x, S + M.nameC, 17, '#5b6a92', esc(p.name || '')));
+    const lines = p.text ? String(p.text).split('\n') : [];
+    const t1 = S + M.text1C + (/\p{Extended_Pictographic}/u.test(p.name || '') ? M.emojiName : 0); // an emoji makes the name line taller
+    lines.forEach((l, i) => out.push(txt(M.x, t1 + i * M.pitch, 17, t.color.text, esc(l))));
+    const lastC = lines.length ? t1 + (lines.length - 1) * M.pitch : S + M.nameC;
+    let mb, kind = 'text';
+    const imgs = p.images || [];
+    if (imgs.length === 1) {
+      const land = p.orient === 'landscape', w = land ? 200 : 150, h = land ? 150 : 200, top = lastC + M.mediaGap;
+      out.push(abs(70, top, w, h, avatarInner(imgs[0], '', t), 'overflow:hidden').replace('<div ', `<div data-sim="moments:image:${pi}:0" `)); mb = top + h; kind = 'single';
+    } else if (imgs.length) {
+      const per = imgs.length === 4 ? 2 : 3, top = lastC + M.mediaGap + 1;
+      imgs.slice(0, 9).forEach((im, i) => out.push(abs(M.x + (i % per) * (M.cell + M.gap), top + Math.floor(i / per) * (M.cell + M.gap), M.cell, M.cell, avatarInner(im, '', t), 'overflow:hidden').replace('<div ', `<div data-sim="moments:image:${pi}:${i}" `)));
+      mb = top + Math.ceil(Math.min(imgs.length, 9) / per) * (M.cell + M.gap) - M.gap; kind = 'pics';
+    } else if (p.link) {
+      const top = lastC + 24.33;
+      out.push(`<div data-sim="moments:link:${pi}" style="position:absolute;left:${M.boxX}px;right:${M.boxR}px;top:${top}px;height:${M.cardH}px;background:#f7f7f7;border-radius:4px">
+        <span style="position:absolute;left:6px;top:3.33px;width:50px;height:50px;overflow:hidden">${avatarInner(p.link.thumb, p.link.title, t)}</span>
+        ${txt(64, M.cardH / 2, 15, t.color.text, esc(p.link.title || ''), 'right:10px;overflow:hidden;text-overflow:ellipsis')}</div>`);
+      mb = top + M.cardH; kind = 'card';
+    } else mb = lastC + 11;
+    const dt = mb + M.afterMedia[kind], dc = dt + M.dotsH / 2;
+    out.push(txt(70.67, dc, 14, '#b2b2b2', `${esc(p.time || '')}${p.location ? `<span style="color:#5b6a92;margin-left:10px">${esc(p.location)}</span>` : ''}`, `max-width:${dotsX - 82}px;overflow:hidden;text-overflow:ellipsis`));
+    out.push(`<span data-sim="moments:more:${pi}" style="position:absolute;left:${dotsX}px;top:${dt}px">${offArt('moments-dots', t) || `<span style="display:flex;gap:4px;align-items:center;justify-content:center;width:${M.dotsW}px;height:${M.dotsH}px;border-radius:4px;background:#f7f7f7"><i style="width:4px;height:4px;border-radius:50%;background:#5b6a92"></i><i style="width:4px;height:4px;border-radius:50%;background:#5b6a92"></i></span>`}</span>`);
+    let end = dt + M.dotsH + 12;
+    const likes = p.likes || [], cms = p.comments || [];
+    if (likes.length || cms.length) {
+      const bt = dt + M.dotsH + 8; let h = 0, rows = '';
+      if (likes.length) { rows += `<span style="position:absolute;left:9px;top:8.33px">${offArt('moments-heart', t) || '♡'}</span>${txt(34, M.rowH / 2, 15.5, '#5b6a92', esc(likes.join('，')), 'right:10px;overflow:hidden;text-overflow:ellipsis')}`; h = M.rowH; }
+      if (likes.length && cms.length) { rows += `<i style="position:absolute;left:0;right:0;top:${h}px;height:.33px;background:#e5e5e5"></i>`; h += 3; }
+      cms.forEach((c, i) => { rows += txt(8, h + 5 + 11 + i * 22, 15.5, t.color.text, `<b style="font-weight:inherit;color:#5b6a92">${esc(c.name)}</b>${c.to ? `回复<b style="font-weight:inherit;color:#5b6a92">${esc(c.to)}</b>` : ''}: ${esc(c.text)}`, 'right:10px;overflow:hidden;text-overflow:ellipsis'); });
+      if (cms.length) h += 10 + cms.length * 22;
+      out.push(`<div style="position:absolute;left:${M.boxX}px;right:${M.boxR}px;top:${bt}px;height:${h}px;background:#f7f7f7;border-radius:4px">${rows}</div>`);
+      end = bt + h + 16;
+    }
+    y = end;
+  });
+  const me = scene.me || {};
+  const head = cover
+    ? `<div data-sim="moments:cover" style="position:absolute;left:0;right:0;top:0;height:${M.coverH}px;overflow:hidden;background:#3a3f4a">${scene.cover ? avatarInner(scene.cover, '', t) : ''}</div>
+      ${txt(0, 329.3, 22, '#fff', esc(me.name || ''), `left:auto;right:${W - 303}px;transform:translateY(-50%)`)}
+      <span data-sim="moments:me" style="position:absolute;left:${W - 84}px;top:315px;width:68px;height:68px;border-radius:6px;overflow:hidden">${avatarInner(me.avatar, me.name, t)}</span>
+      <span data-sim="nav:back" style="position:absolute;left:13px;top:61.67px">${offArt('moments-back-w', t) || backSvg('#fff')}</span>
+      <span data-sim="moments:camera" style="position:absolute;left:${W - 40}px;top:62px">${offArt('moments-camera-w', t) || camSvg('#fff')}</span>`
+    : `<div style="position:absolute;left:0;right:0;top:0;height:${dev.statusBar + t.nav.height}px;background:#e8e7e6;z-index:5">
+        <span data-sim="nav:back" style="position:absolute;left:13px;top:61.67px">${offArt('moments-back', t) || backSvg('#191919')}</span>
+        <span style="position:absolute;left:0;right:0;top:71.5px;transform:translateY(-50%);text-align:center;font-size:17px;font-weight:500;color:${t.color.text}">${esc(scene.title || '朋友圈')}</span>
+        <span data-sim="moments:camera" style="position:absolute;left:${W - 40}px;top:62px">${offArt('moments-camera', t) || camSvg('#191919')}</span></div>`;
+  return `${head}${out.join('')}<div style="position:absolute;left:0;top:0;right:0;z-index:6">${statusBar({ ...(scene.statusBar || {}), dark: cover || scene.statusBar?.dark }, dev, t)}</div>${t.platform === 'android' ? '<div class="gesture" style="z-index:7"></div>' : ''}`;
+}
+SCREEN_CSS.moments = () => 'body{background:#fff;overflow:hidden}';
+const SCREENS = { moments: momentsPage, article: articlePage, search: searchPage, discover: discoverPage, 'moments-compose': momentsCompose, me: mePage, contacts: contactsPage, 'group-info': groupInfo, 'image-viewer': imageViewer, 'mp-settings': mpSettings, 'oa-following': oaFollowing, 'chat-info': chatInfo, 'oa-me': oaMe, 'oa-messages': oaMessages, 'recent-drawer': recentDrawer, 'wecom-group': wecomGroup, 'oa-more': oaMore, 'service-profile': serviceProfile, 'service-settings': serviceSettings, 'kf-folder': kfFolder, 'oa-folder': oaFolder, webview, 'share-picker': sharePicker, 'service-notifications': serviceNotifications, 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder, miniprogram: miniProgram };
 
 function renderHTML(scene) {
   const t = TOKENS[scene.version || DEFAULT_VERSION];
@@ -2808,8 +3057,8 @@ function renderHTML(scene) {
   const homeInd = dev.homeIndicator && scene.homeIndicator ? '<div class="home-ind"></div>' : '';
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=${dev.width}">
-<title>${esc(scene.name || 'WeChat mockup')}</title><style>${css(t, dev)}${SCREEN_CSS[scene.screen] ? SCREEN_CSS[scene.screen](t, dev, scene) : ''}${scene.screen === 'service-notifications' && t.platform !== 'android' ? SCREEN_CSS['service-notifications-ios'](t, dev) : ''}${scene.halfChat && scene.screen !== 'chat' ? SCREEN_CSS.chat(t, dev) : ''}${scene.sheet ? SHEET_CSS(t) : ''}${scene.hotspots ? '.hot{position:absolute;z-index:5}' : ''}${scene.msgBanner ? BANNER_CSS : ''}${scene.plusMenu ? PLUS_CSS : ''}${scene.toast ? `.toast{position:absolute;z-index:20;left:50%;transform:translateX(-50%);max-width:${t.toast.maxW}px;padding:${t.toast.padV}px ${t.toast.padH}px;border-radius:8px;background:#4c4c4c;color:#fff;font-size:${t.toast.size}px;line-height:${t.toast.line}px;text-align:center;letter-spacing:-0.2px}` : ''}${t.platform === 'android' ? androidCss(t, dev) : ''}</style></head>
-<body>${screen(scene, t, dev)}${(scene.hotspots || []).map((h) => `<div class="hot" data-sim="${esc(h.target)}" title="${esc(h.label || '')}" style="left:${h.x}px;top:${h.y}px;width:${h.w}px;height:${h.h}px"></div>`).join('')}${wm}${homeInd}${scene.msgBanner ? msgBanner(scene.msgBanner, t, dev) : ''}${scene.plusMenu && t.platform !== 'android' ? plusMenu(t, dev) : ''}${scene.sheet ? sheetHTML(scene.sheet, t, dev) : ''}${scene.alert ? alertHTML(scene.alert, t, dev) : ''}${scene.dim ? `<div style="position:absolute;inset:0;z-index:19;background:rgba(0,0,0,${scene.dim === true ? 0.5 : scene.dim})"></div>` : ''}${scene.spinnerToast ? spinnerToast(scene.spinnerToast, t, dev) : ''}${scene.halfChat ? halfChat(scene.halfChat, t, dev) : ''}${t.platform === 'android' && (['subscribe-auth', 'privacy', 'share-image'].includes(scene.sheet?.kind) || scene.screen === 'service-notifications') ? ANDROID_NAV_BAND : ''}${scene.toast ? (scene.toastApp ? systemToast(scene, t) : `<div class="toast" style="top:${scene.toastTop ?? 420}px">${esc(scene.toast).replace(/\n/g, '<br>')}</div>`) : ''}</body></html>`;
+<title>${esc(scene.name || 'WeChat mockup')}</title><style>${css(t, dev)}${SCREEN_CSS[scene.screen] ? SCREEN_CSS[scene.screen](t, dev, scene) : ''}${scene.screen === 'service-notifications' && t.platform !== 'android' ? SCREEN_CSS['service-notifications-ios'](t, dev) : ''}${scene.halfChat && scene.screen !== 'chat' ? SCREEN_CSS.chat(t, dev) : ''}${scene.sheet ? SHEET_CSS(t) : ''}${scene.hotspots ? '.hot{position:absolute;z-index:5}' : ''}${scene.msgBanner ? BANNER_CSS : ''}${scene.plusMenu ? (t.platform === 'android' ? PLUS_CSS_ANDROID : PLUS_CSS) : ''}${scene.toast ? `.toast{position:absolute;z-index:20;left:50%;transform:translateX(-50%);max-width:${t.toast.maxW}px;padding:${t.toast.padV}px ${t.toast.padH}px;border-radius:8px;background:#4c4c4c;color:#fff;font-size:${t.toast.size}px;line-height:${t.toast.line}px;text-align:center;letter-spacing:-0.2px}` : ''}${t.platform === 'android' ? androidCss(t, dev) : ''}</style></head>
+<body>${screen(scene, t, dev)}${(scene.hotspots || []).map((h) => `<div class="hot" data-sim="${esc(h.target)}" title="${esc(h.label || '')}" style="left:${h.x}px;top:${h.y}px;width:${h.w}px;height:${h.h}px"></div>`).join('')}${wm}${homeInd}${scene.msgBanner ? msgBanner(scene.msgBanner, t, dev) : ''}${scene.plusMenu ? (t.platform === 'android' ? plusMenuAndroid(t, dev) : plusMenu(t, dev)) : ''}${scene.nicknameStrip ? nicknameStrip(scene.nicknameStrip, t, dev) : ''}${scene.sheet ? sheetHTML(scene.sheet, t, dev) : ''}${scene.alert ? alertHTML(scene.alert, t, dev) : ''}${scene.dim ? `<div style="position:absolute;inset:0;z-index:19;background:rgba(0,0,0,${scene.dim === true ? 0.5 : scene.dim})"></div>` : ''}${scene.spinnerToast ? spinnerToast(scene.spinnerToast, t, dev) : ''}${scene.halfChat ? halfChat(scene.halfChat, t, dev) : ''}${t.platform === 'android' && (['subscribe-auth', 'privacy', 'share-image'].includes(scene.sheet?.kind) || scene.screen === 'service-notifications') ? ANDROID_NAV_BAND : ''}${scene.toast ? (scene.toastApp ? systemToast(scene, t) : `<div class="toast" style="top:${scene.toastTop ?? 420}px">${esc(scene.toast).replace(/\n/g, '<br>')}</div>`) : ''}</body></html>`;
 }
 
 // One avatar's inner markup (48pt box), for editor thumbnails.
@@ -2868,6 +3117,7 @@ SCREEN_STATUS['service-settings'] = { calibrated: true, against: 'iPhone 11 · i
 SCREEN_STATUS.discover = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-02（「发现」：视频号 1个朋友关注、看一看两行摘要、游戏缩略图 + 红点）', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-02（朋友圈缩略图 + 红点、WeChat Out）' } };
 SCREEN_STATUS.contacts = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-02（通讯录：新的朋友/群聊/标签/公众号/服务号、我的企业、字母分组和右侧索引）', uncalibrated: '头像在遮罩区；滚动后的样子没截', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-02（多一个「仅聊天的朋友」、灰色分组条、↑☆A–Z# 索引）' } };
 SCREEN_STATUS.me = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-02（「我」：头像、名字、微信号、二维码、+ 状态，服务/收藏/朋友圈/作品/表情/设置）', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-02（支付与服务、小店与卡包两行摘要）' } };
-SCREEN_STATUS['moments-compose'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-02（文章 ··· › 分享到朋友圈 的编辑页，带「AI帮写」）', uncalibrated: '朋友圈信息流本身没有做', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-02' } };
+SCREEN_STATUS['moments-compose'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-02（文章 ··· › 分享到朋友圈 的编辑页，带「AI帮写」）', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-02' } };
 SCREEN_STATUS['image-viewer'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-02（会话图片大图：无状态栏、右下工具条；长按菜单两排图标 + 识别图中二维码 + 取消）', uncalibrated: '图片本身在遮罩区', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-02（会话图片大图、长按菜单含「公众号二维码」行、「已扫描，正在处理...」「正在加载」转圈提示）', uncalibrated: '图片本身在遮罩区' } };
+SCREEN_STATUS.moments = { calibrated: false, against: 'iOS 未截到真机（测试号在「发现」里关了朋友圈），按安卓画', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-02（朋友圈封面、九宫格/单图/音乐卡片、时间+定位、··、赞和评论框，只滑动没点）', uncalibrated: '图片和头像在遮罩区；评论框只比到一行评论；点赞/评论菜单（··）没有截' } };
 export { TOKENS, DEVICES, DEFAULT_VERSION, DEFAULT_DEVICE };

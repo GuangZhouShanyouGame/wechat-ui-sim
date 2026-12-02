@@ -207,7 +207,7 @@ function draw() {
   fit();
   // The real splash lasts about a second; a typing account replies about 1.5 s later.
   clearTimeout(window.__auto);
-  if (scene.screen === 'miniprogram' && scene.splash) window.__auto = setTimeout(() => step({ type: 'tap', target: 'mp:continue' }, true), 1100);
+  if (scene.screen === 'miniprogram' && (scene.splash || scene.loading)) window.__auto = setTimeout(() => step({ type: 'tap', target: 'mp:continue' }, true), 1100);
   else if (scene.screen === 'chat' && (scene.typing || scene.pendingReplies)) window.__auto = setTimeout(() => step({ type: 'tap', target: 'wait:replies' }, true), 1500);
   drawCalls();
   $('screen-note').textContent = noteFor(scene.screen);

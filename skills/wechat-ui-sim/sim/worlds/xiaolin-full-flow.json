@@ -545,5 +545,55 @@
    "url": "https://news.example/latte",
    "at": "2026-12-01T07:00:00+08:00"
   }
+ ],
+ "momentsCover": {
+  "color": "#4a6378",
+  "text": " "
+ },
+ "moments": [
+  {
+   "name": "陈晓",
+   "avatar": "auto",
+   "text": "周末带娃去了湿地公园，天气刚好",
+   "images": [
+    {
+     "color": "#9bb58a",
+     "text": " "
+    },
+    {
+     "color": "#7ea0c0",
+     "text": " "
+    },
+    {
+     "color": "#d8b48a",
+     "text": " "
+    }
+   ],
+   "time": "2小时前",
+   "location": "城西湿地公园",
+   "likes": [
+    "小林助手",
+    "我"
+   ]
+  },
+  {
+   "name": "小林学习",
+   "avatar": "auto",
+   "text": "秋季班报名开始啦，名额有限",
+   "link": {
+    "title": "小林学习 · 秋季班报名",
+    "thumb": {
+     "color": "#07c160",
+     "text": "林"
+    }
+   },
+   "time": "昨天",
+   "comments": [
+    {
+     "name": "陈晓",
+     "text": "已报名"
+    }
+   ]
+  }
  ]
 }

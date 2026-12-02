@@ -197,9 +197,9 @@ Grey page, back and a 「设置」 text button (`rightText`), then white rounded
 
 Typing @ in a group: on iOS a sheet from 160pt over a 50% dim; on Android from 201.3dp with a left-aligned grey search field and 56dp rows (0.7%); ⌄ (`at:close`), 「选择提醒的人」, 多选, a search box, then the members grouped by initial (`members: [{name, avatar, initial}]`; `initial` defaults to the first Latin letter, else #) with the index on the right. Rows are `at:<i>`. Calibrated on iOS 8.0.80 (0.5%).
 
-## `chat-info` — 聊天详情 of a one-to-one chat (iOS)
+## `chat-info` — 聊天详情 of a one-to-one chat
 
-`members: [{name, avatar}]` (the 48pt member tile), `pinned` (the 置顶聊天 switch, `data-sim="chatinfo:pin"`), `rows` to replace the default 查找聊天内容 › / 置顶聊天 / 设置当前聊天背景 › / 清空聊天记录 (each `{title, chevron, toggle, simId}`). Calibrated on iOS 8.0.80 with 文件传输助手 (0.8%); a person's or a group's page has more rows and is not built.
+`members: [{name, avatar}]` (the 48pt member tile), `pinned` (the 置顶聊天 switch, `data-sim="chatinfo:pin"`), `rows` to replace the default 查找聊天内容 › / 置顶聊天 / 设置当前聊天背景 › / 清空聊天记录 (each `{title, chevron, toggle, simId}`). Calibrated on iOS 8.0.80 with 文件传输助手 (0.8%). Android draws 「聊天信息」 on a grey nav with a hairline, 查找聊天记录 and a chevron on 清空聊天记录 (0.7%). A person's or a group's page has more rows and is not built.
 
 ## `webview` — WeChat's in-app browser
 
@@ -238,7 +238,7 @@ Black page, dark status bar, grey gesture bar. The picture is `data-sim="image:l
 
 ## `plusMenu` — the chat list's + menu (iOS)
 
-`plusMenu: true` on a `chat-list` scene opens the menu under the +: a #4c4c4c panel at x 270–402, y 97–309 (radius 3) with an arrow up to the +, four 53pt rows 发起群聊 / 添加朋友 / 扫一扫 / 收付款 (glyphs cropped from the phone, white 17pt labels), the list behind not dimmed. Targets `plus:open` (the + itself), `plus:group|add|scan|pay`, `plus:close`. iOS 8.0.80, chatlist-plus-menu.png 2.0%. Android not built.
+`plusMenu: true` on a `chat-list` scene opens the menu under the +: a #4c4c4c panel at x 270–402, y 97–309 (radius 3) with an arrow up to the +, four 53pt rows 发起群聊 / 添加朋友 / 扫一扫 / 收付款 (glyphs cropped from the phone, white 17pt labels), the list behind not dimmed. Targets `plus:open` (the + itself), `plus:group|add|scan|pay`, `plus:close`. iOS 8.0.80, chatlist-plus-menu.png 2.0%. Android: a 150dp-wide panel at the right (top 102.7, radius 5) with 56.7dp rows, same targets (1.8%).
 
 ## `msgBanner` — in-app message banner (any screen)
 
@@ -271,6 +271,7 @@ Add `"sheet": {…}` to any scene; the screen underneath is dimmed.
 | `share-confirm` | `to`, `toAvatar`, `card: {appName, appIcon, title, cover}`, `message` | 「发送给」 sheet over the picker: 取消 (`sheet:cancel`) / 发送 (`sheet:send`) |
 | `share-image` | `image` | dark wx.showShareImageMenu with the image and five tiles (`share-image:<i>`), × (`sheet:cancel`) |
 | `phone-auth` | `appName`, `appIcon`, `reason`, `number`, `numberLabel`, `deny`, `other` | wx getPhoneNumber: 30% dim, a #f7f7f7 sheet with the app, 「申请获取并验证你的手机号」, `reason`, the bound number as a white card with a green tick (`numberLabel` default 「微信绑定号码」), 不允许 (`sheet:deny`), 「使用其它号码」 (`sheet:other`); the number card is `sheet:allow`. Calibrated on iOS 8.0.80 (1.3%) and Android 8.0.79 (1.1%) |
+| `tip` | `title`, `text`, `button` | Android one-time tip after your first 拍一拍 (「撤回拍一拍消息」): 60% dim, white sheet from 595.7dp, grey button (`sheet:ok`) |
 | `location` | | Android location-permission sheet (seen over 「服务号」): white panel from 483dp with no dim, × , a pin, title and note, 拒绝 (#f2f2f2) / 允许 (green), 「如何管理权限」 |
 
 ## `service-profile` — a service account's profile page
@@ -376,6 +377,24 @@ Shared: `statusBar`, `unreadTotal` (the 微信 tab count), `tabBadges`, `tabLabe
 ## `moments-compose`
 
 分享到朋友圈 for a link: `link: {title, thumb}`, `text` (empty shows 「这一刻的想法...」), `visibility` (default 公开). 发表 is drawn, never modelled.
+
+## `search` — 搜索
+
+Opened from the chat-list search (`search:open`). `query` ('' = empty page), `recent` (最近在搜, two columns, up to six; `recentMore` adds Android's 「展开」), `sections: [{title: '群聊', rows: [{name, avatar, count}]}]` (hits; the query part green), `suggestions` (搜一搜 rows; default `[query]`), `keyboard` (false, or a height), `aiPill` (false hides WeChat's AI pill on the empty page). Targets `search:field`, `search:clear`, `search:recent:<i>`, `search:open:<name>`, `search:web:<i>`, `nav:back`. In the engine, typing sets the query and hits are chats whose name contains it.
+
+## `article` — a 公众号 article
+
+`content` (an image or HTML for the article itself), `account: {name, avatar, verified, followed}` (iOS shows 「+关注」 when `followed: false`), `counts: [赞, 分享, 推荐, 留言]`. Targets `nav:back`, `nav:more`, `article:like|share|heart|comment|follow|profile`. The engine opens it from 公众号 cards.
+
+## `moments` — 朋友圈
+
+- `cover` (image), `me: {name, avatar}`: the top of the feed; first post at 422dp. Or `top` (dp, may be negative): a scrolled feed under a grey 「朋友圈」 nav, the first post's hairline at `top`.
+- `posts: [{name, avatar, text, images, orient, link: {title, thumb}, time, location, likes: [names], comments: [{name, to, text}]}]`: one image is 150×200 (`orient: "landscape"`: 200×150); 2–9 make a 99dp grid (4 → 2×2); `link` is the grey link / music card. A name with an emoji makes its line taller, as on the phone.
+- Targets `nav:back`, `moments:camera`, `moments:more:<i>` (the ·· button; the like / comment menu is not built). Android-calibrated; iOS uses the same layout.
+
+## `nicknameStrip` — 「用微信昵称」
+
+`nicknameStrip: {name}` on a `miniprogram` scene: the grey band with the WeChat nickname card (`mp:nickname`) above the keyboard, shown when a page's nickname input (type="nickname") is focused.
 
 ## Chat additions (loop 20)
 

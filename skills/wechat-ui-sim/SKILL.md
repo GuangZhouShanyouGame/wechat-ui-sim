@@ -89,7 +89,7 @@ Rules the renderer applies for you, matching the client:
 | message long-press (`chat` with `msgMenu`) — the dark action panel on a message, the text selected (`selected`) or the card greyed (`pressed`); 复制 → the phone's 「已复制」 toast | calibrated: Android · 8.0.79 (2.3%, toast 2.7%); iOS · 8.0.80 (1.0%, no toast after 复制) |
 | `oa-me` — the reader's own 公众号 page (the person icon in 「公众号」) | calibrated: Android · 8.0.79 (0.9%); iOS · 8.0.80 (0.9%, with 浏览身份) |
 | `group-info` — 聊天信息 of a group: members grid, 群聊名称 / 群公告 / 免打扰 / 置顶 … 退出群聊 | calibrated: iOS · 8.0.80 (1.6%), Android · 8.0.79 (1.4%) |
-| `chat-info` — 聊天详情 of a one-to-one chat with the 置顶聊天 switch (iOS) | calibrated: iOS · 8.0.80 (0.8%, 文件传输助手) |
+| `chat-info` — 聊天详情 of a one-to-one chat with the 置顶聊天 switch (Android: 「聊天信息」, 查找聊天记录) | calibrated: iOS · 8.0.80 (0.8%, 文件传输助手), Android · 8.0.79 (0.7%) |
 | `wecom-group` — **企业微信 5.0.7**, not WeChat: a WeCom group chat with a 群机器人 (webhook) news card | calibrated: Android 16 · 企业微信 5.0.7 (2.0%, cover masked). iOS WeCom and other robot message types not built |
 | mini-program 获取手机号 half-screen (`sheet: {kind: "phone-auth"}`) and the chooseAvatar sheet (`actions` with an `avatar` item) | calibrated: iOS · 8.0.80, Android · 8.0.79 (0.4–1.3%) |
 | WeChat's centred `alert` (e.g. 群公告 for a non-owner) | calibrated: iOS · 8.0.80, Android · 8.0.79 |
@@ -97,7 +97,12 @@ Rules the renderer applies for you, matching the client:
 | 拍一拍 notice in a chat (`type: "pat"`) and its chat-row preview | calibrated: iOS · 8.0.80, Android · 8.0.79 (1.8–2.0%) |
 | 多选 mode on `chat` (`multiSelect: {selected}`, `selectTo`) — checkboxes, 取消 / 「已选择 N 条消息」, 转发 / 复制 / 收藏 / 删除 bar | calibrated: iOS · 8.0.80 (1.8%), Android · 8.0.79 (2.3%) |
 | `moments-compose` — 分享到朋友圈 compose page for a shared link | calibrated: iOS · 8.0.80 (0.7%), Android · 8.0.79 (1.4%) |
-| location authorisation for a mini program, nickname 「用微信昵称」 strip, search pages, 朋友圈 feed | not built |
+| `search` — 搜索 page from the chat-list search: 最近在搜, or results per kind (联系人 / 群聊) with the query in green, 搜索网络结果 and suggestions | calibrated: iOS · 8.0.80 (0.5–1.3%), Android · 8.0.79 (0.4–0.6%) |
+| `article` — a 公众号 article page with WeChat's bottom bar (account, 赞 / 分享 / 推荐 / 留言 counts) | calibrated: iOS · 8.0.80 (0.5%), Android · 8.0.79 (0.9%) |
+| `moments` — 朋友圈 feed: cover, posts with text, one picture or a grid, link / music card, time + location, ··, likes and comments | calibrated: Android · 8.0.79 (0.5–1.5%); iOS drawn with the Android layout, not calibrated |
+| `nicknameStrip` — the 「用微信昵称」 strip above the keyboard in a mini program's nickname field | calibrated: iOS · 8.0.80 (0.1%), Android · 8.0.79 (0.2%) |
+| `plusMenu` on Android, `oa-folder` push cards (`groups`) on Android, Android first-拍一拍 tip (`sheet: {kind: "tip"}`) | calibrated: Android · 8.0.79 (0.2–1.8%) |
+| location authorisation for a mini program, the article ··· menu, the 朋友圈 ·· like/comment menu | not built |
 
 
 For Android, put `"version": "android-8.0.79", "device": "xiaomi17promax"` in the scene; the default stays iOS.

@@ -7,6 +7,153 @@
  "assets": [
   {
    "platform": "android",
+   "key": "article-back",
+   "file": "android/article-back.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/article-page.png",
+   "crop": [
+    40,
+    186,
+    36,
+    58
+   ],
+   "px": [
+    36,
+    58
+   ],
+   "pt": [
+    12.0,
+    19.33
+   ],
+   "note": "article page: back"
+  },
+  {
+   "platform": "android",
+   "key": "article-comment",
+   "file": "android/article-comment.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/article-page.png",
+   "crop": [
+    1050,
+    2465,
+    64,
+    82
+   ],
+   "px": [
+    64,
+    82
+   ],
+   "pt": [
+    21.33,
+    27.33
+   ],
+   "note": "article bottom bar: 留言"
+  },
+  {
+   "platform": "android",
+   "key": "article-heart",
+   "file": "android/article-heart.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/article-page.png",
+   "crop": [
+    922,
+    2464,
+    62,
+    83
+   ],
+   "px": [
+    62,
+    83
+   ],
+   "pt": [
+    20.67,
+    27.67
+   ],
+   "note": "article bottom bar: 推荐"
+  },
+  {
+   "platform": "android",
+   "key": "article-like",
+   "file": "android/article-like.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/article-page.png",
+   "crop": [
+    666,
+    2458,
+    62,
+    90
+   ],
+   "px": [
+    62,
+    90
+   ],
+   "pt": [
+    20.67,
+    30.0
+   ],
+   "note": "article bottom bar: 赞"
+  },
+  {
+   "platform": "android",
+   "key": "article-more",
+   "file": "android/article-more.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/article-page.png",
+   "crop": [
+    1084,
+    205,
+    64,
+    22
+   ],
+   "px": [
+    64,
+    22
+   ],
+   "pt": [
+    21.33,
+    7.33
+   ],
+   "note": "article page: ···"
+  },
+  {
+   "platform": "android",
+   "key": "article-share",
+   "file": "android/article-share.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/article-page.png",
+   "crop": [
+    794,
+    2461,
+    62,
+    86
+   ],
+   "px": [
+    62,
+    86
+   ],
+   "pt": [
+    20.67,
+    28.67
+   ],
+   "note": "article bottom bar: 分享"
+  },
+  {
+   "platform": "android",
+   "key": "article-verified",
+   "file": "android/article-verified.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/article-page.png",
+   "crop": [
+    285,
+    2498,
+    40,
+    40
+   ],
+   "px": [
+    40,
+    40
+   ],
+   "pt": [
+    13.33,
+    13.33
+   ],
+   "note": "article bottom bar: verified mark (blue)"
+  },
+  {
+   "platform": "android",
    "key": "ct-chatonly",
    "file": "android/ct-chatonly.png",
    "source": "android-16_wechat-8.0.79_xiaomi17promax/contacts.png",
@@ -823,6 +970,132 @@
   },
   {
    "platform": "android",
+   "key": "moments-back",
+   "file": "android/moments-back.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/moments-feed-likes.png",
+   "crop": [
+    39,
+    185,
+    39,
+    60
+   ],
+   "px": [
+    39,
+    60
+   ],
+   "pt": [
+    13.0,
+    20.0
+   ],
+   "note": "朋友圈 nav back chevron (made transparent, dark)"
+  },
+  {
+   "platform": "android",
+   "key": "moments-back-w",
+   "file": "android/moments-back-w.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/moments-feed-likes.png",
+   "crop": [
+    39,
+    185,
+    39,
+    60
+   ],
+   "px": [
+    39,
+    60
+   ],
+   "pt": [
+    13.0,
+    20.0
+   ],
+   "note": "朋友圈 nav back chevron (made transparent, white, over the cover)"
+  },
+  {
+   "platform": "android",
+   "key": "moments-camera",
+   "file": "android/moments-camera.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/moments-feed-likes.png",
+   "crop": [
+    1080,
+    186,
+    72,
+    60
+   ],
+   "px": [
+    72,
+    60
+   ],
+   "pt": [
+    24.0,
+    20.0
+   ],
+   "note": "朋友圈 nav camera (made transparent, dark)"
+  },
+  {
+   "platform": "android",
+   "key": "moments-camera-w",
+   "file": "android/moments-camera-w.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/moments-feed-likes.png",
+   "crop": [
+    1080,
+    186,
+    72,
+    60
+   ],
+   "px": [
+    72,
+    60
+   ],
+   "pt": [
+    24.0,
+    20.0
+   ],
+   "note": "朋友圈 nav camera (made transparent, white, over the cover)"
+  },
+  {
+   "platform": "android",
+   "key": "moments-dots",
+   "file": "android/moments-dots.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/moments-feed-likes.png",
+   "crop": [
+    1062,
+    1343,
+    96,
+    60
+   ],
+   "px": [
+    96,
+    60
+   ],
+   "pt": [
+    32.0,
+    20.0
+   ],
+   "note": "朋友圈 post ·· button box (#f7f7f7, two #5b6a92 dots)"
+  },
+  {
+   "platform": "android",
+   "key": "moments-heart",
+   "file": "android/moments-heart.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/moments-feed-likes.png",
+   "crop": [
+    237,
+    2236,
+    54,
+    45
+   ],
+   "px": [
+    54,
+    45
+   ],
+   "pt": [
+    18.0,
+    15.0
+   ],
+   "note": "朋友圈 like row heart on the #f7f7f7 box"
+  },
+  {
+   "platform": "android",
    "key": "mp-glyph",
    "px": [
     29,
@@ -1267,6 +1540,342 @@
   },
   {
    "platform": "android",
+   "key": "plusmenu-add",
+   "file": "android/plusmenu-add.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/chatlist-plus-menu.png",
+   "crop": [
+    788,
+    520,
+    84,
+    84
+   ],
+   "px": [
+    84,
+    84
+   ],
+   "pt": [
+    28.0,
+    28.0
+   ],
+   "note": "chat-list + menu glyph on #4c4c4c (Android)"
+  },
+  {
+   "platform": "android",
+   "key": "plusmenu-group",
+   "file": "android/plusmenu-group.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/chatlist-plus-menu.png",
+   "crop": [
+    788,
+    350,
+    84,
+    84
+   ],
+   "px": [
+    84,
+    84
+   ],
+   "pt": [
+    28.0,
+    28.0
+   ],
+   "note": "chat-list + menu glyph on #4c4c4c (Android)"
+  },
+  {
+   "platform": "android",
+   "key": "plusmenu-pay",
+   "file": "android/plusmenu-pay.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/chatlist-plus-menu.png",
+   "crop": [
+    788,
+    860,
+    84,
+    84
+   ],
+   "px": [
+    84,
+    84
+   ],
+   "pt": [
+    28.0,
+    28.0
+   ],
+   "note": "chat-list + menu glyph on #4c4c4c (Android)"
+  },
+  {
+   "platform": "android",
+   "key": "plusmenu-scan",
+   "file": "android/plusmenu-scan.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/chatlist-plus-menu.png",
+   "crop": [
+    788,
+    690,
+    84,
+    84
+   ],
+   "px": [
+    84,
+    84
+   ],
+   "pt": [
+    28.0,
+    28.0
+   ],
+   "note": "chat-list + menu glyph on #4c4c4c (Android)"
+  },
+  {
+   "platform": "android",
+   "key": "search-ai-pill",
+   "file": "android/search-ai-pill.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/search-empty.png",
+   "crop": [
+    228,
+    1466,
+    744,
+    156
+   ],
+   "px": [
+    744,
+    156
+   ],
+   "pt": [
+    248.0,
+    52.0
+   ],
+   "note": "search page: 按住 说出你的问题 pill (green)"
+  },
+  {
+   "platform": "android",
+   "key": "search-back",
+   "file": "android/search-back.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/search-empty.png",
+   "crop": [
+    46,
+    214,
+    38,
+    60
+   ],
+   "px": [
+    38,
+    60
+   ],
+   "pt": [
+    12.67,
+    20.0
+   ],
+   "note": "search page: back chevron"
+  },
+  {
+   "platform": "android",
+   "key": "search-chev",
+   "file": "android/search-chev.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/search-results.png",
+   "crop": [
+    1118,
+    852,
+    30,
+    48
+   ],
+   "px": [
+    30,
+    48
+   ],
+   "pt": [
+    10.0,
+    16.0
+   ],
+   "note": "search page: suggestion row chevron"
+  },
+  {
+   "platform": "android",
+   "key": "search-clear",
+   "file": "android/search-clear.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/search-results.png",
+   "crop": [
+    1056,
+    216,
+    60,
+    60
+   ],
+   "px": [
+    60,
+    60
+   ],
+   "pt": [
+    20.0,
+    20.0
+   ],
+   "note": "search page: clear button"
+  },
+  {
+   "platform": "android",
+   "key": "search-clock",
+   "file": "android/search-clock.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/search-empty.png",
+   "crop": [
+    49,
+    529,
+    44,
+    44
+   ],
+   "px": [
+    44,
+    44
+   ],
+   "pt": [
+    14.67,
+    14.67
+   ],
+   "note": "search page: 最近在搜 clock"
+  },
+  {
+   "platform": "android",
+   "key": "search-dots",
+   "file": "android/search-dots.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/search-results.png",
+   "crop": [
+    1088,
+    728,
+    66,
+    46
+   ],
+   "px": [
+    66,
+    46
+   ],
+   "pt": [
+    22.0,
+    15.33
+   ],
+   "note": "search page: ··· pill"
+  },
+  {
+   "platform": "android",
+   "key": "search-expand",
+   "file": "android/search-expand.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/search-empty.png",
+   "crop": [
+    876,
+    430,
+    140,
+    52
+   ],
+   "px": [
+    140,
+    52
+   ],
+   "pt": [
+    46.67,
+    17.33
+   ],
+   "note": "search page: 展开 ⌄"
+  },
+  {
+   "platform": "android",
+   "key": "search-mag",
+   "file": "android/search-mag.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/search-empty.png",
+   "crop": [
+    152,
+    218,
+    52,
+    52
+   ],
+   "px": [
+    52,
+    52
+   ],
+   "pt": [
+    17.33,
+    17.33
+   ],
+   "note": "search page: magnifier in the field"
+  },
+  {
+   "platform": "android",
+   "key": "search-mic",
+   "file": "android/search-mic.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/search-empty.png",
+   "crop": [
+    1066,
+    216,
+    52,
+    60
+   ],
+   "px": [
+    52,
+    60
+   ],
+   "pt": [
+    17.33,
+    20.0
+   ],
+   "note": "search page: mic in the field"
+  },
+  {
+   "platform": "android",
+   "key": "search-sug",
+   "file": "android/search-sug.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/search-results.png",
+   "crop": [
+    54,
+    847,
+    60,
+    60
+   ],
+   "px": [
+    60,
+    60
+   ],
+   "pt": [
+    20.0,
+    20.0
+   ],
+   "note": "search page: suggestion magnifier"
+  },
+  {
+   "platform": "android",
+   "key": "search-trash",
+   "file": "android/search-trash.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/search-empty.png",
+   "crop": [
+    1096,
+    430,
+    50,
+    52
+   ],
+   "px": [
+    50,
+    52
+   ],
+   "pt": [
+    16.67,
+    17.33
+   ],
+   "note": "search page: 最近在搜 trash"
+  },
+  {
+   "platform": "android",
+   "key": "search-web",
+   "file": "android/search-web.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/search-results.png",
+   "crop": [
+    52,
+    718,
+    62,
+    62
+   ],
+   "px": [
+    62,
+    62
+   ],
+   "pt": [
+    20.67,
+    20.67
+   ],
+   "note": "search page: 搜一搜 mark"
+  },
+  {
+   "platform": "android",
    "key": "service-folder",
    "px": [
     144,
@@ -1657,6 +2266,174 @@
     18.0,
     15.0
    ]
+  },
+  {
+   "platform": "ios",
+   "key": "article-back",
+   "file": "ios/article-back.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/article-page.png",
+   "crop": [
+    28,
+    118,
+    30,
+    44
+   ],
+   "px": [
+    30,
+    44
+   ],
+   "pt": [
+    15.0,
+    22.0
+   ],
+   "note": "article page: back"
+  },
+  {
+   "platform": "ios",
+   "key": "article-comment",
+   "file": "ios/article-comment.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/article-page.png",
+   "crop": [
+    727,
+    1633,
+    46,
+    35
+   ],
+   "px": [
+    46,
+    35
+   ],
+   "pt": [
+    23.0,
+    17.5
+   ],
+   "note": "article bottom bar: 留言"
+  },
+  {
+   "platform": "ios",
+   "key": "article-follow",
+   "file": "ios/article-follow.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/article-page.png",
+   "crop": [
+    263,
+    1648,
+    98,
+    46
+   ],
+   "px": [
+    98,
+    46
+   ],
+   "pt": [
+    49.0,
+    23.0
+   ],
+   "note": "article bottom bar: + 关注 button"
+  },
+  {
+   "platform": "ios",
+   "key": "article-heart",
+   "file": "ios/article-heart.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/article-page.png",
+   "crop": [
+    641,
+    1632,
+    44,
+    36
+   ],
+   "px": [
+    44,
+    36
+   ],
+   "pt": [
+    22.0,
+    18.0
+   ],
+   "note": "article bottom bar: 推荐"
+  },
+  {
+   "platform": "ios",
+   "key": "article-like",
+   "file": "ios/article-like.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/article-page.png",
+   "crop": [
+    470,
+    1628,
+    44,
+    40
+   ],
+   "px": [
+    44,
+    40
+   ],
+   "pt": [
+    22.0,
+    20.0
+   ],
+   "note": "article bottom bar: 赞"
+  },
+  {
+   "platform": "ios",
+   "key": "article-more",
+   "file": "ios/article-more.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/article-page.png",
+   "crop": [
+    748,
+    128,
+    48,
+    24
+   ],
+   "px": [
+    48,
+    24
+   ],
+   "pt": [
+    24.0,
+    12.0
+   ],
+   "note": "article page: ···"
+  },
+  {
+   "platform": "ios",
+   "key": "article-share",
+   "file": "ios/article-share.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/article-page.png",
+   "crop": [
+    556,
+    1630,
+    44,
+    38
+   ],
+   "px": [
+    44,
+    38
+   ],
+   "pt": [
+    22.0,
+    19.0
+   ],
+   "note": "article bottom bar: 分享"
+  },
+  {
+   "platform": "ios",
+   "key": "article-verified",
+   "file": "ios/article-verified.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/article-page.png",
+   "crop": [
+    212,
+    1655,
+    30,
+    30
+   ],
+   "px": [
+    30,
+    30
+   ],
+   "pt": [
+    15.0,
+    15.0
+   ],
+   "note": "article bottom bar: verified mark (red V)"
   },
   {
    "platform": "ios",
@@ -3022,6 +3799,237 @@
     16.0
    ],
    "note": "profile shop row glyph (小店), on #fafafa"
+  },
+  {
+   "platform": "ios",
+   "key": "search-ai-pill",
+   "file": "ios/search-ai-pill.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/search-empty.png",
+   "crop": [
+    110,
+    1012,
+    608,
+    176
+   ],
+   "px": [
+    608,
+    176
+   ],
+   "pt": [
+    304.0,
+    88.0
+   ],
+   "note": "search page: 按住提问 找人或发消息 pill (white, shadow)"
+  },
+  {
+   "platform": "ios",
+   "key": "search-back",
+   "file": "ios/search-back.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/search-empty.png",
+   "crop": [
+    28,
+    141,
+    30,
+    46
+   ],
+   "px": [
+    30,
+    46
+   ],
+   "pt": [
+    15.0,
+    23.0
+   ],
+   "note": "search page: back chevron"
+  },
+  {
+   "platform": "ios",
+   "key": "search-chev",
+   "file": "ios/search-chev.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/search-results.png",
+   "crop": [
+    777,
+    576,
+    20,
+    28
+   ],
+   "px": [
+    20,
+    28
+   ],
+   "pt": [
+    10.0,
+    14.0
+   ],
+   "note": "search page: suggestion row chevron"
+  },
+  {
+   "platform": "ios",
+   "key": "search-clear",
+   "file": "ios/search-clear.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/search-results.png",
+   "crop": [
+    741,
+    145,
+    38,
+    38
+   ],
+   "px": [
+    38,
+    38
+   ],
+   "pt": [
+    19.0,
+    19.0
+   ],
+   "note": "search page: clear button in the field"
+  },
+  {
+   "platform": "ios",
+   "key": "search-clock",
+   "file": "ios/search-clock.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/search-empty.png",
+   "crop": [
+    33,
+    343,
+    30,
+    30
+   ],
+   "px": [
+    30,
+    30
+   ],
+   "pt": [
+    15.0,
+    15.0
+   ],
+   "note": "search page: 最近在搜 clock"
+  },
+  {
+   "platform": "ios",
+   "key": "search-dots",
+   "file": "ios/search-dots.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/search-results.png",
+   "crop": [
+    744,
+    482,
+    56,
+    40
+   ],
+   "px": [
+    56,
+    40
+   ],
+   "pt": [
+    28.0,
+    20.0
+   ],
+   "note": "search page: ··· pill on 搜索网络结果"
+  },
+  {
+   "platform": "ios",
+   "key": "search-mag",
+   "file": "ios/search-mag.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/search-empty.png",
+   "crop": [
+    100,
+    144,
+    42,
+    42
+   ],
+   "px": [
+    42,
+    42
+   ],
+   "pt": [
+    21.0,
+    21.0
+   ],
+   "note": "search page: magnifier in the field (on #f2f2f2)"
+  },
+  {
+   "platform": "ios",
+   "key": "search-mic",
+   "file": "ios/search-mic.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/search-empty.png",
+   "crop": [
+    728,
+    143,
+    40,
+    44
+   ],
+   "px": [
+    40,
+    44
+   ],
+   "pt": [
+    20.0,
+    22.0
+   ],
+   "note": "search page: mic in the field"
+  },
+  {
+   "platform": "ios",
+   "key": "search-sug",
+   "file": "ios/search-sug.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/search-results.png",
+   "crop": [
+    33,
+    571,
+    38,
+    38
+   ],
+   "px": [
+    38,
+    38
+   ],
+   "pt": [
+    19.0,
+    19.0
+   ],
+   "note": "search page: suggestion magnifier"
+  },
+  {
+   "platform": "ios",
+   "key": "search-trash",
+   "file": "ios/search-trash.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/search-empty.png",
+   "crop": [
+    758,
+    279,
+    36,
+    36
+   ],
+   "px": [
+    36,
+    36
+   ],
+   "pt": [
+    18.0,
+    18.0
+   ],
+   "note": "search page: 最近在搜 trash"
+  },
+  {
+   "platform": "ios",
+   "key": "search-web",
+   "file": "ios/search-web.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/search-results.png",
+   "crop": [
+    35,
+    487,
+    38,
+    38
+   ],
+   "px": [
+    38,
+    38
+   ],
+   "pt": [
+    19.0,
+    19.0
+   ],
+   "note": "search page: 搜一搜 mark on 搜索网络结果"
   },
   {
    "platform": "ios",

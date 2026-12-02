@@ -118,10 +118,14 @@ export const RULES = {
   oaWelcomeDm: { source: { ios: 'verified', android: 'verified' }, note: 'A subscription account\'s welcome after following is a 私信, not an article: the 「公众号」 entry takes its time and moves up with its preview unchanged; inside 「公众号」 a grey 「N条新通知 >」 pill with the account\'s round avatar sits above the article card; it opens the reader\'s 留言 / 赞 / 私信 page on 私信 (red 「+N」), and the pill is gone afterwards (iOS 8.0.80, 36氪, 2026-12-01). Whether the entry shows a red dot for it was not seen. Android 8.0.79 (2026-12-02, 36氪) differs on the list: the 「公众号」 row gets a red dot and 「[1条通知] 36氪:<welcome first line>」 (iOS keeps the article preview). Inside, the same grey 「1条新通知 >」 pill with the round logo, above 「暂无消息」 (moved 64dp down) when no article exists. It opens 留言 / 赞 / 私信 on 私信 (red 「+1」, ··· on the right, the message with 「刚刚」; Android sets the text 15dp on 21dp lines with brackets and punctuation at full width). Afterwards the pill is gone and the row keeps its time with no preview and no dot.' },
   oaMessagesTabs: { source: { ios: 'verified', android: 'verified' }, note: '「公众号」 › person icon › 通知 opens the 留言 / 赞 / 私信 page on 留言 (both platforms, 2026-12-02); the 「N条新通知」 pill opens it on 私信. An empty tab shows only the 「— · —」 end mark under the nav. 赞 lists likes on your own comments (Android: account avatar, name + verified mark, date, the comment, the article thumbnail on the right; not built, the simulator keeps 留言 and 赞 empty).' },
   oaMoreEmpty: { source: { ios: 'verified', android: 'assumed' }, note: '「更多消息」 inside 「公众号」 stayed empty right after following an account whose welcome had arrived: the welcome 私信 does not show there (iOS 8.0.80, 2026-12-01). What fills it: iOS 2026-12-02 (03:05), a day after following 36氪, the folder\'s top card was a WeChat 「快讯」 (not 36氪) and 「更多消息」 held 36氪\'s push as one card: account header, the lead article\'s cover with its headline, the next article as a row, 「余下3篇 ⌄」 unfolding the other three in place (screen oa-more `groups`; the engine does not open 更多消息). Android not captured; drawn with the iOS layout there. Android 2026-12-02: right after following 36氪 the folder has no 「更多消息」 entry at all (暂无消息 only); 36氪 had not pushed an article to that account yet.' },
-  plusMenu: { source: { ios: 'verified', android: 'assumed' }, note: 'The + on the chat list opens a dark #4c4c4c menu under it with an arrow to the +: 发起群聊 / 添加朋友 / 扫一扫 / 收付款, list not dimmed (iOS 8.0.80, golden chatlist-plus-menu). What each item opens is not modelled; tapping elsewhere closes it (assumed). Android not built.' },
+  plusMenu: { source: { ios: 'verified', android: 'assumed' }, note: 'The + on the chat list opens a dark #4c4c4c menu under it with an arrow to the +: 发起群聊 / 添加朋友 / 扫一扫 / 收付款, list not dimmed (iOS 8.0.80; Android 8.0.79 2026-12-02: same items, wider 150dp panel, radius 5, closed by back; goldens chatlist-plus-menu). What each item opens is not modelled; tapping elsewhere closes it (assumed).' },
+  momentsFeed: { source: { ios: 'assumed', android: 'verified' }, note: '发现 › 朋友圈 (or 我 › 朋友圈) opens the feed: the cover with the user\'s name and avatar, then posts — avatar, blue name, text, one picture (150×200 / 200×150) or a 3-column grid, or a link / music card, then the time (+ blue location) beside the ·· button, and a grey box with ♡ likes and comments. Scrolled, a grey nav 「朋友圈」 with ‹ and the camera covers the top. Android 8.0.79, 2026-12-02, scrolled only (nothing liked, commented or opened); iOS: the test account has 朋友圈 hidden from 发现, so the Android layout is used. Posts come from the world\'s `moments` list; taps inside the feed only log.' },
+  articlePage: { source: { ios: 'verified', android: 'verified' }, note: 'A 公众号 article opens in its own page: only ‹ and ··· on a white nav, the article, and a bottom bar under a hairline — round logo, account name and verified mark (iOS 「+关注」 when not followed), then 赞 / 分享 / 推荐 / 留言 with counts (iOS 8.0.80 / Android 8.0.79, 2026-12-02, read only). iOS showed a one-time tip 「长按 👍 可切换互动身份」. The ··· sheet was seen (article-menu goldens) but is not built; nothing in the bar was tapped.' },
+  searchPage: { source: { ios: 'verified', android: 'verified' }, note: 'The chat list\'s search (iOS strip, Android nav icon) opens 搜索 with the keyboard up: 「最近在搜」 (recent queries, two columns) and WeChat\'s AI pill; typing lists local hits by kind (群聊 / 联系人 …, the matched part green), then 「搜索网络结果」 and 搜一搜 suggestions (iOS 8.0.80 + Android 8.0.79, 2026-12-02, typed 测试班). What a web suggestion opens is not modelled; tapping a local hit opens that chat (assumed).' },
+  chatInfo: { source: { ios: 'verified', android: 'verified' }, note: 'A one-to-one chat\'s ··· opens its details: the member tile, 查找聊天内容 / 置顶聊天 / 设置当前聊天背景 / 清空聊天记录. iOS titles it 聊天详情 (white members block); Android 8.0.79 (文件传输助手, 2026-12-02, looked at only) titles it 聊天信息, grey nav with a line, 56dp tile, 「查找聊天记录」 and a chevron on 清空聊天记录. The 置顶聊天 switch was only tried on iOS (rule rowPin).' },
   inAppBanner: { source: { ios: 'verified', android: 'assumed' }, note: 'A message arriving while you are elsewhere in WeChat (not on the chat list, not in that chat) drops a banner from the top: a rounded light-grey card with the chat\'s avatar, its name and a one-line preview, over whatever is open, for about 4–6 s, then it goes by itself. Seen twice on iOS 8.0.80: 2026-12-01 a keyword reply from the pinned, unmuted 二四 活页 while its link page was open in the browser; 2026-12-02 the same, timed with frames 0.27 s apart: link card tapped 0.5 s after the send, page loading (domain title, green line), banner in 2.8 s after the send, up for ~6.2 s over the nav of a passcode-gate page, gone without a tap; closing the page then showed the reply in the chat. Assumed: it does not show for muted chats or for accounts folded into 「服务号」/「公众号」, and tapping it opens the chat (the earlier half-screen chat over a webview may be what a tap gives; not caught — a third try on 2026-12-02 00:51 failed before the page opened: right after the send the 测试页 card had scrolled under the nav with the keyboard up, the script found no card and stopped, so the reply landed in the open chat and no banner came). Android not seen. Fourth try (2026-12-02 02:11) also failed: the 测试页 card was brought back by a slow drag after the send and tapped while the list was still gliding, which only stopped the scroll; the reply arrived in the open chat 4.3 s after the send. From 02:04 both test accounts showed 「已登录Mac，手机通知已关闭」 (desktopBar); whether that suppresses the banner is unknown.' },
   oaFollowing: { source: { ios: 'verified', android: 'verified' }, note: '「我关注的公众号」 (公众号 → person icon): pills 最近更新 / 最近关注, then the followed subscription accounts with their newest article and its relative time; service accounts are not listed. iOS 8.0.80: 36氪 only, though the reader follows three service accounts (2026-12-01). Android 8.0.79: 「暂无关注的公众号」 for a reader who follows two service accounts and no subscription account (2026-12-02). 最近关注 (order by follow time) was not opened.' },
-  oaFolder: { source: { ios: 'verified', android: 'assumed' }, note: 'Inside: the newest article as a card (source, headline, thumbnail, 查看余下N条), then 更多消息 and 看一看. Subscription-account content lives in the 「公众号」 entry, red [N条通知] prefix and dot, no count. Seen on iOS 8.0.80 (2026-12-01). On Android only the empty state was seen (oaFolderEmpty); the card, 更多消息 and 看一看 are drawn with the iOS layout there. Android 2026-12-02: following 36氪 brought only its welcome 私信, so the folder showed the pill and 「暂无消息」 — no card, 更多消息 or 看一看; the article card on Android is still not seen.' },
+  oaFolder: { source: { ios: 'verified', android: 'verified' }, note: 'Inside: the newest article as a card (source, headline, thumbnail, 查看余下N条), then 更多消息 and 看一看. Subscription-account content lives in the 「公众号」 entry, red [N条通知] prefix and dot, no count. Seen on iOS 8.0.80 (2026-12-01). On Android only the empty state was seen (oaFolderEmpty); the card, 更多消息 and 看一看 are drawn with the iOS layout there. Android 2026-12-02: following 36氪 brought only its welcome 私信, so the folder showed the pill and 「暂无消息」 — no card, 更多消息 or 看一看; Android 2026-12-02 12:57 (36氪\'s push): the folder lists each account\'s push as a card — logo, name, 「8 小时前」, cover with the headline, article rows with thumbnails, 「余下N篇 ⌄」 — the 更多消息 layout of iOS, with the end mark under it; no 更多消息 / 看一看 entries.' },
   oaSubProfile: { source: { ios: 'verified', android: 'verified' }, note: 'A subscription account\'s profile (iOS 8.0.80, 2026-12-01, the same account followed and not): nav title 公众号; under the description a link-blue 「视频号: <name>」 line, 「N篇原创内容」 and 「共获得 👍N ♡N」; 关注公众号 (green) or 已关注公众号 next to 私信 in both states; a 小店 row 「<shop> … 进店 >」; tabs 全部 / 贴图 / 文章 / 音频 / 视频号 / 服务 ≡; the feed opens with 「置顶」, collapsed to a 「N条内容 ⌄」 row once followed and the pinned article as a card before. What the shop row, 视频号 line and 置顶 row open is not modelled. Android 8.0.79 (2026-12-02, 36氪): the same blocks, with a 14dp description on ~20dp lines, the green button reading just 「关注」 (a little wider than 私信), and the pinned article staying an open card after following (iOS folds it).' },
   serviceProfileTabs: { source: { ios: 'verified', android: 'assumed' }, note: 'A service account that posts 贴图 / 视频号 (iOS 8.0.80, 2026-12-02, not followed): 「视频号: <name>」 under the description, one full-width green 关注服务号 (no 私信 before following), tabs 贴图 / 视频号 / 服务 ≡, and the 贴图 tab starts straight with a 2-column tile grid (photo, two-line title, date, 👍 count) without the 「贴图 / 全部」 header. Android not captured.' },
   webMenu: { source: { ios: 'verified', android: 'assumed' }, note: 'The ··· at the top right of WeChat\'s browser opens a sheet like the capsule menu without the app header: 「此网页由 <domain> 提供」, tiles 星标 / 搜一搜 / 用其他应用打开, then 浮窗 (NEW) / 保存为图片 / 投诉 / 刷新 / 全文翻译 / 查找页面内容, 取消 (iOS 8.0.80, a WeCom group-QR page). What each tile opens is not modelled. Android\'s browser menu not captured: the simulator does not open one there.' },
@@ -155,6 +159,7 @@ export const RULES = {
   tabSwitch: { source: { ios: 'verified', android: 'verified' }, note: 'The tab bar switches between 微信 / 通讯录 / 发现 / 我; the badges stay on the bar (2026-12-02). The entries on 发现 and 我 differ per account and setting (Ron: no 朋友圈 in 发现, 直播 / 听一听 / 看一看 / 游戏; LLLL: 朋友圈, WeChat Out).' },
   multiSelect: { source: { ios: 'verified', android: 'verified' }, note: 'Message menu 多选: the held message is ticked, every message row gets a round checkbox, nav = 取消 + 「已选择 N 条消息」, the input bar becomes 转发 / 复制 / 收藏 / 删除 / ··· (Android 邮件), and a 「↑ 选择到这里」 pill; 取消 returns to the chat (2026-12-02, both). What the bar buttons do was not tried.' },
   mpPhoneAuth: { source: { ios: 'verified', android: 'verified' }, note: 'A mini-program button with open-type getPhoneNumber raises WeChat\'s half-screen (iOS 8.0.80 / Android 8.0.79, 接龙管家 个人信息 › 获取手机号, 2026-12-02): app icon + name and ⓘ, bold 「申请获取并验证你的手机号」, the developer\'s reason in grey, a white card with the masked WeChat-bound number over 「微信绑定号码」, a white 「不允许」 card and a 「使用其它号码」 link; the page behind dims 30%. 不允许 closes it with nothing else on screen (both). Tapping the number (allow) was not done: assumed to close and hand the number to the mini program. No 用户隐私保护提示 came first there (the mini program had not asked for one).' },
+  mpNicknameStrip: { source: { ios: 'verified', android: 'verified' }, note: 'Focusing a nickname input (type="nickname") puts a 「用微信昵称」 card with the account\'s WeChat nickname on a grey band above the keyboard (iOS 8.0.80 / Android 8.0.79, 2026-12-02, 接龙管家 › 个人信息). Tapping it (fills the field with the nickname) was not tried: assumed.' },
   mpChooseAvatar: { source: { ios: 'verified', android: 'verified' }, note: 'An avatar button (open-type chooseAvatar) opens an action sheet: 「用微信头像」 with the current WeChat avatar as a 20pt thumbnail under it, 从相册选择, 拍照, then 取消 (iOS 8.0.80 / Android 8.0.79, 2026-12-02, 接龙管家). 取消 closes it. Choosing an item was not done (assumed: the picture goes to the mini program).' },
   mpNickname: { source: { ios: 'verified', android: 'verified' }, note: 'A nickname field (input type nickname) shows a grey strip 「用微信昵称」 over the WeChat nickname above the keyboard (2026-12-02, 接龙管家). Not tapped; dismissing the keyboard left the value unchanged (the mini program still toasted its own 「修改成功」 on iOS). The strip is not drawn by the simulator.' },
   atPicker: { source: { ios: 'verified', android: 'verified' }, note: 'Typing @ in a group slides up a sheet 「选择提醒的人」 (⌄ close, 多选 at the right, 搜索, members under index headers, an index on the right edge; yourself not listed). Android 8.0.79 (2026-12-02): pinyin initials (V / X / #), search left-aligned, no 所有人 for a non-owner. Picking a member puts 「@名字 」 into the field; the sent bubble shows it as plain text and the other side gets 「[有人@我]」 (mentionRow).' },
@@ -190,6 +195,7 @@ export function createWorld(seed = {}) {
       messages: (c.messages || []).map((m, j) => ({ id: m.id || `m${i}_${j}`, ...m, at: Date.parse(m.at || seed.now || '2026-12-01T09:00:00+08:00') })),
     })),
     notices: (seed.notices || []).map((n, i) => ({ id: n.id || `n${i}`, read: false, ...n, at: Date.parse(n.at || seed.now) })),
+    moments: seed.moments || [], momentsCover: seed.momentsCover,
     oaItems: (seed.oaItems || []).map((n, i) => ({ id: n.id || `oa${i}`, read: false, ...n, at: Date.parse(n.at || seed.now) })),
     oaDms: (seed.oaDms || []).map((n, i) => ({ id: n.id || `dm${i}`, read: false, ...n, at: Date.parse(n.at || seed.now) })), // 私信 from subscription accounts (rule oaWelcomeDm)
     serviceFeedPreview: seed.serviceFeedPreview || '',
@@ -563,13 +569,16 @@ export function view(w) {
     : t.screen === 'mp-settings' ? mpSettingsScene(w, t)
     : t.screen === 'oa-following' ? oaFollowingScene(w)
     : t.screen === 'oa-me' ? { screen: 'oa-me', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) } }
+    : t.screen === 'search' ? searchScene(w, t)
+    : t.screen === 'article' ? articleScene(w, t)
+    : t.screen === 'moments' ? momentsScene(w, t)
     : t.screen === 'chat-info' ? chatInfoScene(w, t)
     : t.screen === 'group-info' ? groupInfoScene(w, t)
     : ['discover', 'contacts', 'me'].includes(t.screen) ? tabPageScene(w, t)
     : t.screen === 'image-viewer' ? { screen: 'image-viewer', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) }, image: t.image,
       ...(t.scanning ? { spinnerToast: { text: t.scanning === 1 ? '已扫描，正在处理...' : '正在加载' } } : {}) }
     : { screen: t.screen };
-  if (t.screen === 'chat-list' && t.plusMenu && !String(w.version).startsWith('android')) scene.plusMenu = true;
+  if (t.screen === 'chat-list' && t.plusMenu) scene.plusMenu = true;
   if (t.screen === 'chat' && t.multi) scene.multiSelect = { selected: t.multi }; // rule multiSelect
   if (t.screen === 'webview' && t.halfChat) { const cs = chatScene(w, t.halfChat); scene.halfChat = { title: cs.title, messages: cs.messages, input: cs.input }; } // rule halfScreenChat
   if (w.sheet) scene.sheet = w.sheet;
@@ -662,6 +671,8 @@ function oaFolderScene(w) {
     moreSimId: 'oa:more',
     noticePill: dms.length ? { simId: 'oa:dm', avatar: chat(w, dms[0].account)?.avatar, text: `${dms.length}条新通知` } : undefined, // rule oaWelcomeDm
     empty: !n && String(w.version).startsWith('android') ? true : undefined, // rule oaFolderEmpty (Android: the 私信 pill sits above 暂无消息)
+    // rule oaFolder (Android): one push card per account, newest first; each item = one push of a single article
+    groups: n && String(w.version).startsWith('android') ? items.map((it) => ({ simId: `oa:${it.id}`, account: it.source, avatar: it.sourceIcon, time: relTime(w, it.at), cover: { title: it.title, image: it.thumb, simId: `oa:${it.id}` } })) : undefined,
   };
 }
 // 「N条新通知」 → the reader's 留言 / 赞 / 私信 page, on 私信 (iOS 8.0.80).
@@ -681,6 +692,20 @@ function oaFollowingScene(w) {
   return { screen: 'oa-following', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) }, accounts };
 }
 const domainOf = (u) => { try { return new URL(u).host; } catch { return ''; } };
+// rule momentsFeed: the world's `moments` posts (fictional), `momentsCover` as the cover
+function momentsScene(w, t) {
+  return { screen: 'moments', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) }, cover: w.momentsCover,
+    me: { name: w.me?.name || '我', avatar: w.me?.avatar }, posts: (w.moments || []).map((p) => ({ ...p })) };
+}
+// rule articlePage: the article's own page (w.pages[url] or a placeholder) with WeChat's bottom bar
+function articleScene(w, t) {
+  const n = w.oaItems.find((x) => x.id === t.item) || {};
+  const pg = (w.pages || {})[n.url] || {};
+  const acc = w.chats.find((c) => c.name === n.source);
+  return { screen: 'article', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) }, title: n.title,
+    content: pg.content ?? placeholderPage({ title: n.title, appName: n.source || '公众号' }),
+    account: { name: n.source, avatar: n.sourceIcon || acc?.avatar, verified: true, followed: acc ? acc.followed !== false : true }, counts: n.counts || ['赞', '分享', '推荐', '写留言'] };
+}
 function webScene(w, t) {
   const pg = (w.pages || {})[t.url] || {};
   return { screen: 'webview', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) },
@@ -696,7 +721,7 @@ function mpScene(w, t) {
   const pg = appPage(w, t);
   return { screen: 'miniprogram', splash: !!t.splash, loading: t.loading || undefined, appName: t.appName, appIcon: t.appIcon || app.appIcon,
     title: t.loading ? '' : pg?.title || t.title || t.appName, back: !!pg?.back, customNav: pg?.customNav || undefined, content: t.loading ? undefined : pg ? pg.content : ((w.pages || {})[t.appName] ?? placeholderPage(t)),
-    bodyBg: pg?.bodyBg, hotspots: t.splash || t.loading ? [] : (pg?.hotspots || []).map((h, i) => ({ ...h, target: `hot:${i}` })),
+    bodyBg: pg?.bodyBg, hotspots: t.splash || t.loading || t.nicknameStrip ? [] : (pg?.hotspots || []).map((h, i) => ({ ...h, target: `hot:${i}` })), nicknameStrip: t.nicknameStrip ? { name: w.me?.name || '我' } : undefined,
     version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) } };
 }
 function notificationsScene(w, t) {
@@ -715,6 +740,16 @@ function notificationsScene(w, t) {
       : { type: 'card', simId: `detail:${n.id}`, appName: acc?.name, appIcon: acc?.avatar, title: n.title, rows: n.fields || [] }];
   });
   return { screen: 'service-notifications', title: android ? '通知' : '服务号通知', ...(android ? { right: ['menu', 'gear'] } : {}), version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) }, items };
+}
+// rule searchPage: local hits = chats whose name holds the query (groups under 群聊, people under 联系人), web suggestion = the query
+function searchScene(w, t) {
+  const q = t.query || '';
+  const base = { screen: 'search', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) } };
+  if (!q) return { ...base, recent: w.searchRecent || [] };
+  const hits = w.chats.filter((c) => !['service', 'subscription', 'kf'].includes(c.kind) && c.name.includes(q));
+  const row = (c) => ({ name: c.name, avatar: c.avatar || (c.kind === 'group' ? { group: groupMembers(c) } : undefined), count: c.kind === 'group' ? (c.members || undefined) : undefined });
+  const sections = [['联系人', hits.filter((c) => c.kind !== 'group')], ['群聊', hits.filter((c) => c.kind === 'group')]].filter(([, r]) => r.length).map(([title, r]) => ({ title, rows: r.map(row) }));
+  return { ...base, query: q, sections, suggestions: [q] };
 }
 function pickerScene(w, t) {
   const from = t.fromChat;
@@ -743,6 +778,7 @@ export function act(w0, a) {
       if (w.sheet) { w.sheet = null; log('关闭半屏'); break; }
       if (t.rowMenu) { t.rowMenu = null; log('收起会话菜单'); break; }
       if (t.msgMenu != null) { t.msgMenu = null; log('收起消息菜单', 'msgLongPress'); break; }
+      if (t.screen === 'miniprogram' && t.nicknameStrip) { t.nicknameStrip = false; log('收起键盘', 'mpNicknameStrip'); break; }
       if (t.screen === 'chat' && t.recording) { t.recording = false; log('松开前滑到「取消」：这段语音不发', 'voiceRecording'); break; }
       if (w.stack.length > 1) {
         if (t.screen === 'chat') saveDraft(w, t, log);
@@ -783,13 +819,24 @@ export function act(w0, a) {
         t.rowMenu = id; const android = String(w.version).startsWith('android');
         log(android ? `长按「${c.name}」：弹出菜单（${c.markedUnread ? '标为已读' : '标为未读'} / ${c.pinned ? '取消置顶' : '置顶'} / 不显示 / 删除）` : `左滑「${c.name}」：露出 标为未读 / 不显示 / 删除`, 'rowActions'); break;
       }
+      if (kind === 'search' && id === 'open' && ['chat-list', 'discover', 'contacts'].includes(t.screen)) { w.stack.push({ screen: 'search', query: '' }); log('点搜索：打开「搜索」页（最近在搜，键盘弹起）', 'searchPage'); break; }
+      if (((t.screen === 'discover' && kind === 'discover') || (t.screen === 'me' && kind === 'me')) && id === 'moments') { w.stack.push({ screen: 'moments' }); log('打开「朋友圈」：封面、自己的名字和头像，下面是朋友的动态', 'momentsFeed'); break; }
+      if (t.screen === 'moments' && kind === 'moments') { log(`朋友圈里点了「${{ camera: '相机（发表）', cover: '封面', me: '自己的头像', more: '··', profile: '头像', image: '图片', link: '链接卡片' }[id.split(':')[0]] || id}」（之后未建模）`, 'momentsFeed'); break; }
+      if (t.screen === 'article' && (kind === 'article' || (kind === 'nav' && id === 'more'))) { log(kind === 'nav' ? '文章右上角「···」（菜单未在此建模）' : `点文章底部「${{ like: '赞', share: '分享', heart: '推荐', comment: '留言', follow: '关注', profile: '公众号' }[id] || id}」（之后未建模）`, 'articlePage'); break; }
+      if (t.screen === 'search' && kind === 'search') {
+        const arg = String(a.target).split(':').slice(2).join(':');
+        if (id === 'clear') { t.query = ''; log('清空搜索词', 'searchPage'); break; }
+        if (id === 'recent') { t.query = (w.searchRecent || [])[Number(arg)] || ''; log(`点最近搜索「${t.query}」`, 'searchPage'); break; }
+        if (id === 'open') { const c = w.chats.find((x) => x.name === arg); if (!c) throw new Error(`no chat ${arg}`); w.stack.pop(); w.stack.push({ screen: 'chat', chat: c.id }); c.readAt = w.now; c.markedUnread = false; log(`点搜索结果「${c.name}」：打开会话（未验证）`, 'searchPage'); break; }
+        if (id === 'web') { log('点「搜一搜」建议（之后的页面未建模）', 'searchPage'); break; }
+        if (id === 'field') break;
+      }
       if (t.screen === 'chat-list' && t.plusMenu) { // rule plusMenu: an item or anywhere else closes the menu
         t.plusMenu = false;
         const item = { group: '发起群聊', add: '添加朋友', scan: '扫一扫', pay: '收付款' }[kind === 'plus' ? id : ''];
         log(item ? `点「${item}」（之后的页面未建模）` : '收起 + 菜单', 'plusMenu'); break;
       }
       if (kind === 'plus' && id === 'open' && t.screen === 'chat-list') {
-        if (String(w.version).startsWith('android')) throw new Error('plus menu: iOS only for now');
         t.plusMenu = true; log('点右上角 +：发起群聊 / 添加朋友 / 扫一扫 / 收付款', 'plusMenu'); break;
       }
       if (kind === 'drawer' && id === 'open' && t.screen === 'chat-list') { w.stack.push({ screen: 'recent-drawer' }); log('下拉会话列表：打开「最近」（最近使用的小程序）', 'recentDrawer'); break; }
@@ -836,8 +883,8 @@ export function act(w0, a) {
       if (kind === 'nav' && id === 'person' && t.screen === 'chat' && chat(w, t.chat)?.kind === 'service') {
         w.stack.push({ screen: 'service-profile', account: t.chat }); log(`打开「${chat(w, t.chat).name}」的资料页`); break;
       }
-      if (kind === 'nav' && id === 'more' && t.screen === 'chat' && String(w.version).startsWith('ios') && !['group', 'kf'].includes(chat(w, t.chat)?.kind)) {
-        w.stack.push({ screen: 'chat-info', chat: t.chat }); log('会话右上角「···」：聊天详情', 'rowPin'); break;
+      if (kind === 'nav' && id === 'more' && t.screen === 'chat' && !['group', 'kf'].includes(chat(w, t.chat)?.kind)) {
+        w.stack.push({ screen: 'chat-info', chat: t.chat }); log(String(w.version).startsWith('android') ? '会话右上角「···」：聊天信息' : '会话右上角「···」：聊天详情', 'chatInfo'); break;
       }
       if (kind === 'nav' && id === 'more' && t.screen === 'chat' && chat(w, t.chat)?.kind === 'group') {
         w.stack.push({ screen: 'group-info', chat: t.chat }); log('群聊右上角「···」：聊天信息（成员、群名称、群公告、免打扰、置顶……）', 'groupInfo'); break;
@@ -960,7 +1007,7 @@ export function act(w0, a) {
       } else if (kind === 'oa' && t.screen === 'oa-folder') {
         if (id === 'more') { log('点「查看余下 / 更多消息」：按公众号列出全部推送（未做，停在本页）'); }
         else if (id === 'dm') { const n = w.oaDms.filter((d) => !d.read).length; for (const d of w.oaDms) d.read = true; w.stack.push({ screen: 'oa-messages', newCount: n }); log(`点「${n}条新通知」：打开「私信」，提示条随后消失`, 'oaWelcomeDm'); }
-        else { const n = w.oaItems.find((x) => x.id === id); if (!n) throw new Error(`no article ${id}`); n.read = true; w.stack.push({ screen: 'webview', url: n.url, title: n.title }); log(`打开公众号文章「${n.title}」`, 'oaFolder'); }
+        else { const n = w.oaItems.find((x) => x.id === id); if (!n) throw new Error(`no article ${id}`); n.read = true; w.stack.push({ screen: 'article', item: n.id }); log(`打开公众号文章「${n.title}」：文章页，底部有公众号名和 赞 / 分享 / 推荐 / 留言`, 'articlePage'); }
       } else if (kind === 'menu' && t.screen === 'chat') {
         const c = chat(w, t.chat);
         if (id === 'keyboard' || id === 'toggle') { c.menuKeyboard = !c.menuKeyboard; c.openSub = null; log(c.menuKeyboard ? '切换到输入框' : '切回菜单', 'menuKeyboard'); }
@@ -975,7 +1022,8 @@ export function act(w0, a) {
         if (id === 'close' || !parent) { c.openSub = null; log('点空白处，子菜单收起', 'menuSub'); }
         else { const it = parent.sub[Number(id)]; if (!it) throw new Error(`no sub-menu item ${id}`); c.openSub = null; menuAction(w, c, it, log); }
       } else if (kind === 'mp' && t.screen === 'miniprogram') {
-        if (id === 'continue') { t.splash = false; t.loading = false; log('加载完成，进入小程序页面', 'mpCardOpens'); }
+        if (id === 'nickname' && t.nicknameStrip) { t.nicknameStrip = false; t.nickFilled = true; log(`点「用微信昵称」：昵称框填上「${w.me?.name || '我'}」，键盘收起（未在真机上点过）`, 'mpNicknameStrip'); }
+        else if (id === 'continue') { t.splash = false; t.loading = false; log('加载完成，进入小程序页面', 'mpCardOpens'); }
         else if (id === 'home') { const app = (w.apps || {})[t.appName] || {}; t.splash = false; t.loading = false; if (app.home) { while (w.stack.length > 1 && top(w).screen === 'miniprogram' && w.stack[w.stack.length - 2].screen === 'miniprogram') w.stack.pop(); top(w).page = app.home; } log('点「回到首页」：回到小程序首页', 'mpHome'); }
         else if (id === 'back') { w.stack.pop(); log('返回上一页'); }
       } else if (kind === 'capsule' && t.screen === 'miniprogram') {
@@ -1084,6 +1132,7 @@ export function act(w0, a) {
       const text = android ? `${nm(a.from || 'me')}拍了拍${nm(a.target, 1)}` : `${nm(a.from || 'me')} 拍了拍 ${nm(a.target, 1)}`;
       c.messages.push({ id: (w.seq = (w.seq || 0) + 1, `p${w.seq}`), kind: 'pat', from: a.from || 'me', target: a.target, text, at: w.now });
       log(`拍一拍：${text}（会话行显示这句，不加未读数）`, 'patNotice');
+      if (android && (a.from || 'me') === 'me' && !w.patTipShown) { w.patTipShown = true; w.sheet = { kind: 'tip', title: '撤回拍一拍消息', text: '2 分钟内长按拍一拍消息可以撤回', button: '我知道了', simId: 'sheet:ok' }; log('第一次拍一拍：底部弹出「撤回拍一拍消息」提示', 'patNotice'); }
       break;
     }
 
@@ -1095,6 +1144,7 @@ export function act(w0, a) {
     }
 
     case 'type': { // the user types into the open chat's field (rules draftRow, atPicker)
+      if (t.screen === 'search') { t.query = a.replace ? a.text : `${t.query || ''}${a.text}`; log(`在搜索框里输入：「${t.query}」`, 'searchPage'); break; }
       if (t.screen !== 'chat' || (a.chat && a.chat !== t.chat)) throw new Error('先打开会话，再在输入框里打字');
       const c = chat(w, t.chat);
       t.draft = { ...(t.draft || {}), text: a.replace ? a.text : `${t.draft?.text || ''}${a.text}` }; t.panel = null; t.inputMode = null;
@@ -1253,6 +1303,7 @@ function doHotspot(w, t, h, log) {
     w.sheet = { kind: 'phone-auth', appName: t.appName, appIcon: t.appIcon || app.appIcon, reason: d.phone.reason || '', number: w.phoneNumber || '138****0000', simId: 'sheet:deny' };
     log(`${h.label || '获取手机号'}：微信弹出「申请获取并验证你的手机号」半屏`, 'mpPhoneAuth');
   }
+  else if (d.nickname) { t.nicknameStrip = true; log(`${h.label || '昵称'}：输入框获得焦点，键盘上方出现「用微信昵称 ${w.me?.name || '我'}」`, 'mpNicknameStrip'); }
   else if (d.avatar) { // rule mpChooseAvatar
     w.sheet = { kind: 'actions', rowH: String(w.version).startsWith('android') ? 55 : 54.5, gap: 8, cancelH: String(w.version).startsWith('android') ? 70 : 89, chooseAvatar: true,
       items: [{ text: '用微信头像', avatar: w.myAvatar || 'auto', h: String(w.version).startsWith('android') ? 79.3 : 79, simId: 'sheet:wxavatar' }, { text: '从相册选择', simId: 'sheet:album' }, { text: '拍照', simId: 'sheet:camera' }], simId: 'sheet:cancel', button: '取消' };
@@ -1287,6 +1338,7 @@ function rowMenuTap(w, t, id, log) {
 
 function sheetTap(w, t, kind, id, log) {
   const sh = w.sheet;
+  if (sh.kind === 'tip') { w.sheet = null; log(`点「${sh.button || '我知道了'}」：提示收起`, 'patNotice'); return; }
   if (sh.kind === 'phone-auth') { // rule mpPhoneAuth
     w.sheet = null;
     if (id === 'allow') { log('点手机号（允许）：半屏收起，小程序拿到手机号（未在真机上点过）', 'mpPhoneAuth'); return; }
@@ -1500,6 +1552,9 @@ function targetsNoBanner(w, s, hot) {
     ...(s.followed || s.accountType === 'subscription' ? [{ id: 'profile:chat', label: '私信' }] : []), ...(s.shop ? [{ id: 'profile:shop', label: `${s.shop.name || '小店'} 进店` }] : []), ...(s.channel ? [{ id: 'profile:channel', label: `视频号: ${s.channel}` }] : []), ...(s.pinned ? [{ id: 'profile:pinned', label: '置顶' }] : [])];
   if (s.screen === 'service-settings') return [{ id: 'nav:back', label: '返回' }, ...s.groups.flatMap((g) => g.rows.filter((r) => r.simId).map((r) => ({ id: r.simId, label: `${r.switch ? '关闭' : '打开'}「${r.title}」` })))];
   if (s.screen === 'group-info') return [{ id: 'nav:back', label: '返回' }, { id: 'gi:mute', label: `${s.muted ? '关闭' : '打开'}「消息免打扰」` }, { id: 'gi:pin', label: `${s.pinned ? '关闭' : '打开'}「置顶聊天」` }, { id: 'gi:save', label: `${s.saved ? '关闭' : '打开'}「保存到通讯录」` }, { id: 'gi:shownames', label: `${s.showNames === false ? '打开' : '关闭'}「显示群成员昵称」` }, { id: 'gi:name', label: '群聊名称' }, { id: 'gi:notice', label: '群公告' }, { id: 'gi:add', label: '+ 添加成员' }];
+  if (s.screen === 'article') return [{ id: 'nav:back', label: '返回' }, { id: 'nav:more', label: '···' }, ...[['like', '赞'], ['share', '分享'], ['heart', '推荐'], ['comment', '留言']].map(([k, l]) => ({ id: `article:${k}`, label: l }))];
+  if (s.screen === 'moments') return [{ id: 'nav:back', label: '返回' }, { id: 'moments:camera', label: '相机' }, ...s.posts.map((p, i) => ({ id: `moments:more:${i}`, label: `「${p.name}」的 ··` }))];
+  if (s.screen === 'search') return [{ id: 'nav:back', label: '返回' }, ...(s.query ? [{ id: 'search:clear', label: '清空' }, ...s.sections.flatMap((sec) => sec.rows.map((r) => ({ id: `search:open:${r.name}`, label: `${sec.title}：${r.name}` }))), { id: 'search:web:0', label: `搜一搜「${s.query}」` }] : (s.recent || []).map((r, i) => ({ id: `search:recent:${i}`, label: `最近在搜：${r}` })))];
   if (s.screen === 'share-picker') return [{ id: 'picker:close', label: '关闭' }, ...s.chats.map((c) => ({ id: c.simId, label: c.name }))];
   if (s.screen === 'service-notifications') return [{ id: 'nav:back', label: '返回' }, ...s.items.filter((x) => x.simId).map((x) => ({ id: x.simId, label: x.type === 'line' ? `查看：${x.text}` : `查看详情：${x.title}` }))];
   if (s.screen === 'chat-list') {
@@ -1509,9 +1564,9 @@ function targetsNoBanner(w, s, hot) {
     const holdable = new Set(w.chats.filter((c) => !['service', 'subscription', 'kf'].includes(c.kind) || c.pinned).map((c) => `chat:${c.id}`));
     return [...s.chats.map((c) => ({ id: c.simId, label: c.name })),
       ...s.chats.filter((c) => holdable.has(c.simId)).map((c) => ({ id: `hold:${c.simId.slice(5)}`, label: `${String(w.version).startsWith('android') ? '长按' : '左滑'}「${c.name}」` })),
-      { id: 'drawer:open', label: '下拉：「最近」' }, ...(String(w.version).startsWith('android') ? [] : [{ id: 'plus:open', label: '右上角 +' }]), ...[['chats', '微信'], ['contacts', '通讯录'], ['discover', '发现'], ['me', '我']].filter(([k]) => (k === 'chats' ? 'chat-list' : k) !== s.screen).map(([k, l]) => ({ id: `tab:${k}`, label: `底部「${l}」` }))];
+      { id: 'drawer:open', label: '下拉：「最近」' }, { id: 'search:open', label: '搜索' }, { id: 'plus:open', label: '右上角 +' }, ...[['chats', '微信'], ['contacts', '通讯录'], ['discover', '发现'], ['me', '我']].filter(([k]) => (k === 'chats' ? 'chat-list' : k) !== s.screen).map(([k, l]) => ({ id: `tab:${k}`, label: `底部「${l}」` }))];
   }
-  if (['discover', 'contacts', 'me'].includes(s.screen)) return [['chats', '微信'], ['contacts', '通讯录'], ['discover', '发现'], ['me', '我']].filter(([k]) => (k === 'chats' ? 'chat-list' : k) !== s.screen).map(([k, l]) => ({ id: `tab:${k}`, label: `底部「${l}」` })); // rule tabSwitch
+  if (['discover', 'contacts', 'me'].includes(s.screen)) return [...(s.screen === 'contacts' ? [] : [{ id: `${s.screen}:moments`, label: '朋友圈' }]), ...[['chats', '微信'], ['contacts', '通讯录'], ['discover', '发现'], ['me', '我']].filter(([k]) => (k === 'chats' ? 'chat-list' : k) !== s.screen).map(([k, l]) => ({ id: `tab:${k}`, label: `底部「${l}」` }))]; // rule tabSwitch
   if (s.screen === 'recent-drawer') {
     const all = s.apps || (s.sections || []).flatMap((x) => x.apps || []);
     const held = all.find((a) => a.held);
@@ -1521,13 +1576,14 @@ function targetsNoBanner(w, s, hot) {
   }
   if (s.screen === 'mp-settings' && s.page === 'template') return [{ id: 'nav:back', label: '返回' }, ...TPL_CHOICE.map((l, i) => ({ id: `mpset:choice:${i}`, label: `${l}${s.choice === i ? '（已选）' : ''}` }))];
   if (s.screen === 'mp-settings') return [{ id: 'nav:back', label: '返回' }, ...(s.page === 'notify' ? [{ id: 'mpset:receive', label: `${s.receive ? '关闭' : '打开'}「接收通知」` }, ...(s.receive ? s.templates.map((x) => ({ id: x.simId, label: `「${x.title}」${x.value}` })) : [])] : [{ id: 'mpset:subscribe', label: '订阅消息' }])];
-  if (s.screen === 'oa-folder') return [{ id: 'nav:back', label: '返回' }, { id: 'nav:person', label: '我的公众号页' }, ...(s.noticePill ? [{ id: 'oa:dm', label: s.noticePill.text }] : []), ...(s.card ? [{ id: s.card.simId, label: s.card.title }] : [])];
+  if (s.screen === 'oa-folder') return [{ id: 'nav:back', label: '返回' }, { id: 'nav:person', label: '我的公众号页' }, ...(s.noticePill ? [{ id: 'oa:dm', label: s.noticePill.text }] : []), ...(s.groups ? s.groups.map((g) => ({ id: g.simId, label: g.cover.title })) : s.card ? [{ id: s.card.simId, label: s.card.title }] : [])];
   if (s.screen === 'oa-messages') return [{ id: 'nav:back', label: '返回' }, ...s.tabs.map((x, i) => ({ id: `oamsg:tab:${i}`, label: x })).filter((_, i) => i !== s.active)];
   if (s.screen === 'oa-me') return [{ id: 'nav:back', label: '返回' }, { id: 'oame:following', label: '我关注的公众号' }, { id: 'oame:notify', label: '通知' }];
   if (s.screen === 'oa-following') return [{ id: 'nav:back', label: '返回' }, { id: 'oafollow:tab0', label: '最近更新' }, { id: 'oafollow:tab1', label: '最近关注' }, ...s.accounts.map((x) => ({ id: x.simId, label: x.name }))];
   if (s.screen === 'chat-info') return [{ id: 'nav:back', label: '返回' }, { id: 'chatinfo:pin', label: s.pinned ? '置顶聊天：关' : '置顶聊天：开' }];
   if (s.screen === 'kf-folder') return [{ id: 'nav:back', label: '返回' }, ...s.chats.map((c) => ({ id: c.simId, label: c.name }))];
   if (s.screen === 'service-folder') return [{ id: 'nav:back', label: '返回' }, ...(s.read ? [{ id: 'notices:list', label: '通知' }] : s.notices.map((n) => ({ id: n.simId, label: `${n.account}: ${n.title}` })))];
+  if (s.screen === 'miniprogram' && s.nicknameStrip) return [{ id: 'mp:nickname', label: `用微信昵称「${s.nicknameStrip.name}」` }, { id: 'nav:back', label: '收起键盘' }];
   if (s.screen === 'miniprogram') return s.splash || s.loading ? [{ id: 'mp:continue', label: '等待加载完成' }, { id: 'capsule:close', label: '关闭' }] : [...(s.back ? [{ id: 'mp:back', label: '返回' }] : !s.customNav ? [{ id: 'mp:home', label: '回到首页' }] : []), ...hot, { id: 'capsule:more', label: '···' }, { id: 'capsule:close', label: '关闭' }];
   if (s.screen === 'chat' && s.msgMenu) return [...s.msgMenu.items.map((x) => ({ id: `msgact:${MSG_ACT[x] || x}`, label: x })), { id: 'msgact:close', label: '收起' }];
   if (s.screen === 'chat' && s.multiSelect) return [{ id: 'ms:cancel', label: '取消' }, ...s.messages.map((m, i) => (m.simId ? { id: `ms:toggle:${i}`, label: `勾选 / 取消勾选第 ${i + 1} 行` } : null)).filter(Boolean)]; // rule multiSelect
