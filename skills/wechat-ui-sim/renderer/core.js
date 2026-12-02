@@ -1865,13 +1865,48 @@ function mpSettings(scene, t, dev) {
 SCREEN_CSS['mp-settings'] = (t, dev) => SCREEN_CSS['service-settings'](t, dev);
 // 「更多消息」 inside 「公众号」 (oa-more-messages.png, iOS 8.0.80): the other subscription
 // accounts' messages as chat rows; an account following almost none sees only the nav bar on grey.
+// With pushes (oa-more-36kr-loop17.png, iOS 8.0.80, 2026-12-02): one white card per push, 8pt from the edges, radius 8:
+// header 48pt (28pt round avatar at 20, account name 15pt #576b95, time 14pt #b2b2b2 on the right), the lead article's
+// cover 169pt tall across the card with its headline in white over it, then one 89pt row per article (17pt text on 24pt
+// lines, 64pt thumbnail 16.5pt from the right, 0.5pt #e5e5e5 line between rows from 24 to 313.5, to 390 above the footer), and while folded a 48.5pt
+// 「余下N篇 ⌄」 footer (tap: the rest unfold in place). A 「— · —」 mark 27.5pt under the last card ends the page.
 function oaMore(scene, t, dev) {
   const rows = (scene.chats || []).map((c, i, a) => chatRow(c, t, i === a.length - 1)).join('');
+  const chev = '<svg width="12" height="7" viewBox="0 0 12 7" style="display:block"><path d="M.8.8 6 6 11.2.8" fill="none" stroke="#bababa" stroke-width="1.4"/></svg>';
+  const cards = (scene.groups || []).map((g, gi) => {
+    const arts = g.articles || [];
+    const rowsH = arts.map((a, i) => `<div class="om3-row${i === 0 ? ' first' : ''}${i === arts.length - 1 && !g.folded ? ' last' : ''}"${sim({ simId: a.simId || `oamore:${gi}:${i}` })}><div class="om3-rt">${cjkText(a.title || '', t)}</div><span class="om3-th">${a.thumb ? avatarInner(a.thumb, a.title, t) : ''}</span></div>`).join('');
+    return `<div class="om3"${sim(g)}><div class="om3-h"><span class="om3-av">${avatarInner(g.avatar ?? 'auto', g.account, t)}</span><span class="om3-n">${esc(g.account || '')}</span><span class="om3-t">${esc(g.time || '')}</span></div>
+      ${g.cover ? `<div class="om3-cv"${sim({ simId: g.cover.simId || `oamore:${gi}:cover` })}>${g.cover.image ? avatarInner(g.cover.image, g.cover.title, t) : ''}<div class="om3-ct">${esc(g.cover.title || '')}</div></div>` : ''}
+      ${rowsH}${g.folded ? `<div class="om3-more"${sim({ simId: `oamore:${gi}:unfold` })}><span>余下${esc(g.folded)}篇</span>${chev}</div>` : ''}</div>`;
+  }).join('');
+  const body = cards ? `<div class="om3-list" style="top:${dev.statusBar + t.nav.height}px">${cards}<div class="om-end"><i></i><b></b><i></i></div></div>` : rows ? `<div class="list" style="position:absolute;left:0;right:0;top:${dev.statusBar + t.nav.height}px">${rows}</div>` : '';
   return `${innerNav({ title: scene.title || '更多消息', right: [], bg: t.color.bg, sb: scene.statusBar }, t, dev)}
-    ${rows ? `<div class="list" style="position:absolute;left:0;right:0;top:${dev.statusBar + t.nav.height}px">${rows}</div>` : ''}${t.platform === 'android' ? '<div class="gesture"></div>' : ''}`;
+    ${body}${t.platform === 'android' ? '<div class="gesture"></div>' : ''}`;
 }
 SCREEN_CSS['oa-more'] = (t) => `
   body{background:${t.color.bg}}
+  .om3-list{position:absolute;left:8px;right:8px;bottom:0;overflow:hidden;padding-top:12px}
+  .om3{background:#fff;border-radius:8px;overflow:hidden;margin-bottom:12px}
+  .om3-h{position:relative;height:48px;display:flex;align-items:center}
+  .om3-av{position:absolute;left:12px;top:10px;width:28px;height:28px;border-radius:50%;overflow:hidden}.om3-av>*{width:100%;height:100%}
+  .om3-n{position:absolute;left:49px;font-size:15px;color:#576b95}
+  .om3-t{position:absolute;right:17.5px;font-size:14px;color:#b2b2b2}
+  .om3-cv{position:relative;height:169px;background:#2e307a;overflow:hidden}.om3-cv>:not(.om3-ct){width:100%;height:100%;object-fit:cover}
+  .om3-ct{position:absolute;left:16.5px;right:16.5px;bottom:10px;font-size:17px;line-height:24px;color:#fff;font-weight:500}
+  .om3-row{position:relative;height:89px;display:flex;align-items:center;padding:0 84px 0 16.5px;box-sizing:border-box}
+  .om3-row.first{height:96.5px;padding-top:7.5px}
+  .om3-row.last{height:96.5px;padding-bottom:7.5px}
+  .om3-row:not(:first-child)::before{content:"";position:absolute;left:16px;right:92.5px;top:0;height:.5px;background:#e5e5e5}
+  .om3-cv+.om3-row::before{display:none}
+  .om3-rt{font-size:17px;line-height:24px;color:#191919;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all;text-autospace:normal;letter-spacing:-0.45px;position:relative;top:2.5px}
+  .om3-rt .po{margin-left:-4.45px}.om3-rt .pc{margin-right:-4.45px}
+  .om3-th{position:absolute;right:16.5px;top:50%;margin-top:-32px;width:64px;height:64px;overflow:hidden;background:#eee}.om3-th>*{width:100%;height:100%;object-fit:cover}
+  .om3-row.first .om3-th{margin-top:-28.25px}.om3-row.last .om3-th{margin-top:-35.75px}
+  .om3-more{position:relative;height:48.5px;display:flex;align-items:center;justify-content:space-between;padding:1px 17px 0 16.5px;font-size:15px;color:#576b95}
+  .om3-more::before{content:"";position:absolute;left:16px;right:16px;top:0;height:.5px;background:#e5e5e5}
+  .om-end{height:25px;margin-top:27.5px;display:flex;align-items:center;justify-content:center;gap:7px}
+  .om-end i{width:36px;height:1px;background:#e5e5e5}.om-end b{width:4px;height:4px;border-radius:50%;background:#e5e5e5}
   .back{position:absolute;left:16px;top:0;height:100%;display:flex;align-items:center}
   .nav-right2{position:absolute;right:0;top:0}`;
 // WeCom (企业微信 5.0.7, Android) group chat with a group-robot (webhook) news card:
@@ -2071,9 +2106,10 @@ function systemToast(scene, t) {
 // white page, back, three tabs 留言 / 赞 / 私信 (92.5pt apart, active black with a 37.5×2 underline,
 // a red 「+N」 after the label), ···; each 私信 is a 40pt round avatar, name + grey time, then the text
 // (16pt on 21.5pt lines, links in #576b95); a 「— · —」 mark ends the list.
+// An empty tab (留言 / 赞 with nothing in them, both platforms, 2026-12-02) shows only that mark, 27.3 below the nav.
 // Android 8.0.79 (oa-me-dm-welcome.png, 2026-12-02; `t.oaMsg`): tabs 89dp apart from 106.2, 14.5dp; text 15dp on 21dp lines
 // with no tracking, no bracket squeeze and no CJK/Latin spacing (「8点1氪】，」 keep full widths).
-const OA_MSG = { tabX: 109.5, tabDX: 92.5, tabSize: 16, tabTrack: -0.3, ulBottom: 5, ulW: 37.5, textSize: 16, textLine: 21.5, textTrack: -0.45, plain: false, endTop: 40 };
+const OA_MSG = { tabX: 109.5, tabDX: 92.5, tabSize: 16, tabTrack: -0.3, ulBottom: 5, ulW: 37.5, textSize: 16, textLine: 21.5, textTrack: -0.45, plain: false, endTop: 40, emptyTop: 27.3 };
 function oaMessages(scene, t, dev) {
   const om = { ...OA_MSG, ...(t.oaMsg || {}) };
   const tabs = scene.tabs || ['留言', '赞', '私信'];
@@ -2091,7 +2127,7 @@ function oaMessages(scene, t, dev) {
     <div class="om-h"><span class="om-n">${esc(m.name || '')}</span><span class="om-t">${esc(m.time || '')}</span></div><div class="om-x tx">${linkify(m.text || '', m.links)}</div></div>`).join('');
   return `<div class="top" style="background:#fff">${statusBar(scene.statusBar || {}, dev, t)}
     <div class="nav om-nav"><span class="back" data-sim="nav:back">${icon('back-outlined', 24, t.color.navText)}</span>${tabHtml}<span class="om-more" data-sim="oamsg:more">${icon('more-outlined', 24, t.color.navText)}</span></div></div>
-    <div class="om" style="top:${top + t.nav.height}px">${msgs}${scene.end !== false && msgs ? '<div class="om-end"><i></i><b></b><i></i></div>' : ''}</div>`;
+    <div class="om" style="top:${top + t.nav.height}px">${msgs}${scene.end !== false ? `<div class="om-end"${msgs ? '' : ` style="margin-top:${om.emptyTop}px"`}><i></i><b></b><i></i></div>` : ''}</div>`;
 }
 SCREEN_CSS['oa-messages'] = (t) => {
   const om = { ...OA_MSG, ...(t.oaMsg || {}) };
@@ -2124,7 +2160,7 @@ SCREEN_CSS['oa-messages'] = (t) => {
 function oaMe(scene, t, dev) {
   // iOS 8.0.80 (oa-me-loop8.png, 2026-12-01) adds 「浏览身份」 on top: the reader's name in grey and a 32pt avatar.
   // An account owner also gets 「我的公众号」 below 通知 (not drawn; masked in calibration).
-  const base = [[{ title: '我关注的公众号', simId: 'oame:following' }, { title: '赞、收藏和最近阅读' }, { title: '赞赏和付费' }, { title: '划线和留言' }, { title: '稍后听和播放历史' }], [{ title: '通知' }]];
+  const base = [[{ title: '我关注的公众号', simId: 'oame:following' }, { title: '赞、收藏和最近阅读' }, { title: '赞赏和付费' }, { title: '划线和留言' }, { title: '稍后听和播放历史' }], [{ title: '通知', simId: 'oame:notify' }]];
   const groups = scene.groups || (t.platform === 'android' ? base : [[{ title: '浏览身份', value: scene.reader?.name ?? '我', avatar: scene.reader?.avatar ?? 'auto' }], ...base]);
   const chev = `<svg width="9" height="15" viewBox="0 0 9 15" style="display:block"><path d="M1.5 1.5 7.5 7.5l-6 6" fill="none" stroke="#b2b2b2" stroke-width="1.6"/></svg>`;
   const right = (r) => r.value != null ? `<span class="om2-rv"><span class="om2-v">${esc(r.value)}</span><span class="om2-av">${avatarInner(r.avatar, r.value, t)}</span>${chev}</span>` : chev;
@@ -2292,7 +2328,7 @@ export const SCREEN_STATUS = {
   },
 };
 SCREEN_STATUS.webview = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（微信内置浏览器外壳：× 、标题和域名、···；「···」菜单；长按图片二维码的操作菜单和「前往图中包含的公众号」；网页上的半屏会话）', uncalibrated: '网页本身是方案自己的内容；iOS 进度条样式还没和真机对过；半屏会话只截到一次，怎么进入的没看到', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（服务通知「查看详情」打开的浏览器外壳；加载中标题只有域名、导航下 3dp 绿色进度条）', uncalibrated: '网页本身是方案自己的内容' } };
-SCREEN_STATUS['oa-messages'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（「公众号」→「1条新通知」→ 留言/赞/私信 的私信页，订阅号关注后的欢迎语）', uncalibrated: '留言、赞两个标签页没截到；长段中文比真机早一个字换行', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-02（36氪欢迎语私信：导航栏里的三个标签、15dp 正文、标点全宽）', uncalibrated: '换行按真机写死（MiSans 字宽与 Chrome 字体不同）；头像在遮罩区' } };
+SCREEN_STATUS['oa-messages'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（「公众号」→「1条新通知」→ 留言/赞/私信 的私信页，订阅号关注后的欢迎语）', uncalibrated: '留言、赞有内容时的列表没截到（只截到空标签页）；长段中文比真机早一个字换行', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-02（36氪欢迎语私信：导航栏里的三个标签、15dp 正文、标点全宽）', uncalibrated: '换行按真机写死（MiSans 字宽与 Chrome 字体不同）；头像在遮罩区' } };
 SCREEN_STATUS['oa-folder'].android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-02（没关注订阅号时只有「暂无消息」）', uncalibrated: '安卓有文章时的卡片、更多消息、看一看还没截到' };
 SCREEN_STATUS['chat-info'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（文件传输助手的聊天详情，置顶聊天开 / 关）', uncalibrated: '好友、群聊的聊天详情行更多，没有截；安卓的聊天详情没截' };
 SCREEN_STATUS['oa-me'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（浏览身份 + 同样的列表）', uncalibrated: '号主才有的「我的公众号」区块没有画', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-02（「公众号」右上角人像进入的我的页面）', uncalibrated: '点进去的各个列表没有做' } };
@@ -2301,7 +2337,7 @@ SCREEN_STATUS['share-picker'] = { calibrated: true, against: 'iPhone 11 · iOS 2
 SCREEN_STATUS['chat-list'].android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01', uncalibrated: '状态栏图标是简化画法；字体按 MiSans 的位置对齐，Mac 上用苹方显示' };
 SCREEN_STATUS.chat.android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（长按消息的深色菜单、选中文字和「已复制」提示，2026-12-02；服务号模板卡片、群聊小程序卡片、输入栏；服务号三项菜单栏、子菜单、键盘模式切换、「1条新消息」；客服会话：标题+「>」+主体名、自己的绿色气泡、发送失败「!」、「已接入智能助手」、蓝色选项行 msgmenu）', uncalibrated: 'iOS 的客服会话样式（副标题、发送失败、选项行）按安卓画，未校准；「N条新消息」：安卓只校准了底部（↓），iOS 只量了顶部（↑，chat-group.png 局部），另外两种未校准' };
 SCREEN_STATUS['oa-following'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（我关注的公众号：最近更新 / 最近关注，只有订阅号 36氪）', uncalibrated: '「最近关注」排序没点开；头像是账号自己的图', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-02（只关注了服务号：「暂无关注的公众号」）', uncalibrated: '有订阅号时的列表按 iOS 画，没截到' } };
-SCREEN_STATUS['oa-more'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（「公众号」里的「更多消息」空状态）', uncalibrated: '有消息时的列表没截到，按会话行画；安卓未截' };
+SCREEN_STATUS['oa-more'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（「公众号」里的「更多消息」空状态）', uncalibrated: '有推送时按卡片画（`groups`，2026-12-02 36氪一次推送：折叠 0.5%、展开 1.8%）；安卓未截' };
 SCREEN_STATUS['wecom-group'] = { calibrated: true, app: '企业微信 5.0.7', against: '小米 17 Pro Max · Android 16 · 企业微信 5.0.7 · 2026-12-02（群聊里的群机器人 news 图文卡片，单篇）', uncalibrated: '这是企业微信不是微信；iOS 企业微信、多篇图文、markdown/text/template_card 等其它机器人消息、群成员普通消息都没做；封面图在遮罩区' };
 SCREEN_STATUS['kf-folder'] = { calibrated: false, against: 'iOS 未截到真机', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（「客服消息」入口内页）' } };
 SCREEN_STATUS.miniprogram.android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（页面导航栏、胶囊、胶囊菜单含「转发给」）', uncalibrated: '安卓冷启动的启动页还没截到（热启动直接进页面）' };

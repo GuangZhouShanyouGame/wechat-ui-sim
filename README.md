@@ -10,7 +10,7 @@ Render WeChat's own screens (the ones with no web source) as mockups: the chat l
 
 **https://guangzhoushanyougame.github.io/wechat-ui-sim/workbench/**
 
-这是一个给 Agent 用的 SKILL。上面的页面演示它在 Agent 手里的样子：选一个场景（服务号推送、群里的小程序、关注到分享全流程），手机可以直接点，右边实时显示 Agent 对应的调用（`wechat_tap` / `wechat_event` …）和每一步用到的规则，以及这条规则在真机上验证过没有。可切 iOS / 安卓，可导出 PNG、复制场景 JSON 或回放脚本交给 Agent。
+这是一个给 Agent 用的 SKILL。上面的页面演示它在 Agent 手里的样子：选一个场景（服务号推送、群里的小程序、关注到分享全流程、关注订阅号、置顶和标为未读），手机可以直接点，右边实时显示 Agent 对应的调用（`wechat_tap` / `wechat_event` …）和每一步用到的规则，以及这条规则在真机上验证过没有。可切 iOS / 安卓，可导出 PNG、复制场景 JSON 或回放脚本交给 Agent。
 
 A skill for agents. The page shows it in an agent's hands: tap the phone, and the matching MCP calls and the rules they hit (verified on a device, from docs, or assumed) appear alongside.
 
@@ -37,16 +37,20 @@ Scene format: [`references/scene-schema.md`](skills/wechat-ui-sim/references/sce
 
 ## Status
 
-| | |
-|---|---|
-| Chat list, iOS, WeChat 8.0.80 | calibrated (iPhone 11, 2026-12-01) |
-| Service-account chat page: customer-service messages, link card, template-message card, input bar | calibrated (iPhone 11, 2026-12-01) |
-| Inside 「服务号」: notice card + 贴图 feed | calibrated for one notice |
-| Group chat: system notices, sender names, your own green bubbles, mini-program card | calibrated (iPhone 11, 2026-12-01) |
-| Mini program: launch splash, page nav bar + capsule; capsule ··· menu; follow red-dot sheet | calibrated (iPhone 11, 2026-12-01) |
-| Android (WeChat 8.0.79): chat list, inside 「服务号」, 「服务通知」 page | calibrated (Xiaomi 17 Pro Max, 2026-12-01) |
-| Try-it page (browser) | live: three scenarios, iOS / Android, PNG and scene JSON export |
-| Inside 「公众号」, service-account menu bar, authorisation half-screens | planned |
+Calibrated against iPhone 11 · WeChat 8.0.80 and Xiaomi 17 Pro Max · WeChat 8.0.79 (2026-12), 297 screenshot cases, every one within 3% pixel difference. Per-screen detail: [`SKILL.md`](skills/wechat-ui-sim/SKILL.md#screens).
+
+| | iOS 8.0.80 | Android 8.0.79 |
+|---|---|---|
+| Chat list: pinned, unread, muted, scrolled, row actions (swipe / long-press menu, 标为未读, 置顶), 「最近」 drawer, + menu | calibrated | calibrated (no + menu) |
+| Chats: service account, 1:1, group; kf, link, template and mini-program cards; menu bar; message long-press; 「N条新消息」 pills | calibrated | calibrated |
+| 「服务号」 folder, 服务号通知 / 通知 list | calibrated | calibrated |
+| 「公众号」 folder (new-notice pill), 更多消息, 留言 / 赞 / 私信 page, 我关注的公众号, own 公众号 page | calibrated | calibrated (empty folder; no 更多消息 seen) |
+| Account profiles (service and subscription), ··· sheet, 设置 page; following (iOS red-dot sheet, Android spinner and 「已关注」 toast) | calibrated | calibrated (no service-account follow sheet) |
+| Mini program: splash / loading, capsule menu, 设置 › 通知管理; sheets (subscribe, privacy, share, location) | calibrated | calibrated (no 设置 page seen) |
+| In-app browser, ··· sheet, picture QR sheet, half-screen chat, message banner | calibrated (half-screen seen once) | browser shell only |
+| Try-it page | live: five scenarios, iOS / Android, PNG, scene JSON and replay export | |
+
+Not built or not calibrated yet: Android 「公众号」 with articles; 留言 / 赞 lists with entries; 不显示 / 删除 effects; iOS 「客服消息」; phone-number / user-info authorisation half-screens; voice messages; dark mode. Rules the simulator applies without device evidence are marked 「推测」 (`assumed`) wherever they show.
 
 Fonts: rendering on macOS uses PingFang SC and SF like iOS. Elsewhere the browser falls back to whatever CJK font is installed, which changes glyph shapes but not layout.
 

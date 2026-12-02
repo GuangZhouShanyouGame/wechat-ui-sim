@@ -308,13 +308,17 @@ Nav: back, search, ··· (`nav:more`). Combine with `sheet: {kind: "actions", i
 | `tabs`, `active` | 留言 / 赞 / 私信, 2 | three tabs in the nav bar, the active one black with a short underline |
 | `badges` | | `{"2": "+1"}`: red 「+N」 after a tab label |
 | `messages` | [] | `{name, avatar, time, text, links: [...]}`: 40pt round avatar, name + grey time, then the text (16pt, `\n` for line breaks, `links` drawn blue) |
-| `end` | true | the 「— · —」 mark under the last message |
+| `end` | true | the 「— · —」 mark under the last message; with no `messages` it is the empty tab (the mark alone, 27.3 under the nav) |
 
-Calibrated on iOS 8.0.80 (a subscription account's welcome 私信). Long CJK text may wrap one character earlier than on the phone. Android 8.0.79 (`t.oaMsg`): 15dp text on 21dp lines, no bracket squeeze or CJK/Latin spacing, tabs 89dp apart (2.8% with the phone's line breaks written as `\n`; links may contain `\n`).
+Calibrated on iOS 8.0.80 (a subscription account's welcome 私信; empty 留言 and 赞 tabs 0.1%). Long CJK text may wrap one character earlier than on the phone. Android 8.0.79 (`t.oaMsg`): 15dp text on 21dp lines, no bracket squeeze or CJK/Latin spacing, tabs 89dp apart (2.8% with the phone's line breaks written as `\n`; links may contain `\n`; empty 留言 tab 0.2%). 「公众号」 › person icon › 通知 opens this page on 留言. The 赞 list with entries is not built.
 
 ## `oa-more` — 「更多消息」 inside 「公众号」
 
-`title` (default `更多消息`), `chats`: ordinary chat rows. With no `chats` it is the empty page WeChat shows (nav bar only). Calibrated on iOS 8.0.80 (empty state).
+`title` (default `更多消息`). With neither `groups` nor `chats` it is the empty page WeChat shows (nav bar only).
+
+`groups`: one white card per account push, `{account, avatar, time, cover: {title, image}, articles: [{title, thumb}], folded}`: header (28pt avatar, account name in link blue, grey time), the lead article's 169pt cover with its headline over it, one row per further article (two lines at most, 64pt thumbnail), and `folded: N` adds the 「余下N篇 ⌄」 footer (leave it out once unfolded). `chats` (ordinary chat rows) is the older fallback.
+
+Calibrated on iOS 8.0.80: empty state; a 36氪 push folded 0.5% and unfolded 1.8% (cover and thumbnails masked). Android not seen.
 
 ## `recent-drawer` — 「最近」, pulled down from the chat list
 
