@@ -1074,7 +1074,7 @@ function serviceNotifications(scene, t, dev) {
     .map((it) => {
       if (it.type === 'time') return `<div class="sn-time">${esc(it.text)}</div>`;
       const rows = (it.rows || []).map(([k, v]) => `<div class="sn-row"><span class="sn-k">${esc(k)}</span><span class="sn-v">${esc(v)}</span></div>`).join('');
-      const acts = (it.actions || ['查看详情']).map((a, i) => `<div class="sn-act"${i === 0 && it.simId ? sim(it) : ''}><span>${esc(a)}</span>${icon('arrow-outlined', 18, n.chevron)}</div>`).join('');
+      const acts = (it.actions || ['查看详情']).map((a, i) => `<div class="sn-act"${i === 0 && it.simId ? sim(it) : ''}><span>${esc(a)}</span>${icon('arrow-outlined', n.chevSize ?? 18, n.chevron)}</div>`).join('');
       return `<div class="sn-card${it.divider ? ' sa' : ''}"><div class="sn-app${it.divider ? ' div' : ''}"><span class="sn-ic">${avatarInner(it.appIcon ?? 'auto:brand', it.appName, t)}</span><span class="sn-an">${esc(it.appName || '')}</span><span class="sn-more">${icon('more-outlined', 20, n.more)}</span></div>
         <div class="sn-title">${esc(it.title || '')}${it.bell ? `<span class="sn-bell">${icon('bellring-on-outlined', 20, n.more)}</span>` : ''}</div><div class="sn-rows">${rows}</div>${acts}</div>`;
     })
@@ -1101,11 +1101,16 @@ SCREEN_CSS['service-notifications'] = (t, dev) => {
   .sn-title{padding:${n.titleTop}px ${n.padX}px 0 ${n.textX}px;font-size:${n.titleSize}px;line-height:${n.titleLine}px;color:#000;position:relative}
   .sn-bell{position:absolute;right:${n.moreRight + 2}px;bottom:2px;display:flex}
   .sn-app.div{border-bottom:.5px solid #e5e5e5}
-  .sn-card.sa{margin-bottom:${n.gap - 5.5}px}
-  .sn-card.sa .sn-act{height:44px}
-  .sn-card.sa .sn-title{padding-top:13.3px}
+  .sn-card.sa{margin-bottom:${n.gap - 7.5}px}
+  .sn-card.sa .sn-act{height:45px}
+  .sn-act>svg{margin-right:${n.chevRight - (n.actInsetR ?? 0)}px}
+  .sn-card.sa .sn-title{padding-top:15.7px}
+  .sn-card.sa .sn-app{height:${n.appH - 2.4}px;padding-left:16px}
+  .sn-card.sa .sn-app.div{border-bottom-width:.34px}
+  .sn-card.sa .sn-ic{width:24px;height:24px;margin-right:8px}
   .sn-card.sa .sn-k{width:86.6px}
-  .sn-card.sa .sn-rows{padding-bottom:${n.rowsBottom + 3}px}
+  .sn-card.sa .sn-rows{padding-top:${n.rowsTop + 2}px;padding-bottom:${n.rowsBottom - 1}px}
+  .sn-card.sa .sn-act>svg{width:18px;height:18px;margin-right:${n.chevRight - (n.actInsetR ?? 0) + 4.5}px}
   .sn-ban{position:relative;margin:12px ${n.x}px 8px;height:56px;background:#fff;border-radius:${n.radius}px;display:flex;align-items:center;padding:0 17px 0 16px}
   .sn-bi{flex:none;width:32px;height:32px;border-radius:50%;overflow:hidden;margin-right:8.7px}
   .sn-bt{flex:1;font-size:16px;color:${t.color.text}}
@@ -1114,7 +1119,7 @@ SCREEN_CSS['service-notifications'] = (t, dev) => {
   .sn-row{display:flex;height:${n.rowH}px;align-items:center;font-size:${n.rowSize}px}
   .sn-k{flex:none;width:${n.valueX - n.textX}px;color:${n.label}}
   .sn-v{flex:1;min-width:0;color:#1a1a1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .sn-act{position:relative;margin-left:${n.textX}px;height:${n.actH}px;border-top:.5px solid #e5e5e5;display:flex;align-items:center;justify-content:space-between;padding-right:${n.chevRight}px;font-size:${n.actSize}px;color:#000}
+  .sn-act{position:relative;margin:0 ${n.actInsetR ?? 0}px 0 ${n.textX}px;height:${n.actH}px;border-top:.5px solid #e5e5e5;display:flex;align-items:center;justify-content:space-between;font-size:${n.actSize}px;color:#000}
   `;
 };
 
