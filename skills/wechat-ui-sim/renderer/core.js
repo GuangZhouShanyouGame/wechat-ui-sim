@@ -1431,7 +1431,7 @@ SCREEN_CSS['service-profile'] = (t, dev) => {
   .pf-pm{font-size:13px;color:#b2b2b2;line-height:20px}
   .pf-st{position:absolute;left:20px;font-size:${p.statsSize}px;line-height:${p.statsLine}px;color:${p.statsColor}}
   .pf-fh{height:${p.feedHeadH}px;display:flex;align-items:center;justify-content:space-between;padding:${p.feedHeadPadT || 0}px ${p.feedHeadPadR}px 0 ${p.feedHeadPadL}px;font-size:${p.feedHeadSize}px;color:${t.color.text}}
-  .pf-fa{color:${p.expectColor}}
+  .pf-fa{color:${p.allColor || p.expectColor}}
   .pf-feed{display:flex;gap:${p.tileGap}px}
   .pf-tile{flex:1;height:${p.tileH}px;background:#fff;border-radius:${p.cardRadius}px;overflow:hidden;position:relative}
   .pf-ti{height:${p.tileImgH}px;background:#f2f2f2}
