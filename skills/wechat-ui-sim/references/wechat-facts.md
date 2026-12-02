@@ -126,6 +126,20 @@ Use this when a mockup or UX argument depends on how WeChat behaves. Each item s
 | The same delete does **not** clear a kept subscribe choice: 设置 › 订阅消息 › 通知管理 still lists the template as 接收, and the subscribe button again shows no sheet (a spinner in the button, then back to the page). The template's own page offers 接收 / 接收并提醒 (「设置后，将通过消息横幅提醒你」) / 不接收, plus 查看消息示例; there is no way back to "ask me". | Verified, iOS 8.0.80, 2026-12-02 |
 | Privacy prompt 拒绝 on iOS: the sheet closes and nothing else happens — no toast, nothing copied, the page as before. | Verified, iOS 8.0.80, 2026-12-02 (Android: same, 2026-12-01) |
 
+## Added in loop 13 (2026-12-02, from existing captures)
+
+| Behaviour | Status |
+|---|---|
+| A subscription account's profile: nav 公众号; link-blue 「视频号: <name>」, 「N篇原创内容」, 「共获得 👍N ♡N」 under the description; 关注公众号 / 已关注公众号 with 私信 in both states; a 小店 row 「<shop> 进店 >」; tabs 全部 / 贴图 / 文章 / 音频 / 视频号 / 服务 ≡; 「置顶」 first in the feed — 「1条内容 ⌄」 when followed, the pinned article as a card when not. | Seen, iOS 8.0.80, 2026-12-01 (one account, both states) |
+| A service account that posts 贴图 / 视频号, not followed: 视频号 line, a single full-width 关注服务号 (no 私信), tabs 贴图 / 视频号 / 服务, the 贴图 tab opening straight on a 2-column grid without a header. | Seen, iOS 8.0.80, 2026-12-02 |
+| WeChat's browser ··· sheet: 「此网页由 <domain> 提供」, tiles 星标 / 搜一搜 / 用其他应用打开, then 浮窗 (NEW) / 保存为图片 / 投诉 / 刷新 / 全文翻译 / 查找页面内容, 取消. | Seen, iOS 8.0.80 |
+| Long-pressing a code picture in WeChat's browser: 转发给朋友 / 收藏 / 保存图片 / 搜一搜, then 「前往图中包含的公众号」 with the account's logo and name, 取消. | Seen twice, iOS 8.0.80 |
+| An account chat docked over a web page as a half-screen sheet (dimmed page, × / name / floating-window / 全屏 header). | Seen once, iOS 8.0.80; how it was opened was not seen (three attempts to catch a banner tap failed) |
+| A mini program's template page (通知管理 › template): 接收 / 接收并提醒 (「设置后，将通过消息横幅提醒你」) / 不接收, green tick on the kept one, 「查看消息示例」. | Seen, iOS 8.0.80, 2026-12-02 (viewed, not changed) |
+| Android picture viewer: long-press → grey sheet with 转发给 + recent chats, two tile rows, the account's code row 「公众号二维码 >」, 取消; the code row → spinner toast 「已扫描，正在处理...」 → 「正在加载」 → the chat. | Verified, Android 8.0.79, 2026-12-02 |
+| Android 群发 text in a service chat: a full-width white card with no avatar. A location-permission sheet (×, pin, 拒绝 / 允许, 「如何管理权限」) seen over 「服务号」, trigger not recorded. | Seen, Android 8.0.79 |
+| Android chat spacing: a one-character bubble is 31dp wide (minimum width), and switching sides next to a named bubble leaves about 13.7dp. | Measured, Android 8.0.79 (service-chat-ai-label-history) |
+
 ## Layout constants (iOS, iPhone 11, 8.0.80)
 
 From the accessibility tree and pixels of the golden screenshots: status bar 48pt; nav bar 44pt; search strip 52pt with a 36pt field inset 8pt, radius 6pt; chat row 72pt, avatar 48pt at x=16 with radius 6pt, text at x=76, title 17pt `#191919`, preview 14pt `#b2b2b2`, time 12pt `#cccccc`; divider 0.5pt `#e5e5e5` from x=76; badge red `#fa5151`; WeChat green `#07c160`; tab bar 56pt + 34pt home area, background `#f7f7f7`, top line `#dedede`.

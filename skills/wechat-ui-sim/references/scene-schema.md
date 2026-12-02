@@ -91,6 +91,7 @@ Message kinds (`type`):
 | `text` | `from` (`them` \| `me`), `avatar`, `sender`, `text`, `failed`, `menu` | `sender` draws the grey name above the bubble (customer-service messages); the account's own replies have no name. `\n` breaks lines. `from: "me"` (green, right side) is not calibrated yet |
 | `link` | `from`, `avatar`, `sender`, `title`, `desc`, `thumb` (any avatar value), `source` | article / page card in a bubble, 258×122pt |
 | `image` | `from`, `avatar`, `sender`, `src` (any avatar/image value), `w`, `h` | picture message, no bubble, 4pt corners; default 128×205 (a portrait poster) |
+| `broadcast` | `text` | Android: an account's 群发 text as a full-width white card, no avatar or tail, text inset ~32dp; `\n` pins the line breaks (Android 8.0.79, service-chat-welcome-history.png) |
 
 Any `text` message also takes `links: ["点这里进群"]` (those substrings are drawn in link blue; an item can be `{text, mark: true, simId}` to put the grey-circled mini-program link glyph in front, as in welcome texts) and `aiLabel: true` (adds 「内容由第三方 AI 生成」 under the bubble; Android writes 「内容由第三方AI生成」, no spaces). Short texts get a 45pt minimum bubble with the text centred.
 
@@ -100,7 +101,7 @@ Official artwork. The Node host draws WeChat's logos, entry icons, menu marks, s
 
 Chat-level extras: `typing: true` replaces the title with 「对方正在输入...」 (iOS only: Android 8.0.79 keeps the plain title while a reply is prepared, so the engine never sets it there and sets `pendingReplies: true` instead); `keyboard: true` lifts the input bar above a 301pt keyboard placeholder.
 | `template` | `title`, `rows` (`[[label, value], …]`), `action` (default `查看详情`), `bell` (false hides the bell), `wrap` (true lets long values wrap instead of fading), `valueX` (label column width; WeChat widens it for 5-character labels, e.g. 110 on Android for 「公文发布人」) | full-width template-message card with bell and ··· icons |
-| `system` | `text`, `links` (substrings drawn in link blue) | grey centred notice, 14pt, e.g. 「"阿杰"邀请你加入了群聊…」 or the safety notice |
+| `system` | `text`, `links` (substrings drawn in link blue), `gapTop` | grey centred notice, 14pt, e.g. 「"阿杰"邀请你加入了群聊…」 or the safety notice; a `\n` in `text` pins the line breaks (no other wrapping); `gapTop` overrides the space above it (Android rename notices sit a little lower than the model gives) |
 | `miniprogram` | `from`, `avatar`, `sender`, `appName`, `appIcon` (any avatar value), `title`, `cover` (any avatar/image value, or `{page:{tag,text,footer}}` for a dark page card) | mini-program card, 258pt wide, cover 246×196.8 (5:4), footer 「小程序」 |
 
 Group chats: set `title` to `名称(人数)`, `right: ["more"]`, and give others' messages a `sender` — it draws the grey name above the bubble. Every message may carry `simId`; it is written as `data-sim` on the tappable element (cards, bubbles, notices) for the interactive simulator.
@@ -193,13 +194,29 @@ Grey page, back and a 「设置」 text button (`rightText`), then white rounded
 
 × is `data-sim="web:close"`, ··· is `web:more`.
 
+Over a webview (iOS 8.0.80):
+
+- `sheet: {kind: "web-menu", domain, tiles?}` — the ··· sheet: grey 「此网页由 <domain> 提供」, two tile rows (星标 / 搜一搜 / 用其他应用打开, then 浮窗 NEW / 保存为图片 / 投诉 / 刷新 / 全文翻译 / 查找页面内容; tiles `web:<icon>`), 取消. `tiles` replaces the rows: `[[[label, icon, disabled, badge], …], …]`.
+- `sheet: {kind: "actions", items, section}` — the picture long-press sheet: `section: {label, avatar, name, simId}` adds the 「前往图中包含的公众号」 block (83.5pt: grey label, 24pt logo and the account name) between the rows and 取消 (default `simId` `sheet:code`).
+- `halfChat: {title, messages, input, top}` — an account chat docked over the page: 50% dim, sheet from `top` (224pt) with 12pt corners, a 64.5pt #ededed header (× `halfchat:close`, title, the floating-window button `halfchat:float`, 全屏 `halfchat:full`), then the chat (`messages` / `input` as for `chat`). Seen once; how it is reached is not known.
+
+## `image-viewer` — a picture full-screen (Android)
+
+| field | | |
+|---|---|---|
+| `image` | | any avatar/image value |
+| `imageW`, `imageH`, `imageTop` | screen width, = width, centred | the picture's box |
+| `spinnerToast` | | `{text, top}`: WeChat's blocking spinner toast, 132dp wide #4c4c4c, 40dp ring over 17sp white text (「已扫描，正在处理...」, 「正在加载」) |
+
+Black page, dark status bar, grey gesture bar. The picture is `data-sim="image:longpress"`. `sheet: {kind: "image-actions", recents, code}` is the Android long-press sheet: 「转发给」 with up to four `recents: [{name, avatar}]` and a dashed more tile, two rows of WeChat's tiles (`image:send` … `image:chats`), then the code it found, `code: {avatar, name, sub}` (default sub 「公众号二维码」, `image:code`), and 取消. Calibrated on Android 8.0.79 (0.3–0.8%, the picture masked); iOS not seen.
+
 ## `share-picker` — 「选择聊天」
 
 `chats: [{name, avatar, count, tag, current, folder, pinned, simId}]` — `count` draws 「(198人)」, `current` draws 「当前聊天」, `tag: "wecom"` the WeCom mark, `folder` a chevron (Android 「客服消息」), `pinned` the grey pinned-row background (Android). 关闭 is `data-sim="picker:close"`. On Android (`android-8.0.79`) the screen has a ⌄ close button, `recents: [{name, avatar}]` draws the grey 「最近转发」 strip (plus an empty dashed tile), and the list header reads 创建聊天 | 转到WeCom; the 「发送给：」 sheet and the subscribe / privacy / share-image sheets use Android geometry.
 
 ## `miniprogram` extras
 
-`back: true` puts a back arrow (`mp:back`) where the home button is, for pages below the first. `customNav: true` is a page that draws its own top bar (navigationStyle custom): WeChat keeps only the status bar and the capsule, and `content` starts right under the status bar. `loading: true` (or a width in pt) draws the green progress line under an empty nav bar — Android shows this instead of the icon splash.
+`back: true` puts a back arrow (`mp:back`) where the home button is, for pages below the first. `customNav: true` is a page that draws its own top bar (navigationStyle custom): WeChat keeps only the status bar and the capsule, and `content` starts right under the status bar. `loading: true` (or a width in pt) draws the green progress line under an empty nav bar — Android shows this instead of the icon splash. On iOS the line is 80pt of #00bf12. `capsuleLabel: {icon, text}` draws the grey label WeChat puts left of the capsule while a page loads (iOS 8.0.80: the mini program's icon and 「<小程序>小程序提供服务」, seen on a first-visit loading page).
 
 ## `plusMenu` — the chat list's + menu (iOS)
 
@@ -235,6 +252,7 @@ Add `"sheet": {…}` to any scene; the screen underneath is dimmed.
 | `privacy` | `appName`, `guide` | 「用户隐私保护提示」 with 拒绝 (`sheet:deny`) / 同意 (`sheet:allow`) |
 | `share-confirm` | `to`, `toAvatar`, `card: {appName, appIcon, title, cover}`, `message` | 「发送给」 sheet over the picker: 取消 (`sheet:cancel`) / 发送 (`sheet:send`) |
 | `share-image` | `image` | dark wx.showShareImageMenu with the image and five tiles (`share-image:<i>`), × (`sheet:cancel`) |
+| `location` | | Android location-permission sheet (seen over 「服务号」): white panel from 483dp with no dim, × , a pin, title and note, 拒绝 (#f2f2f2) / 允许 (green), 「如何管理权限」 |
 
 ## `service-profile` — a service account's profile page
 
@@ -254,6 +272,14 @@ Measured on Android 8.0.79 and iOS 8.0.80 (service-profile-followed.png on each 
 | `feed`, `feedTitle` | [], `贴图` | 贴图 section: header 「贴图 … 全部」 and up to two cards `{image, title, date, likes}` side by side (iOS 8.0.80) |
 | `posts` | [] | `{date, title, image, meta}` cards below |
 | `pager` | false | the 「— • —」 page indicator under the posts (Android) |
+| `accountType`, `navTitle` | | `"subscription"`: 关注公众号 / 已关注公众号, and 私信 also before following (`chatUnfollowed` overrides); `navTitle: "公众号"` for the nav |
+| `channel` | | link-blue 「视频号: <name>」 line under the description (before `stats`) |
+| `likes` | | `{up, heart}`: grey 「共获得 👍up ♡heart」 line under `stats` |
+| `shop` | | `{name, action}`: a #fafafa 48pt row under the buttons, 小店 glyph + name, grey 「进店 >」 (`profile:shop`) |
+| `pinned` | | the 「置顶」 section first in the feed: `{count}` = a collapsed 「N条内容 ⌄」 row (followed), `{card: {image, title, meta}}` = the pinned article card (not followed); `profile:pinned` |
+| `grid` | | `[{image, title, date, likes}]`: the 贴图 tab as a 2-column tile grid with no header (service account with tabs) |
+
+Subscription-account profile and the tabbed service profile: iOS 8.0.80 (oa-sub-profile-followed / -unfollowed, service-profile-with-tabs-unfollowed; 1.9–2.6%, photos masked). Set `expect: false` when `pinned` or `grid` is given (the engine does).
 
 Nav: back, search, ··· (`nav:more`). Combine with `sheet: {kind: "actions", items: [...]}` for the ··· menu.
 
@@ -263,7 +289,7 @@ Nav: back, search, ··· (`nav:more`). Combine with `sheet: {kind: "actions", i
 
 ## `mp-settings` — a mini program's own 设置 and 通知管理 (capsule ··· › 设置)
 
-`page: "settings"` (default): grey header 「允许"<appName>"使用」 over 订阅消息 ›, then 个人信息与权限使用记录 ›. `page: "notify"` (订阅消息 opens it, titled 通知管理): 接收通知 (`receive`, default on), then, under 「允许"<appName>"发送以下通知」, one row per `templates: [{title, value}]` (`value` 接收 / 拒收; or `on: false` for 拒收). With `receive: false` the template list is not drawn (assumed). Calibrated on iOS 8.0.80 (0.4% each, 活页 LivePage with one template). Android is drawn with the Android settings tokens, not seen.
+`page: "settings"` (default): grey header 「允许"<appName>"使用」 over 订阅消息 ›, then 个人信息与权限使用记录 ›. `page: "notify"` (订阅消息 opens it, titled 通知管理): 接收通知 (`receive`, default on), then, under 「允许"<appName>"发送以下通知」, one row per `templates: [{title, value}]` (`value` the kept choice: 接收 / 接收并提醒 / 不接收; or `on: false`). `page: "template"` is one template's own page (`title`, `choice` 0–2): 接收 / 接收并提醒 (with 「设置后，将通过消息横幅提醒你」) / 不接收 (`mpset:choice:<i>`), a green tick on `choice`, then 「查看消息示例」 (iOS 8.0.80, 0.5%). With `receive: false` the template list is not drawn (assumed). Calibrated on iOS 8.0.80 (0.4% each, 活页 LivePage with one template). Android is drawn with the Android settings tokens, not seen.
 
 ## `sheet: {kind: "actions"}` — bottom action sheet
 

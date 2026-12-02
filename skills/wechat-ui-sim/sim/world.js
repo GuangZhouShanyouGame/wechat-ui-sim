@@ -119,6 +119,16 @@ export const RULES = {
   inAppBanner: { source: { ios: 'verified', android: 'assumed' }, note: 'A message arriving while you are elsewhere in WeChat (not on the chat list, not in that chat) drops a banner from the top: a rounded light-grey card with the chat\'s avatar, its name and a one-line preview, over whatever is open, for about 4–6 s, then it goes by itself. Seen twice on iOS 8.0.80: 2026-12-01 a keyword reply from the pinned, unmuted 二四 活页 while its link page was open in the browser; 2026-12-02 the same, timed with frames 0.27 s apart: link card tapped 0.5 s after the send, page loading (domain title, green line), banner in 2.8 s after the send, up for ~6.2 s over the nav of a passcode-gate page, gone without a tap; closing the page then showed the reply in the chat. Assumed: it does not show for muted chats or for accounts folded into 「服务号」/「公众号」, and tapping it opens the chat (the earlier half-screen chat over a webview may be what a tap gives; not caught — a third try on 2026-12-02 00:51 failed before the page opened: right after the send the 测试页 card had scrolled under the nav with the keyboard up, the script found no card and stopped, so the reply landed in the open chat and no banner came). Android not seen.' },
   oaFollowing: { source: { ios: 'verified', android: 'verified' }, note: '「我关注的公众号」 (公众号 → person icon): pills 最近更新 / 最近关注, then the followed subscription accounts with their newest article and its relative time; service accounts are not listed. iOS 8.0.80: 36氪 only, though the reader follows three service accounts (2026-12-01). Android 8.0.79: 「暂无关注的公众号」 for a reader who follows two service accounts and no subscription account (2026-12-02). 最近关注 (order by follow time) was not opened.' },
   oaFolder: { source: { ios: 'verified', android: 'assumed' }, note: 'Inside: the newest article as a card (source, headline, thumbnail, 查看余下N条), then 更多消息 and 看一看. Subscription-account content lives in the 「公众号」 entry, red [N条通知] prefix and dot, no count. Seen on iOS 8.0.80 (2026-12-01). On Android only the empty state was seen (oaFolderEmpty); the card, 更多消息 and 看一看 are drawn with the iOS layout there.' },
+  oaSubProfile: { source: { ios: 'verified', android: 'assumed' }, note: 'A subscription account\'s profile (iOS 8.0.80, 2026-12-01, the same account followed and not): nav title 公众号; under the description a link-blue 「视频号: <name>」 line, 「N篇原创内容」 and 「共获得 👍N ♡N」; 关注公众号 (green) or 已关注公众号 next to 私信 in both states; a 小店 row 「<shop> … 进店 >」; tabs 全部 / 贴图 / 文章 / 音频 / 视频号 / 服务 ≡; the feed opens with 「置顶」, collapsed to a 「N条内容 ⌄」 row once followed and the pinned article as a card before. What the shop row, 视频号 line and 置顶 row open is not modelled. Android not captured.' },
+  serviceProfileTabs: { source: { ios: 'verified', android: 'assumed' }, note: 'A service account that posts 贴图 / 视频号 (iOS 8.0.80, 2026-12-02, not followed): 「视频号: <name>」 under the description, one full-width green 关注服务号 (no 私信 before following), tabs 贴图 / 视频号 / 服务 ≡, and the 贴图 tab starts straight with a 2-column tile grid (photo, two-line title, date, 👍 count) without the 「贴图 / 全部」 header. Android not captured.' },
+  webMenu: { source: { ios: 'verified', android: 'assumed' }, note: 'The ··· at the top right of WeChat\'s browser opens a sheet like the capsule menu without the app header: 「此网页由 <domain> 提供」, tiles 星标 / 搜一搜 / 用其他应用打开, then 浮窗 (NEW) / 保存为图片 / 投诉 / 刷新 / 全文翻译 / 查找页面内容, 取消 (iOS 8.0.80, a WeCom group-QR page). What each tile opens is not modelled. Android\'s browser menu not captured: the simulator does not open one there.' },
+  webQrSheet: { source: { ios: 'verified', android: 'assumed' }, note: 'Long-pressing a picture with an account QR code in WeChat\'s browser opens an action sheet 转发给朋友 / 收藏 / 保存图片 / 搜一搜, then a 「前往图中包含的公众号」 block with the account\'s logo and name, then 取消 (iOS 8.0.80, two captures). Tapping the block opened that account\'s chat over the picture page, and the code\'s reply arrived there (iOS, loop 8); whether that chat was full-screen or the half-screen sheet was not recorded, so the simulator opens it full-screen. Android picture codes: see imageQrSheet.' },
+  halfScreenChat: { source: { ios: 'verified', android: 'assumed' }, note: 'An account chat can sit over a web page as a half-screen sheet: page dimmed, sheet from y 224 with rounded top corners, header × / account name / two buttons (minimise to a floating window, 全屏), the chat with its input bar below (iOS 8.0.80, seen once, already open). How it was reached was not seen: the simulator opens it from a tap on the in-app banner while a web page is open (halfScreenChatEntry, assumed). Android not captured.' },
+  halfScreenChatEntry: { source: 'assumed', note: 'Tapping the in-app message banner while a web page is open docks that chat over the page as a half-screen sheet instead of opening it full-screen. Three attempts to catch the tap on a device failed (iOS, loops 10–12); the half-screen look itself is verified (halfScreenChat). × closes the sheet back to the page; 全屏 opens the full chat (assumed).' },
+  mpNotifyTemplate: { source: { ios: 'verified', android: 'assumed' }, note: 'In a mini program\'s 通知管理, a template row opens its own page titled with the template: 接收 / 接收并提醒 (note 「设置后，将通过消息横幅提醒你」) / 不接收, a green tick on the kept choice, then 「查看消息示例」 in link blue (iOS 8.0.80, 2026-12-02, viewed only). What changing the choice does is assumed (mpNotifyManage). Android not captured.' },
+  imageQrSheet: { source: { ios: 'assumed', android: 'verified' }, note: 'Android 8.0.79 (2026-12-02): tapping a picture in a chat opens the black image viewer; long-pressing it opens a grey sheet — 转发给 with recent chats and a dashed more tile, tiles 发送给朋友 / 收藏 / 搜一搜 / 更多 and 保存图片 / 编辑 / 定位到聊天位置 / 图片、视频和文件 / 翻译 / 查看包含该图片的聊天, then a row with the account\'s logo, name and 「公众号二维码 >」 (no 「识别图中二维码」 item), 取消. The code row shows a spinner toast 「已扫描，正在处理...」, then 「正在加载」, then the account chat (pushCode / scanOpensChat). iOS chat pictures not captured.' },
+  broadcastCard: { source: { ios: 'assumed', android: 'verified' }, note: 'A subscription-style 群发 text from a service account shows in its chat as a full-width white card with no avatar or tail, text inset ~32dp (Android 8.0.79, an older welcome in the chat history). iOS not captured.' },
+  serviceFolderLocation: { source: { ios: 'assumed', android: 'verified' }, note: 'Android 8.0.79 showed a location-permission sheet over 「服务号」: white panel without a dim, ×, a pin glyph, a title and note asking to use the location, 拒绝 / 允许, 「如何管理权限」. What raised it was not recorded, so the simulator never raises it on its own; a scene can draw it (sheet kind `location`).' },
 };
 
 const H = 3600e3;
@@ -433,6 +443,7 @@ function toRendered(w, c, m) {
   if (m.kind === 'link') return { ...base, type: 'link', title: m.title, desc: m.desc, thumb: m.thumb, source: m.source };
   if (m.kind === 'miniprogram') return { ...base, type: 'miniprogram', appName: m.appName, appIcon: m.appIcon, title: m.title, cover: m.cover || { page: { tag: '页面', text: m.desc || m.title } } };
   if (m.kind === 'image') return { ...base, type: 'image', src: m.src, w: m.w, h: m.h };
+  if (m.kind === 'broadcast') return { type: 'broadcast', simId, text: m.text || '' }; // rule broadcastCard
   return { ...base, type: 'text', text: m.text || '', failed: mine && m.failed ? true : undefined,
     menu: m.menu && m.menu.length ? m.menu.map((o) => ({ id: o.id, text: o.text, prefix: o.prefix, simId: `msgmenu:${m.id}.${o.id}` })) : undefined };
 }
@@ -463,8 +474,11 @@ export function view(w) {
     : t.screen === 'oa-following' ? oaFollowingScene(w)
     : t.screen === 'oa-me' ? { screen: 'oa-me', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) } }
     : t.screen === 'chat-info' ? chatInfoScene(w, t)
+    : t.screen === 'image-viewer' ? { screen: 'image-viewer', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) }, image: t.image,
+      ...(t.scanning ? { spinnerToast: { text: t.scanning === 1 ? '已扫描，正在处理...' : '正在加载' } } : {}) }
     : { screen: t.screen };
   if (t.screen === 'chat-list' && t.plusMenu && !String(w.version).startsWith('android')) scene.plusMenu = true;
+  if (t.screen === 'webview' && t.halfChat) { const cs = chatScene(w, t.halfChat); scene.halfChat = { title: cs.title, messages: cs.messages, input: cs.input }; } // rule halfScreenChat
   if (w.sheet) scene.sheet = w.sheet;
   if (w.toast) { scene.toast = w.toast; if (w.toastApp) scene.toastApp = w.toastApp; }
   if (w.banner) scene.msgBanner = { name: w.banner.name, avatar: w.banner.avatar, text: w.banner.text, simId: `banner:${w.banner.chat}` };
@@ -490,13 +504,21 @@ function mpSettingsScene(w, t) {
   const app = (w.apps || {})[t.appName] || {};
   const keep = app.subscribeKeep || {};
   return { screen: 'mp-settings', page: t.page, appName: t.label || t.appName, version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) },
-    receive: app.receiveNotices !== false, templates: Object.entries(keep).map(([title, on], i) => ({ title, value: on ? '接收' : '拒收', simId: `mpset:tpl:${i}` })) };
+    receive: app.receiveNotices !== false, templates: Object.entries(keep).map(([title, on], i) => ({ title, value: TPL_CHOICE[choiceOf(on)], simId: `mpset:tpl:${i}` })),
+    ...(t.page === 'template' ? { title: t.template, choice: choiceOf(keep[t.template]) } : {}) }; // rule mpNotifyTemplate
+}
+// A kept subscribe choice: true = 接收, 'remind' = 接收并提醒, false = 不接收 (the template page's own words).
+const TPL_CHOICE = ['接收', '接收并提醒', '不接收'];
+function choiceOf(v) { return v === 'remind' ? 1 : v === false ? 2 : 0;
 }
 function profileScene(w, t) {
   const c = chat(w, t.account); const p = c.profile || {};
   return { screen: 'service-profile', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) },
     name: c.name, avatar: c.avatar, company: p.company || '', region: p.region, renamedFrom: p.renamedFrom, desc: p.desc || '', descLines: p.descLines, stats: p.stats, feed: p.feed, feedTitle: p.feedTitle,
-    followed: !!c.followed, accountType: c.kind === 'subscription' ? 'subscription' : undefined, tabs: p.tabs || ['文章', '服务'], posts: p.posts || [] };
+    channel: p.channel, likes: p.likes, shop: p.shop, grid: p.grid, // rules oaSubProfile / serviceProfileTabs
+    pinned: p.pinned ? (c.followed ? { count: [].concat(p.pinned).length } : { card: [].concat(p.pinned)[0] }) : undefined,
+    navTitle: c.kind === 'subscription' ? '公众号' : undefined, expect: p.pinned || p.grid ? false : undefined,
+    followed: !!c.followed, accountType: c.kind === 'subscription' ? 'subscription' : undefined, tabs: p.tabs || (c.kind === 'subscription' ? ['全部', '贴图', '文章', '音频', '视频号', '服务'] : ['文章', '服务']), posts: p.posts || [] };
 }
 function settingsScene(w, t) {
   const c = chat(w, t.account);
@@ -617,9 +639,18 @@ export function act(w0, a) {
       if (kind === 'nav' && id === 'back') return act(w0, { type: 'back' });
       if (kind === 'banner') { // rule inAppBanner: tapping it opens the chat (assumed)
         const c = chat(w, id); if (!c) throw new Error(`no chat ${id}`);
-        w.stack.push({ screen: 'chat', chat: c.id }); c.readAt = w.now; c.markedUnread = false; log(`点横幅：打开「${c.name}」会话（未验证：也可能是半屏会话）`, 'inAppBanner'); break;
+        c.readAt = w.now; c.markedUnread = false;
+        if (t.screen === 'webview' && !String(w.version).startsWith('android')) { t.halfChat = c.id; log(`点横幅：「${c.name}」会话以半屏盖在网页上（入口未验证）`, 'halfScreenChatEntry'); break; }
+        w.stack.push({ screen: 'chat', chat: c.id }); log(`点横幅：打开「${c.name}」会话（未验证）`, 'inAppBanner'); break;
       }
       if (w.sheet) { sheetTap(w, t, kind, id, log); break; }
+      if (t.screen === 'webview' && t.halfChat) { // rule halfScreenChat
+        const c = chat(w, t.halfChat);
+        if (kind === 'halfchat' && id === 'close') { t.halfChat = null; log('半屏会话 ×：收起，回到网页', 'halfScreenChatEntry'); break; }
+        if (kind === 'halfchat' && id === 'full') { t.halfChat = null; w.stack.push({ screen: 'chat', chat: c.id }); log(`半屏会话「全屏」：「${c.name}」会话铺满（未验证）`, 'halfScreenChatEntry'); break; }
+        if (kind === 'halfchat') { log('半屏会话右上的浮窗按钮（未建模）', 'halfScreenChat'); break; }
+        if (kind === 'msg' || kind === 'msgmenu') { const keep = t.halfChat; t.halfChat = null; w.stack.push({ screen: 'chat', chat: keep }); log('（半屏里点消息：按全屏会话处理）', 'halfScreenChatEntry'); return act(w, a); }
+      }
       if (t.screen === 'chat-list' && t.rowMenu) { rowMenuTap(w, t, kind === 'rowmenu' ? id : 'close', log); break; }
       if (kind === 'hold' && t.screen === 'chat-list') {
         const c = chat(w, id); if (!c) throw new Error(`no chat ${id}`);
@@ -667,7 +698,14 @@ export function act(w0, a) {
         const app = ((w.apps ||= {})[t.appName] ||= {});
         if (id === 'subscribe') { w.stack.push({ screen: 'mp-settings', page: 'notify', appName: t.appName, label: t.label }); log('点「订阅消息」：打开「通知管理」', 'mpSettings'); break; }
         if (id === 'receive') { app.receiveNotices = app.receiveNotices === false; log(`${app.receiveNotices ? '打开' : '关闭'}「接收通知」（关闭后的样子未验证）`, 'mpNotifyManage'); break; }
-        if (id === 'tpl') { log('点模板行：它自己的页面没打开过（未建模）', 'mpNotifyManage'); break; }
+        if (id === 'tpl') {
+          const title = Object.keys(app.subscribeKeep || {})[Number(a.target.split(':')[2])]; if (title == null) throw new Error(`no template ${a.target}`);
+          w.stack.push({ screen: 'mp-settings', page: 'template', appName: t.appName, label: t.label, template: title }); log(`点「${title}」：打开它自己的页面（接收 / 接收并提醒 / 不接收）`, 'mpNotifyTemplate'); break;
+        }
+        if (id === 'choice' && t.page === 'template') {
+          const i = Number(a.target.split(':')[2]); if (!(i in TPL_CHOICE)) throw new Error(`no choice ${a.target}`);
+          (app.subscribeKeep ||= {})[t.template] = [true, 'remind', false][i]; log(`选「${TPL_CHOICE[i]}」：勾移到这一行；之后这个模板${i === 2 ? '不再发来' : i === 1 ? '照常发来，还会弹消息横幅' : '照常发来'}（效果未验证）`, 'mpNotifyManage'); break;
+        }
       }
       if (kind === 'nav' && id === 'person' && t.screen === 'chat' && chat(w, t.chat)?.kind === 'service') {
         w.stack.push({ screen: 'service-profile', account: t.chat }); log(`打开「${chat(w, t.chat).name}」的资料页`); break;
@@ -691,6 +729,7 @@ export function act(w0, a) {
       if (kind === 'profile' && t.screen === 'service-profile') {
         if (id === 'chat') { const prev = w.stack[w.stack.length - 2]; if (prev && prev.screen === 'chat' && prev.chat === t.account) w.stack.pop(); else w.stack.push({ screen: 'chat', chat: t.account }); log('点「私信」：进入服务号会话'); break; }
         if (id === 'follow') return act(w0, { type: 'follow', account: t.account });
+        if (['shop', 'channel', 'pinned'].includes(id)) { log(`点「${{ shop: '进店', channel: '视频号', pinned: '置顶' }[id]}」（之后的页面未建模）`, chat(w, t.account)?.kind === 'subscription' ? 'oaSubProfile' : 'serviceProfileTabs'); break; }
       }
       if (kind === 'setting' && t.screen === 'service-settings') {
         const c = chat(w, t.account);
@@ -760,6 +799,7 @@ export function act(w0, a) {
         const c = t.screen === 'chat' ? chat(w, t.chat) : null;
         const m = c?.messages.find((x) => x.id === id) || w.notices.find((x) => x.id === id);
         if (!m) throw new Error(`no message ${id}`);
+        if (m.kind === 'image') { w.stack.push({ screen: 'image-viewer', image: m.src, qr: m.qr }); log('点图片：黑底大图', 'imageQrSheet'); break; }
         if (m.kind === 'miniprogram') { const app = (w.apps || {})[m.appName] || {}; const warm = String(w.version).startsWith('android') && (w.warmApps || []).includes(m.appName || m.title); w.warmApps = [...new Set([...(w.warmApps || []), m.appName || m.title])]; if (warm) log(`安卓：小程序还在后台，直接进入页面，没有启动页`, 'mpWarmStartAndroid'); const android = String(w.version).startsWith('android'); if (android && !warm) log('安卓：没有图标启动页，先是导航栏、胶囊和绿色进度条', 'mpWarmStartAndroid'); w.stack.push({ screen: 'miniprogram', splash: !android, loading: android && !warm, appName: m.appName || m.title, appIcon: m.appIcon || app.appIcon, title: m.title, page: m.page || app.entry, company: m.company || app.company }); log(`打开小程序「${m.appName || m.title}」${android ? '' : '：先显示启动页'}`, 'mpCardOpens'); }
         else if (m.kind === 'template' || (!m.kind && m.fields)) { w.stack.push({ screen: 'webview', url: m.link, title: m.title }); log(`点「查看详情」：在微信里打开网页`, 'detailOpensWeb'); }
         else if (m.kind === 'link' || m.link || m.url) { w.stack.push({ screen: 'webview', url: m.url || m.link, title: m.title }); log(`打开链接「${m.title || m.url}」`); }
@@ -803,7 +843,21 @@ export function act(w0, a) {
         if (n.appName && (w.apps || {})[n.appName]) { const app = w.apps[n.appName]; w.stack.push({ screen: 'miniprogram', splash: !String(w.version).startsWith('android'), appName: n.appName, appIcon: app.appIcon, page: n.page || app.entry, company: app.company }); log(`点「查看详情」：打开小程序「${n.appName}」`, 'mpSubscribe'); }
         else { w.stack.push({ screen: 'webview', url: n.link, title: n.title }); log('点卡片或「查看详情」：在微信里打开网页', 'detailOpensWeb'); }
       } else if (kind === 'web') {
-        if (id === 'close') { w.stack.pop(); log('关闭网页'); } else log('网页右上角菜单（未建模）');
+        if (id === 'close') { w.stack.pop(); log('关闭网页'); }
+        else if (id === 'more' && !String(w.version).startsWith('android')) { w.sheet = { kind: 'web-menu', domain: webScene(w, t).domain, simId: 'sheet:cancel', button: '取消' }; log('网页右上角「···」：此网页由 … 提供，下面两排功能', 'webMenu'); }
+        else log('网页右上角菜单（安卓没有建模）', 'webMenu');
+      } else if (kind === 'image' && t.screen === 'image-viewer') { // rule imageQrSheet
+        if (id === 'close') { w.stack.pop(); log('关闭图片'); }
+        else if (id === 'longpress' && String(w.version).startsWith('android')) {
+          const recents = [...w.chats].filter((c) => !['service', 'subscription'].includes(c.kind)).sort((x, y) => (y.messages.at(-1)?.at || 0) - (x.messages.at(-1)?.at || 0)).slice(0, 4).map((c) => ({ name: c.name, avatar: c.avatar || (c.kind === 'group' ? { group: groupMembers(c) } : undefined) }));
+          const acc = t.qr && chat(w, t.qr.account);
+          w.sheet = { kind: 'image-actions', recents, code: acc ? { avatar: acc.avatar, name: acc.name, sub: '公众号二维码' } : undefined, simId: 'sheet:cancel', button: '取消' };
+          log(`长按图片：转发给 / 功能格子${acc ? `，最下面一行「${acc.name} · 公众号二维码 >」` : ''}`, 'imageQrSheet');
+        } else if (id === 'longpress') log('长按图片（iOS 没有建模）', 'imageQrSheet');
+        else if (id === 'continue' && t.scanning) {
+          if (t.scanning === 1) { t.scanning = 2; log('「正在加载」', 'imageQrSheet'); }
+          else { const qr = t.qr; w.stack.pop(); t.scanning = 0; return act(w, { type: 'scan', account: qr.account, code: qr.code }); }
+        }
       } else if (kind === 'picker' && id === 'close') {
         w.stack.pop(); log('关闭「选择聊天」');
       } else if (kind === 'pick') {
@@ -1009,6 +1063,12 @@ function doHotspot(w, t, h, log) {
   else if (d.picker) { w.stack.push({ screen: 'share-picker', fromChat: originChat(w), card: d.card || { appName: t.appName, appIcon: t.appIcon || app.appIcon, title: d.title || t.title } }); log(`${h.label || '发给朋友'}：打开「选择聊天」`, 'sharePicker'); }
   else if (d.shareImage) { w.sheet = { kind: 'share-image', image: d.shareImage, simId: 'sheet:cancel', button: '关闭' }; log(`${h.label || '分享图片'}：微信的分享图片菜单`, 'shareImage'); }
   else if (d.close) { while (top(w).screen === 'miniprogram') w.stack.pop(); log('关闭小程序', 'mpCapsuleClose'); }
+  else if (d.qr && t.screen === 'webview') { // rule webQrSheet: a hotspot over a picture with an account code, held
+    const acc = chat(w, d.qr.account); t.qr = d.qr;
+    w.sheet = { kind: 'actions', items: [{ text: '转发给朋友', simId: 'sheet:share' }, { text: '收藏', simId: 'sheet:fav' }, { text: '保存图片', simId: 'sheet:save' }, { text: '搜一搜', simId: 'sheet:search' }],
+      section: acc ? { label: '前往图中包含的公众号', avatar: acc.avatar, name: acc.name, simId: 'sheet:code' } : undefined, simId: 'sheet:cancel', button: '取消' };
+    log(`${h.label || '长按图片'}：操作菜单${acc ? `，下面「前往图中包含的公众号」${acc.name}` : ''}`, 'webQrSheet');
+  }
   else log(h.label || '点按（没有建模的动作）');
 }
 function rowMenuTap(w, t, id, log) {
@@ -1029,6 +1089,28 @@ function rowMenuTap(w, t, id, log) {
 
 function sheetTap(w, t, kind, id, log) {
   const sh = w.sheet;
+  if (sh.kind === 'web-menu') { // rule webMenu
+    w.sheet = null;
+    log(kind === 'web' ? `点「${WEB_TILE_LABEL[id] || id}」（之后的页面未建模）` : '取消', 'webMenu'); return;
+  }
+  if (sh.kind === 'image-actions') { // rule imageQrSheet
+    w.sheet = null;
+    if (kind === 'image' && id === 'code' && t.qr) { t.scanning = 1; log('点「公众号二维码」：转圈提示「已扫描，正在处理...」', 'imageQrSheet'); return; }
+    log(kind === 'sheet' ? '取消' : `点「${id}」（之后的页面未建模）`, 'imageQrSheet'); return;
+  }
+  if (sh.kind === 'actions' && sh.section && t.screen === 'webview') { // rule webQrSheet
+    w.sheet = null;
+    if (kind === 'sheet' && id === 'code' && t.qr) {
+      const acc = chat(w, t.qr.account); if (!acc) throw new Error(`no account ${t.qr.account}`);
+      const code = (acc.codes || {})[t.qr.code] || {};
+      if (!acc.followed) { acc.followed = true; log(`扫码同时关注「${acc.name}」`, 'scanOpensChat'); }
+      acc.kfWindow = { until: w.now + 60e3, quota: 3, left: 3 };
+      w.stack.push({ screen: 'chat', chat: acc.id }); acc.readAt = w.now;
+      for (const m of code.replies || []) addReply(w, acc, m);
+      log(`点「前往图中包含的公众号」：「${acc.name}」会话盖在图片页上${(code.replies || []).length ? '，回复进了这个会话' : ''}`, 'webQrSheet'); return;
+    }
+    log(kind === 'sheet' && id === 'cancel' ? '取消' : `点「${id}」（之后的页面未建模）`, 'webQrSheet'); return;
+  }
   if (sh.kind === 'subscribe-auth') {
     if (kind === 'switch') { const it = sh.items[Number(id)]; if (it) { it.on = !it.on; log(`${it.on ? '打开' : '关闭'}「${it.title}」`, 'mpSubscribeAuth'); } return; }
     if (kind === 'sheet' && id === 'keep') { sh.keep = !sh.keep; log(`${sh.keep ? '勾选' : '取消'}「总是保持以上选择」`); return; }
@@ -1073,6 +1155,7 @@ function sheetTap(w, t, kind, id, log) {
   if (kind === 'sheet') { w.sheet = null; log('关闭半屏'); }
 }
 
+const WEB_TILE_LABEL = { star: '星标', search: '搜一搜', openwith: '用其他应用打开', float: '浮窗', saveimg: '保存为图片', warn: '投诉', reload: '刷新', translate: '全文翻译', find: '查找页面内容' };
 const MP_TILE_LABEL = { share: '转发给朋友', moments: '分享到朋友圈', star: '星标', fav: '收藏', mine: '添加到我的小程序', desktop: '添加到桌面', float: '浮窗', settings: '设置', warn: '反馈与投诉', reload: '重新进入小程序', link: '复制链接', translate: '翻译' };
 // What can be tapped on the current screen, as stable ids an agent can use.
 export function targets(w) {
@@ -1084,6 +1167,9 @@ export function targets(w) {
     if (sh.kind === 'privacy') return [{ id: 'sheet:deny', label: '拒绝' }, { id: 'sheet:allow', label: '同意' }];
     if (sh.kind === 'share-confirm') return [{ id: 'sheet:cancel', label: '取消' }, { id: 'sheet:send', label: '发送' }];
     if (sh.kind === 'share-image') return [{ id: 'sheet:cancel', label: '关闭' }];
+    if (sh.kind === 'web-menu') return [...Object.entries(WEB_TILE_LABEL).map(([k, l]) => ({ id: `web:${k}`, label: l })), { id: 'sheet:cancel', label: '取消' }];
+    if (sh.kind === 'image-actions') return [...['send', 'fav', 'search', 'save'].map((k) => ({ id: `image:${k}`, label: { send: '发送给朋友', fav: '收藏', search: '搜一搜', save: '保存图片' }[k] })), ...(sh.code ? [{ id: 'image:code', label: `${sh.code.name} · 公众号二维码` }] : []), { id: 'sheet:cancel', label: '取消' }];
+    if (sh.kind === 'actions' && sh.section) return [...sh.items.map((x) => ({ id: x.simId, label: x.text })), { id: sh.section.simId, label: `${sh.section.label}：${sh.section.name}` }, { id: 'sheet:cancel', label: '取消' }];
     if (sh.kind === 'actions') return [...sh.items.map((x) => ({ id: x.simId, label: x.text })), { id: 'sheet:cancel', label: '取消' }];
     if (sh.kind === 'capsule-menu') return [...['settings', 'mine', 'share', 'fav', 'link'].map((k) => ({ id: `mpmenu:${k}`, label: MP_TILE_LABEL[k] })), { id: sh.simId || 'sheet:cancel', label: '取消' }];
     return [{ id: sh.simId, label: sh.button }];
@@ -1093,8 +1179,11 @@ export function targets(w) {
   return targetsNoBanner(w, s, hot);
 }
 function targetsNoBanner(w, s, hot) {
-  if (s.screen === 'webview') return [{ id: 'web:close', label: '关闭网页' }, ...hot];
-  if (s.screen === 'service-profile') return [{ id: 'nav:back', label: '返回' }, { id: 'nav:more', label: '···' }, ...(s.followed ? [{ id: 'profile:chat', label: '私信' }] : [{ id: 'profile:follow', label: s.accountType === 'subscription' ? '关注公众号' : '关注服务号' }])];
+  if (s.screen === 'webview' && s.halfChat) return [{ id: 'halfchat:close', label: '半屏会话 ×' }, { id: 'halfchat:full', label: '全屏' }];
+  if (s.screen === 'webview') return [{ id: 'web:close', label: '关闭网页' }, ...(String(w.version).startsWith('android') ? [] : [{ id: 'web:more', label: '···' }]), ...hot];
+  if (s.screen === 'image-viewer') return s.spinnerToast ? [{ id: 'image:continue', label: '等待' }] : [{ id: 'image:close', label: '关闭图片' }, ...(String(w.version).startsWith('android') ? [{ id: 'image:longpress', label: '长按图片' }] : [])];
+  if (s.screen === 'service-profile') return [{ id: 'nav:back', label: '返回' }, { id: 'nav:more', label: '···' }, ...(s.followed ? [] : [{ id: 'profile:follow', label: s.accountType === 'subscription' ? '关注公众号' : '关注服务号' }]),
+    ...(s.followed || s.accountType === 'subscription' ? [{ id: 'profile:chat', label: '私信' }] : []), ...(s.shop ? [{ id: 'profile:shop', label: `${s.shop.name || '小店'} 进店` }] : []), ...(s.channel ? [{ id: 'profile:channel', label: `视频号: ${s.channel}` }] : []), ...(s.pinned ? [{ id: 'profile:pinned', label: '置顶' }] : [])];
   if (s.screen === 'service-settings') return [{ id: 'nav:back', label: '返回' }, ...s.groups.flatMap((g) => g.rows.filter((r) => r.simId).map((r) => ({ id: r.simId, label: `${r.switch ? '关闭' : '打开'}「${r.title}」` })))];
   if (s.screen === 'share-picker') return [{ id: 'picker:close', label: '关闭' }, ...s.chats.map((c) => ({ id: c.simId, label: c.name }))];
   if (s.screen === 'service-notifications') return [{ id: 'nav:back', label: '返回' }, ...s.items.filter((x) => x.simId).map((x) => ({ id: x.simId, label: x.type === 'line' ? `查看：${x.text}` : `查看详情：${x.title}` }))];
@@ -1114,6 +1203,7 @@ function targetsNoBanner(w, s, hot) {
     return [{ id: 'drawer:close', label: '收起（点底部「微信」）' }, ...all.map((a) => ({ id: a.simId, label: `打开「${a.name}」` })),
       ...all.filter((a) => a.simId?.startsWith('recent:')).map((a) => ({ id: `recenthold:${a.simId.slice(7)}`, label: `长按「${a.name}」` }))];
   }
+  if (s.screen === 'mp-settings' && s.page === 'template') return [{ id: 'nav:back', label: '返回' }, ...TPL_CHOICE.map((l, i) => ({ id: `mpset:choice:${i}`, label: `${l}${s.choice === i ? '（已选）' : ''}` }))];
   if (s.screen === 'mp-settings') return [{ id: 'nav:back', label: '返回' }, ...(s.page === 'notify' ? [{ id: 'mpset:receive', label: `${s.receive ? '关闭' : '打开'}「接收通知」` }, ...(s.receive ? s.templates.map((x) => ({ id: x.simId, label: `「${x.title}」${x.value}` })) : [])] : [{ id: 'mpset:subscribe', label: '订阅消息' }])];
   if (s.screen === 'oa-folder') return [{ id: 'nav:back', label: '返回' }, { id: 'nav:person', label: '我的公众号页' }, ...(s.noticePill ? [{ id: 'oa:dm', label: s.noticePill.text }] : []), ...(s.card ? [{ id: s.card.simId, label: s.card.title }] : [])];
   if (s.screen === 'oa-messages') return [{ id: 'nav:back', label: '返回' }];
@@ -1129,5 +1219,5 @@ function targetsNoBanner(w, s, hot) {
 }
 const MSG_ACT = { 复制: 'copy', 转发: 'forward', 收藏: 'fav', 删除: 'delete', 多选: 'multi', 引用: 'quote', 提醒: 'remind', 连续朗读: 'read', 翻译: 'translate', 搜一搜: 'search' };
 function chatTargets(s) {
-  return [{ id: 'nav:back', label: '返回' }, ...((s.right || []).includes('person') ? [{ id: 'nav:person', label: '资料页' }] : []), ...(s.chatInfo ? [{ id: 'nav:more', label: '···（聊天详情）' }] : []), ...(s.newMessages ? [{ id: 'pill:new-messages', label: '点「N条新消息」' }] : []), ...(s.typing || s.pendingReplies ? [{ id: 'wait:replies', label: '等对方回复' }] : []), ...(s.submenu != null ? [...s.menu[s.submenu].sub.map((m, i) => ({ id: `submenu:${i}`, label: `子菜单「${m.title}」` })), { id: 'submenu:close', label: '收起子菜单' }] : s.menu && s.menuMode !== 'keyboard' ? [...s.menu.map((m, i) => ({ id: `menu:${i}`, label: `菜单「${m.title}」` })), { id: 'menu:keyboard', label: '切换到输入框' }] : s.menu ? [{ id: 'menu:toggle', label: '切回菜单' }] : []), ...s.messages.filter((m) => ['link', 'miniprogram', 'template'].includes(m.type)).map((m) => ({ id: m.simId, label: m.title || m.text })), ...s.messages.flatMap((m) => (m.menu || []).map((o) => ({ id: o.simId, label: `${o.prefix ?? '选：'}${o.text}` })))];
+  return [{ id: 'nav:back', label: '返回' }, ...((s.right || []).includes('person') ? [{ id: 'nav:person', label: '资料页' }] : []), ...(s.chatInfo ? [{ id: 'nav:more', label: '···（聊天详情）' }] : []), ...(s.newMessages ? [{ id: 'pill:new-messages', label: '点「N条新消息」' }] : []), ...(s.typing || s.pendingReplies ? [{ id: 'wait:replies', label: '等对方回复' }] : []), ...(s.submenu != null ? [...s.menu[s.submenu].sub.map((m, i) => ({ id: `submenu:${i}`, label: `子菜单「${m.title}」` })), { id: 'submenu:close', label: '收起子菜单' }] : s.menu && s.menuMode !== 'keyboard' ? [...s.menu.map((m, i) => ({ id: `menu:${i}`, label: `菜单「${m.title}」` })), { id: 'menu:keyboard', label: '切换到输入框' }] : s.menu ? [{ id: 'menu:toggle', label: '切回菜单' }] : []), ...s.messages.filter((m) => ['link', 'miniprogram', 'template', 'image'].includes(m.type)).map((m) => ({ id: m.simId, label: m.title || m.text || '图片' })), ...s.messages.flatMap((m) => (m.menu || []).map((o) => ({ id: o.simId, label: `${o.prefix ?? '选：'}${o.text}` })))];
 }

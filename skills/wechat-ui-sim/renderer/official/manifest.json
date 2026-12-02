@@ -31,6 +31,237 @@
   },
   {
    "platform": "android",
+   "key": "imgsheet-chats",
+   "file": "android/imgsheet-chats.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/image-qr-longpress-sheet.png",
+   "crop": [
+    1056,
+    1800,
+    144,
+    168
+   ],
+   "px": [
+    144,
+    168
+   ],
+   "pt": [
+    48.0,
+    56.0
+   ],
+   "note": "image long-press sheet tile, row 2"
+  },
+  {
+   "platform": "android",
+   "key": "imgsheet-edit",
+   "file": "android/imgsheet-edit.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/image-qr-longpress-sheet.png",
+   "crop": [
+    240,
+    1800,
+    168,
+    168
+   ],
+   "px": [
+    168,
+    168
+   ],
+   "pt": [
+    56.0,
+    56.0
+   ],
+   "note": "image long-press sheet tile, row 2"
+  },
+  {
+   "platform": "android",
+   "key": "imgsheet-fav",
+   "file": "android/imgsheet-fav.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/image-qr-longpress-sheet.png",
+   "crop": [
+    240,
+    1513,
+    168,
+    168
+   ],
+   "px": [
+    168,
+    168
+   ],
+   "pt": [
+    56.0,
+    56.0
+   ],
+   "note": "image long-press sheet tile, row 1"
+  },
+  {
+   "platform": "android",
+   "key": "imgsheet-locate",
+   "file": "android/imgsheet-locate.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/image-qr-longpress-sheet.png",
+   "crop": [
+    444,
+    1800,
+    168,
+    168
+   ],
+   "px": [
+    168,
+    168
+   ],
+   "pt": [
+    56.0,
+    56.0
+   ],
+   "note": "image long-press sheet tile, row 2"
+  },
+  {
+   "platform": "android",
+   "key": "imgsheet-media",
+   "file": "android/imgsheet-media.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/image-qr-longpress-sheet.png",
+   "crop": [
+    648,
+    1800,
+    168,
+    168
+   ],
+   "px": [
+    168,
+    168
+   ],
+   "pt": [
+    56.0,
+    56.0
+   ],
+   "note": "image long-press sheet tile, row 2"
+  },
+  {
+   "platform": "android",
+   "key": "imgsheet-more",
+   "file": "android/imgsheet-more.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/image-qr-longpress-sheet.png",
+   "crop": [
+    648,
+    1513,
+    168,
+    168
+   ],
+   "px": [
+    168,
+    168
+   ],
+   "pt": [
+    56.0,
+    56.0
+   ],
+   "note": "image long-press sheet tile, row 1"
+  },
+  {
+   "platform": "android",
+   "key": "imgsheet-recent-more",
+   "file": "android/imgsheet-recent-more.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/image-qr-longpress-sheet.png",
+   "crop": [
+    852,
+    1115,
+    168,
+    168
+   ],
+   "px": [
+    168,
+    168
+   ],
+   "pt": [
+    56.0,
+    56.0
+   ],
+   "note": "image long-press sheet 转发给 row: dashed 更多 tile"
+  },
+  {
+   "platform": "android",
+   "key": "imgsheet-save",
+   "file": "android/imgsheet-save.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/image-qr-longpress-sheet.png",
+   "crop": [
+    36,
+    1800,
+    168,
+    168
+   ],
+   "px": [
+    168,
+    168
+   ],
+   "pt": [
+    56.0,
+    56.0
+   ],
+   "note": "image long-press sheet tile, row 2"
+  },
+  {
+   "platform": "android",
+   "key": "imgsheet-search",
+   "file": "android/imgsheet-search.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/image-qr-longpress-sheet.png",
+   "crop": [
+    444,
+    1513,
+    168,
+    168
+   ],
+   "px": [
+    168,
+    168
+   ],
+   "pt": [
+    56.0,
+    56.0
+   ],
+   "note": "image long-press sheet tile, row 1"
+  },
+  {
+   "platform": "android",
+   "key": "imgsheet-send",
+   "file": "android/imgsheet-send.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/image-qr-longpress-sheet.png",
+   "crop": [
+    36,
+    1513,
+    168,
+    168
+   ],
+   "px": [
+    168,
+    168
+   ],
+   "pt": [
+    56.0,
+    56.0
+   ],
+   "note": "image long-press sheet tile, row 1"
+  },
+  {
+   "platform": "android",
+   "key": "imgsheet-translate",
+   "file": "android/imgsheet-translate.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/image-qr-longpress-sheet.png",
+   "crop": [
+    852,
+    1800,
+    168,
+    168
+   ],
+   "px": [
+    168,
+    168
+   ],
+   "pt": [
+    56.0,
+    56.0
+   ],
+   "note": "image long-press sheet tile, row 2"
+  },
+  {
+   "platform": "android",
    "key": "kf-folder",
    "px": [
     144,
@@ -667,6 +898,48 @@
   },
   {
    "platform": "ios",
+   "key": "halfchat-float",
+   "file": "ios/halfchat-float.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/webview-halfscreen-chat.png",
+   "crop": [
+    669,
+    487,
+    48,
+    48
+   ],
+   "px": [
+    48,
+    48
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "half-screen chat header: square with a dot (right of the title)"
+  },
+  {
+   "platform": "ios",
+   "key": "halfchat-full",
+   "file": "ios/halfchat-full.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/webview-halfscreen-chat.png",
+   "crop": [
+    749,
+    489,
+    48,
+    48
+   ],
+   "px": [
+    48,
+    48
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "half-screen chat header: 全屏 (diagonal arrows)"
+  },
+  {
+   "platform": "ios",
    "key": "menu-mini-mark",
    "px": [
     22,
@@ -1009,6 +1282,27 @@
   },
   {
    "platform": "ios",
+   "key": "profile-shop",
+   "file": "ios/profile-shop.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/oa-sub-profile-followed.png",
+   "crop": [
+    72,
+    802,
+    32,
+    32
+   ],
+   "px": [
+    32,
+    32
+   ],
+   "pt": [
+    16.0,
+    16.0
+   ],
+   "note": "profile shop row glyph (小店), on #fafafa"
+  },
+  {
+   "platform": "ios",
    "key": "service-folder",
    "px": [
     96,
@@ -1129,6 +1423,27 @@
   },
   {
    "platform": "ios",
+   "key": "tile-find",
+   "file": "ios/tile-find.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/webview-menu-wecom.png",
+   "crop": [
+    720,
+    1444,
+    80,
+    80
+   ],
+   "px": [
+    80,
+    80
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "webview ··· sheet tile glyph"
+  },
+  {
+   "platform": "ios",
    "key": "tile-float",
    "px": [
     56,
@@ -1189,6 +1504,27 @@
   },
   {
    "platform": "ios",
+   "key": "tile-openwith",
+   "file": "ios/tile-openwith.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/webview-menu-wecom.png",
+   "crop": [
+    312,
+    1236,
+    80,
+    80
+   ],
+   "px": [
+    80,
+    80
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "webview ··· sheet tile glyph"
+  },
+  {
+   "platform": "ios",
    "key": "tile-reload",
    "px": [
     56,
@@ -1198,6 +1534,48 @@
     28.0,
     29.0
    ]
+  },
+  {
+   "platform": "ios",
+   "key": "tile-saveimg",
+   "file": "ios/tile-saveimg.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/webview-menu-wecom.png",
+   "crop": [
+    176,
+    1444,
+    80,
+    80
+   ],
+   "px": [
+    80,
+    80
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "webview ··· sheet tile glyph"
+  },
+  {
+   "platform": "ios",
+   "key": "tile-search",
+   "file": "ios/tile-search.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/webview-menu-wecom.png",
+   "crop": [
+    176,
+    1236,
+    80,
+    80
+   ],
+   "px": [
+    80,
+    80
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "webview ··· sheet tile glyph"
   },
   {
    "platform": "ios",
