@@ -22,5 +22,9 @@
  {
   "file": "group-chat-input.json",
   "label": "群聊输入区：语音、表情、+ 面板、引用、撤回、@我"
+ },
+ {
+  "file": "file-helper-cards.json",
+  "label": "文件传输助手：文件 / 位置 / 名片 / 视频 / 视频号，多选合并转发，文章 ··· 菜单"
  }
 ]

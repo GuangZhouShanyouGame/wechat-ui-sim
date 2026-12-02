@@ -100,6 +100,12 @@ Message kinds (`type`):
 | `image` | `from`, `avatar`, `sender`, `src` (any avatar/image value), `w`, `h` | picture message, no bubble, 4pt corners; default 128×205 (a portrait poster) |
 | `voice` | `from`, `avatar`, `sender`, `seconds`, `played`, `transcribe` | voice message: the seconds and a three-arc glyph (mirrored on my side), wider with length (iOS 92.5pt / Android 83.7dp at 3", then 9 per second: 155.5pt / 146.7dp at 10"; measured on both, 3–10 s). Their unplayed voice gets a red dot; Android also the 「转文字」 pill (`transcribe: false` hides it, `played: true` drops both) |
 | `sticker` | `from`, `avatar`, `sender`, `sticker` (official key after `sticker-`, e.g. `dice-5`), `src` (any image value), `size` | big emoji / sticker with no bubble: iOS 50pt, Android 65dp |
+| `location` | `from`, `avatar`, `sender`, `title`, `address`, `map` (any image value; default a drawn map), `pin` | 位置: white card (iOS 258pt / Android 250dp), place name, grey address, a map strip with a green pin |
+| `card` | `from`, `avatar`, `sender`, `name`, `cardAvatar`, `company` (Android only), `verified`, `cardKind` (`"oa"` default / `"person"`), `label` | 名片: logo + name (Android: company line + blue tick), hairline, 「公众号名片」 / 「个人名片」 |
+| `file` | `from`, `avatar`, `sender`, `name`, `size`, `ext` | 文件: name (2 lines max), grey size, file-type tile on the right (iOS assumed = Android) |
+| `video` | `from`, `avatar`, `sender`, `cover`, `duration`, `w`, `h` | 视频: the cover at its aspect (default 109.7×200), white play ring, duration bottom-right (iOS assumed) |
+| `channels` | `from`, `avatar`, `sender`, `cover`, `author`, `w`, `h` | 视频号 share: cover (Android 200×150dp, iOS 207×155pt), play ring, 视频号 mark + author at the bottom |
+| `record` | `from`, `avatar`, `sender`, `title`, `lines` (≤3 shown), `label` | 合并转发 聊天记录 card: title, grey summary lines 「X: [位置] …」, hairline, 「聊天记录」 |
 | `recall` | `sender`, `reedit`, `simId` | 撤回 notice: without `sender` 「你撤回了一条消息 重新编辑」 (重新编辑 in link blue, `data-sim="reedit:<id>"`; `reedit: false` drops it), with `sender` 「"sender" 撤回了一条消息」 |
 | `broadcast` | `text` | Android: an account's 群发 text as a full-width white card, no avatar or tail, text inset ~32dp; `\n` pins the line breaks (Android 8.0.79, service-chat-welcome-history.png) |
 
@@ -272,6 +278,7 @@ Add `"sheet": {…}` to any scene; the screen underneath is dimmed.
 | `share-image` | `image` | dark wx.showShareImageMenu with the image and five tiles (`share-image:<i>`), × (`sheet:cancel`) |
 | `phone-auth` | `appName`, `appIcon`, `reason`, `number`, `numberLabel`, `deny`, `other` | wx getPhoneNumber: 30% dim, a #f7f7f7 sheet with the app, 「申请获取并验证你的手机号」, `reason`, the bound number as a white card with a green tick (`numberLabel` default 「微信绑定号码」), 不允许 (`sheet:deny`), 「使用其它号码」 (`sheet:other`); the number card is `sheet:allow`. Calibrated on iOS 8.0.80 (1.3%) and Android 8.0.79 (1.1%) |
 | `tip` | `title`, `text`, `button` | Android one-time tip after your first 拍一拍 (「撤回拍一拍消息」): 60% dim, white sheet from 595.7dp, grey button (`sheet:ok`) |
+| `article-menu` | `account: {name, avatar}`, `recents` (Android), `tiles` | a 公众号 article's ··· menu: logo + name ›, (Android) 「转发给」 recent chats, two rows of tiles, 取消. Tiles `artmenu:<key>`, name `artmenu:account` |
 | `location` | | Android location-permission sheet (seen over 「服务号」): white panel from 483dp with no dim, × , a pin, title and note, 拒绝 (#f2f2f2) / 允许 (green), 「如何管理权限」 |
 
 ## `service-profile` — a service account's profile page
@@ -401,3 +408,10 @@ Opened from the chat-list search (`search:open`). `query` ('' = empty page), `re
 - message `{type: "pat", actor, target, suffix}` — 拍一拍; `actor` / `target` a name or `"me"` (→ 我); or `text` verbatim. iOS semibold with spaces, Android regular without.
 - `multiSelect: {selected: [message index]}` on a `chat` scene — 多选 mode; `selectTo: true` adds 「↑ 选择到这里」.
 - `image-viewer` on iOS: `toolbar: false`; `sheet: {kind: "image-actions", code: {}}` for the iOS long-press sheet with 识别图中二维码.
+
+## Loop 22 additions
+
+- Message types `location`, `card`, `file`, `video`, `channels`, `record` (table above). Row previews: `[位置] X`, `[公众号名片] X`, `[文件] X`, `[视频]`, `[视频号] X的视频`, `[聊天记录]`.
+- `chat-record` — the page a 聊天记录 card opens: `title`, `date` (nav subtitle), `items: [{sender, avatar, time, message, simId}]`; the avatar only where the sender changes, each card on #f7f7f7, a hairline from x64. Android times read HH:MM:SS, iOS HH:MM. Calibrated both (0.8–0.9%).
+- `sheet: {kind: "share-confirm", card: {type: "record", title, lines}}` — 「发送给」 after 合并转发: a small 聊天记录 card, the sheet starts lower (drawn from the goldens, not calibrated).
+- `sheet: {kind: "actions", items: [逐条转发, 合并转发]}` is the 多选 › 转发 sheet (calibrated both, 0.6–1.1%). In 多选 mode the bar's 转发 is `data-sim="ms:forward"`.

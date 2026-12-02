@@ -118,7 +118,7 @@ function avatarInner(a, name, t) {
     return `<div style="position:relative;width:48px;height:48px;background:#dddddd">${tiles}</div>`;
   }
   const color = a.color || hashColor(name);
-  return `<div style="width:100%;height:100%;background:${color};color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:500">${esc(a.text || (name || '?').trim().slice(0, 1))}</div>`;
+  return `<div style="width:100%;height:100%;background:${color};color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:500">${esc(a.text ?? (name || '?').trim().slice(0, 1))}</div>`;
 }
 
 // ---------- pieces ----------
@@ -446,6 +446,123 @@ function mpGlyph(color, w, t) {
 function linkIcon(color, size = 12) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 12 12" style="display:block"><path d="M5 7l2-2M4.2 5.6 3 6.8a1.8 1.8 0 0 0 2.5 2.5l1.2-1.2M7.8 6.4 9 5.2a1.8 1.8 0 0 0-2.5-2.5L5.3 3.9" stroke="${color}" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>`;
 }
+// ---------- more message kinds (loop 22, 2026-12-02: sent to 文件传输助手 from both phones) ----------
+// 位置 (location), 名片 (card), 文件 (file), 视频 (video), 视频号 (channels) and 聊天记录 (record, a 合并转发). Cards are white with
+// a white tail on either side; video and 视频号 have no bubble. Measured on filehelper-messages / -merged / -channels.png
+// (Android 8.0.79) and filehelper-loc-card / -merged / -channels.png (iOS 8.0.80). iOS 文件 and 视频 were not sent (no file in
+// the test account's chats; the album picker hangs the iPhone driver): drawn with the iOS card metrics, not seen.
+const XCARD_TYPES = new Set(['location', 'card', 'file', 'video', 'channels', 'record']);
+const PLAY_RING = (d) => `<svg width="${d}" height="${d}" viewBox="0 0 40 40" style="display:block"><circle cx="20" cy="20" r="18.9" fill="rgba(0,0,0,.12)" stroke="#fff" stroke-width="1.9"/><path d="M16 12.6v14.8a.6.6 0 0 0 .9.5l11.3-7.4a.6.6 0 0 0 0-1L16.9 12.1a.6.6 0 0 0-.9.5z" fill="#fff"/></svg>`;
+// The 视频号 mark (two crossed loops), white.
+const CHANNELS_MARK = (w) => `<svg width="${w}" height="${(w * 15) / 18}" viewBox="0 0 18 15" style="display:block"><path d="M1.6 2.2c1.6-.6 3.3.6 4.6 3.2L9 11.2l2.8-5.8c1.3-2.6 3-3.8 4.6-3.2 1.5.6 1.6 2.9.4 6.1-1.2 3.1-3.4 5.6-5.1 5.6S7.8 12.4 6.6 9.9L5.4 7.4M1.6 2.2C.1 2.8 0 5.1 1.2 8.3c1.2 3.1 3.4 5.6 5.1 5.6 1.2 0 2.2-1 3-2.4" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+// File-type tile: a page with a folded corner, the extension on it (PDF red; Word blue; Excel green; PPT orange; zip / others grey).
+const FILE_COLORS = { pdf: '#d65553', doc: '#4b7cdc', docx: '#4b7cdc', xls: '#3fa45f', xlsx: '#3fa45f', csv: '#3fa45f', ppt: '#e2703a', pptx: '#e2703a', zip: '#8b8b8b', txt: '#8b8b8b' };
+function fileTile(ext, w, h, t) {
+  const e = String(ext || 'file').toLowerCase(), col = FILE_COLORS[e] || '#8b8b8b';
+  const art = offArt('file-' + e, t, w, h);
+  if (art) return art;
+  const f = (w * 0.3).toFixed(2);
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block"><path d="M3 0H${w - f}L${w} ${f}V${h - 3}a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z" fill="${col}"/><path d="M${w - f} 0V${f}H${w}z" fill="#000" fill-opacity=".18"/><text x="${w / 2}" y="${h * 0.66}" text-anchor="middle" font-size="${(w * 0.33).toFixed(1)}" font-weight="700" fill="#fff" font-family="-apple-system,'PingFang SC',sans-serif">${esc(e.toUpperCase().slice(0, 4))}</text></svg>`;
+}
+// A drawn map tile when the scene gives none: pale land, a road and water, and WeChat's green pin in the middle.
+function mapTile(m, t) {
+  const pin = `<svg width="25" height="40" viewBox="0 0 25 40" style="position:absolute;left:50%;top:50%;margin:-27px 0 0 -12.5px"><path d="M12.5 22v15" stroke="#58be6a" stroke-width="3" stroke-linecap="round"/><circle cx="12.5" cy="12.5" r="12.5" fill="#58be6a"/><circle cx="12.5" cy="12.5" r="5" fill="#fff"/></svg>`;
+  const bg = m.map != null ? avatarInner(m.map, m.title || 'map', t) : `<svg width="100%" height="100%" viewBox="0 0 240 96" preserveAspectRatio="none" style="display:block"><rect width="240" height="96" fill="#eaf1ea"/><path d="M180 0h60v96h-80c10-30 30-40 20-96z" fill="#a8d4f5"/><path d="M-5 20C60 30 100 60 130 100" stroke="#c9ccd8" stroke-width="9" fill="none"/><path d="M30 0c10 40 0 70-10 96M60 40h120" stroke="#fff" stroke-width="2.5" fill="none"/></svg>`;
+  return `<div class="xl-map">${bg}${m.pin === false ? '' : pin}</div>`;
+}
+function xcard(m, t, name, me) {
+  const n = name ? ' named' : '';
+  const sm = sim(m);
+  if (m.type === 'video') {
+    const w = m.w || 109.7, h = m.h || 200;
+    return `<div class="xv${n}"${sm} style="width:${w}px;height:${h}px">${avatarInner(m.cover ?? m.src ?? 'auto:scenery', m.title || 'video', t)}<span class="xv-p">${PLAY_RING(t.platform === 'android' ? 40 : 40)}</span>${m.duration ? `<span class="xv-d">${esc(m.duration)}</span>` : ''}${m.progress != null ? `<span class="xv-up"></span>` : ''}</div>`;
+  }
+  if (m.type === 'channels') {
+    const X = t.platform === 'android' ? { w: 200, h: 150 } : { w: 207, h: 155 };
+    const w = m.w || X.w, h = m.h || X.h;
+    return `<div class="xch${n}"${sm} style="width:${w}px;height:${h}px">${avatarInner(m.cover ?? 'auto:scenery', m.author || 'channels', t)}<span class="xv-p">${PLAY_RING(40)}</span><span class="xch-a">${offArt('channels-mark', t) || CHANNELS_MARK(18)}<span>${esc(m.author || '')}</span></span></div>`;
+  }
+  let inner = '';
+  if (m.type === 'location') {
+    inner = `<div class="xl-t">${esc(m.title || '')}</div><div class="xl-s">${esc(m.address || '')}</div>${mapTile(m, t)}`;
+  } else if (m.type === 'card') {
+    const android = t.platform === 'android';
+    const oa = (m.kind || m.cardKind || 'oa') === 'oa';
+    const sub = android && (m.company || m.sub) ? `<div class="xk-c"><span>${esc(m.company || m.sub)}</span>${m.verified ? `<span class="xk-v">${offArt('card-verified', t) || VERIFIED}</span>` : ''}</div>` : '';
+    inner = `<div class="xk-h${sub ? ' two' : ''}"><span class="xk-av${oa ? ' round' : ''}">${avatarInner(m.cardAvatar ?? m.cardIcon, m.name, t)}</span><div class="xk-tx"><div class="xk-n">${esc(m.name || '')}</div>${sub}</div></div><div class="xk-l">${esc(m.label || (oa ? '公众号名片' : '个人名片'))}</div>`;
+  } else if (m.type === 'file') {
+    const ext = m.ext || String(m.name || '').split('.').pop();
+    inner = `<div class="xf-tx"><div class="xf-n">${esc(m.name || '')}</div><div class="xf-s">${esc(m.size || '')}</div></div><span class="xf-i">${fileTile(ext, 38, 48, t)}</span>`;
+  } else if (m.type === 'record') {
+    inner = `<div class="xr-t">${esc(m.title || '聊天记录')}</div><div class="xr-ls">${(m.lines || []).map((l) => esc(l)).join('<br>')}</div><div class="xr-lb">${esc(m.label || '聊天记录')}</div>`;
+  }
+  return `<div class="bubble xc x-${m.type}${n}"${sm}>${inner}${m.pressed ? '<i class="m-pressed"></i>' : ''}</div>`;
+}
+function xcardCss(t) {
+  const A = t.platform === 'android';
+  const common = `
+  .bubble.xc{background:#fff;overflow:visible}
+  .msg.me .bubble.xc::before{border-left-color:#fff}
+  .bubble.xc::before{border-right-color:#fff}
+  .xl-t,.xf-n,.xk-n,.xr-t{color:${t.color.text};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .xl-map{position:relative;overflow:hidden}
+  .xk-h{display:flex;align-items:center}.xk-av{flex:none;overflow:hidden}.xk-av.round{border-radius:50%}.xk-tx{min-width:0;flex:1}
+  .xk-c{display:flex;align-items:center;min-width:0}.xk-c>span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.xk-v{flex:none}
+  .x-file{display:flex;align-items:flex-start}.xf-tx{flex:1;min-width:0}.xf-i{flex:none}
+  .xr-t{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .xr-ls{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:#737373}
+  .xv,.xch{position:relative;overflow:hidden;background:#000}
+  .xv>:first-child,.xch>:first-child{width:100%;height:100%}
+  .xv-p{position:absolute;left:50%;top:50%;margin:-20px 0 0 -20px}
+  .xv-d{position:absolute;color:#fff;text-shadow:0 0 2px rgba(0,0,0,.4)}
+  .xch-a{position:absolute;display:flex;align-items:center;color:#fff;white-space:nowrap;text-shadow:0 0 2px rgba(0,0,0,.3)}`;
+  return common + (A ? `
+  .bubble.xc{width:250px;border-radius:4px}
+  .x-location{padding:9.9px 6px 6px}
+  .xl-t{padding:0 12px 0 4.7px;font-size:17px;line-height:24px}
+  .xl-s{padding:0 20px 0 4.7px;margin-top:2.4px;font-size:14px;line-height:20px;color:#737373;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .xl-map{height:96px;margin-top:7.7px}
+  .x-card{height:89px;padding:10px 11px 0 10px}
+  .xk-av{width:44px;height:44px;margin-right:10px}
+  .xk-n{font-size:17px;line-height:22px;margin-top:1px}
+  .xk-c{margin-top:0}
+  .xk-c{font-size:14px;line-height:20px;color:#737373;margin-top:1px}.xk-v{margin-left:4px}
+  .xk-l{margin-top:9px;font-size:13px;line-height:18px;color:#737373}
+  .x-file{height:68.7px;padding:10.3px 15px 0 10.7px}
+  .xf-n{font-size:17px;line-height:24px;margin-top:1px}
+  .xf-s{font-size:14px;line-height:20px;color:#737373;margin-top:4px}
+  .xf-i{margin-left:12px}
+  .x-record{padding:9.2px 12px 7.7px 11px}
+  .xr-t{font-size:17px;line-height:25.6px}
+  .xr-ls{margin-top:1.3px;font-size:14px;line-height:20.7px;max-height:62.1px}
+  .xr-lb{margin-top:5.6px;font-size:13px;line-height:18px;color:#737373}
+  .xv,.xch{border-radius:4px}
+  .xv-d{right:7.5px;bottom:6.5px;font-size:15px;line-height:20px}
+  .xch-a{left:12.3px;bottom:6.3px;gap:6px;font-size:15px}
+  .xch{margin-right:-1px}` : `
+  .bubble.xc{width:258px;border-radius:4px;letter-spacing:-0.41px}
+  .x-location{padding:8.5px 0 0}
+  .x-location .xl-map{border-radius:0 0 4px 4px}
+  .xl-t{padding:0 12px 0 13px;font-size:17px;line-height:24px}
+  .xl-s{padding:0 20px 0 13px;margin-top:.5px;font-size:12px;line-height:17px;color:#b2b2b2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .xl-map{height:95.5px;margin-top:3.5px}
+  .x-card{height:82px;padding:10px 12px 0 10px}
+  .xk-av{width:40px;height:40px;margin-right:9px}
+  .xk-n{font-size:17px;line-height:24px}
+  .xk-c{font-size:13px;line-height:18px;color:#737373}.xk-v{margin-left:4px}
+  .xk-l{margin-top:8px;font-size:12px;line-height:17px;color:#737373}
+  .x-file{height:68px;padding:11px 14px 0 13px}
+  .xf-n{font-size:17px;line-height:24px}
+  .xf-s{font-size:12px;line-height:17px;color:#b2b2b2;margin-top:3px}
+  .xf-i{margin-left:12px}
+  .x-record{padding:8px 12px 7px 10px}
+  .xr-t{font-size:17px;line-height:24px}
+  .xr-ls{margin-top:1.2px;font-size:14px;line-height:20.5px;max-height:61.5px}
+  .xr-lb{margin-top:6.3px;font-size:12px;line-height:17px;color:#737373}
+  .xv,.xch{border-radius:4px}
+  .xv-d{right:7px;bottom:6px;font-size:13px;line-height:18px}
+  .xch-a{left:12px;bottom:9px;gap:6px;font-size:14px}`);
+}
 function message(m, t, prev) {
   const c = t.chat;
   // 「以下为新消息」 line where the unread start, after tapping the top 「N条新消息」 pill (group-chat-new-msg-divider.png Android,
@@ -545,6 +662,8 @@ function message(m, t, prev) {
     // Picture messages have no bubble: the image itself, rounded, at its own aspect.
     const w = m.w || 128, h = m.h || Math.round(w * 1.6);
     body = `<div class="m-img${name ? ' named' : ''}"${sim(m)} style="width:${w}px;height:${h}px">${avatarInner(m.src ?? 'auto:scenery', m.title || 'img', t)}</div>`;
+  } else if (XCARD_TYPES.has(m.type)) {
+    body = xcard(m, t, name, me);
   } else {
     // Inline links (keyword replies like 「点这里进群」) are drawn in WeChat link blue. They are
     // swapped for placeholders first so punctuation handling cannot split them.
@@ -717,7 +836,7 @@ function multiSelectPage(scene, t, dev, html, n) {
   return `<style>.ms-cb{position:absolute;left:${a ? 7 : 8}px;top:${a ? 4 : 7}px;z-index:2}.msg:not(.me){padding-left:${c.side + shift}px}.ms-cancel{position:absolute;left:16.5px;font-size:17px;color:${t.color.text}}</style>
     <div class="top"${a ? ' style="position:relative;z-index:3"' : ''}>${statusBar(scene.statusBar, dev, t)}<div class="nav${a ? ' anav' : ''}"><span class="ms-cancel" data-sim="ms:cancel">取消</span><div class="nav-title">已选择 ${n} 条消息</div>${a ? `<span style="position:absolute;right:15px" data-sim="ms:search">${icon("search-outlined", 24, t.color.navText)}</span>` : ""}</div>${strip}</div>
     <div class="msgs" style="top:${top}px;bottom:${barH}px"><div class="msgs-in">${html}</div></div>${pill}
-    <div style="position:absolute;left:0;bottom:0" data-sim="ms:bar">${offArt('ms-bar', t) || ''}</div>`;
+    <div style="position:absolute;left:0;bottom:0" data-sim="ms:bar">${offArt('ms-bar', t) || ''}</div><span data-sim="ms:forward" style="position:absolute;left:0;bottom:${a ? 0 : 34}px;width:${dev.width / 5}px;height:${a ? barH : barH - 34}px;z-index:3"></span>`;
 }
 
 // 按住 说话 held (chat-voice-recording.png, iOS 8.0.80, 2026-12-02): the whole screen under a 70% black scrim, a green
@@ -972,6 +1091,7 @@ const SCREEN_CSS = {
     return `
   body{background:${c.bg}}
   .nav.inner{justify-content:center}
+  ${xcardCss(t)}
   .nav.inner.div{border-bottom:.5px solid #d6d6d6}
   .back{position:absolute;left:16px;top:0;height:100%;display:flex;align-items:center;gap:8px}
   .emo{font-size:${t.chat.emojiScale ?? 1.2}em;line-height:0;vertical-align:${t.chat.emojiShift ?? -0.08}em}
@@ -1390,6 +1510,34 @@ function tipSheet(sh, t, dev) {
     <div style="position:absolute;left:0;right:0;top:${80.2}px;transform:translateY(-50%);text-align:center;font-size:14px;letter-spacing:.2px;color:#b2b2b2">${esc(sh.text || '')}</div>
     <div data-sim="${esc(sh.simId || 'sheet:ok')}" style="position:absolute;left:${(dev.width - 184) / 2}px;width:184px;top:${145.67}px;height:48px;border-radius:8px;background:#f2f2f2;display:flex;align-items:center;justify-content:center;font-size:17px;color:#353535">${esc(sh.button || '我知道了')}</div></div>${t.platform === 'android' ? '<div class="gesture" style="z-index:27"></div>' : ''}`;
 }
+// 公众号 article ··· menu (article-menu.png, iOS 8.0.80 荆楚网 / Android 8.0.79 36氪, 2026-12-02 loop-20 goldens): the capsule-menu sheet
+// with the account (logo + name ›, no company line) in a shorter header, and the article's own tiles. iOS: the sheet is one
+// translucent grey (#ebeae8) with hairlines under the header and above 取消; Android: a 「转发给」 row of recent chats first.
+// Tiles tap as `artmenu:<key>`. Tile rows sit where the mini-program sheet puts them.
+const ARTICLE_TILES = {
+  ios: [[['转发给朋友', 'share'], ['分享到朋友圈', 'moments-c'], ['收藏', 'fav'], ['搜一搜', 'search'], ['用电脑打开', 'pc'], ['用默认浏览\n器打开', 'browser']],
+    [['听全文', 'listen'], ['稍后听', 'later'], ['不喜欢', 'dislike'], ['投诉', 'warn'], ['复制链接', 'link'], ['赞、收藏和最\n近阅读', 'history']]],
+  android: [[['转发给朋友', 'share'], ['分享到朋友圈', 'moments-c'], ['收藏', 'fav'], ['搜一搜', 'search'], ['用电脑打开', 'pc'], ['在浏览器中打\n开', 'chrome']],
+    [['浮窗', 'dots'], ['听全文', 'listen'], ['保存为图片', 'saveimg'], ['不喜欢', 'dislike'], ['投诉', 'warn'], ['复制链接', 'link']]],
+};
+function articleMenu(sh, t, k) {
+  const A = t.platform === 'android', m = k.menu;
+  const acc = sh.account || {};
+  const rowsTop = A ? 235 : 92, headH = A ? 58.6 : 52.5;
+  const tiles = (sh.tiles || ARTICLE_TILES[A ? 'android' : 'ios']).map((row, r) => row.map(([l, ic], c) => `<div class="smt" data-sim="artmenu:${esc(ic)}" style="left:${m.tileX + c * m.tilePitch}px;top:${rowsTop + r * m.rowPitch}px"><div class="smt-i">${tileIcon(ic, t)}</div><div class="smt-l">${esc(l).replace('\n', '<br>')}</div></div>`).join('')).join('');
+  const rec = A ? (sh.recents || [{ name: '文件传输助手', avatar: 'file-helper' }]).slice(0, 4) : [];
+  const recents = A ? `<div class="smr-l" style="top:${headH + 15.4}px">转发给</div>${rec.map((x, i) => `<div class="smr" style="top:${102.3}px;left:${m.tileX + i * m.tilePitch}px"><div class="smr-a">${avatarInner(x.avatar, x.name, t)}</div><div class="smr-n am-rn">${esc(x.name)}</div></div>`).join('')}<div class="smr" style="top:102.3px;left:${m.tileX + rec.length * m.tilePitch}px"><div class="smr-a more"><span></span></div></div><div class="smr-d" style="top:210.3px"></div>` : '';
+  const chev = `<svg width="8" height="14" viewBox="0 0 8 14" style="margin-left:${A ? 8 : 7}px"><path d="M1.5 1.5 6.5 7l-5 5.5" fill="none" stroke="#1a1a1a" stroke-width="1.5"/></svg>`;
+  return `<div class="sh-dim"></div><div class="sh sm am" style="top:${m.top}px">
+    <div class="am-h" style="height:${headH}px"><span class="am-ic">${avatarInner(acc.avatar ?? { text: (acc.name || '?').slice(0, 1), color: '#07c160' }, acc.name, t)}</span><span class="am-n" data-sim="artmenu:account">${esc(acc.name || '')}${chev}</span></div>
+    ${recents}${tiles}<div class="sm-x" data-sim="${esc(sh.simId || 'sheet:cancel')}">取消</div></div>
+  <style>.am{${A ? '' : 'background:#ebeae8'}}
+  .am-h{position:relative;${A ? 'background:#fff' : ''};border-bottom:${A ? '.34px solid #dedede' : '.5px solid #d2d0cc'};margin:0 ${A ? 0 : 12}px}
+  .am-ic{position:absolute;left:${A ? 12.3 : 4}px;top:${A ? 18.3 : 14}px;width:${A ? 24 : 24}px;height:${A ? 24 : 24}px;border-radius:50%;overflow:hidden}
+  .am-n{position:absolute;left:${A ? 37 : 36.5}px;top:${A ? 18.7 : 14.5}px;height:24px;display:flex;align-items:center;font-size:${A ? 17 : 15.5}px;font-weight:${A ? 400 : 600};color:#1a1a1a}
+  .am .smr-n{white-space:normal;line-height:14px;margin-left:-4px;margin-right:-4px}
+  ${A ? '' : '.am .sm-x{background:#ebeae8;border-top-color:#d2d0cc}'}</style>`;
+}
 function sheetHTML(sh, t, dev) {
   if (sh.kind === 'at-picker') return atPicker(sh, t, dev);
   if (sh.kind === 'tip') return tipSheet(sh, t, dev);
@@ -1474,6 +1622,7 @@ function sheetHTML(sh, t, dev) {
     return `<div class="sh-dim" style="background:rgba(0,0,0,${a.dim})"></div><div class="sx" style="top:${top}px">${sh.title ? `<div class="sx-row sx-t" style="height:${titleH}px;font-size:15px;color:#737373">${esc(sh.title)}</div>` : ''}${rows}${secHTML}<div class="sx-gap"${sh.gap != null ? ` style="height:${a.gap}px"` : ''}></div><div class="sx-row sx-c" data-sim="${esc(sh.simId || 'sheet:cancel')}"${sh.rowH ? ` style="height:${a.rowH}px"` : ''}>${esc(sh.cancel || '取消')}</div></div>${t.platform === 'android' ? '<div class="gesture" style="z-index:12"></div>' : ''}`;
   }
   if (sh.kind === 'phone-auth') return phoneAuthSheet(sh, t, dev);
+  if (sh.kind === 'article-menu') return articleMenu(sh, t, k);
   if (sh.kind === 'capsule-menu' && t.platform === 'android') {
     const m = k.menu;
     const tile = (label, ic, disabled, x, y) => `<div class="smt" data-sim="${tileSim(ic)}" style="left:${x}px;top:${y}px"><div class="smt-i">${tileIcon(ic, t)}</div><div class="smt-l${disabled ? ' off' : ''}">${esc(label).replace('\n', '<br>')}</div></div>`;
@@ -1540,10 +1689,12 @@ function sheetHTML(sh, t, dev) {
   }
   if (sh.kind === 'share-confirm') {
     const c = k.confirm;
-    return `<div class="sh-dim light"></div><div class="shx"><div class="shx-bg sc" style="top:${c.top}px"></div>
+    // a 聊天记录 card is short: the sheet starts ~116pt lower and the card sits just above the field (merged-send-confirm.png, both)
+    const rec = sh.card?.type === 'record' ? `<style>.sc-h,.sc-to,.sc-card{transform:translateY(116px)}</style>` : '';
+    return `<div class="sh-dim light"></div><div class="shx">${rec}<div class="shx-bg sc" style="top:${c.top + (rec ? 116 : 0)}px"></div>
       <div class="sc-h">${t.platform === 'android' ? '发送给：' : '发送给'}</div>
       <div class="sc-to"><span class="sc-av">${avatarInner(sh.toAvatar, sh.to, t)}</span><span class="sc-n">${esc(sh.to || '')}</span><span class="sc-chev">${icon('arrow-outlined', 24, '#b2b2b2')}</span></div>
-      <div class="sc-card">${sh.card ? miniCard(sh.card, t) : ''}</div>
+      <div class="sc-card"${sh.card?.type === 'record' ? ' style="height:auto;width:auto;background:none;overflow:visible"' : ''}>${sh.card ? (sh.card.type === 'record' ? recordMini(sh.card, t) : miniCard(sh.card, t)) : ''}</div>
       <div class="sc-in"><span class="sc-ph">${esc(sh.message || '发消息')}</span><span class="sc-mic">${icon('mike-outlined', 24, '#1a1a1a')}</span></div>
       <span class="sc-emo">${icon('sticker-outlined', 32, '#1a1a1a')}</span>
       <div class="sa-b deny sc-b" data-sim="sheet:cancel" style="top:${c.btnTop}px;color:#1a1a1a;background:#e1e1e1">取消</div>
@@ -1558,6 +1709,14 @@ function sheetHTML(sh, t, dev) {
       <div class="si-x" data-sim="sheet:cancel" style="top:${g.closeTop}px${g.closeX != null ? `;left:${g.closeX}px` : ''}"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2 2 12" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></div>`;
   }
   return '';
+}
+// The small 聊天记录 card in 「发送给」 after 合并转发 (merged-send-confirm.png, both, 2026-12-02): white, title, grey lines, 「聊天记录」.
+function recordMini(m, t) {
+  const A = t.platform === 'android';
+  return `<div style="width:${A ? 174 : 180}px;box-sizing:border-box;background:#fff;border-radius:2px;padding:${A ? '8px 7px 6px' : '7px 8px 6px'};text-align:left;margin:0 auto">
+    <div style="font-size:${A ? 13 : 12.5}px;line-height:${A ? 18 : 17}px;color:#1a1a1a">${esc(m.title || '聊天记录')}</div>
+    <div style="font-size:${A ? 10 : 10}px;line-height:${A ? 15 : 14.5}px;color:#9a9a9a;margin-top:2px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${(m.lines || []).map(esc).join('<br>')}</div>
+    <div style="font-size:9px;line-height:12px;color:#9a9a9a;margin-top:5px">聊天记录</div></div>`;
 }
 // The compact mini-program card shown inside the send-confirm sheet.
 function miniCard(m, t) {
@@ -3044,7 +3203,40 @@ function momentsPage(scene, t, dev) {
   return `${head}${out.join('')}<div style="position:absolute;left:0;top:0;right:0;z-index:6">${statusBar({ ...(scene.statusBar || {}), dark: cover || scene.statusBar?.dark }, dev, t)}</div>${t.platform === 'android' ? '<div class="gesture" style="z-index:7"></div>' : ''}`;
 }
 SCREEN_CSS.moments = () => 'body{background:#fff;overflow:hidden}';
-const SCREENS = { moments: momentsPage, article: articlePage, search: searchPage, discover: discoverPage, 'moments-compose': momentsCompose, me: mePage, contacts: contactsPage, 'group-info': groupInfo, 'image-viewer': imageViewer, 'mp-settings': mpSettings, 'oa-following': oaFollowing, 'chat-info': chatInfo, 'oa-me': oaMe, 'oa-messages': oaMessages, 'recent-drawer': recentDrawer, 'wecom-group': wecomGroup, 'oa-more': oaMore, 'service-profile': serviceProfile, 'service-settings': serviceSettings, 'kf-folder': kfFolder, 'oa-folder': oaFolder, webview, 'share-picker': sharePicker, 'service-notifications': serviceNotifications, 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder, miniprogram: miniProgram };
+// 「聊天记录」 page (a 合并转发 card tapped; merged-record-page.png, Android 8.0.79 and iOS 8.0.80, 2026-12-02): white page, nav
+// title over the date, one item per forwarded message — the sender's avatar (only when the sender changes), grey name with
+// the time right, the message drawn as in a chat on a #f7f7f7 ground without a tail, and a hairline under each item.
+function chatRecord(scene, t, dev) {
+  const A = t.platform === 'android';
+  const G = A ? { av: 40, avTop: 15.67, nameTop: 12.3, cardTop: 31.3, after: 12, sepTop: 20, right: 16 } : { av: 36, avTop: 14.5, nameTop: 11.5, cardTop: 32, after: 14.5, sepTop: 13.5, right: 16 };
+  let prev = null;
+  const items = (scene.items || []).map((it, i) => {
+    const showAv = it.sender !== prev; prev = it.sender;
+    const m = { ...(it.message || {}), from: 'them' };
+    return `<div class="crp-i"${sim(it)}>${showAv ? `<span class="crp-av">${avatarInner(it.avatar, it.sender, t)}</span>` : ''}<div class="crp-h"><span class="crp-n">${esc(it.sender || '')}</span><span class="crp-t">${esc(it.time || '')}</span></div><div class="crp-m">${XCARD_TYPES.has(m.type) ? xcard(m, t, '', false) : `<div class="crp-tx">${esc(m.text || '')}</div>`}</div><i class="crp-sep"></i></div>`;
+  }).join('');
+  return `${innerNav({ title: scene.title || '聊天记录', subtitle: scene.date || '', right: ['more'], bg: '#fff', sb: scene.statusBar }, t, dev)}
+    <div class="crp" style="top:${dev.statusBar + t.nav.height}px">${items}</div>${A ? '<div class="gesture"></div>' : ''}`;
+}
+SCREEN_CSS['chat-record'] = (t) => {
+  // .crp-tx: a plain text item (assumed: not captured; drawn as 17px text)
+  const A = t.platform === 'android';
+  return `${xcardCss(t)}
+  body{background:#fff}
+  .back{position:absolute;left:16px;top:0;height:100%;display:flex;align-items:center}
+  .nav-right2{position:absolute;right:${A ? 10 : 8}px;top:0;height:100%;display:flex;align-items:center}
+  .nav.inner{justify-content:center}
+  .nt2{display:flex;flex-direction:column;align-items:center}.nt2-t{line-height:${A ? 23 : 22}px;${A ? 'font-size:17px' : ''}}.nt2-s{font-size:${A ? 12 : 10.7}px;line-height:${A ? 18 : 14}px;color:${A ? '#7f7f7f' : '#7f7f7f'};font-weight:400}
+  .crp{position:absolute;left:0;right:0;bottom:0;overflow:hidden;padding-top:${A ? 0 : 1}px}
+  .crp-i{position:relative;padding:${A ? 14.6 : 13.5}px 16px 0 64px}.crp-i:first-child{padding-top:${A ? 15.3 : 11.5}px}
+  .crp-av{position:absolute;left:16px;top:${A ? 15.7 : 14.5}px;width:${A ? 40 : 36}px;height:${A ? 40 : 36}px;border-radius:4px;overflow:hidden}
+  .crp-h{display:flex;justify-content:space-between;height:${A ? 18 : 16}px;line-height:${A ? 18 : 16}px;font-size:${A ? 13 : 13}px;color:#7f7f7f}
+  .crp-m{margin-top:${A ? -0.6 : 4}px;padding-bottom:${A ? 14.33 : 15}px}
+  .crp-m .bubble.xc{background:#f7f7f7}.crp-tx{font-size:17px;line-height:24px;color:#1a1a1a}
+  .crp-sep{position:absolute;left:64px;right:16px;bottom:0;height:1px;background:#e5e5e5;transform:scaleY(${A ? 0.34 : 0.5});transform-origin:bottom}
+  ${A ? '.crp-m .x-card{height:86.7px}.crp-m .xk-av{width:40px;height:40px;margin-top:.7px}' : ''}`;
+};
+const SCREENS = { 'chat-record': chatRecord, moments: momentsPage, article: articlePage, search: searchPage, discover: discoverPage, 'moments-compose': momentsCompose, me: mePage, contacts: contactsPage, 'group-info': groupInfo, 'image-viewer': imageViewer, 'mp-settings': mpSettings, 'oa-following': oaFollowing, 'chat-info': chatInfo, 'oa-me': oaMe, 'oa-messages': oaMessages, 'recent-drawer': recentDrawer, 'wecom-group': wecomGroup, 'oa-more': oaMore, 'service-profile': serviceProfile, 'service-settings': serviceSettings, 'kf-folder': kfFolder, 'oa-folder': oaFolder, webview, 'share-picker': sharePicker, 'service-notifications': serviceNotifications, 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder, miniprogram: miniProgram };
 
 function renderHTML(scene) {
   const t = TOKENS[scene.version || DEFAULT_VERSION];

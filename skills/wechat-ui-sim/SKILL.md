@@ -102,7 +102,8 @@ Rules the renderer applies for you, matching the client:
 | `moments` — 朋友圈 feed: cover, posts with text, one picture or a grid, link / music card, time + location, ··, likes and comments | calibrated: Android · 8.0.79 (0.5–1.5%); iOS drawn with the Android layout, not calibrated |
 | `nicknameStrip` — the 「用微信昵称」 strip above the keyboard in a mini program's nickname field | calibrated: iOS · 8.0.80 (0.1%), Android · 8.0.79 (0.2%) |
 | `plusMenu` on Android, `oa-folder` push cards (`groups`) on Android, Android first-拍一拍 tip (`sheet: {kind: "tip"}`) | calibrated: Android · 8.0.79 (0.2–1.8%) |
-| location authorisation for a mini program, the article ··· menu, the 朋友圈 ·· like/comment menu | not built |
+| `location` / `card` / `file` / `video` / `channels` / `record` messages, their chat-row previews, the `chat-record` page, 多选 › 转发 sheet, and the article ··· menu (`sheet: {kind: "article-menu"}`) | calibrated: iOS · 8.0.80 (0.6–2.1%; file and video drawn like Android, not captured), Android · 8.0.79 (0.9–2.0%) |
+| location authorisation for a mini program, the 朋友圈 ·· like/comment menu, [N条] previews, 逐条转发 | not built |
 
 
 For Android, put `"version": "android-8.0.79", "device": "xiaomi17promax"` in the scene; the default stays iOS.

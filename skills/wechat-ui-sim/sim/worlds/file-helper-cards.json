@@ -1,0 +1,23 @@
+{
+  "name": "文件传输助手：文件、位置、名片、视频、视频号、合并转发",
+  "now": "2026-12-01T10:20:00+08:00",
+  "me": {"name": "小林", "avatar": {"text": "林", "color": "#3e7bd6"}},
+  "chats": [
+    {"id": "files", "kind": "file-helper", "name": "文件传输助手", "avatar": "file-helper",
+     "messages": [
+      {"from": "me", "kind": "location", "title": "人民公园", "address": "示例市示例区人民路 1 号", "at": "2026-12-01T10:01:00+08:00"},
+      {"from": "me", "kind": "card", "name": "小林学习", "cardAvatar": {"text": "学", "color": "#2e6bf6"}, "company": "示例文化有限公司", "verified": true, "at": "2026-12-01T10:02:00+08:00"},
+      {"from": "me", "kind": "file", "name": "周末活动安排.pdf", "size": "86.4 KB", "at": "2026-12-01T10:03:00+08:00"},
+      {"from": "me", "kind": "video", "cover": {"color": "#35506b", "text": ""}, "duration": "0:12", "w": 112, "h": 200, "at": "2026-12-01T10:04:00+08:00"},
+      {"from": "me", "kind": "channels", "author": "城市漫游", "cover": {"color": "#5b6f4a", "text": ""}, "at": "2026-12-01T10:05:00+08:00"}
+     ]},
+    {"id": "mom", "name": "妈妈", "avatar": "mom-baby",
+     "messages": [{"from": "妈妈", "text": "降温了，多穿点", "at": "2026-12-01T09:35:00+08:00"}]},
+    {"id": "study", "kind": "subscription", "name": "城市漫游", "avatar": {"text": "城", "color": "#fa5151"}, "followed": true}
+  ],
+  "oaItems": [
+    {"id": "a1", "source": "城市漫游", "sourceIcon": {"text": "城", "color": "#fa5151"},
+     "title": "周末去哪儿：五条适合带孩子的城市漫游路线", "thumb": "mountain-mist",
+     "url": "https://news.example/weekend", "read": false, "at": "2026-12-01T08:20:00+08:00"}
+  ]
+}

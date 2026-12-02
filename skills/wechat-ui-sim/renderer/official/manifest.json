@@ -154,6 +154,27 @@
   },
   {
    "platform": "android",
+   "key": "card-verified",
+   "file": "android/card-verified.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/filehelper-messages.png",
+   "crop": [
+    940,
+    1320,
+    40,
+    40
+   ],
+   "px": [
+    40,
+    40
+   ],
+   "pt": [
+    13.33,
+    13.33
+   ],
+   "note": "名片 message: the blue verified badge after the company line"
+  },
+  {
+   "platform": "android",
    "key": "ct-chatonly",
    "file": "android/ct-chatonly.png",
    "source": "android-16_wechat-8.0.79_xiaomi17promax/contacts.png",
@@ -469,6 +490,27 @@
     48.0,
     48.0
    ]
+  },
+  {
+   "platform": "android",
+   "key": "file-pdf",
+   "file": "android/file-pdf.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/filehelper-messages.png",
+   "crop": [
+    852,
+    1544,
+    114,
+    144
+   ],
+   "px": [
+    114,
+    144
+   ],
+   "pt": [
+    38.0,
+    48.0
+   ],
+   "note": "文件 message: PDF tile (38×48dp) on the white card"
   },
   {
    "platform": "android",
@@ -2005,6 +2047,27 @@
   },
   {
    "platform": "android",
+   "key": "tile-chrome",
+   "file": "android/tile-chrome.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/article-menu.png",
+   "crop": [
+    1080,
+    1736,
+    120,
+    120
+   ],
+   "px": [
+    120,
+    120
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "article ··· menu tile glyph"
+  },
+  {
+   "platform": "android",
    "key": "tile-desktop",
    "px": [
     84,
@@ -2014,6 +2077,27 @@
     28.0,
     28.0
    ]
+  },
+  {
+   "platform": "android",
+   "key": "tile-dislike",
+   "file": "android/tile-dislike.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/article-menu.png",
+   "crop": [
+    672,
+    2066,
+    120,
+    120
+   ],
+   "px": [
+    120,
+    120
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "article ··· menu tile glyph"
   },
   {
    "platform": "android",
@@ -2065,6 +2149,27 @@
   },
   {
    "platform": "android",
+   "key": "tile-listen",
+   "file": "android/tile-listen.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/article-menu.png",
+   "crop": [
+    264,
+    2066,
+    120,
+    120
+   ],
+   "px": [
+    120,
+    120
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "article ··· menu tile glyph"
+  },
+  {
+   "platform": "android",
    "key": "tile-mine",
    "px": [
     84,
@@ -2089,6 +2194,48 @@
   },
   {
    "platform": "android",
+   "key": "tile-moments-c",
+   "file": "android/tile-moments-c.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/article-menu.png",
+   "crop": [
+    264,
+    1736,
+    120,
+    120
+   ],
+   "px": [
+    120,
+    120
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "article ··· menu tile glyph"
+  },
+  {
+   "platform": "android",
+   "key": "tile-pc",
+   "file": "android/tile-pc.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/article-menu.png",
+   "crop": [
+    876,
+    1736,
+    120,
+    120
+   ],
+   "px": [
+    120,
+    120
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "article ··· menu tile glyph"
+  },
+  {
+   "platform": "android",
    "key": "tile-reload",
    "px": [
     84,
@@ -2098,6 +2245,48 @@
     28.0,
     28.0
    ]
+  },
+  {
+   "platform": "android",
+   "key": "tile-saveimg",
+   "file": "android/tile-saveimg.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/article-menu.png",
+   "crop": [
+    468,
+    2066,
+    120,
+    120
+   ],
+   "px": [
+    120,
+    120
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "article ··· menu tile glyph"
+  },
+  {
+   "platform": "android",
+   "key": "tile-search",
+   "file": "android/tile-search.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/article-menu.png",
+   "crop": [
+    672,
+    1736,
+    120,
+    120
+   ],
+   "px": [
+    120,
+    120
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "article ··· menu tile glyph"
   },
   {
    "platform": "android",
@@ -4150,6 +4339,27 @@
   },
   {
    "platform": "ios",
+   "key": "tile-browser",
+   "file": "ios/tile-browser.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/article-menu.png",
+   "crop": [
+    720,
+    1211,
+    80,
+    80
+   ],
+   "px": [
+    80,
+    80
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "article ··· menu tile glyph"
+  },
+  {
+   "platform": "ios",
    "key": "tile-desktop",
    "px": [
     56,
@@ -4159,6 +4369,27 @@
     28.0,
     29.0
    ]
+  },
+  {
+   "platform": "ios",
+   "key": "tile-dislike",
+   "file": "ios/tile-dislike.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/article-menu.png",
+   "crop": [
+    312,
+    1419,
+    80,
+    80
+   ],
+   "px": [
+    80,
+    80
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "article ··· menu tile glyph"
   },
   {
    "platform": "ios",
@@ -4219,6 +4450,48 @@
   },
   {
    "platform": "ios",
+   "key": "tile-history",
+   "file": "ios/tile-history.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/article-menu.png",
+   "crop": [
+    720,
+    1419,
+    80,
+    80
+   ],
+   "px": [
+    80,
+    80
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "article ··· menu tile glyph"
+  },
+  {
+   "platform": "ios",
+   "key": "tile-later",
+   "file": "ios/tile-later.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/article-menu.png",
+   "crop": [
+    176,
+    1419,
+    80,
+    80
+   ],
+   "px": [
+    80,
+    80
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "article ··· menu tile glyph"
+  },
+  {
+   "platform": "ios",
    "key": "tile-link",
    "px": [
     56,
@@ -4228,6 +4501,27 @@
     28.0,
     28.0
    ]
+  },
+  {
+   "platform": "ios",
+   "key": "tile-listen",
+   "file": "ios/tile-listen.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/article-menu.png",
+   "crop": [
+    40,
+    1419,
+    80,
+    80
+   ],
+   "px": [
+    80,
+    80
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "article ··· menu tile glyph"
   },
   {
    "platform": "ios",
@@ -4255,6 +4549,27 @@
   },
   {
    "platform": "ios",
+   "key": "tile-moments-c",
+   "file": "ios/tile-moments-c.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/article-menu.png",
+   "crop": [
+    176,
+    1211,
+    80,
+    80
+   ],
+   "px": [
+    80,
+    80
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "article ··· menu tile glyph"
+  },
+  {
+   "platform": "ios",
    "key": "tile-openwith",
    "file": "ios/tile-openwith.png",
    "source": "ios-26.7.3_wechat-8.0.80_iphone11/webview-menu-wecom.png",
@@ -4273,6 +4588,27 @@
     40.0
    ],
    "note": "webview ··· sheet tile glyph"
+  },
+  {
+   "platform": "ios",
+   "key": "tile-pc",
+   "file": "ios/tile-pc.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/article-menu.png",
+   "crop": [
+    584,
+    1211,
+    80,
+    80
+   ],
+   "px": [
+    80,
+    80
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "article ··· menu tile glyph"
   },
   {
    "platform": "ios",

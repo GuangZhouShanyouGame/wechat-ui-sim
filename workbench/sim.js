@@ -71,6 +71,15 @@ const SCENARIOS = [
       { tap: /^input:voice$/ }, { tap: /^input:hold$/ }, { tap: /^input:cancel$/ },
     ],
   },
+  {
+    // 文件传输助手 holding the loop-22 cards; 多选 two of them and 合并转发 back to 文件传输助手, then open the 聊天记录.
+    id: 'forward', label: '合并转发', world: 'file-helper-cards.json',
+    prompt: '用户把几条消息（名片、视频）合并转发给别人，对方看到的聊天记录卡片和点开后的页面长什么样？',
+    demo: [
+      { tap: /^chat:files$/ }, { tap: /^msghold:m0_1$/ }, { tap: /^msgact:multi$/ }, { tap: /^ms:toggle:4$/ }, { tap: /^ms:forward$/ },
+      { tap: /^sheet:fwd-merge$/ }, { tap: /^pick:files$/ }, { tap: /^sheet:send$/ }, { tap: /^msg:s/ },
+    ],
+  },
 ];
 const SRC = { verified: '已验证', doc: '文档', assumed: '推测' };
 
