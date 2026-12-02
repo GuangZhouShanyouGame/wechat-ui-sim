@@ -114,8 +114,8 @@ Use this when a mockup or UX argument depends on how WeChat behaves. Each item s
 | Behaviour | Status |
 |---|---|
 | A link card tapped right after sending (keyboard still up) opens at once; WeChat's browser first shows the bare domain as the title over a white page with the green progress line, then the page's own title. | Verified, iOS 8.0.80 (webview-loading-progress, webview-gate-after-banner) |
-| Mini program 设置 (capsule ··· › 设置): header 「允许"<name>"使用」, rows 订阅消息 › and 个人信息与权限使用记录 ›. 订阅消息 opens 「通知管理」: 接收通知 switch, then 「允许"<name>"发送以下通知」 with one row per template the user has answered (state 接收 / 拒收 ›). | Verified, iOS 8.0.80 (2026-12-02). Not built |
-| 「最近」 drawer, long-press on a mini-program icon: the icon grows and greys, its label goes, and two drop zones replace the peeking chat-list bar: 「拖动到此处添加为我的小程序」 (dark grey, left half) and 「拖动到此处删除小程序」 (red, right half, bin icon). Release without dragging: nothing happens. Dragging needs press-hold-then-move in one touch; a plain slow swipe scrolls the drawer. | Verified, iOS 8.0.80 (2026-12-02). Not built |
+| Mini program 设置 (capsule ··· › 设置): header 「允许"<name>"使用」, rows 订阅消息 › and 个人信息与权限使用记录 ›. 订阅消息 opens 「通知管理」: 接收通知 switch, then 「允许"<name>"发送以下通知」 with one row per template the user has answered (state 接收 / 拒收 ›). | Verified, iOS 8.0.80 (2026-12-02). Built in loop 11: screen `mp-settings`, rules mpSettings / mpNotifyManage (0.4% each) |
+| 「最近」 drawer, long-press on a mini-program icon: the icon grows and greys, its label goes, and two drop zones replace the peeking chat-list bar: 「拖动到此处添加为我的小程序」 (dark grey, left half) and 「拖动到此处删除小程序」 (red, right half, bin icon). Release without dragging: nothing happens. Dragging needs press-hold-then-move in one touch; a plain slow swipe scrolls the drawer. | Verified, iOS 8.0.80 (2026-12-02). Built in loop 11: `recent-drawer` `held` / `sections` / `pullY`, rule recentDrawerHold (1.0–1.5%) |
 
 ## Added in loop 12 (2026-12-02)
 

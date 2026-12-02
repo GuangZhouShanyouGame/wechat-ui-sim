@@ -601,6 +601,48 @@
   },
   {
    "platform": "ios",
+   "key": "drawer-delete",
+   "file": "ios/drawer-delete.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/recent-drawer-icon-held.png",
+   "crop": [
+    598,
+    1654,
+    44,
+    44
+   ],
+   "px": [
+    44,
+    44
+   ],
+   "pt": [
+    22.0,
+    22.0
+   ],
+   "note": "「最近」 drawer drop-zone glyph (delete, on #dc4946)"
+  },
+  {
+   "platform": "ios",
+   "key": "drawer-mine",
+   "file": "ios/drawer-mine.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/recent-drawer-icon-held.png",
+   "crop": [
+    185,
+    1654,
+    44,
+    44
+   ],
+   "px": [
+    44,
+    44
+   ],
+   "pt": [
+    22.0,
+    22.0
+   ],
+   "note": "「最近」 drawer drop-zone glyph (add to 我的小程序, on #515151)"
+  },
+  {
+   "platform": "ios",
    "key": "emoji-wuzuixiao",
    "px": [
     44,

@@ -53,7 +53,7 @@ Android (`version: android-8.0.79`): the title has no space before the count (`�
 | `mention` | | red `[有人@我]` prefix (`true`) or custom text |
 | `draft` | false | red `[草稿]` prefix |
 | `nameColor` | | `link` (the blue-grey #576b95 seen on some contacts) or any CSS colour for the name |
-| `tag` | | `wecom` draws the WeCom (企业微信) group mark; any other string is drawn as small blue text |
+| `tag` | | `wecom` draws the WeCom (企业微信) group mark; `ai` the grey 「AI」 chip after an AI bot's name (微信 ClawBot; iOS 8.0.80, drawn and calibrated in the chat-list cases); any other string is drawn as small blue text |
 | `pressed` | false | the row under a finger: #e7e7e7 (#d5d5d5 when pinned); pair with the list's `popup` (Android long-press) |
 | `swipe` | | iOS left swipe: `true` draws 标为未读 (标为已读 when the row has `unread`/`dot`) / 不显示 / 删除 on the right and slides the row's text 59.5pt left; `{items: [{text, simId, w, bg}]}` overrides the buttons |
 
@@ -259,7 +259,11 @@ Nav: back, search, ··· (`nav:more`). Combine with `sheet: {kind: "actions", i
 
 ## `service-settings` — a service account's 设置 page
 
-`groups: [{rows: [{title, switch?: bool, simId?}], note?}]`; rows without `switch` get a chevron. `muted: true` puts the muted bell after the title. Measured on Android 8.0.79 and iOS 8.0.80 (service-settings.png). On iOS each switch sits in its own group with its own note; 消息免打扰's note reads 「开启后，所有通知将用红点显示，不再显示未读数字」.
+`groups: [{header?, rows: [{title, switch?: bool, value?, simId?}], note?}]`; rows without `switch` get a chevron, with `value` as grey text before it. `header` is a grey line above the group (`headerPadT`, `headerPadB`, `headerColor` tune it); `topGap` on the scene overrides the space under the nav. `muted: true` puts the muted bell after the title. Measured on Android 8.0.79 and iOS 8.0.80 (service-settings.png). On iOS each switch sits in its own group with its own note; 消息免打扰's note reads 「开启后，所有通知将用红点显示，不再显示未读数字」.
+
+## `mp-settings` — a mini program's own 设置 and 通知管理 (capsule ··· › 设置)
+
+`page: "settings"` (default): grey header 「允许"<appName>"使用」 over 订阅消息 ›, then 个人信息与权限使用记录 ›. `page: "notify"` (订阅消息 opens it, titled 通知管理): 接收通知 (`receive`, default on), then, under 「允许"<appName>"发送以下通知」, one row per `templates: [{title, value}]` (`value` 接收 / 拒收; or `on: false` for 拒收). With `receive: false` the template list is not drawn (assumed). Calibrated on iOS 8.0.80 (0.4% each, 活页 LivePage with one template). Android is drawn with the Android settings tokens, not seen.
 
 ## `sheet: {kind: "actions"}` — bottom action sheet
 
@@ -291,7 +295,9 @@ Calibrated on iOS 8.0.80 (a subscription account's welcome 私信). Long CJK tex
 | `apps` | [] | up to 8 recently used mini programs, four per row: `{name, icon (any avatar value), tag (true = 体验版, or text), simId}` |
 | `title`, `searchPlaceholder`, `hint`, `sectionTitle`, `emptyText`, `peekTitle` | 最近, 搜索小程序, 听音乐可前往「发现 > 听一听」, 最近使用的小程序, 刚刚看过的直播、视频、文章等将出现在这里。, 微信 | `hint: false` hides the hint |
 
-No status bar; the bottom 「微信 ⊕」 bar is `data-sim="drawer:close"`. Calibrated on iOS 8.0.80 (1.0%, icons masked).
+No status bar; the bottom 「微信 ⊕」 bar is `data-sim="drawer:close"`; `peekTitle` carries the count as on the phone, 「微信 (3)」. Calibrated on iOS 8.0.80 (1.0%, icons masked).
+
+iOS also takes `sections: [{title, apps}]` (each title 34pt above its icons, the next title 112pt under the last row; the empty-state line moves down under the last section), as WeChat shows once something is in 我的小程序: 「最近使用的小程序」 then 「常用的小程序」. An app with `held: true` is the long-pressed one: 71pt, at half opacity, no name; the bottom bar then becomes the two drop zones 「拖动到此处添加为我的小程序」 (#515151, `drop:mine`) | 「拖动到此处删除小程序」 (#dc4946, `drop:delete`), glyphs from `official/ios/drawer-*`. `pullY` moves everything under 「最近」 down, as when the drawer is dragged further. Calibrated on iOS 8.0.80 (1.0–1.5%, other mini programs' icons masked; 活页's own logo drawn).
 
 Android (`version: "android-8.0.79"`) keeps the status bar (`statusBar`), puts a small 「搜索」 pill (`searchLabel`) right of the title, has no hint, and takes titled sections instead of one grid: `sections: [{title, more, apps}]` (`more: true` = 「更多 >」; up to 8 apps each, 4 per row). `peekTitle` is the chat-list title with its count (`WeChat(4)` on an English phone); the bar also repeats the search and + icons. `apps` alone still works (one 「最近使用的小程序」 section). Calibrated on Android 8.0.79 (1.5%, icons masked).
 

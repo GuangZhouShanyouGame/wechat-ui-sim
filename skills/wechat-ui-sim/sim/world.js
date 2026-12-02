@@ -39,7 +39,7 @@ export const RULES = {
   rowPin: { source: { ios: 'verified', android: 'verified' }, note: '置顶该聊天 (Android long-press menu) puts the chat at the very top of the pinned block — above pinned chats with newer messages, so pinned chats are ordered by when they were pinned — with the grey pinned background; the phone shows its own toast 「已置顶」 (WeChat icon + text). On a pinned person chat the menu reads 标为未读 / 取消置顶 / 不显示该聊天 / 删除该聊天, and 取消置顶 puts the row back by time with 「已取消置顶」 (Android 8.0.79, 文件传输助手, 2026-12-01; undone). On iOS pinning is in chat details → 置顶聊天. iOS 8.0.80 (2026-12-01, 文件传输助手): pinning is the 置顶聊天 switch in the chat\'s 聊天详情 (··· in the chat); no toast. The chat goes to the top of the pinned block, above the pinned 二四 活页 with a newer message, as on Android. Switched off, it does not go back by time: it sits at the top of the unpinned rows (above the newer 公众号 row) until a newer message arrives elsewhere, i.e. it sorts as of the unpin.' },
   rowHide: { source: 'assumed', note: '不显示（该聊天）: the row leaves the list and comes back with the next message; not triggered on a device.' },
   rowDelete: { source: 'assumed', note: '删除（该聊天）: the row and its messages go; not triggered on a device (it would really delete history).' },
-  recentDrawer: { source: 'verified', note: 'Pulling the chat list down opens 「最近」. iOS 8.0.80: no status bar, dark blurred backdrop, 搜索小程序, the 「听音乐可前往「发现 > 听一听」」 hint, 「最近使用的小程序」 as round icons four per row (体验版 tag on trial builds), 「刚刚看过的直播、视频、文章等将出现在这里。」, and the chat list peeking up as a 「微信 ⊕」 bar that closes it (2026-12-01). Android 8.0.79: the status bar stays, a small 「搜索」 pill sits right of the title instead of the field, no 听一听 hint, two titled sections 「最近使用的小程序」 (更多 >) and 「常用的小程序」, and the peeking bar repeats the chat-list header (WeChat(N), search, +); tapping it closes the drawer (2026-12-02).' },
+  recentDrawer: { source: 'verified', note: 'Pulling the chat list down opens 「最近」. iOS 8.0.80: no status bar, dark blurred backdrop, 搜索小程序, the 「听音乐可前往「发现 > 听一听」」 hint, 「最近使用的小程序」 as round icons four per row (体验版 tag on trial builds), 「刚刚看过的直播、视频、文章等将出现在这里。」, and the chat list peeking up as a 「微信 ⊕」 bar that closes it (2026-12-01); the bar carries the count, 「微信 (3)」, and once a mini program is in 我的小程序 a second section 「常用的小程序」 follows, the empty-state line moving down under it (2026-12-02). Android 8.0.79: the status bar stays, a small 「搜索」 pill sits right of the title instead of the field, no 听一听 hint, two titled sections 「最近使用的小程序」 (更多 >) and 「常用的小程序」, and the peeking bar repeats the chat-list header (WeChat(N), search, +); tapping it closes the drawer (2026-12-02).' },
   oaFolderEmpty: { source: { ios: 'assumed', android: 'verified' }, note: 'Android 8.0.79 (2026-12-02), an account that follows no subscription account: 「公众号」 still has its row (no preview) and opens to 「暂无消息」 alone under the search and person icons — no card, 更多消息 or 看一看. iOS not checked (the iOS test account follows subscription accounts).' },
   oaMe: { source: { ios: 'verified', android: 'verified' }, note: 'The person icon in 「公众号」 opens the reader\'s own page (Android 8.0.79, 2026-12-02): 设置 at the top right, then 我关注的公众号 / 赞、收藏和最近阅读 / 赞赏和付费 / 划线和留言 / 稍后听和播放历史, then 通知. 我关注的公众号 (tabs 最近更新 / 最近关注) said 「暂无关注的公众号」 although the account follows two service accounts: it lists subscription accounts only. iOS 8.0.80 (golden oa-me.png) shows the same list plus a 浏览身份 row on top (and 我的公众号 for an account owner), but the simulator draws the Android layout on iOS, and the subscription-only 我关注的公众号 was not checked there. Checked on iOS 8.0.80 (2026-12-01): the same rows with 浏览身份 (the reader\'s name and avatar) on top, and 我的公众号 with the owned account below 通知 for an account owner; 我关注的公众号 listed only the subscription account 36氪, not the three service accounts the reader follows — subscription accounts only, as on Android.' },
   msgLongPress: { source: { ios: 'verified', android: 'verified' }, note: 'Long-pressing a message (Android 8.0.79, 2026-12-02) opens a dark panel above it (below when there is no room), five actions per row, no scrim. A text message: 复制 转发 收藏 删除 多选 / 引用 提醒 连续朗读 翻译 搜一搜, with the whole text selected between two green handles. A link card: 转发 收藏 引用 删除 多选 / 提醒 连续朗读 (no 复制), the card greyed. Dismissed with back. iOS 8.0.80 (2026-12-01): a 1.5 s press on a text bubble (500 ms is too short and opens nothing) gives the same ten actions in the same order and the same #4c4c4c colour, with filled glyphs, a 305.5pt panel (radius 8, 58.1pt pitch, 73pt rows) and 14pt labels; the text is selected with two small green handles.' },
@@ -87,6 +87,12 @@ export const RULES = {
   mpCapsuleClose: { source: { ios: 'verified', android: 'verified' }, note: 'The capsule ⦿ closes the mini program and returns to the chat it was opened from. Seen on Android 8.0.79 (back to the group chat, 2026-12-01). iOS 8.0.80 (2026-12-01): ⦿ on the 水果英语 page closed it straight back to the 小叶同学 · 测试班 group chat.' },
   newMsgPillTop: { source: { ios: 'verified', android: 'assumed' }, note: 'Opening a chat with many unread messages shows 「N条新消息」 with an up chevron at the top right (iOS 8.0.80, 15 unread). The threshold used here (10) is assumed. Android not captured: the top pill there uses the iOS position.' },
   newMsgPillBottom: { source: 'verified', note: 'On Android 8.0.79 a message arriving in the open chat shows 「N条新消息」 with a down chevron at the bottom right; on iOS 8.0.80 replies arriving in an open service chat showed no pill.' },
+  mpSettings: { source: { ios: 'verified', android: 'assumed' }, note: 'Capsule ··· › 设置 opens the mini program\'s own 设置: a grey header 「允许"<小程序>"使用」 over 订阅消息, then 个人信息与权限使用记录. 订阅消息 opens 「通知管理」: 接收通知 (switch) and, under 「允许"<小程序>"发送以下通知」, one row per subscribe-message template with its state (接收 / 拒收). iOS 8.0.80, 活页 LivePage, 2026-12-02: one template, 日报提醒 = 接收, the one the test account had answered with 总是保持以上选择 ticked; no other template shows, so the list is the templates with a kept choice (inferred). Android: drawn like iOS, not seen.' },
+  mpNotifyManage: { source: 'assumed', note: 'In 通知管理, turning 接收通知 off hides the template list and stops the mini program\'s subscribe messages; a template row opens a 接收 / 拒收 choice. Neither was tried on a device (iOS 8.0.80, 2026-12-02: the page was only viewed).' },
+  recentDrawerHold: { source: { ios: 'verified', android: 'assumed' }, note: 'Long-pressing a mini program in 「最近」 lifts it: the icon grows to ~71pt at about half opacity and loses its name, and the peeking chat list gives way to two drop zones while the finger stays down — 「拖动到此处添加为我的小程序」 (dark grey, left) and 「拖动到此处删除小程序」 (red, right). Letting go elsewhere puts it back. iOS 8.0.80, 2026-12-02 (活页); seen only while held, no drop was made.' },
+  mpAddMine: { source: 'assumed', note: 'Capsule ··· › 添加到我的小程序 puts the mini program into 我的小程序, which the 「最近」 drawer shows as 「常用的小程序」 (iOS 8.0.80 shows 活页 there after an earlier add; the add itself was not watched).' },
+  recentDrawerDelete: { source: { ios: 'verified', android: 'assumed' }, note: 'Dropping a held mini program on 「拖动到此处删除小程序」 removes it from 「最近使用的小程序」 at once (no confirmation) and the others close up; its 「常用的小程序」 entry stays. The mini program then starts as on a first visit and its privacy consent is gone (the first clipboard use asks again), but a kept subscribe choice survives (通知管理 still lists it, the subscribe button still shows no sheet). iOS 8.0.80, 2026-12-02 (活页, XCUITest press-then-drag).' },
+  recentDrawerAddMine: { source: 'assumed', note: 'Dropping a held mini program on 「拖动到此处添加为我的小程序」 adds it to 我的小程序 (「常用的小程序」). Not done on a device.' },
   mpCapsuleMenu: { source: 'verified', note: 'The capsule ··· opens a sheet: mini program name and company, 转发给朋友 / 分享到朋友圈 / 星标 / 收藏 / 添加到我的小程序 / 添加到桌面 / 浮窗 / 设置 / 反馈与投诉 / 重新进入小程序 / 复制链接 / 翻译, 取消. iOS 8.0.80; Android has its own menu (mpMenuRecentsAndroid).' },
   welcomeKf: { source: { ios: 'verified', android: 'assumed' }, note: 'After following, the account greets through a customer-service message (agent name + avatar above the bubble). Seen on iOS 8.0.80 (2026-12-01, 二四 活页). Android not captured: the Android test account followed on 2026-10-24, before 二四 活页 sent as 小叶同学 (2026-10-31), and its welcome there is the account\'s own text with no name, so it does not tell.' },
   scanOpensChat: { source: { ios: 'verified', android: 'verified' }, note: 'Scanning an account parameter QR (e.g. a subscribe code) as a follower opens that account chat; replies arrive there. Seen on iOS 8.0.80 (2026-12-01). Android 8.0.79 (2026-12-02), from a picture in a chat: long-press shows the action sheet with the recognised code as a row at the bottom (account avatar, name, 「公众号二维码」, >) instead of a 识别图中二维码 item; tapping it dims the picture under a 「已扫描，正在处理...」 then 「正在加载」 toast and opens the chat (back badge = the other unread chats). An already-used subscribe code got one text from the account itself. The pinned account row then previews that text; 「服务号」 does not move. Unpinned, the same (2026-12-01 22:52–22:54 PST, Android): the scan opens the chat directly, the reply lands there, and 「服务号」 keeps its old time, preview and no dot; nothing is added to its 「通知」 list (serviceOpenChatQuiet).' },
@@ -155,6 +161,7 @@ export function createWorld(seed = {}) {
     pages: seed.pages || {},
     apps: seed.apps || {},
     recentApps: seed.recentApps || [], // 「最近」 drawer: [{name, icon, tag}] used before this session
+    myApps: seed.myApps || [], // 我的小程序, shown as 「常用的小程序」 in the drawer: [{name, icon}] or names
     toast: null,
     banner: null, // in-app message banner, lasts one step like a toast (rule inAppBanner)
     stack: [{ screen: 'chat-list' }],
@@ -340,7 +347,7 @@ function rowMenuItems(w, c, row) {
 
 // Mini programs for the 「最近」 drawer: the ones opened in this session first, then the world's recentApps.
 function recentApps(w) {
-  const names = [...new Set([...(w.warmApps || []).slice().reverse(), ...(w.recentApps || []).map((a) => (typeof a === 'string' ? a : a.name))])];
+  const names = [...new Set([...(w.warmApps || []).slice().reverse(), ...(w.recentApps || []).map((a) => (typeof a === 'string' ? a : a.name))])].filter((n) => !(w.recentRemoved || []).includes(n)); // rule recentDrawerDelete
   return names.slice(0, 8).map((n, i) => { const seed = (w.recentApps || []).find((a) => a && a.name === n) || {}; const app = (w.apps || {})[n] || {}; return { name: n, icon: seed.icon || app.appIcon, tag: seed.tag, simId: `recent:${i}` }; });
 }
 
@@ -451,7 +458,8 @@ export function view(w) {
     : t.screen === 'kf-folder' ? kfFolderScene(w)
     : t.screen === 'service-profile' ? profileScene(w, t)
     : t.screen === 'service-settings' ? settingsScene(w, t)
-    : t.screen === 'recent-drawer' ? drawerScene(w)
+    : t.screen === 'recent-drawer' ? drawerScene(w, t)
+    : t.screen === 'mp-settings' ? mpSettingsScene(w, t)
     : t.screen === 'oa-following' ? oaFollowingScene(w)
     : t.screen === 'oa-me' ? { screen: 'oa-me', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) } }
     : t.screen === 'chat-info' ? chatInfoScene(w, t)
@@ -464,11 +472,25 @@ export function view(w) {
 }
 
 // 「最近」 (rule recentDrawer). Android keeps the status bar and repeats the chat-list title, with its count, on the peeking bar.
-function drawerScene(w) {
-  const apps = recentApps(w);
-  if (!String(w.version).startsWith('android')) return { screen: 'recent-drawer', version: w.version, device: w.device, apps };
+function myApps(w) {
+  return (w.myApps || []).map((a, i) => { const x = typeof a === 'string' ? { name: a } : a; const app = (w.apps || {})[x.name] || {}; return { name: x.name, icon: x.icon || app.appIcon, simId: `myapp:${i}` }; });
+}
+function drawerScene(w, t = {}) {
+  const apps = recentApps(w).map((a, i) => (t.held === i ? { ...a, held: true } : a)); // rule recentDrawerHold
+  const mine = myApps(w);
   const n = listScene(w).unreadTotal;
-  return { screen: 'recent-drawer', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) }, peekTitle: `微信${n ? `(${n > 99 ? '99+' : n})` : ''}`, sections: [{ title: '最近使用的小程序', more: true, apps }] };
+  if (!String(w.version).startsWith('android')) {
+    return { screen: 'recent-drawer', version: w.version, device: w.device, peekTitle: `微信${n ? ` (${n > 99 ? '99+' : n})` : ''}`,
+      sections: [{ title: '最近使用的小程序', apps }, ...(mine.length ? [{ title: '常用的小程序', apps: mine }] : [])] };
+  }
+  return { screen: 'recent-drawer', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) }, peekTitle: `微信${n ? `(${n > 99 ? '99+' : n})` : ''}`, sections: [{ title: '最近使用的小程序', more: true, apps }, ...(mine.length ? [{ title: '常用的小程序', apps: mine }] : [])] };
+}
+// The mini program's own 设置 and 通知管理 (rule mpSettings): templates = the ones answered with 总是保持以上选择.
+function mpSettingsScene(w, t) {
+  const app = (w.apps || {})[t.appName] || {};
+  const keep = app.subscribeKeep || {};
+  return { screen: 'mp-settings', page: t.page, appName: t.label || t.appName, version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) },
+    receive: app.receiveNotices !== false, templates: Object.entries(keep).map(([title, on], i) => ({ title, value: on ? '接收' : '拒收', simId: `mpset:tpl:${i}` })) };
 }
 function profileScene(w, t) {
   const c = chat(w, t.account); const p = c.profile || {};
@@ -614,8 +636,25 @@ export function act(w0, a) {
         t.plusMenu = true; log('点右上角 +：发起群聊 / 添加朋友 / 扫一扫 / 收付款', 'plusMenu'); break;
       }
       if (kind === 'drawer' && id === 'open' && t.screen === 'chat-list') { w.stack.push({ screen: 'recent-drawer' }); log('下拉会话列表：打开「最近」（最近使用的小程序）', 'recentDrawer'); break; }
+      if (t.screen === 'recent-drawer' && t.held != null) { // rules recentDrawerHold / recentDrawerDelete / recentDrawerAddMine
+        const a = recentApps(w)[t.held]; t.held = null;
+        if (kind === 'drop' && id === 'delete') { w.recentRemoved = [...new Set([...(w.recentRemoved || []), a.name])]; const app = (w.apps || {})[a.name]; if (app) { app.privacyAgreed = false; } log(`把「${a.name}」拖到「删除」：从最近使用里移除（常用的小程序里的还在）；再打开时隐私授权要重新同意，已保持的订阅选择不变`, 'recentDrawerDelete'); break; }
+        if (kind === 'drop' && id === 'mine') { if (!myApps(w).some((x) => x.name === a.name)) w.myApps = [...(w.myApps || []), { name: a.name, icon: a.icon }]; log(`把「${a.name}」拖到「添加为我的小程序」：出现在「常用的小程序」（未验证）`, 'recentDrawerAddMine'); break; }
+        log(`松手：「${a.name}」回到原位，底部恢复会话列表`, 'recentDrawerHold'); break;
+      }
       if (t.screen === 'recent-drawer') {
         if (kind === 'drawer' && id === 'close') { w.stack.pop(); log('点底部「微信」：收起「最近」', 'recentDrawer'); break; }
+        if (kind === 'recenthold') {
+          const a = recentApps(w)[Number(id)]; if (!a) throw new Error(`no recent app ${id}`);
+          t.held = Number(id); log(`长按「${a.name}」：图标放大变淡，底部换成「添加为我的小程序」/「删除」两块拖放区`, 'recentDrawerHold'); break;
+        }
+        if (kind === 'myapp') {
+          const a = myApps(w)[Number(id)]; if (!a) throw new Error(`no app ${id}`);
+          const app = (w.apps || {})[a.name] || {}; const android = String(w.version).startsWith('android');
+          w.stack.pop(); w.stack.push({ screen: 'miniprogram', splash: !android, loading: android, appName: a.name, appIcon: a.icon || app.appIcon, page: app.entry, company: app.company });
+          w.warmApps = [...new Set([...(w.warmApps || []), a.name])];
+          log(`从「常用的小程序」打开「${a.name}」`, 'mpCardOpens'); break;
+        }
         if (kind === 'recent') {
           const a = recentApps(w)[Number(id)]; if (!a) throw new Error(`no recent app ${id}`);
           const app = (w.apps || {})[a.name] || {}; const android = String(w.version).startsWith('android');
@@ -623,6 +662,12 @@ export function act(w0, a) {
           w.warmApps = [...new Set([...(w.warmApps || []), a.name])];
           log(`从「最近」打开小程序「${a.name}」`, 'mpCardOpens'); break;
         }
+      }
+      if (t.screen === 'mp-settings' && kind === 'mpset') { // rule mpSettings
+        const app = ((w.apps ||= {})[t.appName] ||= {});
+        if (id === 'subscribe') { w.stack.push({ screen: 'mp-settings', page: 'notify', appName: t.appName, label: t.label }); log('点「订阅消息」：打开「通知管理」', 'mpSettings'); break; }
+        if (id === 'receive') { app.receiveNotices = app.receiveNotices === false; log(`${app.receiveNotices ? '打开' : '关闭'}「接收通知」（关闭后的样子未验证）`, 'mpNotifyManage'); break; }
+        if (id === 'tpl') { log('点模板行：它自己的页面没打开过（未建模）', 'mpNotifyManage'); break; }
       }
       if (kind === 'nav' && id === 'person' && t.screen === 'chat' && chat(w, t.chat)?.kind === 'service') {
         w.stack.push({ screen: 'service-profile', account: t.chat }); log(`打开「${chat(w, t.chat).name}」的资料页`); break;
@@ -1018,10 +1063,17 @@ function sheetTap(w, t, kind, id, log) {
     if (id === 'cancel') { log('关闭菜单'); return; }
     log(`「${{ recommend: '推荐给朋友', info: '更多信息', complain: '投诉' }[id] || id}」：未建模`); return;
   }
+  if (sh.kind === 'capsule-menu' && kind === 'mpmenu') {
+    w.sheet = null;
+    if (id === 'settings') { w.stack.push({ screen: 'mp-settings', page: 'settings', appName: t.appName || sh.appName, label: sh.appName }); log('点「设置」：打开小程序自己的设置页（订阅消息、个人信息与权限使用记录）', 'mpSettings'); return; }
+    if (id === 'mine') { const name = t.appName || sh.appName; if (!(w.myApps || []).some((x) => (x.name || x) === name)) w.myApps = [...(w.myApps || []), { name, icon: sh.appIcon }]; log(`添加到我的小程序：「${name}」出现在「最近」的「常用的小程序」（未验证）`, 'mpAddMine'); return; }
+    log(`「${MP_TILE_LABEL[id] || id}」：之后的页面未建模`, 'mpCapsuleMenu'); return;
+  }
   if (sh.kind === 'share-image' && kind === 'share-image') { log('分享图片菜单里的选项（未继续建模）', 'shareImage'); return; }
   if (kind === 'sheet') { w.sheet = null; log('关闭半屏'); }
 }
 
+const MP_TILE_LABEL = { share: '转发给朋友', moments: '分享到朋友圈', star: '星标', fav: '收藏', mine: '添加到我的小程序', desktop: '添加到桌面', float: '浮窗', settings: '设置', warn: '反馈与投诉', reload: '重新进入小程序', link: '复制链接', translate: '翻译' };
 // What can be tapped on the current screen, as stable ids an agent can use.
 export function targets(w) {
   const s = view(w);
@@ -1033,6 +1085,7 @@ export function targets(w) {
     if (sh.kind === 'share-confirm') return [{ id: 'sheet:cancel', label: '取消' }, { id: 'sheet:send', label: '发送' }];
     if (sh.kind === 'share-image') return [{ id: 'sheet:cancel', label: '关闭' }];
     if (sh.kind === 'actions') return [...sh.items.map((x) => ({ id: x.simId, label: x.text })), { id: 'sheet:cancel', label: '取消' }];
+    if (sh.kind === 'capsule-menu') return [...['settings', 'mine', 'share', 'fav', 'link'].map((k) => ({ id: `mpmenu:${k}`, label: MP_TILE_LABEL[k] })), { id: sh.simId || 'sheet:cancel', label: '取消' }];
     return [{ id: sh.simId, label: sh.button }];
   }
   const ban = s.msgBanner ? [{ id: s.msgBanner.simId, label: `点顶部横幅「${s.msgBanner.name}」` }] : [];
@@ -1054,7 +1107,14 @@ function targetsNoBanner(w, s, hot) {
       ...s.chats.filter((c) => holdable.has(c.simId)).map((c) => ({ id: `hold:${c.simId.slice(5)}`, label: `${String(w.version).startsWith('android') ? '长按' : '左滑'}「${c.name}」` })),
       { id: 'drawer:open', label: '下拉：「最近」' }, ...(String(w.version).startsWith('android') ? [] : [{ id: 'plus:open', label: '右上角 +' }])];
   }
-  if (s.screen === 'recent-drawer') return [{ id: 'drawer:close', label: '收起（点底部「微信」）' }, ...(s.apps || (s.sections || []).flatMap((x) => x.apps || [])).map((a) => ({ id: a.simId, label: `打开「${a.name}」` }))]; // Android puts the apps in sections
+  if (s.screen === 'recent-drawer') {
+    const all = s.apps || (s.sections || []).flatMap((x) => x.apps || []);
+    const held = all.find((a) => a.held);
+    if (held) return [{ id: 'drop:mine', label: `把「${held.name}」拖到「添加为我的小程序」` }, { id: 'drop:delete', label: `把「${held.name}」拖到「删除」` }, { id: 'drop:cancel', label: '松手放回' }];
+    return [{ id: 'drawer:close', label: '收起（点底部「微信」）' }, ...all.map((a) => ({ id: a.simId, label: `打开「${a.name}」` })),
+      ...all.filter((a) => a.simId?.startsWith('recent:')).map((a) => ({ id: `recenthold:${a.simId.slice(7)}`, label: `长按「${a.name}」` }))];
+  }
+  if (s.screen === 'mp-settings') return [{ id: 'nav:back', label: '返回' }, ...(s.page === 'notify' ? [{ id: 'mpset:receive', label: `${s.receive ? '关闭' : '打开'}「接收通知」` }, ...(s.receive ? s.templates.map((x) => ({ id: x.simId, label: `「${x.title}」${x.value}` })) : [])] : [{ id: 'mpset:subscribe', label: '订阅消息' }])];
   if (s.screen === 'oa-folder') return [{ id: 'nav:back', label: '返回' }, { id: 'nav:person', label: '我的公众号页' }, ...(s.noticePill ? [{ id: 'oa:dm', label: s.noticePill.text }] : []), ...(s.card ? [{ id: s.card.simId, label: s.card.title }] : [])];
   if (s.screen === 'oa-messages') return [{ id: 'nav:back', label: '返回' }];
   if (s.screen === 'oa-me') return [{ id: 'nav:back', label: '返回' }, { id: 'oame:following', label: '我关注的公众号' }];

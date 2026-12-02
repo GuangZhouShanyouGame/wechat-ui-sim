@@ -168,8 +168,10 @@ function chatRow(c, t, isLast) {
   const notice = c.notice ? `<span style="color:${t.color.red}">${esc(c.notice)}</span> ` : '';
   const draft = c.draft ? `<span style="color:${t.color.red}">[草稿]</span> ` : '';
   const at = c.mention ? `<span style="color:${t.color.red}">${esc(c.mention === true ? '[有人@我]' : c.mention)}</span> ` : '';
+  // tag 'ai': the grey 「AI」 chip after an AI bot's name (微信 ClawBot, iOS 8.0.80 chatlist-marked-unread.png)
   const nameTag = c.tag === 'wecom'
     ? `<span class="tag-wecom">${wecomMark(t)}</span>`
+    : c.tag === 'ai' ? '<span class="tag-ai">AI</span>'
     : c.tag ? `<span class="tag">${esc(c.tag)}</span>` : '';
   const main = `<div class="row-main">
       <div class="row-top"><span class="name"${c.nameColor ? ` style="color:${c.nameColor === 'link' ? t.color.link : esc(c.nameColor)}"` : ''}>${esc(c.name)}</span>${nameTag}<span class="time">${esc(c.time || '')}</span></div>
@@ -286,6 +288,7 @@ function css(t, dev) {
   .row-top{position:absolute;left:0;right:0;top:${r.titleTop}px;height:25px;display:flex;align-items:center}
   .name{font-size:${r.titleSize}px;color:${c.text};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .tag,.tag-wecom{flex:none;margin-left:4px;font-size:12px;color:#4a82c9}
+  .tag-ai{flex:none;margin-left:${r.aiTagGap ?? 6.5}px;width:18.5px;height:14px;border-radius:3.5px;background:#ccc;color:#fff;font-size:11px;line-height:14px;text-align:center;font-weight:500;letter-spacing:.3px}
   .time{margin-left:auto;padding-left:8px;flex:none;font-size:${r.timeSize}px;color:${c.textTime};align-self:flex-start;margin-top:2px}
   .row-bottom{position:absolute;left:0;right:0;top:${r.previewTop}px;height:22px;display:flex;align-items:center}
   .preview{margin-right:12px;font-size:${r.previewSize}px;color:${c.textSecondary};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
@@ -792,8 +795,8 @@ const SCREEN_CSS = {
   .lc-title{padding-top:9px;letter-spacing:-0.41px;font-size:${lc.titleSize}px;line-height:24px;color:${t.color.text};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .lc-mid{display:flex;gap:10px;margin-top:1px}
   .lc-desc{flex:1;min-width:0;letter-spacing:-0.5px;font-size:${lc.descSize}px;line-height:20px;color:${lc.descColor};overflow:hidden;max-height:60px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
-  .lc-thumb{flex:none;width:${lc.thumb}px;height:${lc.thumb}px;margin-top:1px;margin-right:-0.5px;overflow:hidden}
-  .lc-src{position:absolute;left:${lc.padX}px;right:${lc.padX}px;bottom:8px;height:14px;display:flex;align-items:center;gap:3px;margin-left:-1px;font-size:${lc.sourceSize}px;color:${lc.descColor}}
+  .lc-thumb{flex:none;width:${lc.thumb}px;height:${lc.thumb}px;margin-top:1px;margin-right:1px;overflow:hidden}
+  .lc-src{position:absolute;left:${lc.padX}px;right:${lc.padX}px;bottom:8px;height:14px;display:flex;align-items:center;gap:3px;margin-left:0.5px;font-size:${lc.sourceSize}px;color:${lc.descColor}}
   .m-sys{padding:0 ${c.sysPadX}px;text-align:center;font-size:${c.sysSize}px;line-height:${c.sysLine}px;color:${c.sysColor};letter-spacing:-0.3px;line-break:strict}
   .m-sys-l{color:${c.sysLink}}
   .m-link{color:${c.sysLink}}
@@ -987,6 +990,8 @@ const SCREEN_CSS = {
 };
 
 // ---------- half-screen sheets (over any screen) ----------
+// Tile ids for the interactive mode (data-sim="mpmenu:<id>"): the icon key, with the gear as 「settings」.
+const tileSim = (ic) => `mpmenu:${ic === 'gear' ? 'settings' : ic === 'dots' ? 'float' : ic}`;
 const MENU_TILES = [
   ['转发给朋友', 'share'], ['当前页面不\n可分享', 'moments', true], ['星标', 'star'], ['收藏', 'fav'], ['添加到\n我的小程序', 'mine'], ['添加到桌面', 'desktop'],
   ['浮窗', 'float', false, 'NEW'], ['设置', 'gear'], ['反馈与投诉', 'warn'], ['重新进入\n小程序', 'reload'], ['复制链接', 'link'], ['翻译', 'translate'],
@@ -1065,7 +1070,7 @@ function sheetHTML(sh, t, dev) {
   }
   if (sh.kind === 'capsule-menu' && t.platform === 'android') {
     const m = k.menu;
-    const tile = (label, ic, disabled, x, y) => `<div class="smt" style="left:${x}px;top:${y}px"><div class="smt-i">${tileIcon(ic, t)}</div><div class="smt-l${disabled ? ' off' : ''}">${esc(label).replace('\n', '<br>')}</div></div>`;
+    const tile = (label, ic, disabled, x, y) => `<div class="smt" data-sim="${tileSim(ic)}" style="left:${x}px;top:${y}px"><div class="smt-i">${tileIcon(ic, t)}</div><div class="smt-l${disabled ? ' off' : ''}">${esc(label).replace('\n', '<br>')}</div></div>`;
     const tiles = MENU_TILES_ANDROID.map((row, r) => row.map(([l, ic, off], c) => tile(l, ic, off, m.tileX + c * m.tilePitch, m.rowTop + r * m.rowPitch)).join('')).join('');
     const rec = (sh.recents || [{ name: '文件传输助手', avatar: 'file-helper' }]).slice(0, 4);
     const recents = rec.map((x, i) => `<div class="smr" style="left:${m.tileX + i * m.tilePitch}px"><div class="smr-a">${avatarInner(x.avatar, x.name, t)}</div><div class="smr-n">${esc(x.name)}</div></div>`).join('')
@@ -1081,7 +1086,7 @@ function sheetHTML(sh, t, dev) {
     const m = k.menu;
     const tiles = MENU_TILES.map(([label, ic, disabled, badge], i) => {
       const x = m.tileX + (i % 6) * m.tilePitch, y = m.rowTop + Math.floor(i / 6) * m.rowPitch;
-      return `<div class="smt" style="left:${x}px;top:${y}px"><div class="smt-i">${tileIcon(ic, t)}</div>${badge ? `<span class="smt-new">${badge}</span>` : ''}
+      return `<div class="smt" data-sim="${tileSim(ic)}" style="left:${x}px;top:${y}px"><div class="smt-i">${tileIcon(ic, t)}</div>${badge ? `<span class="smt-new">${badge}</span>` : ''}
         <div class="smt-l${disabled ? ' off' : ''}">${esc(label).replace('\n', '<br>')}</div></div>`;
     }).join('');
     return `<div class="sh-dim"></div><div class="sh sm" style="top:${m.top}px">
@@ -1540,7 +1545,7 @@ function androidCss(t, dev) {
   .tx-hd{position:absolute;width:16.7px;height:16.7px;background:#57be6a;border-radius:50%}
   .tx-hd.l{left:-16.7px;top:${t.chat.plainLine || 24}px;border-top-right-radius:0}
   .tx-hd.r{right:-16.7px;bottom:-16.7px;border-top-left-radius:0}
-  .m-pressed{position:absolute;inset:0;background:rgba(0,0,0,.48);border-radius:inherit}
+  .m-pressed{position:absolute;inset:0;background:rgba(0,0,0,.23);border-radius:inherit}
   .bubble.lc{position:relative}
   .msg.me .bubble.lc::before{border-left-color:#fff} /* a card I sent keeps a white tail */
   /* Android link card (chat-copy-toast.png, my own cards in 文件传输助手): 249dp wide, height follows the text, title wraps to
@@ -1550,7 +1555,7 @@ function androidCss(t, dev) {
   .lc-mid{margin-top:2.4px;gap:10px;min-height:62px}
   .lc-desc{font-size:14px;line-height:20.65px;max-height:62px;letter-spacing:-0.3px;white-space:pre-line}
   .lc-thumb{width:56.7px;height:56.7px;margin-top:4.4px;margin-right:0}
-  .lc-src{position:relative;left:auto;right:auto;bottom:auto;margin-top:4.9px;height:18px;gap:5px;font-size:13px}
+  .lc-src{position:relative;left:auto;right:auto;bottom:auto;margin-top:4.9px;margin-left:-1px;height:18px;gap:5px;font-size:13px}
   .lc-src svg{width:13.5px;height:13.5px}
   `;
 }
@@ -1653,12 +1658,15 @@ function serviceSettings(scene, t, dev) {
   const sw = (on) => `<span class="ss-sw${on ? ' on' : ''}"><span></span></span>`;
   const chev = `<svg width="8" height="14" viewBox="0 0 8 14" style="display:block"><path d="M1.5 1.5 6.5 7l-5 5.5" fill="none" stroke="#b2b2b2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const groups = scene.groups || [];
+  // A group may carry a grey `header` line above it (mini-program 设置 / 通知管理) and rows a grey `value` before the chevron.
   const html = groups.map((g, gi) => {
-    const rows = (g.rows || []).map((r, i) => `<div class="ss-row"${r.simId ? ` data-sim="${esc(r.simId)}"` : ''}><span>${esc(r.title)}</span>${r.switch != null ? sw(r.switch) : `<span class="ss-ch">${chev}</span>`}${i < g.rows.length - 1 ? '<span class="ss-div"></span>' : ''}</div>`).join('');
-    return `<div class="ss-g">${rows}</div>${g.note ? `<div class="ss-note">${esc(g.note)}</div>` : `<div class="ss-gap"></div>`}`;
+    const rows = (g.rows || []).map((r, i) => `<div class="ss-row"${r.simId ? ` data-sim="${esc(r.simId)}"` : ''}><span>${esc(r.title)}</span>${r.switch != null ? sw(r.switch) : `<span class="ss-ch">${r.value ? `<span class="ss-val">${esc(r.value)}</span>` : ''}${chev}</span>`}${i < g.rows.length - 1 ? '<span class="ss-div"></span>' : ''}</div>`).join('');
+    const head = g.header ? `<div class="ss-head" style="padding-top:${g.headerPadT ?? 0}px;padding-bottom:${g.headerPadB ?? 9}px${g.headerColor ? `;color:${esc(g.headerColor)}` : ''}">${esc(g.header)}</div>` : '';
+    const after = g.note ? `<div class="ss-note">${esc(g.note)}</div>` : gi < groups.length - 1 && groups[gi + 1].header ? '' : `<div class="ss-gap"></div>`;
+    return `${head}<div class="ss-g">${rows}</div>${after}`;
   }).join('');
   return `${innerNav({ title: scene.title || '设置', right: [], bg: t.color.bg, sb: scene.statusBar, muted: scene.muted }, t, dev)}
-    <div class="ss" style="top:${dev.statusBar + t.nav.height}px">${html}</div>${t.platform === 'android' ? '<div class="gesture"></div>' : ''}`;
+    <div class="ss" style="top:${dev.statusBar + t.nav.height}px${scene.topGap != null ? `;padding-top:${scene.topGap}px` : ''}">${html}</div>${t.platform === 'android' ? '<div class="gesture"></div>' : ''}`;
 }
 SCREEN_CSS['service-settings'] = (t) => {
   const st = t.settings;
@@ -1674,6 +1682,9 @@ SCREEN_CSS['service-settings'] = (t) => {
   .ss-ch{display:flex;margin-right:${st.chevR}px}
   .ss-note{padding:${st.notePadT}px ${st.padL}px ${st.notePadB}px;font-size:${st.noteSize}px;line-height:${st.noteLine}px;color:${st.noteColor}}
   .ss-gap{height:${st.gap}px}
+  .ss-head{padding-left:${st.padL}px;font-size:${st.noteSize}px;line-height:${st.noteLine}px;color:${st.noteColor}}
+  .ss-ch{align-items:center}
+  .ss-val{margin-right:${st.valueGap ?? 9}px;font-size:${st.size}px;color:${st.valueColor || '#737373'}}
   .ss-row+.ss-row{margin-top:${st.rowGap || 0}px}
   .ss-sw{position:relative;width:${st.swW}px;height:${st.swH}px;border-radius:${st.swH / 2}px;background:${st.offBg || '#fff'};border:${st.offBg ? '0' : '1.3px solid #e5e5e5'}}
   .ss-sw span{position:absolute;left:2px;top:50%;width:${st.swH - 6}px;height:${st.swH - 6}px;margin-top:${-(st.swH - 6) / 2}px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
@@ -1681,6 +1692,23 @@ SCREEN_CSS['service-settings'] = (t) => {
   .ss-sw.on span{left:auto;right:2px;box-shadow:none}
   `;
 };
+// A mini program's own 设置 (capsule ··· › 设置) and its 订阅消息 › 通知管理 page (mp-settings.png / mp-notify-settings.png,
+// iOS 8.0.80, 活页 LivePage, 2026-12-02): the service-settings page with grey group headers 「允许"<小程序>"使用」 /
+// 「允许"<小程序>"发送以下通知」, one row per subscribe-message template with its state (接收 / 拒收) before the chevron.
+// Measured offsets: on 设置 the header sits 15pt under the nav and 9pt above its group, in #888; on 通知管理 the first
+// group starts 13pt under the nav and the header line is 31.5pt under the 接收通知 group, 7.5pt above its own, in the note grey.
+function mpSettings(scene, t, dev) {
+  const app = scene.appName || '小程序';
+  if (scene.page === 'notify') {
+    const tpl = scene.templates || [];
+    const groups = [{ rows: [{ title: '接收通知', switch: scene.receive !== false, simId: 'mpset:receive' }] }];
+    if (scene.receive !== false && tpl.length) groups.push({ header: `允许"${app}"发送以下通知`, headerPadT: 31.5, headerPadB: 7.5, rows: tpl.map((x, i) => ({ title: x.title, value: x.value || (x.on === false ? '拒收' : '接收'), simId: x.simId || `mpset:tpl:${i}` })) });
+    return serviceSettings({ ...scene, title: scene.title || '通知管理', topGap: 13, groups }, t, dev);
+  }
+  const groups = [{ header: `允许"${app}"使用`, headerPadT: 0, headerPadB: 9, headerColor: '#888', rows: [{ title: '订阅消息', simId: 'mpset:subscribe' }] }, { rows: [{ title: '个人信息与权限使用记录' }] }];
+  return serviceSettings({ ...scene, title: scene.title || '设置', groups }, t, dev);
+}
+SCREEN_CSS['mp-settings'] = (t, dev) => SCREEN_CSS['service-settings'](t, dev);
 // 「更多消息」 inside 「公众号」 (oa-more-messages.png, iOS 8.0.80): the other subscription
 // accounts' messages as chat rows; an account following almost none sees only the nav bar on grey.
 function oaMore(scene, t, dev) {
@@ -1759,20 +1787,44 @@ SCREEN_CSS['wecom-group'] = (t, dev) => {
 // rounded sheet with 「微信」 and +, which closes the drawer.
 function recentDrawer(scene, t, dev) {
   if (t.platform === 'android') return recentDrawerAndroid(scene, t, dev);
-  const apps =(scene.apps || []).slice(0, 8).map((a, i) => {
-    const x = 16 + Math.round(i % 4 * 98.33), y = 289 + Math.floor(i / 4) * 89;
-    return `<div class="rd-app"${a.simId ? ` data-sim="${esc(a.simId)}"` : ''} style="left:${x}px;top:${y}px">
-      <div class="rd-ic">${avatarInner(a.icon, a.name, t)}</div>${a.tag ? `<span class="rd-tag">${esc(a.tag === true ? '体验版' : a.tag)}</span>` : ''}
-      <div class="rd-name">${esc(a.name)}</div></div>`;
-  }).join('');
+  // Sections (iOS 8.0.80, recent-drawer-loop10.png): 「最近使用的小程序」 then 「常用的小程序」 once something was added to
+  // 我的小程序; each title 34pt above its first icon row, rows 89pt apart, the next title 112pt under the last row.
+  // A held icon (`held: true`, recent-drawer-icon-held.png) grows to 71pt at 47% opacity and loses its name, and the
+  // peeking chat list gives way to two drop zones: 拖动到此处添加为我的小程序 (#515151) | 拖动到此处删除小程序 (#dc4946).
+  const secs = scene.sections || [{ title: scene.sectionTitle || '最近使用的小程序', apps: scene.apps || [] }];
+  let y = 255, html = '', lastRow = 289;
+  for (const sec of secs) {
+    const apps = (sec.apps || []).slice(0, 8);
+    if (!apps.length) continue;
+    html += `<div class="rd-sec" style="top:${y}px">${esc(sec.title || '')}</div>`;
+    html += apps.map((a, i) => {
+      const x = 16 + Math.round(i % 4 * 98.33), top = y + 34 + Math.floor(i / 4) * 89;
+      return `<div class="rd-app${a.held ? ' held' : ''}"${a.simId ? ` data-sim="${esc(a.simId)}"` : ''} style="left:${x}px;top:${top}px">
+      <div class="rd-ic">${avatarInner(a.icon, a.name, t)}</div>${a.tag && !a.held ? `<span class="rd-tag">${esc(a.tag === true ? '体验版' : a.tag)}</span>` : ''}
+      ${a.held ? '' : `<div class="rd-name">${esc(a.name)}</div>`}</div>`;
+    }).join('');
+    lastRow = y + 34 + (Math.ceil(apps.length / 4) - 1) * 89;
+    y = lastRow + 112;
+  }
+  const emptyTop = Math.max(636, lastRow + 208.5);
+  const held = secs.some((x) => (x.apps || []).some((a) => a.held));
   const hint = scene.hint === false ? '' : `<div class="rd-hint">${esc(scene.hint || '听音乐可前往「发现 > 听一听」')}<svg width="8" height="13" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></div>`;
+  const drop = (k, cls, text) => `<div class="rd-drop ${cls}" data-sim="drop:${k}"><span class="rd-drop-i">${offArt(`drawer-${k}`, t, 22, 22) || (k === 'delete'
+    ? '<svg width="17" height="19" viewBox="0 0 17 19"><path d="M1 4h15M6 4V2h5v2M3 4l1 14h9l1-14" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M7 8v7M10 8v7" stroke="#fff" stroke-width="1.6"/></svg>'
+    : '<svg width="18" height="18" viewBox="0 0 18 18"><circle cx="4.5" cy="4.5" r="3.5" fill="#fff"/><circle cx="13.5" cy="4.5" r="3.5" fill="#fff"/><circle cx="4.5" cy="13.5" r="3.5" fill="#fff"/><path d="M11 11l5 5M11 11v4M11 11h4" stroke="#fff" stroke-width="1.6" fill="none"/></svg>')}</span><span>${esc(text)}</span></div>`;
+  const bottom = held
+    ? `<div class="rd-drops">${drop('mine', 'rd-drop-add', '拖动到此处添加为我的小程序')}${drop('delete', 'rd-drop-del', '拖动到此处删除小程序')}</div>`
+    : `<div class="rd-peek" data-sim="drawer:close"><span>${esc(scene.peekTitle || '微信')}</span><span class="rd-plus">${icon('add-outlined', 14, 'rgba(255,255,255,.5)')}</span></div>`;
+  // pullY: the drawer pulled further down (recent-drawer-dragged-scroll.png): everything under 「最近」 moves with the finger
+  const pull = scene.pullY ? ` style="transform:translateY(${scene.pullY}px)"` : '';
   return `<div class="rd">
     <div class="rd-title">${esc(scene.title || '最近')}</div>
+    <div class="rd-body"${pull}>
     <div class="rd-search">${icon('search-outlined', 22, 'rgba(255,255,255,.55)')}<span>${esc(scene.searchPlaceholder || '搜索小程序')}</span></div>
     ${hint}
-    ${apps.length ? `<div class="rd-sec">${esc(scene.sectionTitle || '最近使用的小程序')}</div>${apps}` : ''}
-    <div class="rd-empty">${esc(scene.emptyText ?? '刚刚看过的直播、视频、文章等将出现在这里。')}</div>
-    <div class="rd-peek" data-sim="drawer:close"><span>${esc(scene.peekTitle || '微信')}</span><span class="rd-plus">${icon('add-outlined', 14, 'rgba(255,255,255,.5)')}</span></div>
+    ${html}
+    <div class="rd-empty" style="top:${emptyTop}px">${esc(scene.emptyText ?? '刚刚看过的直播、视频、文章等将出现在这里。')}</div></div>
+    ${bottom}
   </div>`;
 }
 // Android 「最近」 (recent-drawer.png, Android 8.0.79, 2026-12-02): unlike iOS the status bar stays (dark icons),
@@ -1824,6 +1876,12 @@ SCREEN_CSS['recent-drawer'] = (t) => t.platform === 'android' ? `
   .rd-tag{position:absolute;left:43px;top:38px;height:10px;padding:0 1.5px;border-radius:2px;background:rgba(0,0,0,.45);color:#fff;font-size:7.5px;line-height:10px}
   .rd-name{position:absolute;left:0;right:0;top:55px;text-align:center;font-size:13px;color:rgba(255,255,255,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .rd-empty{position:absolute;left:0;right:0;top:636px;text-align:center;font-size:11.5px;color:rgba(255,255,255,.33)}
+  .rd-body{position:absolute;inset:0}
+  .rd-app.held .rd-ic{transform:scale(1.48);opacity:.47}
+  .rd-drops{position:absolute;left:0;right:0;top:806px;bottom:0;display:flex;border-radius:7px 7px 0 0;overflow:hidden}
+  .rd-drop{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;font-size:12px;line-height:16px;color:rgba(255,255,255,.95)}
+  .rd-drop-add{background:#515151}.rd-drop-del{background:#dc4946}
+  .rd-drop-i{display:flex;height:22px;align-items:center;margin:20.8px 0 7.7px}
   .rd-peek{position:absolute;left:0;right:0;top:806px;bottom:0;border-radius:12px 12px 0 0;background:#686577}
   .rd-peek>span:first-child{position:absolute;left:0;right:0;top:22px;text-align:center;font-size:17px;font-weight:500;color:rgba(255,255,255,.5)}
   .rd-plus{position:absolute;right:18px;top:24px;width:20px;height:20px;border:1.3px solid rgba(255,255,255,.5);border-radius:50%;display:flex;align-items:center;justify-content:center}
@@ -2001,7 +2059,7 @@ SCREEN_CSS['chat-info'] = (t) => `
   .ci-sw i{position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16)}
   .ci-sw.on{background:#07c160}.ci-sw.on i{left:22px}
 `;
-const SCREENS = { 'oa-following': oaFollowing, 'chat-info': chatInfo, 'oa-me': oaMe, 'oa-messages': oaMessages, 'recent-drawer': recentDrawer, 'wecom-group': wecomGroup, 'oa-more': oaMore, 'service-profile': serviceProfile, 'service-settings': serviceSettings, 'kf-folder': kfFolder, 'oa-folder': oaFolder, webview, 'share-picker': sharePicker, 'service-notifications': serviceNotifications, 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder, miniprogram: miniProgram };
+const SCREENS = { 'mp-settings': mpSettings, 'oa-following': oaFollowing, 'chat-info': chatInfo, 'oa-me': oaMe, 'oa-messages': oaMessages, 'recent-drawer': recentDrawer, 'wecom-group': wecomGroup, 'oa-more': oaMore, 'service-profile': serviceProfile, 'service-settings': serviceSettings, 'kf-folder': kfFolder, 'oa-folder': oaFolder, webview, 'share-picker': sharePicker, 'service-notifications': serviceNotifications, 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder, miniprogram: miniProgram };
 
 function renderHTML(scene) {
   const t = TOKENS[scene.version || DEFAULT_VERSION];
@@ -2067,5 +2125,6 @@ SCREEN_STATUS['kf-folder'] = { calibrated: false, against: 'iOS 未截到真机'
 SCREEN_STATUS.miniprogram.android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（页面导航栏、胶囊、胶囊菜单含「转发给」）', uncalibrated: '安卓冷启动的启动页还没截到（热启动直接进页面）' };
 
 SCREEN_STATUS['service-profile'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（已关注的服务号资料页：「N篇原创内容」、按钮、全部/贴图/文章、贴图两列卡片；「···」菜单置顶/取消置顶两态）', uncalibrated: 'iOS 贴图卡片里的图片和点赞图标在遮罩区；未关注态和文章列表没截到',  android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（服务号资料页、「···」置顶菜单）', uncalibrated: '文章卡片里的图片没有比对' } };
+SCREEN_STATUS['mp-settings'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-02（小程序自己的「设置」与「订阅消息 › 通知管理」，一个模板）', android: { calibrated: false, uncalibrated: '安卓没截到，按安卓设置页样式画' } };
 SCREEN_STATUS['service-settings'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（服务号「设置」页，含消息免打扰说明「开启后，所有通知将用红点显示，不再显示未读数字」）', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（服务号「设置」页）' } };
 export { TOKENS, DEVICES, DEFAULT_VERSION, DEFAULT_DEVICE };
