@@ -26,6 +26,8 @@ Use this when a mockup or UX argument depends on how WeChat behaves. Each item s
 | 「N条新消息」 pill at the right edge, green on white: on Android a message arriving in the open chat shows 「1条新消息」 with a down chevron 44dp above the bar; on iOS opening a group with 15 unread showed 「15 条新消息」 with an up chevron under the nav bar. Replies arriving in an open iOS service chat showed no pill. | Verified, Android 8.0.79 / iOS 8.0.80, 2026-12-01 (iOS threshold for showing it not measured) |
 | A template notice to a **pinned** service account goes to that account's own chat and pinned row; the folded 「服务号」 entry does not change (no [N条通知], no new preview). | Verified, Android 8.0.79, 2026-12-01 (「公文已生成通知 · V4」) |
 | With 消息免打扰 turned off, a pinned service account's row shows a red unread **count** (no bell) and its messages add to 微信 (N). | Verified, Android 8.0.79, 2026-12-01 |
+| Tapping a 「选：…」 option in a customer-service chat sends that text as the user's message; the agent says 「我看看哈，稍等～」, 「已接入智能助手」 appears, then the answer. A two-day-old option was answered normally, not with 「已过期」. | Verified, Android 8.0.79, 2026-12-01 |
+| Scanning our web-console login code gets 「有人正在 Mac · Chrome 上登录活页。是你本人？点这里确认登录 / 不是你发起的就不用理会，10 分钟后自动作废。」 | Verified, Android 8.0.79, 2026-12-01 |
 | Pinned chats sit on top with background `#efefef`. Pinning is in chat details → 置顶聊天. | Verified, 8.0.80, 2026-12-01 |
 | Group chats that are WeCom (企业微信) groups show a blue bubble mark after the name. | Verified, 8.0.80, 2026-12-01 |
 | The nav title shows the total unread count `微信 (N)`; the 微信 tab shows the same number. | Verified, 8.0.80, 2026-12-01 |
