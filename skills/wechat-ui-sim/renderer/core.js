@@ -640,7 +640,7 @@ const SCREEN_CSS = {
   .lc{width:${lc.width}px;height:${lc.height}px;padding:0 ${lc.padX}px}
   .lc-title{padding-top:9px;letter-spacing:-0.41px;font-size:${lc.titleSize}px;line-height:24px;color:${t.color.text};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .lc-mid{display:flex;gap:10px;margin-top:1px}
-  .lc-desc{flex:1;min-width:0;letter-spacing:-0.5px;font-size:${lc.descSize}px;line-height:20px;color:${lc.descColor};overflow:hidden;max-height:60px}
+  .lc-desc{flex:1;min-width:0;letter-spacing:-0.5px;font-size:${lc.descSize}px;line-height:20px;color:${lc.descColor};overflow:hidden;max-height:60px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
   .lc-thumb{flex:none;width:${lc.thumb}px;height:${lc.thumb}px;margin-top:1px;margin-right:-0.5px;overflow:hidden}
   .lc-src{position:absolute;left:${lc.padX}px;right:${lc.padX}px;bottom:8px;height:14px;display:flex;align-items:center;gap:3px;margin-left:-1px;font-size:${lc.sourceSize}px;color:${lc.descColor}}
   .m-sys{padding:0 ${c.sysPadX}px;text-align:center;font-size:${c.sysSize}px;line-height:${c.sysLine}px;color:${c.sysColor};letter-spacing:-0.3px;line-break:strict}
