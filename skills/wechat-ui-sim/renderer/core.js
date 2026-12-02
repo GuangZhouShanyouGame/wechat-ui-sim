@@ -366,7 +366,7 @@ function message(m, t, prev) {
   const name = m.sender && !me ? `<div class="m-name">${esc(m.sender)}</div>` : '';
   // Un-named bubbles in a 1:1 chat sit closer on Android (kf-chat.png): plainGap / plainAfterTime.
   const plain = !name && c.plainGap != null && prev && !['time', 'system', 'template'].includes(prev.type) && !(prev.sender && prev.from !== 'me');
-  const top = prev ? (prev.type === 'time' ? (!name && c.plainAfterTime != null ? c.plainAfterTime : c.afterTime) : prev.type === 'system' && c.afterSystem != null ? c.afterSystem : plain ? c.plainGap : c.msgGap) : c.msgGap;
+  const top = prev ? (prev.type === 'time' ? (!name && c.plainAfterTime != null ? c.plainAfterTime : c.afterTime) : prev.type === 'system' && c.afterSystem != null ? c.afterSystem : plain ? c.plainGap : c.switchGap != null && !['time', 'system', 'template'].includes(prev.type) && (prev.from === 'me') !== (m.from === 'me') ? c.switchGap : c.msgGap) : c.msgGap;
   let body;
   if (m.type === 'miniprogram') {
     const mp = t.mpCard;

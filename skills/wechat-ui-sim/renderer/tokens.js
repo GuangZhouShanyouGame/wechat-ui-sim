@@ -49,7 +49,7 @@ export const TOKENS = {
       avatar: 40, avatarRadius: 4, side: 12, gap: 13, maxBubble: 288,
       textSize: 17, lineHeight: 21, padV: 10, padH: 12, bubbleRadius: 4,
       nameSize: 12, nameColor: '#7f7f7f', timeSize: 14, timeColor: '#b2b2b2',
-      timeBlock: 44, msgGap: 18, afterTime: 5, beforeTime: 12, cardGap: 12, bottomPad: 12,
+      timeBlock: 44, msgGap: 18, switchGap: 17, afterTime: 5, beforeTime: 12, cardGap: 12, bottomPad: 12,
       sysSize: 14, sysLine: 23, sysColor: '#a5a5a5', sysLink: '#576b95', sysPadX: 32, sysGap: 9.5, sysAfterTime: -1,
       aiGap: 5, aiSize: 12, aiColor: '#a5a5a5', minBubble: 45,
     },
