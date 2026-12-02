@@ -520,6 +520,10 @@ const FIT_PUNCT = `<script>(function(){
       if(Math.abs(n1-n2)>=2||Math.abs(own-n1)>=2)cp.className='cp'}}
 })();</script>`;
 
+// Android system navigation strip: about 15.7dp of #f7f7f7 behind the gesture bar, drawn above
+// half-screen sheets and on 服务通知 (mp-privacy-sheet.png, service-notifications.png).
+const ANDROID_NAV_BAND = '<div style="position:absolute;left:0;right:0;bottom:0;height:15.7px;background:#f7f7f7;z-index:40"></div><div class="gesture" style="z-index:41"></div>';
+
 // ---------- mini program ----------
 // The capsule (··· and ⦿) is drawn by WeChat on every mini-program page at a
 // fixed place; everything under the 44pt nav bar belongs to the mini program.
@@ -1550,7 +1554,7 @@ function renderHTML(scene) {
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=${dev.width}">
 <title>${esc(scene.name || 'WeChat mockup')}</title><style>${css(t, dev)}${SCREEN_CSS[scene.screen] ? SCREEN_CSS[scene.screen](t, dev) : ''}${scene.screen === 'service-notifications' && t.platform !== 'android' ? SCREEN_CSS['service-notifications-ios'](t, dev) : ''}${scene.sheet ? SHEET_CSS(t) : ''}${scene.hotspots ? '.hot{position:absolute;z-index:5}' : ''}${scene.toast ? `.toast{position:absolute;z-index:20;left:50%;transform:translateX(-50%);max-width:${t.toast.maxW}px;padding:${t.toast.padV}px ${t.toast.padH}px;border-radius:8px;background:#4c4c4c;color:#fff;font-size:${t.toast.size}px;line-height:${t.toast.line}px;text-align:center;letter-spacing:-0.2px}` : ''}${t.platform === 'android' ? androidCss(t, dev) : ''}</style></head>
-<body>${screen(scene, t, dev)}${(scene.hotspots || []).map((h) => `<div class="hot" data-sim="${esc(h.target)}" title="${esc(h.label || '')}" style="left:${h.x}px;top:${h.y}px;width:${h.w}px;height:${h.h}px"></div>`).join('')}${wm}${homeInd}${scene.sheet ? sheetHTML(scene.sheet, t, dev) : ''}${scene.toast ? `<div class="toast" style="top:${scene.toastTop ?? 420}px">${esc(scene.toast).replace(/\n/g, '<br>')}</div>` : ''}</body></html>`;
+<body>${screen(scene, t, dev)}${(scene.hotspots || []).map((h) => `<div class="hot" data-sim="${esc(h.target)}" title="${esc(h.label || '')}" style="left:${h.x}px;top:${h.y}px;width:${h.w}px;height:${h.h}px"></div>`).join('')}${wm}${homeInd}${scene.sheet ? sheetHTML(scene.sheet, t, dev) : ''}${t.platform === 'android' && (['subscribe-auth', 'privacy', 'share-image'].includes(scene.sheet?.kind) || scene.screen === 'service-notifications') ? ANDROID_NAV_BAND : ''}${scene.toast ? `<div class="toast" style="top:${scene.toastTop ?? 420}px">${esc(scene.toast).replace(/\n/g, '<br>')}</div>` : ''}</body></html>`;
 }
 
 // One avatar's inner markup (48pt box), for editor thumbnails.
