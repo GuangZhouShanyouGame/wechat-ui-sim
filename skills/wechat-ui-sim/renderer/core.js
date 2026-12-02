@@ -809,9 +809,9 @@ const SCREEN_CSS = {
   
   .sf-feedh{position:relative;height:${428 - 332}px}
   .sf-h2{position:absolute;left:20px;top:${359 - 332 - 10.5}px;line-height:21px;font-size:${sf.headerSize}px;font-weight:600;color:${t.color.text}}
-  .sf-tabs{position:absolute;right:20px;letter-spacing:-0.24px;top:${358 - 332 - 10.5}px;display:flex;gap:17px;font-size:${sf.headerSize}px;line-height:21px;color:#7f7f7f}
+  .sf-tabs{position:absolute;right:20px;letter-spacing:-0.24px;top:${358 - 332 - 10.5}px;display:flex;gap:13.5px;font-size:${sf.headerSize}px;line-height:21px;color:#7f7f7f}
   .sf-tabs .on{color:${t.color.text};font-weight:600;position:relative}
-  .sf-tabs .on::after{content:"";position:absolute;left:0;right:0;bottom:-${373.5 - 358 - 10.5 + 0}px;height:2px;background:${t.color.text}}
+  .sf-tabs .on::after{content:"";position:absolute;left:1.5px;right:1.5px;bottom:-${373.5 - 358 - 10.5 + 0}px;height:2px;background:${t.color.text}}
   .sf-c{position:relative;height:58px;margin:0 20px;border-bottom:.5px solid #e0e0e0;display:flex;align-items:center;font-size:${sf.headerSize}px;letter-spacing:-0.24px}
   .sf-cl{font-weight:600;color:${t.color.text}}
   .sf-cr{margin-left:auto;color:#b2b2b2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
