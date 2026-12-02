@@ -37,13 +37,14 @@ Scene format: [`references/scene-schema.md`](skills/wechat-ui-sim/references/sce
 
 ## Status
 
-Calibrated against iPhone 11 · WeChat 8.0.80 and Xiaomi 17 Pro Max · WeChat 8.0.79 (2026-12), 323 screenshot cases, every one within 3% pixel difference. Per-screen detail: [`SKILL.md`](skills/wechat-ui-sim/SKILL.md#screens).
+Calibrated against iPhone 11 · WeChat 8.0.80 and Xiaomi 17 Pro Max · WeChat 8.0.79 (2026-12), 340 screenshot cases, every one within 3% pixel difference. Per-screen detail: [`SKILL.md`](skills/wechat-ui-sim/SKILL.md#screens).
 
 | | iOS 8.0.80 | Android 8.0.79 |
 |---|---|---|
-| Chat list: pinned, unread, muted, scrolled, row actions (swipe / long-press menu, 标为未读, 置顶), 「最近」 drawer, + menu | calibrated | calibrated (no + menu) |
+| Chat list: pinned, unread, muted, scrolled, [草稿] rows, row actions (swipe / long-press menu, 标为未读, 置顶), 「最近」 drawer, + menu | calibrated | calibrated (no + menu) |
 | Chats: service account, 1:1, group; kf, link, template and mini-program cards; menu bar; message long-press; 「N条新消息」 pills | calibrated | calibrated |
-| Group chat messages and input: own bubbles, voice, stickers, 引用, 撤回 (iOS confirm sheet), @; 按住 说话, 表情 and + panels (payment tiles never open) | calibrated | calibrated (no 收藏 tab) |
+| Group chat messages and input: own bubbles, voice, stickers, 引用, 撤回 (iOS confirm sheet), @ and the iOS 选择提醒的人 picker; 按住 说话 (iOS recording overlay), 表情 panel (收藏 / 拍摄 tabs) and + panels, one-page + panel in 1:1 chats (payment tiles never open) | calibrated | calibrated (no recording overlay or @ picker seen) |
+| 群聊信息 page: members, 群聊名称, 群公告, 免打扰, 置顶 … 退出群聊 | calibrated | calibrated |
 | 「服务号」 folder, 服务号通知 / 通知 list | calibrated | calibrated |
 | 「公众号」 folder (new-notice pill), 更多消息, 留言 / 赞 / 私信 page, 我关注的公众号, own 公众号 page | calibrated | calibrated (empty folder; no 更多消息 seen) |
 | Account profiles (service and subscription), ··· sheet, 设置 page; following (iOS red-dot sheet, Android spinner and 「已关注」 toast) | calibrated | calibrated (no service-account follow sheet) |
@@ -51,7 +52,7 @@ Calibrated against iPhone 11 · WeChat 8.0.80 and Xiaomi 17 Pro Max · WeChat 8.
 | In-app browser, ··· sheet, picture QR sheet, half-screen chat, message banner | calibrated (half-screen seen once) | browser shell only |
 | Try-it page | live: six scenarios, iOS / Android, PNG, scene JSON and replay export | |
 
-Not built or not calibrated yet: Android 「公众号」 with articles; 留言 / 赞 lists with entries; 不显示 / 删除 effects; iOS 「客服消息」; phone-number / user-info authorisation half-screens; voice recording overlay and the @ picker; 群聊信息 page; dark mode. Rules the simulator applies without device evidence are marked 「推测」 (`assumed`) wherever they show.
+Not built or not calibrated yet: Android 「公众号」 with articles; 留言 / 赞 lists with entries; 不显示 / 删除 effects; iOS 「客服消息」; phone-number / user-info authorisation half-screens; Android recording overlay and @ picker; dark mode. Rules the simulator applies without device evidence are marked 「推测」 (`assumed`) wherever they show.
 
 Fonts: rendering on macOS uses PingFang SC and SF like iOS. Elsewhere the browser falls back to whatever CJK font is installed, which changes glyph shapes but not layout.
 

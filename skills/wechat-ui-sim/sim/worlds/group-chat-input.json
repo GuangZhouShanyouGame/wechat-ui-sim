@@ -39,6 +39,28 @@
      "sticker": "dice-5",
      "at": "2026-12-02T11:04:00+08:00"
     }
+   ],
+   "memberList": [
+    {
+     "name": "阿青",
+     "initial": "A"
+    },
+    {
+     "name": "大周",
+     "initial": "D"
+    },
+    {
+     "name": "老陈",
+     "initial": "L"
+    },
+    {
+     "name": "小雨",
+     "initial": "X"
+    },
+    {
+     "name": "小林",
+     "me": true
+    }
    ]
   },
   {

@@ -1,0 +1,33 @@
+{
+ "screen": "group-info",
+ "members": [
+  {
+   "name": "阿青",
+   "avatar": "cartoon-girl"
+  },
+  {
+   "name": "大周",
+   "avatar": "cartoon-boy"
+  },
+  {
+   "name": "老陈",
+   "avatar": "auto"
+  },
+  {
+   "name": "小雨",
+   "avatar": "auto"
+  },
+  {
+   "name": "小林",
+   "avatar": "shiba"
+  }
+ ],
+ "name": "周末徒步群",
+ "myNick": "小林",
+ "pinned": true,
+ "version": "android-8.0.79",
+ "device": "xiaomi17promax",
+ "statusBar": {
+  "time": "9:41"
+ }
+}

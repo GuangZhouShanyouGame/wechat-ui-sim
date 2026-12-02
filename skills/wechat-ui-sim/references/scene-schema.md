@@ -52,7 +52,7 @@ Android (`version: android-8.0.79`): the title has no space before the count (`�
 | `muted` | false | bell icon; unread shows as a dot |
 | `notice` | | red prefix in the preview, e.g. `[13条通知]` on the 公众号 entry |
 | `mention` | | red `[有人@我]` prefix (`true`) or custom text |
-| `draft` | false | red `[草稿]` prefix |
+| `draft` | false | red `[草稿]` prefix before `preview` (text typed in the chat and left unsent). iOS sets the row time to when the draft was left and moves the row up; Android keeps the last message's time. Calibrated on both (1.9–2.1%) |
 | `nameColor` | | `link` (the blue-grey #576b95 seen on some contacts) or any CSS colour for the name |
 | `tag` | | `wecom` draws the WeCom (企业微信) group mark; `ai` the grey 「AI」 chip after an AI bot's name (微信 ClawBot; iOS 8.0.80, drawn and calibrated in the chat-list cases); any other string is drawn as small blue text |
 | `pressed` | false | the row under a finger: #e7e7e7 (#d5d5d5 when pinned); pair with the list's `popup` (Android long-press) |
@@ -74,8 +74,10 @@ Customer-service chats (微信客服 / 小程序客服, kf-chat.png on Android) 
 | `msgMenu` | | long-press menu on a message (Android 8.0.79; iOS 8.0.80 has its own geometry and filled glyphs): `{at, items, left, top, arrowX, below}`. `at` = the held message's `simId`; without `top` the menu is placed on it (above, or below when there is no room). `items` default to the text-message set 复制 转发 收藏 删除 多选 / 引用 提醒 连续朗读 翻译 搜一搜; a link card has no 复制. Each action is `data-sim="msgact:<copy|forward|fav|delete|recall|multi|quote|remind|read|translate|search>"` (a message of mine under 2 minutes old has 撤回 in place of 删除; iOS draws the panel 337.5pt wide over my own message); the backdrop is `msgact:close`. On the held message set `selected: true` (text: highlighted with two green handles) or `pressed: true` (link card: greyed) |
 | `navDivider` | false | hairline under the nav bar (WeChat shows it once messages scroll under it) |
 | `input` | | `{"placeholder": "可按住 转文字"}` or `{"text": "…"}` for the input bar. `caret: true` draws the green caret after the text (always with `keyboard`). `quote: {sender, text}` is a 引用 draft: a grey 「sender：text」 box with ⓧ (`input:quote-close`) under the field, the bar 31pt taller (iOS). The mic leaves the field once there is text. Android with `text`: + becomes a green 「发送」 (`input:send`) and the field and smiley move left |
+| `voiceRecording` | false | iOS 「按住 说话」 held down: 70% black over the page, a green bubble with a waveform, 「松手 发语音」, the curved bottom with 取消 (`input:cancel`) and 滑到这里 转文字 (`input:totext`); lifting the finger anywhere else is `input:release`. Calibrated on iOS 8.0.80 (0.5%); Android not seen |
+| `keyboard` | | `true` draws the full keyboard; a number sets its height in points (the iOS short layout seen after @ is 227) |
 | `inputMode` | | `"voice"`: the field becomes the white 「按住 说话」 pill (`input:hold`) and the voice icon a keyboard icon (`input:keyboard`) |
-| `panel` | | `"emoji"` or `"plus"`: the 表情 / + panel under the input bar (WeChat's own art; iOS 386 / 274pt, Android 362.7 / 318.7dp tall). With `emoji` the smiley becomes a keyboard icon. `panelTab: "fav"` shows the 收藏 tab (iOS: 骰子 at `panel:sticker-dice`); `panelPage: 2` the + panel's second page. Hotspots: `panel:tab-<search\|emoji\|fav\|capture>`, `panel:<tile>` (照片/相册 `photo`/`album`, `camera`, `voip`, `location`, `fav`, `grouptools`, `solitaire`, `live`, `card`, `file`, `music`), `panel:page1` / `panel:page2`. 红包 / 礼物 / 转账 are drawn but have no hotspot |
+| `panel` | | `"emoji"` or `"plus"`: the 表情 / + panel under the input bar (WeChat's own art; iOS 386 / 274pt, Android 362.7 / 318.7dp tall). With `emoji` the smiley becomes a keyboard icon. `panelTab: "fav"` shows the 收藏 tab (骰子 at `panel:sticker-dice`; Android calibrated too), `"capture"` the 拍摄 tab (「拍自己的表情」); `panelSet: "single"` is the one-page + panel of a one-to-one chat or 文件传输助手 (照片/相册 拍摄 位置 收藏 个人名片 文件 音乐, no page dots); `panelPage: 2` the + panel's second page. Hotspots: `panel:tab-<search\|emoji\|fav\|capture>`, `panel:<tile>` (照片/相册 `photo`/`album`, `camera`, `voip`, `location`, `fav`, `grouptools`, `solitaire`, `live`, `card`, `file`, `music`), `panel:page1` / `panel:page2`. 红包 / 礼物 / 转账 are drawn but have no hotspot |
 | `messages` | [] | top to bottom; when they overflow, the page sticks to the bottom like the phone |
 | `menu` | | service-account custom menu instead of the input bar: `[{"title": "在线咨询", "mini": true}]`, 1–3 items; `mini` draws the mini-program mark, `mark: "chat"` a small speech bubble (Android); `sub: [{title, mark}]` (≤5) draws ≡ after the title and makes the item open a sub-menu (`mark`: `link` default, `mini`, `chat`, `none`). Keyboard toggle is `data-sim="menu:keyboard"`, items `menu:<i>`. Calibrated with one item (腾讯客服) and three items with sub-menus (招商银行), iOS 8.0.80 |
 | `submenu` | | index of the item whose sub-menu is open: a #f7f7f7 card above the item, kept 8.5pt from the edge, rows `submenu:<i>`, tapping outside is `submenu:close` |
@@ -185,6 +187,14 @@ Calibrated on Android 8.0.79 (0.18%).
 ## `oa-me` — the reader's own 公众号 page (the person icon in 「公众号」)
 
 Grey page, back and a 「设置」 text button (`rightText`), then white rounded cards: `groups: [[{title, simId}], …]`, default 我关注的公众号 / 赞、收藏和最近阅读 / 赞赏和付费 / 划线和留言 / 稍后听和播放历史, then 通知. On iOS a 「浏览身份」 row comes first: `reader: {name, avatar}` (grey name, 32pt avatar). Calibrated on Android 8.0.79 (0.9%) and iOS 8.0.80 (0.9%, the owner-only 我的公众号 block is not drawn).
+
+## `group-info` — 聊天信息 of a group (··· on a group chat)
+
+`title` (default 「聊天信息 (N)」 / Android 「聊天信息(N)」), `members: [{name, avatar}]` (5 per row, `member:<i>`), `canAdd` (default true, `gi:add`), `canRemove` (the − tile, owner only), `name`, `notice` (iOS shows 「未设置」 when empty), `remark`, `myNick`, `muted`, `pinned`, `saved`, `showNames` (default true), `scrollY` to scroll down to 清空聊天记录 / 投诉 / 退出群聊. Rows: 群聊名称 `gi:name`, 群二维码 `gi:qr`, 群公告 `gi:notice`, 备注 `gi:remark`, 查找聊天内容 (Android 查找聊天记录) `gi:search`, the switches 消息免打扰 `gi:mute` / 置顶聊天 `gi:pin` / 保存到通讯录 `gi:save`, 我在本群的昵称 (Android 我在群里的昵称) `gi:nick`, 显示群成员昵称 `gi:shownames`, 清空聊天记录 `gi:clear`, 退出群聊 `gi:quit` (red). `groups` replaces the row groups. Platform differences: iOS white nav, Android grey nav and 背景 / 清空 / 投诉 in one card. Calibrated on iOS 8.0.80 and Android 8.0.79, top and bottom (1.3–1.6%, avatars masked).
+
+## `sheet: {kind: "at-picker"}` — 选择提醒的人 (iOS)
+
+Typing @ in a group: a sheet from 160pt over a 50% dim, ⌄ (`at:close`), 「选择提醒的人」, 多选, a search box, then the members grouped by initial (`members: [{name, avatar, initial}]`; `initial` defaults to the first Latin letter, else #) with the index on the right. Rows are `at:<i>`. Calibrated on iOS 8.0.80 (0.5%).
 
 ## `chat-info` — 聊天详情 of a one-to-one chat (iOS)
 

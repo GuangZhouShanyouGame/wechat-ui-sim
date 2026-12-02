@@ -273,6 +273,11 @@ function buildEvents() {
     B('客服发消息', () => step({ type: 'kf', account: svc.id, agent: '客服', text: '你好，有什么可以帮你？' }));
     for (const [code, v] of Object.entries(svc.codes || {})) B(`扫「${v.label || code}」`, () => step({ type: 'scan', account: svc.id, code }));
   }
+  if (grp) {
+    // typing needs the group chat open: step() shows the engine's error as a toast otherwise
+    B('在群输入框打字', () => step({ type: 'type', chat: grp.id, text: '明早见' }));
+    B('在群输入框输入 @', () => step({ type: 'type', chat: grp.id, text: '@' }));
+  }
   if (grp) B('群里来了小程序卡片', () => step({ type: 'receive', chat: grp.id, message: { from: '群成员', kind: 'miniprogram', appName: '示例小程序', appIcon: 'brand-shop', title: '本周练习已更新' } }));
   B('过 48 小时', () => step({ type: 'advance', hours: 48 }));
 }

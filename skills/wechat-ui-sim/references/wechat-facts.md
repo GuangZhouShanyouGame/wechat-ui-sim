@@ -161,7 +161,7 @@ Use this when a mockup or UX argument depends on how WeChat behaves. Each item s
 |---|---|
 | My own messages: green bubbles on the right with my avatar and no name, also in a group. iOS: two of mine in a row are 17pt apart (theirs 18). | Verified, iOS (测试 1–12) and Android (「欧克」) |
 | Voice message: seconds + three-arc glyph, mirrored on my side; iOS 92.5pt wide at 3", Android 84dp. Their unplayed voice has a red dot; Android adds a grey 「转文字」 pill. Width per extra second not measured (only 3" seen). | Verified at 3"; length rule assumed |
-| The voice icon turns the field into a white 「按住 说话」 pill and itself into a keyboard icon. iOS, holding: the chat dims, a green bubble with a waveform, 「松手 发送」, 取消 and 「滑到这里 转文字」. | Verified (Android overlay not captured) |
+| The voice icon turns the field into a white 「按住 说话」 pill and itself into a keyboard icon. iOS, holding: the chat dims, a green bubble with a waveform, 「松手 发语音」, 取消 and 「滑到这里 转文字」 on a curved bottom. | Verified (Android overlay not captured) |
 | 引用: the menu action puts 「名字：原文」 in a grey box under the field (iOS with ⓧ; the bar grows 31pt). Sent, the bubble is ordinary and the grey quote box (#e1e1e1, one line, …) sits under it, outside the bubble. | Verified, iOS and Android |
 | 撤回: within 2 minutes the menu on my message has 撤回 in place of 删除 (删除 after that). iOS confirms in a sheet 「撤回该条消息?」 / 撤回 (red) / 取消; Android does not ask. Notice 「你撤回了一条消息 重新编辑」, row 「你撤回了一条消息」. Someone else: 「"名字" 撤回了一条消息」 in chat and row, and the recalled message leaves the unread count (LLLL: 5 sent, 1 recalled, badge 4). | Verified, iOS and Android; 重新编辑 not tapped |
 | iOS draws the long-press panel 337.5pt wide (66.1pt pitch) over my own message, 305.5pt over theirs. Android keeps 288dp. | Verified |
@@ -174,3 +174,13 @@ Use this when a mockup or UX argument depends on how WeChat behaves. Each item s
 ## Layout constants (iOS, iPhone 11, 8.0.80)
 
 From the accessibility tree and pixels of the golden screenshots: status bar 48pt; nav bar 44pt; search strip 52pt with a 36pt field inset 8pt, radius 6pt; chat row 72pt, avatar 48pt at x=16 with radius 6pt, text at x=76, title 17pt `#191919`, preview 14pt `#b2b2b2`, time 12pt `#cccccc`; divider 0.5pt `#e5e5e5` from x=76; badge red `#fa5151`; WeChat green `#07c160`; tab bar 56pt + 34pt home area, background `#f7f7f7`, top line `#dedede`.
+
+## Added in loop 19 (2026-12-02, same group and 文件传输助手; nothing sent, nothing toggled)
+
+| Fact | Status |
+|---|---|
+| 聊天信息 (group ···): members grid 5 per row with + (− only for the owner), then 群聊名称 / 群二维码 / 群公告 / 备注, 查找聊天内容 (Android 查找聊天记录), 消息免打扰 / 置顶聊天 / 保存到通讯录, 我在本群的昵称 (Android 我在群里的昵称) / 显示群成员昵称, 设置当前聊天背景, 清空聊天记录, 投诉, 退出群聊 (red). iOS: white nav, 群公告 「未设置」; Android: grey nav, 背景 / 清空 / 投诉 in one card. | Verified, iOS and Android (looked only) |
+| Text left in the field becomes a draft: the chat row shows a red 「[草稿]」 + the text. iOS also sets the row time to when you left and moves the row up; after the draft is cleared the old preview comes back but the time stays. Android keeps the last message's time and position. Reopening the chat puts the draft back in the field (iOS with the keyboard up). | Verified, iOS and Android |
+| One-to-one / 文件传输助手 + panel is a single page: 照片 (Android 相册) 拍摄 位置 收藏 / 个人名片 文件 音乐, no page dots. | Verified, iOS and Android |
+| The 表情 panel reopens on the tab used last. Android 收藏 lists 添加的单个表情 (+ tile, saved stickers, 骰子); 拍摄 shows 「拍自己的表情」. | Verified (Android tabs; iOS reopened on 收藏) |
+| [有人@我] on iOS: no unread @ was left to look at. | Not captured |

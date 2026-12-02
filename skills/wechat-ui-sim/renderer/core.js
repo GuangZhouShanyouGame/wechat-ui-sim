@@ -609,20 +609,26 @@ function msgMenu(mm, t) {
 // carry no tap target: the simulator never fakes a payment.
 const PANEL_TILES = {
   ios: { x: [56, 156, 257, 358], y: [47, 144], size: 64, dots: 223, pages: [['photo', 'camera', 'voip', 'location', 'redpacket', 'gift', 'transfer', 'fav'], ['grouptools', 'solitaire', 'live', 'card', 'file', 'music']], tabs: { y: 26, x: [30, 82, 134, 185] }, favSticker: { x: 127, y: 148 } },
-  android: { x: [61.6, 153.6, 245.6, 337.6], y: [67.7, 174.9], size: 60, dots: 282, pages: [['album', 'camera', 'voip', 'location', 'redpacket', 'transfer', 'fav', 'grouptools'], ['solitaire', 'live', 'card', 'file', 'music']], tabs: { y: 30.3, x: [29.6, 81.7, 133.9, 186.1] } },
+  android: { x: [61.6, 153.6, 245.6, 337.6], y: [67.7, 174.9], size: 60, dots: 282, pages: [['album', 'camera', 'voip', 'location', 'redpacket', 'transfer', 'fav', 'grouptools'], ['solitaire', 'live', 'card', 'file', 'music']], tabs: { y: 30.3, x: [29.6, 81.7, 133.9, 186.1] }, favSticker: { x: 277, y: 157 } },
 };
+// A one-to-one chat's + panel has one page (filehelper-plus-panel.png, both phones, 2026-12-02): no call, payment or 群工具 tiles.
+const PANEL_SINGLE = { ios: ['photo', 'camera', 'location', 'fav', 'card', 'file', 'music'], android: ['album', 'camera', 'location', 'fav', 'card', 'file', 'music'] };
 const PANEL_TILE_LABEL = { photo: '照片', album: '相册', camera: '拍摄', voip: '语音通话', location: '位置', redpacket: '红包', gift: '礼物', transfer: '转账', fav: '收藏', grouptools: '群工具', solitaire: '接龙', live: '直播', card: '个人名片', file: '文件', music: '音乐' };
 const PAYMENT_TILES = new Set(['redpacket', 'gift', 'transfer']);
 const EMOJI_TABS = ['search', 'emoji', 'fav', 'capture'];
 function inputPanel(scene, t, h, W) {
   const plat = t.platform === 'android' ? 'android' : 'ios', P = PANEL_TILES[plat];
-  const fav = scene.panel === 'emoji' && scene.panelTab === 'fav' && plat === 'ios';
-  const page = scene.panelPage === 2 ? 2 : 1;
-  const key = scene.panel === 'emoji' ? (fav ? 'panel-emoji-fav' : 'panel-emoji') : `panel-plus-${page}`;
+  const fav = scene.panel === 'emoji' && scene.panelTab === 'fav';
+  const capture = scene.panel === 'emoji' && scene.panelTab === 'capture';
+  const single = scene.panel === 'plus' && scene.panelSet === 'single';
+  const page = scene.panelPage === 2 && !single ? 2 : 1;
+  const key = scene.panel === 'emoji' ? (fav ? 'panel-emoji-fav' : capture ? 'panel-emoji-capture' : 'panel-emoji') : single ? 'panel-plus-single' : `panel-plus-${page}`;
   const art = offArt(key, t, '100%', h) || '';
   const spot = (id, x, y, s, label) => `<div class="pn-h" data-sim="${esc(id)}" title="${esc(label || '')}" style="left:${x - s / 2}px;top:${y - s / 2}px;width:${s}px;height:${s}px"></div>`;
   let spots = '';
-  if (scene.panel === 'plus') {
+  if (single) {
+    spots = PANEL_SINGLE[plat].map((k, i) => spot(`panel:${k}`, P.x[i % 4], P.y[Math.floor(i / 4)], P.size, PANEL_TILE_LABEL[k])).join('');
+  } else if (scene.panel === 'plus') {
     spots = P.pages[page - 1].map((k, i) => PAYMENT_TILES.has(k) ? '' : spot(`panel:${k}`, P.x[i % 4], P.y[Math.floor(i / 4)], P.size, PANEL_TILE_LABEL[k])).join('')
       + spot(`panel:page${page === 1 ? 2 : 1}`, W / 2, P.dots, 40);
   } else {
@@ -633,6 +639,7 @@ function inputPanel(scene, t, h, W) {
 }
 function chatPage(scene, t, dev) {
   const ib = t.inputBar;
+  const kbH = typeof scene.keyboard === 'number' ? scene.keyboard : ib.keyboard; // keyboard: true, or its height (iOS without the globe row: 218.5)
   const msgs = scene.messages || [];
   const html = msgs.map((m, i) => message(m, t, msgs[i - 1])).join('');
   const panel = scene.panel === 'emoji' || scene.panel === 'plus' ? scene.panel : null;
@@ -642,7 +649,7 @@ function chatPage(scene, t, dev) {
   const quote = !voice && scene.input?.quote;
   const extra = quote ? ib.quoteBox.extra : 0;
   const send = !voice && ib.send && scene.input?.text ? ib.send : null; // Android: typing turns + into 发送
-  const below = scene.keyboard ? ib.keyboard : panel ? panelH : (scene.inputFlush ? 0 : dev.homeIndicator);
+  const below = scene.keyboard ? kbH : panel ? panelH : (scene.inputFlush ? 0 : dev.homeIndicator);
   const field = scene.input?.text
     ? `<span class="ib-text">${esc(scene.input.text)}${(scene.keyboard || scene.input.caret) && ib.caret ? '<i class="ib-caret-i"></i>' : ''}</span>`
     : scene.input?.placeholder ? `<span class="ib-ph">${esc(scene.input.placeholder)}</span>` : '';
@@ -654,7 +661,7 @@ function chatPage(scene, t, dev) {
   const qb = ib.quoteBox || {};
   const quoteHtml = quote ? `<div class="ib-qt" style="left:${ib.fieldLeft}px;right:${ib.fieldRight}px;top:${ib.fieldTop + ib.fieldHeight + qb.gap}px;height:${qb.h}px"><span>${esc(quote.sender ? `${quote.sender}：${quote.text || ''}` : quote.text || '')}</span><i class="ib-qx" data-sim="input:quote-close" style="right:${qb.closeRight}px"><svg width="${qb.close}" height="${qb.close}" viewBox="0 0 12 12" style="display:block"><circle cx="6" cy="6" r="6" fill="${qb.closeColor}"/><path d="M4 4l4 4M8 4l-4 4" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></svg></i></div>` : '';
   const emojiX = send ? send.emojiX : (ib.emojiX ?? 350);
-  const ibHtml = `<div class="ib${scene.menu && scene.menu.length ? ' ib-menu' : ''}" style="height:${ib.height + extra + (scene.keyboard || panel ? 0 : (scene.inputFlush ? 0 : dev.homeIndicator))}px;bottom:${scene.keyboard ? ib.keyboard : panel ? panelH : 0}px">
+  const ibHtml = `<div class="ib${scene.menu && scene.menu.length ? ' ib-menu' : ''}" style="height:${ib.height + extra + (scene.keyboard || panel ? 0 : (scene.inputFlush ? 0 : dev.homeIndicator))}px;bottom:${scene.keyboard ? kbH : panel ? panelH : 0}px">
       ${scene.menu && scene.menu.length ? (t.platform === 'android' ? `<span class="ib-ic ib-mt" data-sim="menu:toggle" style="left:10.7px;top:14.7px">${ANDROID_MENU_TOGGLE}</span><span class="ib-mdiv"></span>` : `<span class="ib-ic ib-mt" data-sim="menu:toggle" style="left:12.5px;top:15px">${MENU_TOGGLE}</span><span class="ib-mdiv"></span>`) : ''}<span class="ib-ic" data-sim="${voice ? 'input:keyboard' : 'input:voice'}" style="left:${(scene.menu && scene.menu.length ? 72 : (ib.voiceX ?? 24)) - ib.iconSize / 2}px">${icon(voice ? 'keyboard-outlined' : 'voice-outlined', ib.iconSize, t.color.navText)}</span>
       ${fieldHtml}${quoteHtml}
       <span class="ib-ic" data-sim="${panel === 'emoji' ? 'input:keyboard' : 'input:emoji'}" style="left:${emojiX - ib.iconSize / 2}px">${icon(panel === 'emoji' ? 'keyboard-outlined' : 'sticker-outlined', ib.iconSize, t.color.navText)}</span>
@@ -662,8 +669,23 @@ function chatPage(scene, t, dev) {
     </div>`;
   return `${innerNav({ title: scene.typing ? '对方正在输入...' : scene.title, subtitle: scene.typing ? undefined : scene.subtitle, titleArrow: !scene.typing && scene.titleArrow, backBadge: scene.backBadge, right: scene.right || ['person'], bg: t.chat.bg, divider: scene.navDivider, sb: scene.statusBar, muted: scene.muted }, t, dev)}
     <div class="msgs" style="top:${dev.statusBar + t.nav.height}px;bottom:${ib.height + extra + below}px${scene.msgsTop != null ? ';justify-content:flex-start' : ''}"><div class="msgs-in"${scene.msgsTop != null ? ` style="margin-top:${scene.msgsTop}px"` : ''}>${html}</div></div>
-    ${scene.keyboard ? `<div class="kb" style="height:${ib.keyboard}px"></div>` : ''}${panel ? inputPanel(scene, t, panelH, dev.width) : ''}
-    ${scene.menu && scene.menu.length && scene.menuMode !== 'keyboard' ? menuBar(scene.menu, ib, dev, scene.submenu, t) : ibHtml}${scene.newMessages ? newMessagesPill(scene.newMessages, t, dev, scene.keyboard) : ''}${scene.msgMenu ? msgMenu({ mine: msgs.some((m) => m.simId && m.simId === scene.msgMenu.at && m.from === 'me'), ...scene.msgMenu }, t) : ''}${t.platform === 'android' && !panel ? '<div class="gesture"></div>' : ''}${html.includes('class="cp"') ? FIT_PUNCT : ''}${html.includes('<wbr>') || html.includes('m-url') ? FIT_URL : ''}`;
+    ${scene.keyboard ? `<div class="kb" style="height:${kbH}px"></div>` : ''}${panel ? inputPanel(scene, t, panelH, dev.width) : ''}
+    ${scene.menu && scene.menu.length && scene.menuMode !== 'keyboard' ? menuBar(scene.menu, ib, dev, scene.submenu, t) : ibHtml}${scene.newMessages ? newMessagesPill(scene.newMessages, t, dev, scene.keyboard) : ''}${scene.msgMenu ? msgMenu({ mine: msgs.some((m) => m.simId && m.simId === scene.msgMenu.at && m.from === 'me'), ...scene.msgMenu }, t) : ''}${t.platform === 'android' && !panel ? '<div class="gesture"></div>' : ''}${scene.voiceRecording ? voiceRecording(t, dev) : ''}${html.includes('class="cp"') ? FIT_PUNCT : ''}${html.includes('<wbr>') || html.includes('m-url') ? FIT_URL : ''}`;
+}
+
+// 按住 说话 held (chat-voice-recording.png, iOS 8.0.80, 2026-12-02): the whole screen under a 70% black scrim, a green
+// bubble (168.5×80pt, radius 19, tail down) with the waveform, 「松手 发语音」 under it, and at the bottom the curved 取消 /
+// 「滑到这里 转文字」 buttons over a light arc (cropped art). Android's overlay was not captured; the same drawing is used.
+function voiceRecording(t, dev) {
+  const bottom = offArt('voice-rec-bottom', t, dev.width, 226) || `<div style="position:absolute;left:-10%;right:-10%;bottom:-120px;height:300px;border-radius:50%;background:#bdbdbd"></div>`;
+  const wave = offArt('voice-rec-wave', t, 82, 18) || `<svg width="74" height="12" viewBox="0 0 74 12"><path d="M0 6h74" stroke="#2f7d1a" stroke-width="10" stroke-dasharray="1.2 1.3"/></svg>`;
+  return `<div class="vr" data-sim="input:release"><div class="vr-s"></div><div class="vr-b"><span class="vr-w">${wave}</span><i class="vr-t"></i></div><div class="vr-l">松手 发语音</div>
+    <div class="vr-bt">${bottom}<span class="vr-c" data-sim="input:cancel"></span><span class="vr-x" data-sim="input:totext"></span></div></div>
+  <style>.vr{position:absolute;inset:0;z-index:30}.vr-s{position:absolute;inset:0;background:rgba(0,0,0,.7)}
+  .vr-b{position:absolute;left:122.5px;top:404px;width:168.5px;height:80px;border-radius:19px;background:#95ec69}
+  .vr-w{position:absolute;left:43.5px;top:31px}.vr-t{position:absolute;left:78px;top:79px;border:6.5px solid transparent;border-top:8px solid #95ec69;border-bottom:0}
+  .vr-l{position:absolute;left:0;right:0;top:503px;text-align:center;font-size:16px;line-height:22px;letter-spacing:.5px;color:#7f7f7f}
+  .vr-bt{position:absolute;left:0;bottom:0;width:${dev.width}px;height:226px}.vr-c{position:absolute;left:0;top:0;width:190px;height:80px}.vr-x{position:absolute;right:0;top:0;width:190px;height:80px}</style>`;
 }
 
 // Service-account custom menu (1–3 items) instead of the input bar: keyboard
@@ -1172,7 +1194,43 @@ function tileIcon(k, t) {
   }
   return '';
 }
+// 「选择提醒的人」 (typing @ in a group, iOS 8.0.80, chat-at-picker.png, 2026-12-02): the chat under a 50% scrim, a white
+// sheet from y 160 (radius 12): ⌄ in a grey 24pt circle, centred title, 多选; a 36pt grey search field; then one 100pt section
+// per member under its index letter (`initial`; Latin names use their first letter, otherwise #), 40pt avatar and the name,
+// a hairline from x16; the A–Z index on the right edge with the first letter in a green dot. Yourself is not listed.
+function atPicker(sh, t, dev) {
+  const members = (sh.members || []).map((m, i) => ({ ...m, i, ini: m.initial || (/^[A-Za-z]/.test(m.name) ? m.name[0].toUpperCase() : '#') }));
+  const order = (c) => (c === '#' ? 'ZZ' : c);
+  members.sort((a, b) => order(a.ini).localeCompare(order(b.ini)) || a.i - b.i);
+  const letters = [...new Set(members.map((m) => m.ini))];
+  let y = 278.5, prev = null; const rows = [];
+  for (const m of members) {
+    const head = m.ini !== prev; prev = m.ini;
+    if (head) { rows.push(`<div class="atp-h" style="top:${y + 13}px">${esc(m.ini)}</div>`); y += 40; } else y -= 0;
+    rows.push(`<div class="atp-r" data-sim="at:${m.i}" style="top:${y}px"><span class="atp-av">${avatarInner(m.avatar, m.name, t)}</span><span class="atp-n">${esc(m.name)}</span><i class="atp-l"></i></div>`);
+    y += 60;
+  }
+  const idx = ['🔍', ...letters].map((l, i) => `<span class="atp-ix${i === 1 ? ' on' : ''}" style="top:${562 - letters.length * 8 + i * 16}px">${l === '🔍' ? '<svg width="9" height="9" viewBox="0 0 9 9" style="display:block"><circle cx="3.8" cy="3.8" r="3.1" fill="none" stroke="#191919" stroke-width="1"/><path d="M6.1 6.1 8.4 8.4" stroke="#191919" stroke-width="1"/></svg>' : esc(l)}</span>`).join('');
+  return `<div class="atp-dim" data-sim="${esc(sh.simId || 'at:close')}"></div><div class="atp">
+    <span class="atp-x" data-sim="${esc(sh.simId || 'at:close')}"><svg width="12" height="7" viewBox="0 0 12 7" style="display:block"><path d="M1 1l5 5 5-5" fill="none" stroke="#191919" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <div class="atp-t">选择提醒的人</div><div class="atp-m">多选</div>
+    <div class="atp-s">${icon('search-outlined', 20, '#a5a5a5')}<span>搜索</span></div>${rows.join('')}${idx}</div>
+  <style>.atp-dim{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.5)}
+  .atp{position:absolute;z-index:31;left:0;right:0;top:160px;bottom:0;background:#fff;border-radius:12px 12px 0 0;overflow:hidden}
+  .atp-x{position:absolute;left:16px;top:20px;width:24px;height:24px;border-radius:50%;background:#f7f7f7;display:flex;align-items:center;justify-content:center}
+  .atp-t{position:absolute;left:0;right:0;top:20px;line-height:24px;text-align:center;font-size:15px;font-weight:500;color:${t.color.text}}
+  .atp-m{position:absolute;right:16.5px;top:20px;line-height:24px;font-size:15px;color:${t.color.text}}
+  .atp-s{position:absolute;left:8px;right:8px;top:68px;height:36px;border-radius:6px;background:#ededed;display:flex;align-items:center;justify-content:center;gap:5px;font-size:17px;color:#a5a5a5}
+  .atp-h{position:absolute;left:16.5px;font-size:14px;line-height:17px;color:#737373}
+  .atp-r{position:absolute;left:0;right:0;height:60px;margin-top:-160px}.atp-h{margin-top:-160px}
+  .atp-av{position:absolute;left:16px;top:8.5px;width:40px;height:40px;border-radius:4px;overflow:hidden}.atp-av>*{width:100%!important;height:100%!important}
+  .atp-n{position:absolute;left:68.5px;top:16.5px;line-height:24px;font-size:17px;color:${t.color.text};white-space:nowrap}
+  .atp-l{position:absolute;left:16px;right:0;top:59.5px;height:.5px;background:#e5e5e5}
+  .atp-ix{position:absolute;right:3px;width:16px;height:16px;margin-top:-160px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:#191919;border-radius:50%}
+  .atp-ix.on{background:#07c160;color:#fff}</style>`;
+}
 function sheetHTML(sh, t, dev) {
+  if (sh.kind === 'at-picker') return atPicker(sh, t, dev);
   const k = t.sheets;
   if (sh.kind === 'follow-reddot') {
     const f = k.follow;
@@ -2369,7 +2427,82 @@ SCREEN_CSS['chat-info'] = (t) => `
   .ci-sw i{position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16)}
   .ci-sw.on{background:#07c160}.ci-sw.on i{left:22px}
 `;
-const SCREENS = { 'image-viewer': imageViewer, 'mp-settings': mpSettings, 'oa-following': oaFollowing, 'chat-info': chatInfo, 'oa-me': oaMe, 'oa-messages': oaMessages, 'recent-drawer': recentDrawer, 'wecom-group': wecomGroup, 'oa-more': oaMore, 'service-profile': serviceProfile, 'service-settings': serviceSettings, 'kf-folder': kfFolder, 'oa-folder': oaFolder, webview, 'share-picker': sharePicker, 'service-notifications': serviceNotifications, 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder, miniprogram: miniProgram };
+// 群聊信息 (the group's ··· → 「聊天信息(N)」): group-info-top / -bottom.png, iOS 8.0.80 and Android 8.0.79, 小叶同学 · 测试班,
+// 2026-12-02 (looked at only; nothing toggled). Members grid (5 a row) with the dashed + tile (− for the owner, assumed),
+// then grouped 56pt rows: 群聊名称 / 群二维码 / 群公告 / 备注 · 查找聊天内容 · 消息免打扰 / 置顶聊天 / 保存到通讯录 ·
+// 我在本群的昵称 / 显示群成员昵称 · 设置当前聊天背景 · 清空聊天记录 · 投诉 · 退出群聊 (red, centred). Platform differences
+// as captured: iOS nav and member block white, 群公告 「未设置」, 「查找聊天内容」, 「我在本群的昵称」, 背景 / 清空 / 投诉 in
+// separate groups; Android grey nav with a line, no hairline under the members, no 「未设置」, 「查找聊天记录」,
+// 「我在群里的昵称」, 背景 / 清空 › / 投诉 in one group and 退出群聊 with no hairline above.
+const GROUP_INFO = {
+  ios: { navBg: '#fff', navLine: null, av: 50, avX: 22.5, avPitch: 79.75, avTop: 16.5, rowPitch: 87.5, nameGap: 7, nameSize: 12.5, nameColor: '#737373', blockPadB: 35, blockLine: true, rowH: 55, divW: 1, lineW: 0.5, gap: 8, padL: 16, size: 17, valueR: 38, chevR: 18, swR: 16.5, red: '#fa5151', srchX: 386, qr: 24, qrR: 36, addStroke: 1, plus: 20, radius: 5,
+    labels: { search: '查找聊天内容', nick: '我在本群的昵称' }, noticeUnset: '未设置', merge: false, chevClear: false },
+  android: { navBg: '#ededed', navLine: '#f6f6f6', av: 56, avX: 20, avPitch: 76, avTop: 19.67, rowPitch: 96.33, nameGap: 5.5, nameSize: 13.3, nameColor: '#b2b2b2', blockPadB: 28.33, blockLine: false, rowH: 55.67, divW: 0.33, lineW: 0.33, gap: 8, padL: 16.67, size: 17, valueR: 37, chevR: 18.3, swR: 17.7, red: '#e75e58', srchX: 372, qr: 21, qrR: 39, addStroke: 1, plus: 22, radius: 4,
+    labels: { search: '查找聊天记录', nick: '我在群里的昵称' }, noticeUnset: '', merge: true, chevClear: true },
+};
+function groupInfo(scene, t, dev) {
+  const android = t.platform === 'android';
+  const G = GROUP_INFO[android ? 'android' : 'ios'], st = t.settings;
+  const chev = `<svg width="8" height="14" viewBox="0 0 8 14" style="display:block"><path d="M1.2 1.2 6.8 7l-5.6 5.8" fill="none" stroke="#b2b2b2" stroke-width="1.5"/></svg>`;
+  const qr = `<svg width="${G.qr}" height="${G.qr}" viewBox="0 0 24 24" style="display:block" fill="none" stroke="#4c4c4c" stroke-width="1.2"><rect x="3" y="3" width="7" height="7" rx=".8"/><rect x="14" y="3" width="7" height="7" rx=".8"/><rect x="3" y="14" width="7" height="7" rx=".8"/><path d="M14.5 14.5h2.5v2.5h-2.5zM19 14v2.5M14 20.5h3M19.5 19v2h1.5"/></svg>`;
+  const members = scene.members || [];
+  const tiles = members.map((m, i) => ({ html: `<span class="gi-av">${avatarInner(m.avatar, m.name, t)}</span><span class="gi-n">${esc(m.name)}</span>`, sim: `gi:member:${i}` }));
+  const dash = (minus) => `<span class="gi-add"><svg width="${G.plus}" height="${G.plus}" viewBox="0 0 20 20" style="display:block"><path d="${minus ? 'M0 10h20' : 'M0 10h20M10 0v20'}" stroke="#b2b2b2" stroke-width="${G.addStroke}"/></svg></span>`;
+  if (scene.canAdd !== false) tiles.push({ html: dash(false), sim: 'gi:add' });
+  if (scene.canRemove) tiles.push({ html: dash(true), sim: 'gi:remove' });
+  const grid = tiles.map((x, i) => `<div class="gi-m" data-sim="${x.sim}" style="left:${G.avX + (i % 5) * G.avPitch}px;top:${G.avTop + Math.floor(i / 5) * G.rowPitch}px">${x.html}</div>`).join('');
+  const nRows = Math.ceil(tiles.length / 5);
+  const blockH = G.avTop + (nRows - 1) * G.rowPitch + G.av + G.blockPadB;
+  const sw = (on) => `<span class="gi-sw${on ? ' on' : ''}"><i></i></span>`;
+  const L = G.labels;
+  const row = (title, o = {}) => ({ title, ...o });
+  const groups = scene.groups || [
+    [row('群聊名称', { value: scene.name || '', chevron: true, simId: 'gi:name' }), row('群二维码', { qr: true, chevron: true, simId: 'gi:qr' }), row('群公告', { value: scene.notice || G.noticeUnset, chevron: true, simId: 'gi:notice' }), row('备注', { value: scene.remark || '', chevron: true, simId: 'gi:remark' })],
+    [row(L.search, { chevron: true, simId: 'gi:search' })],
+    [row('消息免打扰', { toggle: !!scene.muted, simId: 'gi:mute' }), row('置顶聊天', { toggle: !!scene.pinned, simId: 'gi:pin' }), row('保存到通讯录', { toggle: !!scene.saved, simId: 'gi:save' })],
+    [row(L.nick, { value: scene.myNick || '', chevron: true, simId: 'gi:nick' }), row('显示群成员昵称', { toggle: scene.showNames !== false, simId: 'gi:shownames' })],
+    ...(G.merge ? [[row('设置当前聊天背景', { chevron: true }), row('清空聊天记录', { chevron: true, simId: 'gi:clear' }), row('投诉', { chevron: true })]]
+      : [[row('设置当前聊天背景', { chevron: true })], [row('清空聊天记录', { simId: 'gi:clear' })], [row('投诉', { chevron: true })]]),
+    [row('退出群聊', { red: true, simId: 'gi:quit' })],
+  ];
+  const right = (r) => r.toggle != null ? sw(r.toggle) : `<span class="gi-r">${r.value ? `<span class="gi-v">${esc(r.value)}</span>` : ''}${r.qr ? `<span class="gi-qr">${qr}</span>` : ''}${r.chevron ? `<span class="gi-c">${chev}</span>` : ''}</span>`;
+  const html = groups.map((g, gi) => `<div class="gi-g${android && gi === groups.length - 1 ? ' gi-last' : ''}">${g.map((r, i) => `<div class="gi-row${r.red ? ' gi-red' : ''}"${sim(r)}><span class="gi-t">${esc(r.title)}</span>${r.red ? '' : right(r)}${i < g.length - 1 ? '<i class="gi-d"></i>' : ''}</div>`).join('')}</div>`).join('');
+  return `${innerNav({ title: scene.title || (android ? `聊天信息(${members.length})` : `聊天信息 (${members.length})`), right: [], bg: G.navBg, sb: scene.statusBar }, t, dev)}<span class="gi-s" data-sim="gi:search-top" style="left:${G.srchX - 12}px;top:${dev.statusBar + 22.5 - 12}px">${icon('search-outlined', 24, t.color.navText)}</span>
+    <div class="gi" style="top:${dev.statusBar + t.nav.height}px"><div class="gi-in" style="transform:translateY(${-(scene.scrollY || 0)}px)"><div class="gi-top" style="height:${blockH}px">${grid}</div>${html}</div></div>${android ? '<div class="gesture"></div>' : ''}`;
+}
+SCREEN_CSS['group-info'] = (t) => {
+  const G = GROUP_INFO[t.platform === 'android' ? 'android' : 'ios'], st = t.settings;
+  return `
+  body{background:${t.color.bg}}
+  .top{z-index:3;position:relative${G.navLine ? `;box-shadow:0 0.33px 0 ${G.navLine}` : ''}}
+  .back{position:absolute;left:16px;top:0;height:100%;display:flex;align-items:center}
+  .nav-right2{position:absolute;right:0;top:0}
+  .gi-s{position:absolute;z-index:4;width:24px;height:24px}
+  .gi{position:absolute;left:0;right:0;bottom:0;overflow:hidden}
+  .gi-in{position:relative}
+  .gi-top{position:relative;background:#fff${G.blockLine ? `;box-shadow:0 ${G.lineW}px 0 #e5e5e5` : ''};margin-bottom:${G.gap + G.lineW * (G.blockLine ? 2 : 1)}px;${G.navLine ? `margin-top:${G.lineW}px` : ''}}
+  .gi-m{position:absolute;width:${G.av}px;display:flex;flex-direction:column;align-items:center}
+  .gi-av,.gi-add{width:${G.av}px;height:${G.av}px;border-radius:${G.radius}px;overflow:hidden;display:block;flex:none}
+  .gi-av>*{width:100%!important;height:100%!important}
+  .gi-add{box-sizing:border-box;border:${G.addStroke}px dashed #b2b2b2;display:flex;align-items:center;justify-content:center}
+  .gi-n{margin-top:${G.nameGap}px;max-width:${G.av + 6}px;font-size:${G.nameSize}px;line-height:${G.nameSize + 1}px;color:${G.nameColor};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gi-g{background:#fff;box-shadow:0 -${G.lineW}px 0 #e5e5e5,0 ${G.lineW}px 0 #e5e5e5;margin-bottom:${G.gap + 2 * G.lineW}px}
+  .gi-g.gi-last{box-shadow:0 ${G.lineW}px 0 #e5e5e5;margin-top:${-G.lineW}px}
+  .gi-row{position:relative;height:${G.rowH}px;display:flex;align-items:center;padding-left:${G.padL}px;font-size:${G.size}px;color:${t.color.text}}
+  .gi-row+.gi-row{margin-top:${G.divW}px}
+  .gi-d{position:absolute;left:16px;right:0;bottom:${-G.divW}px;height:${G.divW}px;background:#e5e5e5}
+  .gi-t{white-space:nowrap}
+  .gi-red{justify-content:center;padding:0;color:${G.red}}
+  .gi-r{position:absolute;right:0;top:0;bottom:0;display:flex;align-items:center}
+  .gi-v{position:absolute;right:${G.valueR}px;white-space:nowrap;color:#737373;font-size:${G.size}px}
+  .gi-qr{position:absolute;right:${G.qrR}px;top:50%;margin-top:${-G.qr / 2}px}
+  .gi-c{position:absolute;right:${G.chevR}px;top:50%;margin-top:-7px}
+  .gi-sw{position:absolute;right:${G.swR}px;top:50%;margin-top:${-st.swH / 2}px;width:${st.swW}px;height:${st.swH}px;border-radius:${st.swH / 2}px;background:${st.offBg}}
+  .gi-sw i{position:absolute;left:2px;top:2px;width:${st.swH - 4}px;height:${st.swH - 4}px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16)}
+  .gi-sw.on{background:${st.green}}.gi-sw.on i{left:auto;right:2px}
+  `;
+};
+const SCREENS = { 'group-info': groupInfo, 'image-viewer': imageViewer, 'mp-settings': mpSettings, 'oa-following': oaFollowing, 'chat-info': chatInfo, 'oa-me': oaMe, 'oa-messages': oaMessages, 'recent-drawer': recentDrawer, 'wecom-group': wecomGroup, 'oa-more': oaMore, 'service-profile': serviceProfile, 'service-settings': serviceSettings, 'kf-folder': kfFolder, 'oa-folder': oaFolder, webview, 'share-picker': sharePicker, 'service-notifications': serviceNotifications, 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder, miniprogram: miniProgram };
 
 function renderHTML(scene) {
   const t = TOKENS[scene.version || DEFAULT_VERSION];
@@ -2420,6 +2553,7 @@ export const SCREEN_STATUS = {
   },
 };
 SCREEN_STATUS.webview = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（微信内置浏览器外壳：× 、标题和域名、···；「···」菜单；长按图片二维码的操作菜单和「前往图中包含的公众号」；网页上的半屏会话）', uncalibrated: '网页本身是方案自己的内容；iOS 进度条样式还没和真机对过；半屏会话只截到一次，怎么进入的没看到', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（服务通知「查看详情」打开的浏览器外壳；加载中标题只有域名、导航下 3dp 绿色进度条）', uncalibrated: '网页本身是方案自己的内容' } };
+SCREEN_STATUS['group-info'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-02（内部测试群「聊天信息」上下两屏：成员格、群聊名称、群公告未设置、三个开关、我在本群的昵称、退出群聊）', uncalibrated: '群主才有的「−」和开关打开后的样子没在真机上切过；成员超过一屏的「查看更多群成员」没截到', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-02（同一个群：灰色导航、查找聊天记录、我在群里的昵称、背景/清空/投诉同一组）', uncalibrated: '同 iOS' } };
 SCREEN_STATUS['oa-messages'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（「公众号」→「1条新通知」→ 留言/赞/私信 的私信页，订阅号关注后的欢迎语）', uncalibrated: '留言、赞有内容时的列表没截到（只截到空标签页）；长段中文比真机早一个字换行', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-02（36氪欢迎语私信：导航栏里的三个标签、15dp 正文、标点全宽）', uncalibrated: '换行按真机写死（MiSans 字宽与 Chrome 字体不同）；头像在遮罩区' } };
 SCREEN_STATUS['oa-folder'].android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-02（没关注订阅号时只有「暂无消息」）', uncalibrated: '安卓有文章时的卡片、更多消息、看一看还没截到' };
 SCREEN_STATUS['chat-info'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（文件传输助手的聊天详情，置顶聊天开 / 关）', uncalibrated: '好友、群聊的聊天详情行更多，没有截；安卓的聊天详情没截' };

@@ -88,6 +88,7 @@ Rules the renderer applies for you, matching the client:
 | chat input area — 按住 说话 (`inputMode: "voice"`), 表情 panel (`panel: "emoji"`, iOS 收藏 tab `panelTab: "fav"`), + panel (`panel: "plus"`, `panelPage: 2`), 引用 draft (`input.quote`), Android 「发送」 button (`input.text`); taps `input:*` / `panel:*` work in the engine and try-it page (payment tiles have no target) | calibrated: iOS · 8.0.80 (0.6–1.0%); Android · 8.0.79 (1.2–2.2%) |
 | message long-press (`chat` with `msgMenu`) — the dark action panel on a message, the text selected (`selected`) or the card greyed (`pressed`); 复制 → the phone's 「已复制」 toast | calibrated: Android · 8.0.79 (2.3%, toast 2.7%); iOS · 8.0.80 (1.0%, no toast after 复制) |
 | `oa-me` — the reader's own 公众号 page (the person icon in 「公众号」) | calibrated: Android · 8.0.79 (0.9%); iOS · 8.0.80 (0.9%, with 浏览身份) |
+| `group-info` — 聊天信息 of a group: members grid, 群聊名称 / 群公告 / 免打扰 / 置顶 … 退出群聊 | calibrated: iOS · 8.0.80 (1.6%), Android · 8.0.79 (1.4%) |
 | `chat-info` — 聊天详情 of a one-to-one chat with the 置顶聊天 switch (iOS) | calibrated: iOS · 8.0.80 (0.8%, 文件传输助手) |
 | `wecom-group` — **企业微信 5.0.7**, not WeChat: a WeCom group chat with a 群机器人 (webhook) news card | calibrated: Android 16 · 企业微信 5.0.7 (2.0%, cover masked). iOS WeCom and other robot message types not built |
 | phone-number / user-info authorisation half-screens | not built (no device capture yet) |

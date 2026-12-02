@@ -1,0 +1,43 @@
+{
+ "screen": "chat",
+ "version": "ios-8.0.80",
+ "device": "iphone11",
+ "statusBar": {
+  "time": "9:41"
+ },
+ "title": "周末徒步群(5)",
+ "right": [
+  "more"
+ ],
+ "input": {
+  "placeholder": ""
+ },
+ "messages": [
+  {
+   "from": "them",
+   "sender": "阿青",
+   "avatar": "cartoon-girl",
+   "text": "明早八点地铁站集合"
+  }
+ ],
+ "sheet": {
+  "kind": "at-picker",
+  "members": [
+   {
+    "name": "阿青",
+    "avatar": "cartoon-girl",
+    "initial": "A"
+   },
+   {
+    "name": "大周",
+    "avatar": "cartoon-boy",
+    "initial": "D"
+   },
+   {
+    "name": "老陈",
+    "avatar": "auto",
+    "initial": "L"
+   }
+  ]
+ }
+}
