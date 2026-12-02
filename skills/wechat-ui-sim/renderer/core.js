@@ -316,7 +316,25 @@ innerNav.wrap = ({ title, backBadge, bg, divider, sb, subtitle, titleArrow, mute
 // ---------- chat page ----------
 // iOS CoreText compresses CJK brackets and lets a paragraph-final full stop hang
 // past the line end; Chrome does neither, so emulate both to wrap like the phone.
-function cjkText(raw) {
+// WeChat's own emoji are written the way WeChat stores them, 「[捂嘴笑]」. Known names draw
+// the official image when the host has one (key emoji-<pinyin>), else a close Unicode
+// emoji; unknown names stay as the bracket text, as WeChat shows them.
+const WX_EMOJI = {
+  微笑: ['weixiao', '🙂'], 撇嘴: ['piezui', '😕'], 色: ['se', '😍'], 发呆: ['fadai', '😳'], 流泪: ['liulei', '😭'],
+  害羞: ['haixiu', '😊'], 呲牙: ['ciya', '😁'], 偷笑: ['touxiao', '🤭'], 捂嘴笑: ['wuzuixiao', '🤭'], 捂脸: ['wulian', '🤦'],
+  奸笑: ['jianxiao', '😏'], 机智: ['jizhi', '🤓'], 皱眉: ['zhoumei', '😟'], 耶: ['ye', '✌️'], 强: ['qiang', '👍'],
+  握手: ['woshou', '🤝'], 抱拳: ['baoquan', '🙏'], OK: ['ok', '👌'], 玫瑰: ['meigui', '🌹'], 爱心: ['aixin', '❤️'],
+  旺柴: ['wangchai', '🐶'], 庆祝: ['qingzhu', '🎉'], 红包: ['hongbao', '🧧'],
+};
+function wxEmoji(html, t) {
+  return html.replace(/\[([^\[\]<>]{1,4})\]/g, (all, name) => {
+    const e = WX_EMOJI[name];
+    if (!e) return all;
+    const art = offArt(`emoji-${e[0]}`, t);
+    return art ? `<span class="wxe" title="[${name}]">${art}</span>` : `<span class="emo" title="[${name}]">${e[1]}</span>`;
+  });
+}
+function cjkText(raw, t) {
   return raw
     .split('\n')
     .map((para) =>
@@ -333,6 +351,7 @@ function cjkText(raw) {
         // Emoji draw about 1.2× the text size in WeChat bubbles (iOS: a 👋 in 17pt text is 19pt tall).
         .replace(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*/gu, (e) => `<span class="emo">${e}</span>`),
     )
+    .map((h) => wxEmoji(h, t))
     .join('<br>');
 }
 // Mini-program card cover: any avatar/image value, or {page:{tag,text,footer}} for a
@@ -404,7 +423,7 @@ function message(m, t, prev) {
     const links = (m.links || []).map((l0) => (typeof l0 === 'string' ? { text: l0, mark: m.linkMark, simId: m.linkSimId } : { mark: false, simId: m.linkSimId, ...l0 }));
     let raw = m.text || '';
     links.forEach((l, i) => { raw = raw.split(l.text).join(`\u0001${i}\u0002`); });
-    let text = cjkText(raw);
+    let text = cjkText(raw, t);
     links.forEach((l, i) => {
       text = text.split(`\u0001${i}\u0002`).join(`<span class="m-link"${sim({ simId: l.simId })}>${l.mark ? `<span class="m-lmk">${offArt('mp-link-mark', t, t.chat.linkMark?.size ?? 17.2, t.chat.linkMark?.size ?? 17.2) || MP_LINK_MARK(t.chat.linkMark?.size ?? 17.2)}</span>` : ''}${esc(l.text)}</span>`);
     });
@@ -646,6 +665,7 @@ const SCREEN_CSS = {
   .nav.inner.div{border-bottom:.5px solid #d6d6d6}
   .back{position:absolute;left:16px;top:0;height:100%;display:flex;align-items:center;gap:8px}
   .emo{font-size:${t.chat.emojiScale ?? 1.2}em;line-height:0;vertical-align:${t.chat.emojiShift ?? -0.08}em}
+  .wxe{display:inline-block;line-height:0;vertical-align:${t.chat.wxEmojiShift ?? -0.22}em}
   .nb{min-width:24px;height:24px;margin-left:-4px;padding:0 7px;border-radius:12px;background:#d6d6d6;font-size:14px;line-height:24px;text-align:center;color:${t.color.navText}}
   .nav-right2{position:absolute;right:0;top:0;height:100%;display:flex;align-items:center;padding-right:8px}
   .ni{display:flex;justify-content:center}

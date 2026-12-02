@@ -49,6 +49,8 @@ Designers and reviewers can edit and export the same scenes in a browser, no ins
 
 Full field list: `references/scene-schema.md`. Ready-made examples: `scenes/`.
 
+WeChat's own emoji go in text the way WeChat writes them, `[捂嘴笑]` (Unicode look-alike unless official art is supplied; see the schema).
+
 Avatars: rows without an `avatar` get a realistic photo from the built-in library (48 AI-generated fictional people, pets, scenery, cartoons and shop logos), picked by name so it stays stable. Name one explicitly (`"avatar": "shiba"`, `"brand-coffee"`) or a category (`"auto:pet"`). Browse them in `references/avatars.md`. Use lettered tiles only when asked.
 
 Rules the renderer applies for you, matching the client:
