@@ -1339,7 +1339,7 @@ function androidCss(t, dev) {
   .sf-time{color:${t.serviceFolder.timeColor}}
   .sf-bell{flex:none;margin-left:14px;display:flex}.sf-bell>svg{width:15.5px;height:15.5px}
   .sf-row{padding:0 12px 0 12.7px}
-  .sf-k{width:80.3px}
+  .sf-k{width:80.3px;color:#7f7f7f}
   .sf-more{height:50px;padding-top:11px}
   .sf-feedh{height:54.6px}
   .sf-tip{position:absolute;right:14px;top:17px;height:39.5px;padding:0 33px 0 12.5px;display:flex;align-items:center;background:#fff;border-radius:8px;font-size:13.7px;color:${t.color.text};box-shadow:0 1px 6px rgba(0,0,0,.06);z-index:2}
@@ -1434,6 +1434,7 @@ SCREEN_CSS['service-profile'] = (t, dev) => {
   .pf-pm{font-size:13px;color:#b2b2b2;line-height:20px}
   .pf-st{position:absolute;left:20px;font-size:${p.statsSize}px;line-height:${p.statsLine}px;color:${p.statsColor}}
   .pf-fh{height:${p.feedHeadH}px;display:flex;align-items:center;justify-content:space-between;padding:${p.feedHeadPadT || 0}px ${p.feedHeadPadR}px 0 ${p.feedHeadPadL}px;font-size:${p.feedHeadSize}px;color:${t.color.text}}
+  .pf-fh>span:first-child{font-weight:${p.feedHeadWeight || 400}}
   .pf-fa{color:${p.allColor || p.expectColor}}
   .pf-feed{display:flex;gap:${p.tileGap}px}
   .pf-tile{flex:1;height:${p.tileH}px;background:#fff;border-radius:${p.cardRadius}px;overflow:hidden;position:relative}
