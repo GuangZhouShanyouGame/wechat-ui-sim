@@ -173,7 +173,7 @@ Calibrated on Android 8.0.79 (0.18%).
 
 ## `share-picker` — 「选择聊天」
 
-`chats: [{name, avatar, count, tag, current, folder, simId}]` — `count` draws 「(198人)」, `current` draws 「当前聊天」, `tag: "wecom"` the WeCom mark, `folder` a chevron (Android 「客服消息」). 关闭 is `data-sim="picker:close"`. On Android (`android-8.0.79`) the screen has a ⌄ close button, `recents: [{name, avatar}]` draws the grey 「最近转发」 strip (plus an empty dashed tile), and the list header reads 创建聊天 | 转到WeCom; the 「发送给：」 sheet and the subscribe / privacy / share-image sheets use Android geometry.
+`chats: [{name, avatar, count, tag, current, folder, pinned, simId}]` — `count` draws 「(198人)」, `current` draws 「当前聊天」, `tag: "wecom"` the WeCom mark, `folder` a chevron (Android 「客服消息」), `pinned` the grey pinned-row background (Android). 关闭 is `data-sim="picker:close"`. On Android (`android-8.0.79`) the screen has a ⌄ close button, `recents: [{name, avatar}]` draws the grey 「最近转发」 strip (plus an empty dashed tile), and the list header reads 创建聊天 | 转到WeCom; the 「发送给：」 sheet and the subscribe / privacy / share-image sheets use Android geometry.
 
 ## `miniprogram` extras
 

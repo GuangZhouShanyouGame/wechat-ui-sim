@@ -1213,7 +1213,7 @@ function sharePicker(scene, t, dev) {
 // header links read 创建聊天 | 转到WeCom; rows are 56dp.
 function sharePickerAndroid(scene, t, dev) {
   const wc = '<span class="sp-wc"><svg width="18" height="15" viewBox="0 0 18 15"><path d="M8 1C4.1 1 1 3.6 1 6.8c0 1.8 1 3.4 2.6 4.5L3 13.5l2.7-1.4c.7.2 1.5.3 2.3.3 3.9 0 7-2.6 7-5.8S11.9 1 8 1z" fill="none" stroke="#1677ff" stroke-width="1.6"/><circle cx="14.5" cy="11" r="1.6" fill="#fa9d3b"/><circle cx="12.3" cy="13" r="1.3" fill="#07c160"/><circle cx="16.4" cy="13.4" r="1.2" fill="#f25643"/></svg></span>';
-  const rows = (scene.chats || []).map((c) => `<div class="apk-row"${sim(c)}><span class="apk-av">${avatarInner(c.avatar, c.name, t)}</span><span class="apk-n">${esc(c.name || '')}</span>${c.count ? `<span class="apk-c">(${esc(c.count)})</span>` : ''}${c.tag === 'wecom' ? wc : ''}${c.folder ? `<span class="apk-chev">${icon('arrow-outlined', 22, '#b2b2b2')}</span>` : ''}</div>`).join('');
+  const rows = (scene.chats || []).map((c) => `<div class="apk-row${c.pinned ? ' apk-pin' : ''}"${sim(c)}><span class="apk-av">${avatarInner(c.avatar, c.name, t)}</span><span class="apk-n">${esc(c.name || '')}</span>${c.count ? `<span class="apk-c">(${esc(c.count)})</span>` : ''}${c.tag === 'wecom' ? wc : ''}${c.folder ? `<span class="apk-chev">${icon('arrow-outlined', 22, '#b2b2b2')}</span>` : ''}</div>`).join('');
   const recents = (scene.recents || []).map((r, i) => `<div class="apk-t" data-sim="recent:${i}" style="left:${16 + i * 72}px"><span class="apk-ti">${avatarInner(r.avatar, r.name, t)}</span><span class="apk-tn">${esc(r.name || '')}</span></div>`).join('');
   const more = scene.recents ? `<div class="apk-t" style="left:${16 + scene.recents.length * 72}px"><span class="apk-ti apk-more"><span></span></span></div>` : '';
   return `<div class="apk-top">${statusBar(scene.statusBar || {}, dev, t)}
@@ -1243,6 +1243,7 @@ SCREEN_CSS['share-picker-android'] = () => `
   .apk-links{display:flex;align-items:center;font-weight:400;color:#5b6a92}
   .apk-sep{width:1px;height:14px;background:#d9d9d9;margin:0 10px}
   .apk-row{position:relative;height:56px;display:flex;align-items:center;padding-left:16px}
+  .apk-pin{background:#f7f7f7}
   .apk-row::after{content:"";position:absolute;left:73px;right:0;bottom:0;height:1px;transform:scaleY(.34);transform-origin:bottom;background:#e5e5e5}
   .apk-av{flex:none;width:40px;height:40px;border-radius:4px;overflow:hidden;margin-right:17px}
   .apk-n{font-size:16.5px;color:#191919;white-space:nowrap}
