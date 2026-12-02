@@ -77,7 +77,7 @@ export const TOKENS = {
     notifCardIOS: { timeBlock: 44, timeSize: 14, timeColor: '#a5a5a5', x: 14, gap: 16, radius: 6, appH: 56, iconX: 19, icon: 24, iconGap: 8, appSize: 17, more: '#b2b2b2', moreRight: 19, titleTop: 22, titleSize: 17, titleColor: '#1a1a1a', bellRight: 16, textX: 20, rowsTop: 17.5, rowsBottom: 17, rowH: 30, rowSize: 16, valueX: 98, label: '#888888', actH: 44, actLeft: 19, actRight: 13, actSize: 17, chevron: '#b2b2b2' },
     webview: { bg: '#ededed', titleX: 56, titleTop: 4.5, titleOnlyTop: 11, titleSize: 17, titleWeight: 400, domTop: 25.5, domSize: 12, domColor: '#6b6b6b' },
     picker: { listTop: 147, searchH: 55, searchPad: 8, radius: 12, secH: 37, rowH: 64, avatar: 40, textX: 68 },
-    toast: { maxW: 188, padV: 12, padH: 14, size: 15, line: 20 },
+    toast: { maxW: 189, padV: 11.8, padH: 18, size: 14, line: 16.7 },
     // Inside the 「服务号」 entry.
     serviceFolder: { bg: '#f7f7f7', cardX: 8, cardRadius: 8, headerSize: 15, noticeSize: 15, rowHeight: 29, timeColor: '#8c8c8c', moreColor: '#b2b2b2', tile: 195, tileGap: 8, tileImage: 259.5, tileHeight: 342, tileRadius: 6 },
   },

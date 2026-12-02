@@ -918,7 +918,7 @@ function sheetHTML(sh, t, dev) {
   }
   if (sh.kind === 'privacy') {
     const p = k.privacy;
-    return `<div class="sh-dim"></div><div class="shx"><div class="shx-bg pv" style="top:${p.top}px"></div>
+    return `<div class="sh-dim" style="background:rgba(0,0,0,.6)"></div><div class="shx"><div class="shx-bg pv" style="top:${p.top}px"></div>
       <div class="pv-t">${esc(sh.title || '用户隐私保护提示')}</div>
       <div class="pv-b">在你使用 ${esc(sh.appName || '')} 服务之前，请仔细阅读<br><span class="pv-l">《${esc(sh.guide || `${sh.appName || ''}小程序隐私保护指引`)}》</span><br>如你同意该指引，请点击“同意”开始使用本小程序。</div>
       <div class="pv-btn deny" data-sim="sheet:deny">拒绝</div><div class="pv-btn ok" data-sim="sheet:allow">同意</div></div>
@@ -1517,7 +1517,7 @@ function renderHTML(scene) {
   const homeInd = dev.homeIndicator && scene.homeIndicator ? '<div class="home-ind"></div>' : '';
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=${dev.width}">
-<title>${esc(scene.name || 'WeChat mockup')}</title><style>${css(t, dev)}${SCREEN_CSS[scene.screen] ? SCREEN_CSS[scene.screen](t, dev) : ''}${scene.screen === 'service-notifications' && t.platform !== 'android' ? SCREEN_CSS['service-notifications-ios'](t, dev) : ''}${scene.sheet ? SHEET_CSS(t) : ''}${scene.hotspots ? '.hot{position:absolute;z-index:5}' : ''}${scene.toast ? `.toast{position:absolute;z-index:20;left:50%;transform:translateX(-50%);max-width:${t.toast.maxW}px;padding:${t.toast.padV}px ${t.toast.padH}px;border-radius:8px;background:rgba(76,76,76,.92);color:#fff;font-size:${t.toast.size}px;line-height:${t.toast.line}px;text-align:center;letter-spacing:-0.2px}` : ''}${t.platform === 'android' ? androidCss(t, dev) : ''}</style></head>
+<title>${esc(scene.name || 'WeChat mockup')}</title><style>${css(t, dev)}${SCREEN_CSS[scene.screen] ? SCREEN_CSS[scene.screen](t, dev) : ''}${scene.screen === 'service-notifications' && t.platform !== 'android' ? SCREEN_CSS['service-notifications-ios'](t, dev) : ''}${scene.sheet ? SHEET_CSS(t) : ''}${scene.hotspots ? '.hot{position:absolute;z-index:5}' : ''}${scene.toast ? `.toast{position:absolute;z-index:20;left:50%;transform:translateX(-50%);max-width:${t.toast.maxW}px;padding:${t.toast.padV}px ${t.toast.padH}px;border-radius:8px;background:#4c4c4c;color:#fff;font-size:${t.toast.size}px;line-height:${t.toast.line}px;text-align:center;letter-spacing:-0.2px}` : ''}${t.platform === 'android' ? androidCss(t, dev) : ''}</style></head>
 <body>${screen(scene, t, dev)}${(scene.hotspots || []).map((h) => `<div class="hot" data-sim="${esc(h.target)}" title="${esc(h.label || '')}" style="left:${h.x}px;top:${h.y}px;width:${h.w}px;height:${h.h}px"></div>`).join('')}${wm}${homeInd}${scene.sheet ? sheetHTML(scene.sheet, t, dev) : ''}${scene.toast ? `<div class="toast" style="top:${scene.toastTop ?? 420}px">${esc(scene.toast).replace(/\n/g, '<br>')}</div>` : ''}</body></html>`;
 }
 
