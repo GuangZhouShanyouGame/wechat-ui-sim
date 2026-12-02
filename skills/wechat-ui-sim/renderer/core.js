@@ -268,6 +268,10 @@ function css(t, dev) {
   .search{height:${t.search.stripHeight}px;padding:${(t.search.stripHeight - t.search.fieldHeight) / 2}px ${t.search.inset}px}
   .search-f{height:${t.search.fieldHeight}px;background:${c.surface};border-radius:${t.search.radius}px;display:flex;align-items:center;justify-content:center;gap:6px;color:${c.placeholder};font-size:${t.search.textSize}px}
   .list{background:${c.surface}}
+  .dbar{position:relative;height:48px;background:${c.bg};display:flex;align-items:center;font-size:14px;color:#6b6b6b}
+  .dbar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;transform:scaleY(.5);transform-origin:bottom;background:#d5d5d5}
+  .dbar-ic{position:absolute;left:30px;top:15.5px}
+  .dbar-t{position:absolute;left:77px}
   .row{position:relative;height:${r.height}px;display:flex;background:${c.surface}}
   .row.pinned{background:${c.pinned}}
   .row.pressed{background:${t.platform === 'android' ? '#e7e7e7' : '#e5e5e5'}}.row.pinned.pressed{background:#d5d5d5} /* iOS: a row held down is #e5e5e5 (chatlist-row-longpress-held.png) */
@@ -316,7 +320,11 @@ function chatList(scene, t, dev) {
   // the strip (scrollY > 52) a search icon joins the + (scrolled 58pt: shown; 52pt, strip just hidden: not shown).
   const sy = Number(scene.scrollY) || 0;
   const rowsHTML = ordered.map((c, i) => chatRow(c, t, i === ordered.length - 1)).join('');
-  const listBody = sy ? `<div class="list" style="position:absolute;left:0;right:0;top:${96 - sy}px">${rowsHTML}</div>` : `<div class="list">${rowsHTML}</div>`;
+  // desktopBar: the 「已登录Mac，手机通知已关闭」 strip above the rows while the account is logged in on a computer
+  // (chatlist-mac-login-bar-loop15.png iOS, chatlist-after-oa-follow.png Android, 2026-12-02): 48pt, header grey,
+  // #6b6b6b 14px text at x 77, a monitor glyph at x 30, hairline below. `desktopBar: true` or the text.
+  const dbar = scene.desktopBar ? `<div class="dbar" data-sim="desktop:bar"><span class="dbar-ic"><svg width="20" height="17" viewBox="0 0 20 17" style="display:block"><rect x=".7" y=".7" width="18.6" height="12.1" rx="1" fill="none" stroke="${t.platform === 'android' ? '#808080' : '#6b6b6b'}" stroke-width="1.3"/><path d="M6.5 16.3h7" stroke="${t.platform === 'android' ? '#808080' : '#6b6b6b'}" stroke-width="1.3"/></svg></span><span class="dbar-t">${esc(scene.desktopBar === true ? '已登录Mac，手机通知已关闭' : scene.desktopBar)}</span></div>` : '';
+  const listBody = sy ? `<div class="list" style="position:absolute;left:0;right:0;top:${96 - sy}px">${dbar}${rowsHTML}</div>` : `<div class="list">${dbar}${rowsHTML}</div>`;
   const searchStrip = `<div class="search"><div class="search-f">${icon('search-outlined', 22, t.color.placeholder)}<span>搜索</span></div></div>`;
   const navSearch = scene.navSearch ?? sy > t.search.stripHeight;
   if (t.platform === 'android') {
@@ -337,7 +345,7 @@ function chatList(scene, t, dev) {
         <div class="nav-right">${navSearch ? `<span class="nav-srch">${icon('search-outlined', 24, t.color.navText)}</span>` : ''}<div class="plus" data-sim="plus:open">${icon('add-outlined', 14, t.color.navText)}</div></div></div>
       ${sy ? '' : searchStrip}
     </div>
-    ${sy ? `<div class="list" style="position:absolute;left:0;right:0;top:${dev.statusBar + t.nav.height - sy}px">${searchStrip}${rowsHTML}</div>` : `<div class="list">${rowsHTML}</div>`}
+    ${sy ? `<div class="list" style="position:absolute;left:0;right:0;top:${dev.statusBar + t.nav.height - sy}px">${searchStrip}${dbar}${rowsHTML}</div>` : `<div class="list">${dbar}${rowsHTML}</div>`}
     ${tabbar({ active: 'chats', badges: { chats: total || null, ...(scene.tabBadges || {}) } }, dev, t)}${scene.popup ? rowPopup(scene.popup, ordered, t, dev) : ''}`;
 }
 
@@ -432,6 +440,9 @@ function linkIcon(color, size = 12) {
 }
 function message(m, t, prev) {
   const c = t.chat;
+  // 「以下为新消息」 line where the unread start, after tapping the top 「N条新消息」 pill (group-chat-new-msg-divider.png Android,
+  // service-chat-new-msg-divider-loop15.png iOS, 2026-12-02): #a5a5a5 13px text between two #d5d5d5 hairlines of fixed length.
+  if (m.type === 'divider') { const a = t.platform === 'android'; const ln = `<i style="display:block;width:${a ? 66.7 : 106.5}px;height:1px;background:#d5d5d5;transform:scaleY(${a ? 0.34 : 0.5})"></i>`; return `<div class="m-div" style="margin-top:${m.gapTop ?? (prev ? c.beforeTime : 0)}px;gap:${a ? 8.3 : 15.5}px${a ? ';font-size:12px;margin-bottom:8px' : ''}">${ln}<span>${esc(m.text || '以下为新消息')}</span>${ln}</div>`; }
   if (m.type === 'time') return `<div class="m-time" style="margin-top:${prev ? (prev.type === 'template' && c.beforeTimeAfterCard != null ? c.beforeTimeAfterCard : c.beforeTime) : 0}px">${esc(m.text)}</div>`;
   if (m.type === 'system') {
     // Grey centred notice (邀请入群 / 安全提示); names in `links` are drawn in link blue.
@@ -467,7 +478,7 @@ function message(m, t, prev) {
   const name = m.sender && !me ? `<div class="m-name">${esc(m.sender)}</div>` : '';
   // Un-named bubbles in a 1:1 chat sit closer on Android (kf-chat.png): plainGap / plainAfterTime.
   const plain = !name && c.plainGap != null && prev && !['time', 'system', 'template'].includes(prev.type) && !(prev.sender && prev.from !== 'me');
-  const top = prev ? (prev.type === 'time' ? (!name && c.plainAfterTime != null ? c.plainAfterTime : c.afterTime) : prev.type === 'system' && c.afterSystem != null ? c.afterSystem : prev.type === 'template' && c.afterCard != null ? c.afterCard : plain ? c.plainGap : c.switchGap != null && !['time', 'system', 'template'].includes(prev.type) && (prev.from === 'me') !== (m.from === 'me') ? c.switchGap : c.msgGap) : c.msgGap;
+  const top = prev ? (prev.type === 'time' ? (!name && c.plainAfterTime != null ? c.plainAfterTime : c.afterTime) : prev.type === 'system' && c.afterSystem != null ? c.afterSystem : prev.type === 'template' && c.afterCard != null ? c.afterCard : plain ? c.plainGap : c.switchGap != null && !['time', 'system', 'template'].includes(prev.type) && (prev.from === 'me') !== (m.from === 'me') ? c.switchGap : name && c.namedGap != null && prev.sender && prev.from !== 'me' && prev.type === 'text' && m.type === 'text' ? c.namedGap : c.msgGap) : c.msgGap;
   let body;
   if (m.type === 'miniprogram') {
     const mp = t.mpCard;
@@ -524,7 +535,7 @@ const MENU_TOGGLE = `<svg width="23" height="26.5" viewBox="0 0 23 26.5" style="
 // 「N条新消息」 pill at the screen's right edge. Bottom (new arrivals below, double
 // chevron down): Android golden service-chat-menu-3.png. Top (unread above, chevron
 // up): iOS golden chat-group.png. `newMessages: N` = bottom; `{count, at:'top'}`.
-function newMessagesPill(v, t, dev) {
+function newMessagesPill(v, t, dev, kbd) {
   const o = typeof v === 'object' ? v : { count: v };
   const top = o.at === 'top';
   const android = t.platform === 'android';
@@ -532,7 +543,7 @@ function newMessagesPill(v, t, dev) {
   const chev = top
     ? `<svg width="8.5" height="10" viewBox="0 0 8.5 10" style="display:block"><path d="M.8 4.6 4.25 1.4 7.7 4.6M.8 8.6 4.25 5.4 7.7 8.6" fill="none" stroke="${col}" stroke-width="1.15"/></svg>`
     : `<svg width="7" height="10" viewBox="0 0 7 10" style="display:block"><path d="M.6 1 3.5 3.9 6.4 1M.6 5.4 3.5 8.3 6.4 5.4" fill="none" stroke="${col}" stroke-width="1.1"/></svg>`;
-  const pos = top ? `top:${dev.statusBar + t.nav.height + 15}px` : `bottom:${t.inputBar.height + dev.homeIndicator + (android ? 44.3 : 44)}px`;
+  const pos = top ? `top:${dev.statusBar + t.nav.height + 15}px` : `bottom:${t.inputBar.height + (kbd ? t.inputBar.keyboard : dev.homeIndicator) + (android ? 44.3 : 44)}px`;
   return `<div class="nmp${android ? ' nmp-a' : ''}" style="${pos}" data-sim="pill:new-messages"><span class="nmp-c">${chev}</span><span class="nmp-t"><span class="nmp-n">${esc(String(o.count))}</span>条新消息</span></div>`;
 }
 // Long-press on a message (Android 8.0.79, chat-msg-menu-text.png / chat-msg-menu-link.png, 2026-12-02): a #4c4c4c
@@ -576,7 +587,7 @@ function chatPage(scene, t, dev) {
       <div class="ib-f">${field}${scene.keyboard && !scene.input?.text && ib.caret ? '<span class="ib-caret"></span>' : ''}${(ib.mic || (scene.keyboard && ib.kbMic)) ? `<span class="ib-mic">${icon('mike-outlined', ib.mic || ib.kbMic, '#737373')}</span>` : ''}</div>
       <span class="ib-ic" style="left:${(ib.emojiX ?? 350) - ib.iconSize / 2}px">${icon('sticker-outlined', ib.iconSize, t.color.navText)}</span>
       <span class="ib-ic" style="left:${(ib.plusX ?? 390) - ib.iconSize / 2}px">${icon('add2-outlined', ib.iconSize, t.color.navText)}</span>
-    </div>`}${scene.newMessages ? newMessagesPill(scene.newMessages, t, dev) : ''}${scene.msgMenu ? msgMenu(scene.msgMenu, t) : ''}${t.platform === 'android' ? '<div class="gesture"></div>' : ''}${html.includes('class="cp"') ? FIT_PUNCT : ''}${html.includes('<wbr>') || html.includes('m-url') ? FIT_URL : ''}`;
+    </div>`}${scene.newMessages ? newMessagesPill(scene.newMessages, t, dev, scene.keyboard) : ''}${scene.msgMenu ? msgMenu(scene.msgMenu, t) : ''}${t.platform === 'android' ? '<div class="gesture"></div>' : ''}${html.includes('class="cp"') ? FIT_PUNCT : ''}${html.includes('<wbr>') || html.includes('m-url') ? FIT_URL : ''}`;
 }
 
 // Service-account custom menu (1–3 items) instead of the input bar: keyboard
@@ -726,7 +737,7 @@ function oaFolder(scene, t, dev) {
       <div class="of-body"><div class="of-txt"><div class="of-h">${esc(c.title || '')}</div><div class="of-m">${esc(c.meta || '')}</div></div><div class="of-th">${c.thumb ? avatarInner(c.thumb, c.title, t) : ''}</div></div>
       <div class="of-more"${sim({ simId: c.moreSimId })}><span>${esc(c.more || '查看余下')}</span>${icon('arrow-outlined', 24, '#b2b2b2')}</div></div>` : '';
   return `${innerNav({ title: scene.title || '公众号', right: scene.right || ['search', 'person'], bg: '#ededed', sb: scene.statusBar, personBadge: scene.personBadge }, t, dev)}
-    ${scene.empty ? `<div class="of-empty" style="top:${dev.statusBar + t.nav.height + 107}px">${esc(scene.empty === true ? '暂无消息' : scene.empty)}</div>` : ''}<div class="of" style="top:${dev.statusBar + t.nav.height}px">${scene.empty ? '' : `<div style="transform:translateY(${-(scene.scrollY || 0)}px)">${notePill(scene.noticePill, t)}${card}
+    ${scene.empty ? `<div class="of-empty" style="top:${dev.statusBar + t.nav.height + 107 + (scene.noticePill ? 64 : 0)}px">${esc(scene.empty === true ? '暂无消息' : scene.empty)}</div>` : ''}<div class="of" style="top:${dev.statusBar + t.nav.height}px">${scene.empty ? notePill(scene.noticePill, t) : `<div style="transform:translateY(${-(scene.scrollY || 0)}px)">${notePill(scene.noticePill, t)}${card}
       <div class="of-ms"${sim({ simId: scene.moreSimId })}>${esc(scene.moreLabel || '更多消息')} ${icon('arrow-outlined', 18, '#9a9a9a')}</div>
       <div class="of-feed">${esc(scene.feedTitle || '看一看')}</div>${(scene.feed || []).map((f) => `<div class="of-k"${sim(f)}>
         ${f.title ? `<div class="of-kh">${esc(f.title)}</div>` : ''}<div class="of-ki" style="height:${f.imageHeight || 155}px">${f.image ? avatarInner(f.image, f.title, t) : ''}</div>
@@ -734,6 +745,7 @@ function oaFolder(scene, t, dev) {
 }
 
 // 「N条新通知」 pill on top of 「公众号」 when a followed account sent something that is not an article
+// (Android 8.0.79, oa-folder-new-notice-pill.png, 2026-12-02: the same pill above 「暂无消息」, which moves down 64dp)
 // (oa-folder-new-notice-pill.png, iOS 8.0.80: a welcome 私信 right after following 36氪). Opens 「私信」.
 function notePill(p, t) {
   if (!p) return '';
@@ -792,6 +804,7 @@ const SCREEN_CSS = {
   .ni{display:flex;justify-content:center}
   .msgs{position:absolute;left:0;right:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
   .msgs-in{margin-bottom:auto;padding-bottom:${c.bottomPad}px}
+  .m-div{height:22px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#a5a5a5}
   .m-time{height:${c.timeBlock}px;line-height:${c.timeBlock}px;text-align:center;font-size:${c.timeSize}px;color:${c.timeColor}}
   .msg{position:relative;display:flex;padding:0 ${c.side}px;min-height:${c.avatar}px}
   .msg.me{flex-direction:row-reverse}

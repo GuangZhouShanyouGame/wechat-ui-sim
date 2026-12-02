@@ -119,10 +119,11 @@ TOKENS['android-8.0.79'] = {
   tabbar: { height: 56, homeIndicator: 16, iconSize: 28, labelSize: 12, top: 5.4, labelGap: -0.6, badgeX: 20, badgeY: -0.5, dotStyle: 'right:-3px;top:1px;width:8px;height:8px' },
   // Chat page, measured from service-chat-template-cards.png (Android golden).
   // kf-chat.png: un-named bubbles 12dp apart, 24dp text lines with 8.3dp padding, 9dp after a time stamp.
+  // group-chat-new-msg-pill-top.png (2026-12-02): consecutive named text bubbles in a group are 72.7dp apart → namedGap 15.3 (msgGap 18).
   // service-chat-ai-label-history.png: a one-character bubble is 31dp wide (minBubble; iOS 45), and a switch next to a named
   // bubble is 13.7dp (AI label → my bubble 34dp bubble-to-bubble, my bubble → named reply 30dp; iOS keeps 17).
   // A time stamp sits 2.3dp further below a template card and 2dp closer above one (service-chat-template-cards.png, service-chat-scan-subscribed.png).
-  chat: { ...IOS.chat, shortAlign: 'center', meBubble: '#a9ea7a', wxEmojiShift: -0.3, linkMark: { size: 21.5, ml: 9.7, mr: 9, shift: -2.5 }, beforeTime: 15, afterTime: 14, timeSize: 11.6, timeColor: '#a5a5a5', cardAfterTime: 4, cardGap: 6, beforeTimeAfterCard: 17.33, afterCard: 14.4, afterSystem: 12.5, sysBefore: 13, namedTop: 16, plainGap: 12, plainAfterTime: 10.3, gap: 11, maxBubble: 275, tracking: -0.7, wordSpacing: -1, plainLine: 24.5, plainPadV: 8.3, bookMarkLine: 0.25, aiSize: 12, aiAfter: 0, minBubble: 31, switchGap: 13.7, failed: '#e66b66', failedSize: 21.7, failedGap: 8.3, menuColor: '#576b95' },
+  chat: { ...IOS.chat, shortAlign: 'center', meBubble: '#a9ea7a', wxEmojiShift: -0.3, linkMark: { size: 21.5, ml: 9.7, mr: 9, shift: -2.5 }, beforeTime: 15, afterTime: 14, timeSize: 11.6, timeColor: '#a5a5a5', cardAfterTime: 4, cardGap: 6, beforeTimeAfterCard: 17.33, afterCard: 14.4, afterSystem: 12.5, sysBefore: 13, namedTop: 16, plainGap: 12, plainAfterTime: 10.3, gap: 11, maxBubble: 275, tracking: -0.7, wordSpacing: -1, plainLine: 24.5, plainPadV: 8.3, bookMarkLine: 0.25, aiSize: 12, aiAfter: 0, minBubble: 31, switchGap: 13.7, namedGap: 15.3, failed: '#e66b66', failedSize: 21.7, failedGap: 8.3, menuColor: '#576b95' },
   inputBar: { ...IOS.inputBar, keyboard: 321, height: 56.3, bg: '#f7f7f7', line: '#d2d2d2', fieldTop: 9, fieldHeight: 39, fieldLeft: 48.7, fieldRight: 88.7, iconSize: 32, voiceX: 24, emojiX: 336, plusX: 376, mic: 20, micRight: 12 },
   sheets: { ...IOS.sheets,
     // mp-subscribe-auth-popup.png / mp-privacy-sheet.png (Android): sheets sit higher, 24dp side padding, buttons 117dp / 132dp.

@@ -140,6 +140,18 @@ Use this when a mockup or UX argument depends on how WeChat behaves. Each item s
 | Android 群发 text in a service chat: a full-width white card with no avatar. A location-permission sheet (×, pin, 拒绝 / 允许, 「如何管理权限」) seen over 「服务号」, trigger not recorded. | Seen, Android 8.0.79 |
 | Android chat spacing: a one-character bubble is 31dp wide (minimum width), and switching sides next to a named bubble leaves about 13.7dp. | Measured, Android 8.0.79 (service-chat-ai-label-history) |
 
+## Added in loop 15 (2026-12-02)
+
+| Fact | Status |
+|---|---|
+| Android, following a subscription account: no 「小红点提醒」 sheet; the screen dims under a 「正在添加...」 spinner toast, then a HyperOS 「已关注」 toast, and the button turns grey 「已关注公众号」. | Verified, Android 8.0.79 (36氪) |
+| Android, a subscription account's welcome 私信: the 「公众号」 row moves up with a red dot and 「[1条通知] <account>:<first line>」 (iOS keeps the article preview). Inside: the 「1条新通知 >」 pill above 「暂无消息」 (no article yet, no 更多消息 / 看一看); the pill opens 留言 / 赞 / 私信 on 私信 (+1). Once read: pill gone, the row keeps its time with no preview and no dot. 我关注的公众号 then lists the account. | Verified, Android 8.0.79 (36氪) |
+| Android, a customer-service text to an unpinned service account with 消息免打扰 **on**: 「服务号」 still moves up with a red dot and red 「[<account>通知]」, WeChat(N) unchanged — the same as unmuted. Inside: 「1条通知」, a one-line card with the yellow bell, no peek when it is the only one; the card stays after the message is read. A staff reply shows in the chat as a named 小叶同学 bubble without the AI line. | Verified, Android 8.0.79, 02:17 |
+| Opening a chat with many unread: Android shows 「⌃ N条新消息」 top right; it later counts only the unread still above the screen. Tapping it (Android and iOS) jumps to the first unread under a 「以下为新消息」 line. | Verified, Android 8.0.79 (12 unread in a group); iOS divider in a service chat |
+| iOS, a reply arriving while the chat is scrolled up: 「≫ 1条新消息」 at the right edge above the input bar (with the keyboard up as well). At the bottom no pill shows. | Verified, iOS 8.0.80, 02:11 |
+| With the account logged in on a computer, the chat list carries 「已登录Mac，手机通知已关闭」 (monitor glyph, 48pt strip) above the rows. | Verified, iOS 8.0.80 and Android 8.0.79 |
+| A mini program's 体验版 shares the release build's kept subscribe choice: 更新时提醒我 gave no sheet there either. | Verified, iOS 8.0.80 |
+
 ## Layout constants (iOS, iPhone 11, 8.0.80)
 
 From the accessibility tree and pixels of the golden screenshots: status bar 48pt; nav bar 44pt; search strip 52pt with a 36pt field inset 8pt, radius 6pt; chat row 72pt, avatar 48pt at x=16 with radius 6pt, text at x=76, title 17pt `#191919`, preview 14pt `#b2b2b2`, time 12pt `#cccccc`; divider 0.5pt `#e5e5e5` from x=76; badge red `#fa5151`; WeChat green `#07c160`; tab bar 56pt + 34pt home area, background `#f7f7f7`, top line `#dedede`.

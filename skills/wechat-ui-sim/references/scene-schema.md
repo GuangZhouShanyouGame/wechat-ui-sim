@@ -36,6 +36,7 @@ Android (`version: android-8.0.79`): the title has no space before the count (`�
 | `tabBadges` | | extra tab badges, e.g. `{"discover": "dot", "contacts": 1}` |
 | `chats` | [] | rows, in display order; pinned rows are moved to the top |
 | `scrollY` | 0 | the list scrolled up by this many points under a fixed header. iOS: the search strip scrolls away with the rows and a hairline appears under the nav; past the strip (scrollY > 52) a search icon joins the + (`navSearch` forces it on or off). Android: rows slide under the header. Calibrated: iOS 8.0.80 (58pt 2.2%, 52pt 2.0%), Android 8.0.79 (379dp, the end of a 15-row list, 1.6–1.8%) |
+| `desktopBar` | | `true` or a text: the 「已登录Mac，手机通知已关闭」 strip (monitor glyph, 48pt) above the rows while the account is logged in on a computer; under the search strip on iOS, under the nav on Android. Calibrated 2.1% iOS, 1.5–1.9% Android |
 
 ### chat row
 
@@ -77,7 +78,7 @@ Customer-service chats (微信客服 / 小程序客服, kf-chat.png on Android) 
 | `menu` | | service-account custom menu instead of the input bar: `[{"title": "在线咨询", "mini": true}]`, 1–3 items; `mini` draws the mini-program mark, `mark: "chat"` a small speech bubble (Android); `sub: [{title, mark}]` (≤5) draws ≡ after the title and makes the item open a sub-menu (`mark`: `link` default, `mini`, `chat`, `none`). Keyboard toggle is `data-sim="menu:keyboard"`, items `menu:<i>`. Calibrated with one item (腾讯客服) and three items with sub-menus (招商银行), iOS 8.0.80 |
 | `submenu` | | index of the item whose sub-menu is open: a #f7f7f7 card above the item, kept 8.5pt from the edge, rows `submenu:<i>`, tapping outside is `submenu:close` |
 | `menuMode` | | `"keyboard"`: the account's menu is hidden behind the normal input bar, which then starts with a menu icon (`menu:toggle`) |
-| `newMessages` | | the green 「N条新消息」 pill at the right edge: a number = bottom pill with a down chevron (a message arrived while the chat is open; calibrated on Android), `{"count": 15, "at": "top"}` = top pill with an up chevron (unread above when the chat opens; measured on iOS). Tapping it is `pill:new-messages` |
+| `newMessages` | | the green 「N条新消息」 pill at the right edge: a number = bottom pill with a down chevron (a message arrived while the chat is open; calibrated on Android), `{"count": 15, "at": "top"}` = top pill with an up chevron (unread above when the chat opens; measured on iOS). Tapping it is `pill:new-messages`. With `keyboard` the bottom pill sits above the keyboard. Top pill calibrated on Android too (1.4%) |
 
 On Android (`android-8.0.79`) the same `menu` / `submenu` / `menuMode` fields draw the Android variant: 16sp items, toggles without the caret, and a square white sub-menu with 56dp rows sitting on the bar, 11dp from the edge, no arrow.
 
@@ -88,6 +89,7 @@ Message kinds (`type`):
 | type | fields | notes |
 |---|---|---|
 | `time` | `text` | centred time separator, e.g. `02:28`, `昨天 20:15` |
+| `divider` | `text` (default 「以下为新消息」), `gapTop` | the line where the unread start after tapping a top 「N条新消息」 pill: grey text between two fixed hairlines (iOS 8.0.80, Android 8.0.79) |
 | `text` | `from` (`them` \| `me`), `avatar`, `sender`, `text`, `failed`, `menu` | `sender` draws the grey name above the bubble (customer-service messages); the account's own replies have no name. `\n` breaks lines. `from: "me"` (green, right side) is not calibrated yet |
 | `link` | `from`, `avatar`, `sender`, `title`, `desc`, `thumb` (any avatar value), `source` | article / page card in a bubble, 258×122pt |
 | `image` | `from`, `avatar`, `sender`, `src` (any avatar/image value), `w`, `h` | picture message, no bubble, 4pt corners; default 128×205 (a portrait poster) |
