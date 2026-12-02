@@ -14,7 +14,17 @@ export const ICON_NAMES = [
   'setting-outlined', 'close-outlined', 'mike-outlined',
 ];
 
-export function createRenderer({ icons = {}, avatars = [], avatarSrc = () => '' } = {}) {
+export function createRenderer({ icons = {}, avatars = [], avatarSrc = () => '', official = () => null } = {}) {
+// Optional official artwork. A host may hand in official(key, 'ios'|'android') ->
+// {src, w, h} (w/h in pt); keys it has no image for return null and we draw our own.
+// This repo ships no such images: every key below falls back to our drawing.
+function offArt(key, t, w, h, style = '') {
+  const a = official(key, t && t.platform === 'android' ? 'android' : 'ios');
+  if (!a || !a.src) return null;
+  // w/h: a size in pt (or CSS length), a function of the art's own size, or omitted for its own size.
+  const W = typeof w === 'function' ? w(a) : w ?? a.w, H = typeof h === 'function' ? h(a) : h ?? a.h;
+  return `<img src="${esc(a.src)}" alt="" style="display:block;flex:none;width:${typeof W === 'number' ? W + 'px' : W};height:${typeof H === 'number' ? H + 'px' : H};${style}">`;
+}
 function icon(name, size, color = 'currentColor') {
   // Icons are 1em square, or 0.5em wide for chevrons; keep their aspect ratio.
   return (icons[name] || '')
@@ -71,17 +81,18 @@ function resolveLib(a, seed) {
   if (a.startsWith('auto')) return pickAvatar(seed, a.split(':')[1] || 'any');
   return null;
 }
+const builtinAvatar = (k, t) => offArt(k, t, '100%', '100%') || BUILTIN_AVATARS[k](t);
 const img = (src) => `<img src="${esc(src)}" style="width:100%;height:100%;object-fit:cover;display:block">`;
 
 function avatarInner(a, name, t) {
   if (a == null) a = 'auto';
   if (typeof a === 'string') {
-    if (BUILTIN_AVATARS[a]) return BUILTIN_AVATARS[a](t);
+    if (BUILTIN_AVATARS[a]) return builtinAvatar(a, t);
     const id = resolveLib(a, name);
     if (id) return img(libUri(id));
     return img(a); // URL or data URI
   }
-  if (a.builtin && BUILTIN_AVATARS[a.builtin]) return BUILTIN_AVATARS[a.builtin](t);
+  if (a.builtin && BUILTIN_AVATARS[a.builtin]) return builtinAvatar(a.builtin, t);
   if (a.group) {
     // WeChat group avatar: grey tile with up to 9 member photos
     const m = a.group.slice(0, 9);
@@ -146,6 +157,8 @@ function badge(b, t, style = '') {
   return `<span class="badge${txt.length === 1 ? ' one' : ''}" style="${style}">${esc(txt)}</span>`;
 }
 
+// 企业微信 mark after a WeCom group's name (chat list, share picker).
+const wecomMark = (t) => offArt('wecom-tag', t, 18, 15) || '<svg width="18" height="15" viewBox="0 0 18 15"><path d="M8 1C4.1 1 1 3.6 1 6.8c0 1.8 1 3.4 2.6 4.5L3 13.5l2.7-1.4c.7.2 1.5.3 2.3.3 3.9 0 7-2.6 7-5.8S11.9 1 8 1z" fill="none" stroke="#1677ff" stroke-width="1.6"/><circle cx="14.5" cy="11" r="1.6" fill="#fa9d3b"/><circle cx="12.3" cy="13" r="1.3" fill="#07c160"/><circle cx="16.4" cy="13.4" r="1.2" fill="#f25643"/></svg>';
 const sim = (o) => (o && o.simId ? ` data-sim="${esc(o.simId)}"` : '');
 function chatRow(c, t, isLast) {
   const r = t.chatRow;
@@ -156,7 +169,7 @@ function chatRow(c, t, isLast) {
   const draft = c.draft ? `<span style="color:${t.color.red}">[草稿]</span> ` : '';
   const at = c.mention ? `<span style="color:${t.color.red}">${esc(c.mention === true ? '[有人@我]' : c.mention)}</span> ` : '';
   const nameTag = c.tag === 'wecom'
-    ? `<span class="tag-wecom"><svg width="18" height="15" viewBox="0 0 18 15"><path d="M8 1C4.1 1 1 3.6 1 6.8c0 1.8 1 3.4 2.6 4.5L3 13.5l2.7-1.4c.7.2 1.5.3 2.3.3 3.9 0 7-2.6 7-5.8S11.9 1 8 1z" fill="none" stroke="#1677ff" stroke-width="1.6"/><circle cx="14.5" cy="11" r="1.6" fill="#fa9d3b"/><circle cx="12.3" cy="13" r="1.3" fill="#07c160"/><circle cx="16.4" cy="13.4" r="1.2" fill="#f25643"/></svg></span>`
+    ? `<span class="tag-wecom">${wecomMark(t)}</span>`
     : c.tag ? `<span class="tag">${esc(c.tag)}</span>` : '';
   return `<div class="row${c.pinned ? ' pinned' : ''}"${sim(c)}>
     <div class="av-wrap"><div class="av">${avatarInner(c.avatar, c.name, t)}</div>${avBadge}</div>
@@ -333,8 +346,8 @@ function mpCover(cv, seed, t) {
   return avatarInner(cv ?? 'auto:scenery', seed, t);
 }
 // The mini-program 「S」 alone (card footers, share card): width w, ink edge to ink edge.
-function mpGlyph(color, w) {
-  return `<svg width="${w}" height="${(w * 10.6 / 11.3).toFixed(2)}" viewBox="3.35 3.75 11.3 10.6" style="display:block;flex:none"><path d="M12.3 9.15A2.2 2.2 0 1 0 9 7.25V10.85A2.2 2.2 0 1 1 5.7 8.95" fill="none" stroke="${color}" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+function mpGlyph(color, w, t) {
+  return offArt('mp-glyph', t, w, +(w * 10.6 / 11.3).toFixed(2)) || `<svg width="${w}" height="${(w * 10.6 / 11.3).toFixed(2)}" viewBox="3.35 3.75 11.3 10.6" style="display:block;flex:none"><path d="M12.3 9.15A2.2 2.2 0 1 0 9 7.25V10.85A2.2 2.2 0 1 1 5.7 8.95" fill="none" stroke="${color}" stroke-width="1.3" stroke-linecap="round"/></svg>`;
 }
 function linkIcon(color, size = 12) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 12 12" style="display:block"><path d="M5 7l2-2M4.2 5.6 3 6.8a1.8 1.8 0 0 0 2.5 2.5l1.2-1.2M7.8 6.4 9 5.2a1.8 1.8 0 0 0-2.5-2.5L5.3 3.9" stroke="${color}" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>`;
@@ -375,7 +388,7 @@ function message(m, t, prev) {
       <div class="mpc-h"><span class="mpc-ic">${avatarInner(m.appIcon ?? { text: (m.appName || '?').slice(0, 1), color: '#07c160' }, m.appName, t)}</span><span class="mpc-an">${esc(m.appName || '')}</span></div>
       <div class="mpc-t">${esc(m.title || '')}</div>
       <div class="mpc-cv">${mpCover(m.cover, m.title, t)}</div>
-      <div class="mpc-f">${mpGlyph(mp.footerIcon || '#7f7f7f', mp.footerIconW || 12.7)}<span>小程序</span></div></div>`;
+      <div class="mpc-f">${mpGlyph(mp.footerIcon || '#7f7f7f', mp.footerIconW || 12.7, t)}<span>小程序</span></div></div>`;
   } else if (m.type === 'link') {
     body = `<div class="bubble lc${name ? ' named' : ''}"${sim(m)}>
       <div class="lc-title">${esc(m.title || '')}</div>
@@ -393,7 +406,7 @@ function message(m, t, prev) {
     links.forEach((l, i) => { raw = raw.split(l.text).join(`\u0001${i}\u0002`); });
     let text = cjkText(raw);
     links.forEach((l, i) => {
-      text = text.split(`\u0001${i}\u0002`).join(`<span class="m-link"${sim({ simId: l.simId })}>${l.mark ? `<span class="m-lmk">${MP_LINK_MARK(t.chat.linkMark?.size ?? 17.2)}</span>` : ''}${esc(l.text)}</span>`);
+      text = text.split(`\u0001${i}\u0002`).join(`<span class="m-link"${sim({ simId: l.simId })}>${l.mark ? `<span class="m-lmk">${offArt('mp-link-mark', t, t.chat.linkMark?.size ?? 17.2, t.chat.linkMark?.size ?? 17.2) || MP_LINK_MARK(t.chat.linkMark?.size ?? 17.2)}</span>` : ''}${esc(l.text)}</span>`);
     });
     // msgmenu (WeChat customer-service choice links, kf-chat.png): one blue line per choice under the text.
     const choices = m.menu || m.choices || [];
@@ -464,14 +477,14 @@ function menuBar(items, ib, dev, sub, t) {
     : `<svg width="6" height="8" viewBox="0 0 6 8" style="display:block"><path d="M0 1h6M0 4h6M0 7h6" stroke="#b2b2b2" stroke-width=".9"/></svg>`;
   const shown = items.slice(0, 3);
   const cells = shown.map((it, i) =>
-    `<div class="mb-it${it.sub ? ' has-sub' : ''}" data-sim="menu:${i}">${i ? '<span class="mb-div"></span>' : ''}<span class="mb-t">${esc(it.title)}</span>${it.mini ? `<span class="mb-mk">${mark}</span>` : ''}${it.mark === 'chat' ? `<span class="mb-mk mb-chat">${CHAT_MARK}</span>` : ''}${it.sub ? `<span class="mb-sub">${lines}</span>` : ''}</div>`).join('');
-  return `<div class="mb" style="height:${56 + dev.homeIndicator}px"><span class="mb-kb" data-sim="menu:keyboard">${kbd}</span><span class="mb-div0"></span><div class="mb-items">${cells}</div></div>${sub != null && shown[sub]?.sub ? subMenu(shown[sub].sub, sub, shown.length, dev, android) : ''}`;
+    `<div class="mb-it${it.sub ? ' has-sub' : ''}" data-sim="menu:${i}">${i ? '<span class="mb-div"></span>' : ''}<span class="mb-t">${esc(it.title)}</span>${it.mini ? `<span class="mb-mk">${offArt('menu-mini-mark', t, 11, 11) || mark}</span>` : ''}${it.mark === 'chat' ? `<span class="mb-mk mb-chat">${offArt('menu-chat-mark', t, 10, 9) || CHAT_MARK}</span>` : ''}${it.sub ? `<span class="mb-sub">${lines}</span>` : ''}</div>`).join('');
+  return `<div class="mb" style="height:${56 + dev.homeIndicator}px"><span class="mb-kb" data-sim="menu:keyboard">${kbd}</span><span class="mb-div0"></span><div class="mb-items">${cells}</div></div>${sub != null && shown[sub]?.sub ? subMenu(shown[sub].sub, sub, shown.length, dev, android, t) : ''}`;
 }
 
 // Sub-menu popup above its parent item (service-chat-submenu.png): #f7f7f7 card,
 // rows 43.5pt with hairlines, a grey mark after each title (link / mini program /
 // chat), a small arrow pointing at the parent, kept 8.5pt from the screen edge.
-function subMenu(items, parent, count, dev, android) {
+function subMenu(items, parent, count, dev, android, t) {
   const itemW = (dev.width - 48.5) / count;
   const center = 48.5 + itemW * (parent + 0.5);
   const marks = {
@@ -479,7 +492,7 @@ function subMenu(items, parent, count, dev, android) {
     mini: `<svg width="11" height="11" viewBox="0 0 11 11" style="display:block"><circle cx="5.5" cy="5.5" r="4.9" fill="none" stroke="#b2b2b2" stroke-width=".9"/><path d="M4.6 6.4 6.4 4.6M4 5.4 3.4 6a1.1 1.1 0 0 0 1.6 1.6l.6-.6M7 5.6l.6-.6A1.1 1.1 0 0 0 6 3.4l-.6.6" stroke="#b2b2b2" stroke-width=".8" fill="none" stroke-linecap="round"/></svg>`,
     chat: `<svg width="12" height="11" viewBox="0 0 12 11" style="display:block"><path d="M6 1.2C3 1.2.8 3 .8 5.2c0 1.2.7 2.3 1.8 3L2.2 9.8l2-1c.6.2 1.2.3 1.8.3 3 0 5.2-1.8 5.2-4S9 1.2 6 1.2z" fill="none" stroke="#b2b2b2" stroke-width=".9"/></svg>`,
   };
-  const rows = items.map((it, i) => `<div class="sm-r" data-sim="submenu:${i}">${i ? '<span class="sm-l"></span>' : ''}<span class="sm-t">${esc(it.title)}</span>${it.mark !== 'none' ? `<span class="sm-m sm-${it.mark || 'link'}">${marks[it.mark || 'link'] || ''}</span>` : ''}</div>`).join('');
+  const rows = items.map((it, i) => `<div class="sm-r" data-sim="submenu:${i}">${i ? '<span class="sm-l"></span>' : ''}<span class="sm-t">${esc(it.title)}</span>${it.mark !== 'none' ? `<span class="sm-m sm-${it.mark || 'link'}">${offArt(`submenu-${it.mark || 'link'}-mark`, t, it.mark === 'chat' ? 12 : 11, 11) || marks[it.mark || 'link'] || ''}</span>` : ''}</div>`).join('');
   // Android: square white card sitting on the menu bar, no arrow, 11dp from the edge.
   if (android) return `<div class="sm-shade" data-sim="submenu:close"></div><div class="sm sm-a" data-center="${center}" style="bottom:${56 + dev.homeIndicator}px">${rows}</div>
   <script>(function(){var m=document.querySelector('.sm'),c=+m.dataset.center,w=m.offsetWidth,W=${dev.width};var l=Math.min(Math.max(c-w/2,11),W-11-w);m.style.left=l+'px'})();</script>`;
@@ -864,7 +877,9 @@ const APERTURE = aperture(['#fa5151', '#7d5bf5', '#2f8bf5', '#10aeff', '#07c160'
 const APERTURE_OFF = aperture(Array(8).fill('#cfcfcf'), '#fff');
 // wx.showShareImageMenu tiles draw their glyphs larger than the capsule-menu tiles.
 const SHARE_IMAGE_SCALE = { share: 1.07, 'moments-c': 1, fav: 1.2, save: 1.16, sticker: 1.6 };
-function tileIcon(k) {
+function tileIcon(k, t) {
+  const off = t && offArt(`tile-${k}`, t); // own size, centred in the tile
+  if (off) return off;
   const s = (d) => `<svg width="28" height="28" viewBox="0 0 28 28">${d}</svg>`;
   const line = 'fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"';
   switch (k) {
@@ -908,7 +923,7 @@ function sheetHTML(sh, t, dev) {
   }
   if (sh.kind === 'capsule-menu' && t.platform === 'android') {
     const m = k.menu;
-    const tile = (label, ic, disabled, x, y) => `<div class="smt" style="left:${x}px;top:${y}px"><div class="smt-i">${tileIcon(ic)}</div><div class="smt-l${disabled ? ' off' : ''}">${esc(label).replace('\n', '<br>')}</div></div>`;
+    const tile = (label, ic, disabled, x, y) => `<div class="smt" style="left:${x}px;top:${y}px"><div class="smt-i">${tileIcon(ic, t)}</div><div class="smt-l${disabled ? ' off' : ''}">${esc(label).replace('\n', '<br>')}</div></div>`;
     const tiles = MENU_TILES_ANDROID.map((row, r) => row.map(([l, ic, off], c) => tile(l, ic, off, m.tileX + c * m.tilePitch, m.rowTop + r * m.rowPitch)).join('')).join('');
     const rec = (sh.recents || [{ name: '文件传输助手', avatar: 'file-helper' }]).slice(0, 4);
     const recents = rec.map((x, i) => `<div class="smr" style="left:${m.tileX + i * m.tilePitch}px"><div class="smr-a">${avatarInner(x.avatar, x.name, t)}</div><div class="smr-n">${esc(x.name)}</div></div>`).join('')
@@ -924,7 +939,7 @@ function sheetHTML(sh, t, dev) {
     const m = k.menu;
     const tiles = MENU_TILES.map(([label, ic, disabled, badge], i) => {
       const x = m.tileX + (i % 6) * m.tilePitch, y = m.rowTop + Math.floor(i / 6) * m.rowPitch;
-      return `<div class="smt" style="left:${x}px;top:${y}px"><div class="smt-i">${tileIcon(ic)}</div>${badge ? `<span class="smt-new">${badge}</span>` : ''}
+      return `<div class="smt" style="left:${x}px;top:${y}px"><div class="smt-i">${tileIcon(ic, t)}</div>${badge ? `<span class="smt-new">${badge}</span>` : ''}
         <div class="smt-l${disabled ? ' off' : ''}">${esc(label).replace('\n', '<br>')}</div></div>`;
     }).join('');
     return `<div class="sh-dim"></div><div class="sh sm" style="top:${m.top}px">
@@ -973,7 +988,7 @@ function sheetHTML(sh, t, dev) {
   if (sh.kind === 'share-image') {
     const g = k.shareImage;
     const tiles = [['发送给朋友', 'share'], ['分享到朋友圈', 'moments-c'], ['收藏', 'fav'], ['保存图片', 'save'], ['转发为贴图', 'sticker']]
-      .map(([l, ic], i) => `<div class="si-t" data-sim="share-image:${i}" style="left:${g.tileX + i * g.pitch}px"><div class="si-i"><span style="display:flex;transform:scale(${SHARE_IMAGE_SCALE[ic] ?? 1})">${ic === 'moments-c' ? APERTURE : tileIcon(ic)}</span></div><div class="si-l">${l}</div></div>`).join('');
+      .map(([l, ic], i) => `<div class="si-t" data-sim="share-image:${i}" style="left:${g.tileX + i * g.pitch}px"><div class="si-i"><span style="display:flex;transform:scale(${SHARE_IMAGE_SCALE[ic] ?? 1})">${offArt(`shareimg-${ic}`, t, (a) => a.w / (SHARE_IMAGE_SCALE[ic] ?? 1), (a) => a.h / (SHARE_IMAGE_SCALE[ic] ?? 1)) || (ic === 'moments-c' ? APERTURE : tileIcon(ic))}</span></div><div class="si-l">${l}</div></div>`).join('');
     return `<div class="si-dim"></div>${sh.image ? `<div class="si-img" style="left:${g.imgX}px;top:${g.imgY}px;width:${g.imgW}px;height:${g.imgH}px">${avatarInner(sh.image, 'poster', t)}</div>` : ''}
       <div class="si-row" style="top:${g.tileTop}px">${tiles}</div>
       <div class="si-x" data-sim="sheet:cancel" style="top:${g.closeTop}px${g.closeX != null ? `;left:${g.closeX}px` : ''}"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2 2 12" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></div>`;
@@ -983,7 +998,7 @@ function sheetHTML(sh, t, dev) {
 // The compact mini-program card shown inside the send-confirm sheet.
 function miniCard(m, t) {
   return `<div class="mcm"><div class="mcm-h"><span class="mcm-ic">${avatarInner(m.appIcon ?? { text: (m.appName || '?').slice(0, 1), color: '#07c160' }, m.appName, t)}</span><span>${esc(m.appName || '')}</span></div>
-    <div class="mcm-t">${esc(m.title || '')}</div><div class="mcm-cv"><div class="mcm-sc">${mpCover(m.cover, m.title, t)}</div></div><div class="mcm-f">${mpGlyph('#7f7f7f', 8)}<span>小程序</span></div></div>`;
+    <div class="mcm-t">${esc(m.title || '')}</div><div class="mcm-cv"><div class="mcm-sc">${mpCover(m.cover, m.title, t)}</div></div><div class="mcm-f">${mpGlyph('#7f7f7f', 8, t)}<span>小程序</span></div></div>`;
 }
 function followIllustration(appIcon, t) {
   const sq = (x, fill, dot) => `<rect x="${x}" y="78" width="32" height="32" rx="3" fill="${fill}"/>${dot ? `<circle cx="${x + 30}" cy="80" r="5" fill="#fa5151"/>` : ''}`;
@@ -1240,7 +1255,7 @@ function sharePicker(scene, t, dev) {
   if (t.platform === 'android') return sharePickerAndroid(scene, t, dev);
   const p = t.picker;
   const rows = (scene.chats || []).map((c) => `<div class="sp-row"${sim(c)}><span class="sp-av">${avatarInner(c.avatar, c.name, t)}</span>
-      <span class="sp-n">${esc(c.name || '')}</span>${c.count ? `<span class="sp-c">(${esc(c.count)})</span>` : ''}${c.tag === 'wecom' ? '<span class="sp-wc"><svg width="18" height="15" viewBox="0 0 18 15"><path d="M8 1C4.1 1 1 3.6 1 6.8c0 1.8 1 3.4 2.6 4.5L3 13.5l2.7-1.4c.7.2 1.5.3 2.3.3 3.9 0 7-2.6 7-5.8S11.9 1 8 1z" fill="none" stroke="#1677ff" stroke-width="1.6"/><circle cx="14.5" cy="11" r="1.6" fill="#fa9d3b"/><circle cx="12.3" cy="13" r="1.3" fill="#07c160"/><circle cx="16.4" cy="13.4" r="1.2" fill="#f25643"/></svg></span>' : ''}${c.current ? '<span class="sp-cur">当前聊天</span>' : ''}</div>`).join('');
+      <span class="sp-n">${esc(c.name || '')}</span>${c.count ? `<span class="sp-c">(${esc(c.count)})</span>` : ''}${c.tag === 'wecom' ? `<span class="sp-wc">${wecomMark(t)}</span>` : ''}${c.current ? '<span class="sp-cur">当前聊天</span>' : ''}</div>`).join('');
   return `<div class="top" style="background:${t.color.bg}">${statusBar(scene.statusBar || {}, dev, t)}
     <div class="nav sp-nav"><span class="sp-l" data-sim="picker:close">关闭</span><div class="nav-title">${esc(scene.title || '选择聊天')}</div><span class="sp-r">多选</span></div>
     <div class="sp-s"><div class="search-f">${icon('search-outlined', 22, t.color.placeholder)}<span>搜索</span></div></div></div>
@@ -1251,7 +1266,7 @@ function sharePicker(scene, t, dev) {
 // header links read 创建聊天 | 转到WeCom; rows are 56dp. The search glyph is 16.3dp of ink
 // (WeUI search icon at 24dp), centred where the 18dp one was so the label stays put.
 function sharePickerAndroid(scene, t, dev) {
-  const wc = '<span class="sp-wc"><svg width="18" height="15" viewBox="0 0 18 15"><path d="M8 1C4.1 1 1 3.6 1 6.8c0 1.8 1 3.4 2.6 4.5L3 13.5l2.7-1.4c.7.2 1.5.3 2.3.3 3.9 0 7-2.6 7-5.8S11.9 1 8 1z" fill="none" stroke="#1677ff" stroke-width="1.6"/><circle cx="14.5" cy="11" r="1.6" fill="#fa9d3b"/><circle cx="12.3" cy="13" r="1.3" fill="#07c160"/><circle cx="16.4" cy="13.4" r="1.2" fill="#f25643"/></svg></span>';
+  const wc = `<span class="sp-wc">${wecomMark(t)}</span>`;
   const rows = (scene.chats || []).map((c) => `<div class="apk-row${c.pinned ? ' apk-pin' : ''}"${sim(c)}><span class="apk-av">${avatarInner(c.avatar, c.name, t)}</span><span class="apk-n">${esc(c.name || '')}</span>${c.count ? `<span class="apk-c">(${esc(c.count)})</span>` : ''}${c.tag === 'wecom' ? wc : ''}${c.folder ? `<span class="apk-chev">${icon('arrow-outlined', 22, '#b2b2b2')}</span>` : ''}</div>`).join('');
   const recents = (scene.recents || []).map((r, i) => `<div class="apk-t" data-sim="recent:${i}" style="left:${16 + i * 72}px"><span class="apk-ti">${avatarInner(r.avatar, r.name, t)}</span><span class="apk-tn">${esc(r.name || '')}</span></div>`).join('');
   const more = scene.recents ? `<div class="apk-t" style="left:${16 + scene.recents.length * 72}px"><span class="apk-ti apk-more"><span></span></span></div>` : '';
@@ -1390,7 +1405,7 @@ function serviceProfile(scene, t, dev) {
     <div class="pf">
       <div class="pf-av">${avatarInner(scene.avatar, scene.name, t)}</div>
       <div class="pf-n">${esc(scene.name || '')}</div>
-      <div class="pf-co"><span>${esc(scene.company || '')}</span>${scene.verified === false ? '' : `<span class="pf-v">${verified}</span>`}</div>
+      <div class="pf-co"><span>${esc(scene.company || '')}</span>${scene.verified === false ? '' : `<span class="pf-v">${offArt('verified-badge', t) || verified}</span>`}</div>
       ${scene.region ? `<div class="pf-r">${esc(scene.region)}</div>` : ''}
       ${scene.renamedFrom ? `<div class="pf-rn">关注时账号名为“${esc(scene.renamedFrom)}”<span class="pf-i">i</span></div>` : ''}
       <div class="pf-d" style="top:${p.descTop + (scene.renamedFrom ? p.renameShift : 0)}px">${esc(scene.desc || '')}</div>
@@ -1517,7 +1532,7 @@ function wecomGroup(scene, t, dev) {
     }
     if (m.type === 'news') {
       const top = y - 3.5;
-      const h = `<div class="wc-av" style="top:${top + 2}px">${m.avatar ? avatarInner(m.avatar, m.sender, t) : robot}</div>
+      const h = `<div class="wc-av" style="top:${top + 2}px">${m.avatar ? avatarInner(m.avatar, m.sender, t) : offArt('wecom-robot', t, 38, 38) || robot}</div>
         <div class="wc-name" style="top:${top}px">${esc(m.sender || '')}</div>
         <div class="wc-card"${sim(m)} style="top:${top + 19.7}px"><div class="wc-img">${m.image ? avatarInner(m.image, m.title, t) : ''}</div>
           <div class="wc-t">${esc(m.title || '')}</div><div class="wc-d">${esc(m.desc || '')}</div></div>`;
