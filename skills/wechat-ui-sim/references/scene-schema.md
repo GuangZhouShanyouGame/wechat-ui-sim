@@ -123,6 +123,7 @@ Mini-program subscribe messages, WeCom notices and subscription notices to non-f
 | field | | |
 |---|---|---|
 | `title` | `服务通知` | nav title (right: search and ≡) |
+| `backBadge` | | number in the grey pill next to the back arrow (unread chats elsewhere) |
 | `items` | [] | top to bottom: `{type: "time", text}` separators and `{type: "card", appName, appIcon, title, rows: [[label, value], …], actions: ["查看详情", "拒收该企业通知"], simId}`. Labels keep their own colon, e.g. `"企业："`. The first action row carries `simId` |
 
 ## `miniprogram` — a mini program's own screen

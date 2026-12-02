@@ -388,6 +388,7 @@ function cjkText(raw, t) {
         .replace(/^ +/, (sp) => '&nbsp;'.repeat(sp.length))
         .replace(/[「『（【]/g, (ch) => `<span class="po">${ch}</span>`)
         .replace(/[」』）】]/g, (ch) => `<span class="pc">${ch}</span>`)
+        .replace(/[《》]/g, (ch) => `<span class="pb">${ch}</span>`)
         .replace(/([^>])([。！？])$/, '<span class="nw">$1<span class="ph">$2</span></span>')
         // Mid-paragraph closing punctuation may be squeezed to half width at a line end
         // (iOS CoreText does this; Chrome cannot): marked here, fitted by FIT_PUNCT.
@@ -419,7 +420,7 @@ function linkIcon(color, size = 12) {
 }
 function message(m, t, prev) {
   const c = t.chat;
-  if (m.type === 'time') return `<div class="m-time" style="margin-top:${prev ? c.beforeTime : 0}px">${esc(m.text)}</div>`;
+  if (m.type === 'time') return `<div class="m-time" style="margin-top:${prev ? (prev.type === 'template' && c.beforeTimeAfterCard != null ? c.beforeTimeAfterCard : c.beforeTime) : 0}px">${esc(m.text)}</div>`;
   if (m.type === 'system') {
     // Grey centred notice (邀请入群 / 安全提示); names in `links` are drawn in link blue.
     let txt = esc(m.text || '');
@@ -788,7 +789,7 @@ const SCREEN_CSS = {
   .nt2{display:flex;flex-direction:column;align-items:center;margin-top:-3px}.nt2-t{display:flex;align-items:center;line-height:22px}.nt2-a{display:flex;margin-left:1px;margin-right:-6px}.nt2-s{font-size:14px;line-height:18px;color:#6b6b6b;font-weight:400}
   .m-row{display:flex;align-items:center;gap:${c.failedGap || 8}px}.msg.me .m-row{flex-direction:row}.m-fail{flex:none}
   .tx-menu{display:block}.tx-opt{display:block;color:${c.menuColor || '#576b95'}}
-    .m-ai{margin-top:${c.aiGap}px;padding-left:1px;font-size:${c.aiSize}px;line-height:16px;color:${c.aiColor};white-space:nowrap}
+    .m-ai{margin-top:${c.aiGap}px;margin-bottom:${c.aiAfter ?? 0}px;padding-left:1px;font-size:${c.aiSize}px;line-height:16px;color:${c.aiColor};white-space:nowrap}
   .mpc{width:${mp.width}px;padding:${mp.headTop}px ${mp.padX}px 0}
   .mpc-h{display:flex;align-items:center;gap:4px;height:${mp.icon}px;padding:0 ${mp.headPadX - mp.padX}px}
   .mpc-ic{flex:none;width:${mp.icon}px;height:${mp.icon}px;border-radius:50%;overflow:hidden;background:#f2f3ee}
@@ -1246,7 +1247,7 @@ function serviceNotifications(scene, t, dev) {
         <div class="sn-title">${esc(it.title || '')}${it.bell ? `<span class="sn-bell">${icon('bellring-on-outlined', 20, n.more)}</span>` : ''}</div><div class="sn-rows">${rows}</div>${acts}</div>`;
     })
     .join('');
-  return `${innerNav({ title: scene.title || '服务通知', right: scene.right || ['search', 'menu'], bg: t.color.bg, divider: true, sb: scene.statusBar, slots: { menu: (scene.right || [])[0] === 'menu' ? 48 : 40 }, padR: (scene.right || [])[0] === 'menu' ? undefined : t.notifCard.navRightPad - 3.5 }, t, dev)}
+  return `${innerNav({ title: scene.title || '服务通知', backBadge: scene.backBadge, right: scene.right || ['search', 'menu'], bg: t.color.bg, divider: true, sb: scene.statusBar, slots: { menu: (scene.right || [])[0] === 'menu' ? 48 : 40 }, padR: (scene.right || [])[0] === 'menu' ? undefined : t.notifCard.navRightPad - 3.5 }, t, dev)}
     <div class="sn" style="top:${dev.statusBar + t.nav.height}px">${scene.banner ? `<div class="sn-ban"${sim(scene.banner)}><span class="sn-bi">${avatarInner(scene.banner.avatar ?? 'auto:brand', scene.banner.text, t)}</span><span class="sn-bt">${esc(scene.banner.text || '')}</span><span class="sn-ba">${esc(scene.banner.action || '查看')}</span></div>` : ''}${scene.scrollY ? `<div style="transform:translateY(${-scene.scrollY}px)">${items}</div>` : items}</div>${t.platform === 'android' ? '<div class="gesture"></div>' : ''}`;
 }
 SCREEN_CSS['service-notifications'] = (t, dev) => {
@@ -1465,7 +1466,7 @@ function androidCss(t, dev) {
   .divider{height:1px;transform:scaleY(.34);transform-origin:bottom}
   .muted{margin-left:4px;margin-right:-1px}
   .preview{letter-spacing:${r.previewTracking ?? 0}px}
-  .preview:last-child{margin-right:19px} /* a truncated preview's 「…」 ends near 365dp (chatlist.png) */
+  .preview:last-child{margin-right:${r.previewRight ?? 19}px} /* a truncated preview may run to about 373dp (服务号 18:10 row, chatlist-filehelper-pinned.png); 「…」 often ends near 365dp because the next character does not fit (chatlist.png) */
   .kf-list .preview{letter-spacing:0} /* the 「客服消息」 list (kf-folder.png) is not condensed like the chat list */
   .tabbar{padding-top:${tb.top}px}
   .tab-l{margin-top:${tb.labelGap ?? 2}px}
@@ -1488,6 +1489,7 @@ function androidCss(t, dev) {
   .sf-tipx{position:absolute;right:10.5px;top:50%;transform:translateY(-50%);display:flex}
   .tx{letter-spacing:${t.chat.tracking ?? -0.41}px;word-spacing:${t.chat.wordSpacing ?? 0}px} /* MiSans sets CJK about 16.1dp apart at 17sp; its spaces are ~1dp narrower */
   .tx .po,.tx .pc{margin:0} /* Android keeps 「」 full width in bubbles (service-chat-pinned-login-notice.png) */
+  .tx .pb{line-height:${(t.chat.plainLine || t.chat.lineHeight) + (t.chat.bookMarkLine ?? 0)}px} /* a line with 《》 sets a little taller: the already-subscribed text (《 and 》 on two lines) is ~1dp taller than 24.5dp lines give; kf-chat.png's one 《…》 line barely grows, so this is a compromise */
   .msg:has(.m-name) .m-av{margin-top:-3px} /* a named sender's avatar sits 3dp above the name line (group-chat-miniprogram-card.png) */
   .mb-mk:not(.mb-chat){margin-left:5.6px} /* mini-program mark ~6dp after the menu title */
   .tc-act{margin:0 16px}.tc-chev{margin-right:-3.4px} /* 查看详情 rule inset 16dp both sides, chevron 15.3dp from the card edge */

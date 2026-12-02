@@ -52,7 +52,8 @@ export const TOKENS = {
       nameSize: 12, nameColor: '#7f7f7f', timeSize: 14, timeColor: '#b2b2b2',
       timeBlock: 44, msgGap: 18, switchGap: 17, afterTime: 5, beforeTime: 12, cardGap: 12, bottomPad: 12,
       sysSize: 14, sysLine: 23, sysColor: '#a5a5a5', sysLink: '#576b95', sysPadX: 32, sysGap: 9.5, sysAfterTime: -1,
-      aiGap: 5, aiSize: 12, aiColor: '#a5a5a5', minBubble: 45, shortAlign: 'flex-start',
+      // 「内容由第三方 AI 生成」: 11.3pt, 2.5pt more room below it (service-chat-kw-resub.png).
+      aiGap: 5, aiSize: 11.3, aiAfter: 2.5, aiColor: '#a5a5a5', minBubble: 45, shortAlign: 'flex-start',
     },
     // Half-screen sheets (oa-follow-reddot-sheet.png, miniprogram-capsule-menu.png); sheet-relative pt.
     sheets: {
@@ -113,12 +114,13 @@ TOKENS['android-8.0.79'] = {
     tabIcon: '#000000',
   },
   nav: { height: 48, titleSize: 16.5, titleWeight: 500 },
-  chatRow: { ...IOS.chatRow, avatarRadius: 4.5, textX: 76.5, titleTop: 13, previewTop: 37.5, titleSize: 16.5, previewSize: 13.5, previewTracking: -0.9, timeSize: 12 },
+  chatRow: { ...IOS.chatRow, avatarRadius: 4.5, textX: 76.5, titleTop: 13, previewTop: 37.5, titleSize: 16.5, previewSize: 13.5, previewTracking: -0.9, timeSize: 12, previewRight: 10.5 },
   badge: { height: 18, minWidth: 18, fontSize: 12, dot: 9.7, right: -5, top: -4, dotRight: -4 },
   tabbar: { height: 56, homeIndicator: 16, iconSize: 28, labelSize: 12, top: 5.4, labelGap: -0.6, badgeX: 20, badgeY: -0.5, dotStyle: 'right:-3px;top:1px;width:8px;height:8px' },
   // Chat page, measured from service-chat-template-cards.png (Android golden).
   // kf-chat.png: un-named bubbles 12dp apart, 24dp text lines with 8.3dp padding, 9dp after a time stamp.
-  chat: { ...IOS.chat, shortAlign: 'center', meBubble: '#a9ea7a', wxEmojiShift: -0.3, linkMark: { size: 21.5, ml: 9.7, mr: 9, shift: -2.5 }, beforeTime: 15, afterTime: 14, timeSize: 11.6, timeColor: '#a5a5a5', cardAfterTime: 6, cardGap: 6, afterCard: 14.4, afterSystem: 12.5, sysBefore: 13, namedTop: 16, plainGap: 12, plainAfterTime: 10.3, gap: 11, maxBubble: 275, tracking: -0.7, wordSpacing: -1, plainLine: 24.5, plainPadV: 8.3, failed: '#e66b66', failedSize: 21.7, failedGap: 8.3, menuColor: '#576b95' },
+  // A time stamp sits 2.3dp further below a template card and 2dp closer above one (service-chat-template-cards.png, service-chat-scan-subscribed.png).
+  chat: { ...IOS.chat, shortAlign: 'center', meBubble: '#a9ea7a', wxEmojiShift: -0.3, linkMark: { size: 21.5, ml: 9.7, mr: 9, shift: -2.5 }, beforeTime: 15, afterTime: 14, timeSize: 11.6, timeColor: '#a5a5a5', cardAfterTime: 4, cardGap: 6, beforeTimeAfterCard: 17.33, afterCard: 14.4, afterSystem: 12.5, sysBefore: 13, namedTop: 16, plainGap: 12, plainAfterTime: 10.3, gap: 11, maxBubble: 275, tracking: -0.7, wordSpacing: -1, plainLine: 24.5, plainPadV: 8.3, bookMarkLine: 0.25, aiSize: 12, aiAfter: 0, failed: '#e66b66', failedSize: 21.7, failedGap: 8.3, menuColor: '#576b95' },
   inputBar: { ...IOS.inputBar, height: 56.3, bg: '#f7f7f7', line: '#d2d2d2', fieldTop: 9, fieldHeight: 39, fieldLeft: 48.7, fieldRight: 88.7, iconSize: 32, voiceX: 24, emojiX: 336, plusX: 376, mic: 20, micRight: 12 },
   sheets: { ...IOS.sheets,
     // mp-subscribe-auth-popup.png / mp-privacy-sheet.png (Android): sheets sit higher, 24dp side padding, buttons 117dp / 132dp.
