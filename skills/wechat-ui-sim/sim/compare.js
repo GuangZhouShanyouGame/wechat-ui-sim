@@ -1,6 +1,6 @@
 // Compare reach plans: run each plan's sends and the user's taps through the
 // same world, and report what the user sees and how far they have to go.
-import { createWorld, act, view, RULES } from './world.js';
+import { createWorld, act, view, RULES, platformOf } from './world.js';
 
 // A row's visible signal on the chat list.
 function signal(row) {
@@ -44,6 +44,7 @@ export function runPlan(seed, plan) {
   return {
     name: plan.name,
     channel: plan.channel,
+    platform: platformOf(w), // rule sources below are for this platform
     delivered: failed.length === 0,
     blockers: failed.map((l) => ({ text: l.text, source: l.source })),
     listRow: row ? row.name : null,

@@ -8,47 +8,70 @@
 //   verified  — seen on a real device (see references/wechat-facts.md)
 //   doc       — from WeChat's official documentation, not yet seen on device
 //   assumed   — our best guess; shown with a 「未验证」 mark
+//
+// A rule seen on one phone only says so per platform:
+//   source: { ios: 'verified', android: 'assumed' }
+// A plain string means the same source on both. A platform missing from the
+// object counts as assumed. Hosts never read RULES[x].source directly: each
+// log entry already carries the source for the world's platform (ruleSource),
+// and rulesFor(platform) lists every rule resolved the same way.
+
+export const PLATFORMS = ['ios', 'android'];
+// 'ios-8.0.80' / 'android-8.0.79' / 'android' / a world → 'ios' | 'android'.
+export const platformOf = (x) => (String(x && typeof x === 'object' ? x.version : x || '').startsWith('android') ? 'android' : 'ios');
+export function ruleSource(rule, platform) {
+  const s = RULES[rule]?.source;
+  if (s == null) return undefined;
+  return typeof s === 'string' ? s : s[platformOf(platform)] || 'assumed';
+}
+// Every rule with its source on that platform, plus the per-platform sources and the note.
+export function rulesFor(platform) {
+  const p = platformOf(platform);
+  return Object.fromEntries(Object.entries(RULES).map(([k, r]) => [k, {
+    source: ruleSource(k, p), sources: Object.fromEntries(PLATFORMS.map((q) => [q, ruleSource(k, q)])), note: r.note,
+  }]));
+}
 
 export const RULES = {
   rowActions: { source: 'verified', note: 'Chat-row actions. Android 8.0.79: long-press opens a small white menu at the finger — 标为未读 / 置顶该聊天 / 不显示该聊天 / 删除该聊天; on a pinned service account 标为未读 / 取消置顶 / 不再关注 / 不显示该聊天 / 删除该聊天; the pressed row turns grey. iOS 8.0.80: a left swipe shows 标为未读 (blue) / 不显示 (orange) / 删除 (red), no pin action; a long-press there opened the chat. Once a row is unread the first action reads 标为已读 (both 2026-12-01).' },
   markUnread: { source: 'verified', note: '标为未读 puts an unread mark on the row without moving it: a red 「1」 that counts toward 微信 (N) and the tab badge on an unmuted chat, a red dot and no change to 微信 (N) on a muted one; 标为已读 removes it (iOS 8.0.80 文件传输助手, Android 8.0.79 文件传输助手 and the muted 24小助理, 2026-12-01).' },
   markUnreadOpen: { source: 'verified', note: 'Opening a chat marked unread clears the mark: 文件传输助手 marked unread (微信 (2)), opened, back — no badge, 微信 (1) (iOS 8.0.80, 2026-12-01). Inside the chat the back button already counted only the other unread chats. Same on Android 8.0.79 (2026-12-02): a 1:1 chat marked unread, WeChat(5); opened — back badge 4; back — no badge, WeChat(4).' },
-  rowPin: { source: 'verified', note: '置顶该聊天 (Android long-press menu) puts the chat at the very top of the pinned block — above pinned chats with newer messages, so pinned chats are ordered by when they were pinned — with the grey pinned background; the phone shows its own toast 「已置顶」 (WeChat icon + text). On a pinned person chat the menu reads 标为未读 / 取消置顶 / 不显示该聊天 / 删除该聊天, and 取消置顶 puts the row back by time with 「已取消置顶」 (Android 8.0.79, 文件传输助手, 2026-12-01; undone). On iOS pinning is in chat details → 置顶聊天.' },
+  rowPin: { source: { ios: 'assumed', android: 'verified' }, note: '置顶该聊天 (Android long-press menu) puts the chat at the very top of the pinned block — above pinned chats with newer messages, so pinned chats are ordered by when they were pinned — with the grey pinned background; the phone shows its own toast 「已置顶」 (WeChat icon + text). On a pinned person chat the menu reads 标为未读 / 取消置顶 / 不显示该聊天 / 删除该聊天, and 取消置顶 puts the row back by time with 「已取消置顶」 (Android 8.0.79, 文件传输助手, 2026-12-01; undone). On iOS pinning is in chat details → 置顶聊天. iOS: the order by pin time is not checked (iOS pins from chat details; its swipe has no pin).' },
   rowHide: { source: 'assumed', note: '不显示（该聊天）: the row leaves the list and comes back with the next message; not triggered on a device.' },
   rowDelete: { source: 'assumed', note: '删除（该聊天）: the row and its messages go; not triggered on a device (it would really delete history).' },
   recentDrawer: { source: 'verified', note: 'Pulling the chat list down opens 「最近」. iOS 8.0.80: no status bar, dark blurred backdrop, 搜索小程序, the 「听音乐可前往「发现 > 听一听」」 hint, 「最近使用的小程序」 as round icons four per row (体验版 tag on trial builds), 「刚刚看过的直播、视频、文章等将出现在这里。」, and the chat list peeking up as a 「微信 ⊕」 bar that closes it (2026-12-01). Android 8.0.79: the status bar stays, a small 「搜索」 pill sits right of the title instead of the field, no 听一听 hint, two titled sections 「最近使用的小程序」 (更多 >) and 「常用的小程序」, and the peeking bar repeats the chat-list header (WeChat(N), search, +); tapping it closes the drawer (2026-12-02).' },
-  oaFolderEmpty: { source: 'verified', note: 'Android 8.0.79 (2026-12-02), an account that follows no subscription account: 「公众号」 still has its row (no preview) and opens to 「暂无消息」 alone under the search and person icons — no card, 更多消息 or 看一看.' },
-  oaMe: { source: 'verified', note: 'The person icon in 「公众号」 opens the reader\'s own page (Android 8.0.79, 2026-12-02): 设置 at the top right, then 我关注的公众号 / 赞、收藏和最近阅读 / 赞赏和付费 / 划线和留言 / 稍后听和播放历史, then 通知. 我关注的公众号 (tabs 最近更新 / 最近关注) said 「暂无关注的公众号」 although the account follows two service accounts: it lists subscription accounts only.' },
-  msgLongPress: { source: 'verified', note: 'Long-pressing a message (Android 8.0.79, 2026-12-02) opens a dark panel above it (below when there is no room), five actions per row, no scrim. A text message: 复制 转发 收藏 删除 多选 / 引用 提醒 连续朗读 翻译 搜一搜, with the whole text selected between two green handles. A link card: 转发 收藏 引用 删除 多选 / 提醒 连续朗读 (no 复制), the card greyed. Dismissed with back.' },
-  copyToast: { source: 'verified', note: '复制 closes the menu and shows the phone\'s own toast with WeChat\'s icon, 「已复制」, for under a second (Android 8.0.79, HyperOS, 2026-12-02). Copying a URL also made HyperOS offer 「打开浏览器」 in a banner, which is the phone, not WeChat. iOS not checked.' },
-  kfFolder: { source: 'verified', note: 'Customer-service conversations (mini programs, WeCom 微信客服) are folded into a 「客服消息」 entry; opening it lists each conversation (Android 8.0.79, 2026-12-01).' },
-  kfChatShape: { source: 'verified', note: 'A customer-service chat shows the agent name with 「>」 and the company under it; unsent messages carry a red 「!」; 「已接入智能助手」 appears as a grey system line (Android 8.0.79).' },
-  kfMenu: { source: 'verified', note: 'Tapping a msgmenu 「选：…」 line sends exactly that text as the user\'s message; 小叶同学 first says 「我看看哈，稍等～」, the grey 「已接入智能助手」 line appears, then the answer arrives (Android 8.0.79, 2026-12-01). Nothing is executed without 「确认执行」 (our code, core/space/src/kf/pipeline.ts).' },
+  oaFolderEmpty: { source: { ios: 'assumed', android: 'verified' }, note: 'Android 8.0.79 (2026-12-02), an account that follows no subscription account: 「公众号」 still has its row (no preview) and opens to 「暂无消息」 alone under the search and person icons — no card, 更多消息 or 看一看. iOS not checked (the iOS test account follows subscription accounts).' },
+  oaMe: { source: { ios: 'assumed', android: 'verified' }, note: 'The person icon in 「公众号」 opens the reader\'s own page (Android 8.0.79, 2026-12-02): 设置 at the top right, then 我关注的公众号 / 赞、收藏和最近阅读 / 赞赏和付费 / 划线和留言 / 稍后听和播放历史, then 通知. 我关注的公众号 (tabs 最近更新 / 最近关注) said 「暂无关注的公众号」 although the account follows two service accounts: it lists subscription accounts only. iOS 8.0.80 (golden oa-me.png) shows the same list plus a 浏览身份 row on top (and 我的公众号 for an account owner), but the simulator draws the Android layout on iOS, and the subscription-only 我关注的公众号 was not checked there.' },
+  msgLongPress: { source: { ios: 'assumed', android: 'verified' }, note: 'Long-pressing a message (Android 8.0.79, 2026-12-02) opens a dark panel above it (below when there is no room), five actions per row, no scrim. A text message: 复制 转发 收藏 删除 多选 / 引用 提醒 连续朗读 翻译 搜一搜, with the whole text selected between two green handles. A link card: 转发 收藏 引用 删除 多选 / 提醒 连续朗读 (no 复制), the card greyed. Dismissed with back. iOS not captured; the simulator draws the Android panel on iOS.' },
+  copyToast: { source: { ios: 'assumed', android: 'verified' }, note: '复制 closes the menu and shows the phone\'s own toast with WeChat\'s icon, 「已复制」, for under a second (Android 8.0.79, HyperOS, 2026-12-02). Copying a URL also made HyperOS offer 「打开浏览器」 in a banner, which is the phone, not WeChat. iOS not checked.' },
+  kfFolder: { source: { ios: 'assumed', android: 'verified' }, note: 'Customer-service conversations (mini programs, WeCom 微信客服) are folded into a 「客服消息」 entry; opening it lists each conversation (Android 8.0.79, 2026-12-01). iOS not captured; the simulator draws the Android 客服消息 page on iOS.' },
+  kfChatShape: { source: { ios: 'assumed', android: 'verified' }, note: 'A customer-service chat shows the agent name with 「>」 and the company under it; unsent messages carry a red 「!」; 「已接入智能助手」 appears as a grey system line (Android 8.0.79). iOS not captured; drawn with the Android layout there.' },
+  kfMenu: { source: { ios: 'assumed', android: 'verified' }, note: 'Tapping a msgmenu 「选：…」 line sends exactly that text as the user\'s message; 小叶同学 first says 「我看看哈，稍等～」, the grey 「已接入智能助手」 line appears, then the answer arrives (Android 8.0.79, 2026-12-01). Nothing is executed without 「确认执行」 (our code, core/space/src/kf/pipeline.ts). iOS not checked.' },
   kfMenuExpired: { source: 'doc', note: 'Our code says a stale menu id gets 「已过期，没有执行任何操作。」, but on the device (Android, 2026-12-01) a two-day-old 「选：…」 option was answered by the AI as a normal message instead. Treat 「已过期」 as unconfirmed for 「选：…」 options.' },
-  scanLoginNotice: { source: 'verified', note: 'Scanning the web console login code with a phone that follows 二四 活页 gets 「有人正在 Mac · Chrome 上登录活页。\n是你本人？点这里确认登录\n不是你发起的就不用理会，10 分钟后自动作废。」 from the account (Android 8.0.79, 2026-12-01).' },
+  scanLoginNotice: { source: { ios: 'assumed', android: 'verified' }, note: 'Scanning the web console login code with a phone that follows 二四 活页 gets 「有人正在 Mac · Chrome 上登录活页。\n是你本人？点这里确认登录\n不是你发起的就不用理会，10 分钟后自动作废。」 from the account (Android 8.0.79, 2026-12-01). iOS not checked.' },
   kfMenuResult: { source: 'assumed', note: 'What the bot actually does after 「确认执行」 is not triggered on a device (it would really change the account).' },
   servicePin: { source: 'verified', note: 'A service account is pinned from its profile: ··· → 置顶服务号 (取消置顶 once pinned); the sheet also has 推荐给朋友 / 更多信息 / 设置 / 投诉 / 不再关注 on Android 8.0.79, with 投诉 before 设置 on iOS 8.0.80 (both 2026-12-01).' },
   servicePinnedRow: { source: 'verified', note: 'A pinned service account gets its own pinned row at the top (blue-grey name, muted bell, preview = its latest message of any kind without the account prefix: a template notice title, or a free-form kf link card such as 「[链接] …」 that never shows in 「服务号」); it still appears in 「服务号」 too (Android 8.0.79 and iOS 8.0.80, 2026-12-01).' },
-  servicePinnedNotice: { source: 'verified', note: 'A new message to a pinned, muted service account updates its own row (preview and time) with a red dot and no count; 微信 (N) does not change, and a free-form kf message leaves the folded 「服务号」 entry untouched (iOS 8.0.80, 2026-12-01, a kf link card inside the 48h window).' },
-  servicePinnedTemplate: { source: 'verified', note: 'A template notice to a pinned account lands in that account\'s own chat and pinned row; the folded 「服务号」 entry does not change (Android 8.0.79, 2026-12-01: 「公文已生成通知 V4」 arrived while 「服务号」 kept showing the previous day\'s notice).' },
-  serviceMuteMeaning: { source: 'verified', note: 'What 消息免打扰 does, in WeChat\'s own words under the switch: 「开启后，所有通知将用红点显示，不再显示未读数字」 — on = red dot, off = unread number (iOS 8.0.80 设置 page, 2026-12-01).' },
-  serviceMuteOff: { source: 'verified', note: 'Turning 消息免打扰 off makes the account show an unread number instead of a dot, and its messages count toward 微信 (N): seen on Android 8.0.79 (2026-12-01, pinned 二四 活页 row showed a red 「1」, no bell, title WeChat(1)) and stated by the iOS 8.0.80 设置 page text.' },
+  servicePinnedNotice: { source: 'verified', note: 'A new message to a pinned, muted service account updates its own row (preview and time) with a red dot and no count; 微信 (N) does not change, and a free-form kf message leaves the folded 「服务号」 entry untouched (iOS 8.0.80, 2026-12-01, a kf link card inside the 48h window). Android 8.0.79 (2026-12-02): a pinned, muted account\'s reply gave its row a red dot and the bell, total unchanged.' },
+  servicePinnedTemplate: { source: { ios: 'assumed', android: 'verified' }, note: 'A template notice to a pinned account lands in that account\'s own chat and pinned row; the folded 「服务号」 entry does not change (Android 8.0.79, 2026-12-01: 「公文已生成通知 V4」 arrived while 「服务号」 kept showing the previous day\'s notice). iOS: a template notice to a pinned account not captured.' },
+  serviceMuteMeaning: { source: 'verified', note: 'What 消息免打扰 does, in WeChat\'s own words under the switch: 「开启后，所有通知将用红点显示，不再显示未读数字」 — on = red dot, off = unread number (iOS 8.0.80 设置 page, 2026-12-01). Android has no such note under its switch; the behaviour matched there (2026-12-02: muted = dot, off = number).' },
+  serviceMuteOff: { source: 'verified', note: 'Turning 消息免打扰 off makes the account show an unread number instead of a dot, and its messages count toward 微信 (N): seen on Android 8.0.79 (2026-12-01, pinned 二四 活页 row showed a red 「1」, no bell, title WeChat(1)) and stated by the iOS 8.0.80 设置 page text. Also seen on iOS 8.0.80 (2026-12-02): pinned with 免打扰 off, a red 「1」 and the total up by one.' },
   serviceSettings: { source: 'verified', note: 'The account 设置 page. Android 8.0.79: 消息免打扰 + 接收文章推送 (one note), 在聊天中使用位置信息, 添加到桌面, 清空内容, 通知消息管理, 个人信息与权限使用记录. iOS 8.0.80: 消息免打扰 (note: 红点, no number), 接收文章推送 (note), 通知消息管理 / 在聊天中使用位置信息 / 清空内容, 已获取的信息, 个人信息与权限使用记录. Neither has a pin switch (2026-12-01).' },
-  listOrder: { source: 'verified', note: 'Pinned first, then by latest message time.' },
-  titleCount: { source: 'verified', note: '微信 (N) counts unread messages in unmuted chats only.' },
-  mutedDot: { source: 'verified', note: 'Muted chats show a dot instead of a count.' },
-  serviceFolder: { source: 'verified', note: 'Service accounts have no row of their own; they live in the 「服务号」 entry.' },
-  serviceNoticeLifts: { source: 'verified', note: 'A template notice moves 「服务号」 up with [N条通知] and a dot; the title count does not change.' },
-  serviceFreeformSilent: { source: 'verified', note: 'Customer-service / free-form messages from a service account do not change the list.' },
+  listOrder: { source: 'verified', note: 'Pinned first, then by latest message time. iOS 8.0.80 and Android 8.0.79.' },
+  titleCount: { source: 'verified', note: '微信 (N) counts unread messages in unmuted chats only. 微信 (N) on iOS 8.0.80, WeChat(N) on Android 8.0.79.' },
+  mutedDot: { source: 'verified', note: 'Muted chats show a dot instead of a count. iOS 8.0.80 and Android 8.0.79 (muted 24小助理).' },
+  serviceFolder: { source: 'verified', note: 'Service accounts have no row of their own; they live in the 「服务号」 entry. iOS 8.0.80 and Android 8.0.79 (2026-12-01).' },
+  serviceNoticeLifts: { source: 'verified', note: 'A template notice moves 「服务号」 up with [N条通知] and a dot; the title count does not change. iOS 8.0.80 (2026-12-01); on Android 8.0.79 the entry carried the dot and [N条通知] that opening it cleared (serviceFolderClears).' },
+  serviceFreeformSilent: { source: { ios: 'verified', android: 'assumed' }, note: 'Customer-service / free-form messages from a service account do not change the list. Seen on iOS 8.0.80 (2026-12-01, two kf messages at 02:28 left the list unchanged). Not confirmed on Android: on 8.0.79 (2026-12-02) an unpinned account\'s customer-service reply moved 「服务号」 up with its preview (no dot, no count), which the simulator does not model.' },
   serviceFolderClears: { source: 'verified', note: 'Opening 「服务号」 clears its dot and [N条通知]; the preview keeps the last notice title (iOS 8.0.80 and Android 8.0.79, 2026-12-01).' },
   mpWarmStartAndroid: { source: 'verified', note: 'On Android a mini program opens straight to the page shell without the icon splash, warm or cold (after force-stopping WeChat): just the nav bar, capsule and a green progress line until the page loads (8.0.79, 2026-12-01).' },
-  mpHome: { source: 'verified', note: 'The house button left of the title (回到首页) relaunches the mini program on its home page (活页 LivePage → 微信读者, iOS 8.0.80).' },
-  mpSubscribeDeny: { source: 'verified', note: 'Tapping 拒绝 in the subscribe popup returns to the page body with no message (Android 8.0.79; the 「没开提醒，下次再点也行」 toast in our code was not seen).' },
-  privacyDenySilent: { source: 'verified', note: 'Tapping 拒绝 in the privacy prompt silently does nothing: no copy, no toast (Android 8.0.79, 活页 复制链接).' },
+  mpHome: { source: { ios: 'verified', android: 'assumed' }, note: 'The house button left of the title (回到首页) relaunches the mini program on its home page (活页 LivePage → 微信读者, iOS 8.0.80). Android not checked.' },
+  mpSubscribeDeny: { source: { ios: 'assumed', android: 'verified' }, note: 'Tapping 拒绝 in the subscribe popup returns to the page body with no message (Android 8.0.79; the 「没开提醒，下次再点也行」 toast in our code was not seen). iOS 拒绝 not captured.' },
+  privacyDenySilent: { source: { ios: 'assumed', android: 'verified' }, note: 'Tapping 拒绝 in the privacy prompt silently does nothing: no copy, no toast (Android 8.0.79, 活页 复制链接). iOS 拒绝 not captured.' },
   pickerRecentsAndroid: { source: 'verified', note: 'On Android 「选择聊天」 starts with a 「最近转发」 row of recent targets, closes with a ⌄ button, and the list header reads 创建聊天 | 转到WeCom (8.0.79).' },
   mpMenuRecentsAndroid: { source: 'verified', note: 'On Android the capsule ··· menu starts with a 「转发给」 row of recent chats; there is no 星标 tile (8.0.79).' },
-  noticeOpensChat: { source: 'verified', note: 'Tapping a notice card inside 「服务号」 opens that account chat.' },
-  followSheet: { source: 'verified', note: 'Following shows 「公众号消息将用小红点提醒」.' },
+  noticeOpensChat: { source: { ios: 'verified', android: 'assumed' }, note: 'Tapping a notice card inside 「服务号」 opens that account chat. Seen on iOS 8.0.80 (2026-12-01); Android not checked.' },
+  followSheet: { source: { ios: 'verified', android: 'assumed' }, note: 'Following shows 「公众号消息将用小红点提醒」. Seen on iOS 8.0.80 (2026-12-01, 二四 活页). Android not captured; the simulator shows the iOS sheet there.' },
   kfWindow: { source: 'doc', note: 'Customer-service messages: a user message opens 48 h for 5 messages; follow, scan or a click/scan menu tap opens 1 min for 3. Menu taps never open the 48 h window.' },
   subscribeOnce: { source: 'doc', note: 'One-time subscription: each user authorisation allows exactly one message, no expiry.' },
   subscriptionWhere: { source: 'doc', note: 'Subscription notices go into the account for followers, into 「服务通知」 for non-followers.' },
@@ -57,34 +80,34 @@ export const RULES = {
   h5OpenTag: { source: 'doc', note: 'A web page inside WeChat opens a mini program or an app only through the JS-SDK open tags wx-open-launch-weapp / wx-open-launch-app (certified service account, bound domain); outside WeChat it uses URL Scheme / URL Link.' },
   mpSubscribe: { source: 'doc', note: 'Mini-program subscribe messages land in 「服务通知」; 查看详情 opens the mini program.' },
   templateAllowed: { source: 'doc', note: 'Template messages: certified service accounts only, user-triggered service notices only; no marketing, promotion, red packets or coupons.' },
-  serviceNotificationsCount: { source: 'verified', note: '「服务通知」 shows a red count and adds to 微信 (N) (Android 8.0.79, 2026-12-01).' },
-  mpCardOpens: { source: 'verified', note: 'Tapping a mini-program card in a chat shows the launch splash (icon + name + capsule), then the page with the capsule (··· and ⦿) and a home button (iOS 8.0.80).' },
-  mpCapsuleClose: { source: 'verified', note: 'The capsule ⦿ closes the mini program and returns to the chat it was opened from.' },
-  newMsgPillTop: { source: 'verified', note: 'Opening a chat with many unread messages shows 「N条新消息」 with an up chevron at the top right (iOS 8.0.80, 15 unread). The threshold used here (10) is assumed.' },
+  serviceNotificationsCount: { source: { ios: 'assumed', android: 'verified' }, note: '「服务通知」 shows a red count and adds to 微信 (N) (Android 8.0.79, 2026-12-01). iOS not checked.' },
+  mpCardOpens: { source: 'verified', note: 'Tapping a mini-program card in a chat shows the launch splash (icon + name + capsule), then the page with the capsule (··· and ⦿) and a home button (iOS 8.0.80). Android 8.0.79 opens without the splash: see mpWarmStartAndroid.' },
+  mpCapsuleClose: { source: { ios: 'assumed', android: 'verified' }, note: 'The capsule ⦿ closes the mini program and returns to the chat it was opened from. Seen on Android 8.0.79 (back to the group chat, 2026-12-01); iOS close not captured.' },
+  newMsgPillTop: { source: { ios: 'verified', android: 'assumed' }, note: 'Opening a chat with many unread messages shows 「N条新消息」 with an up chevron at the top right (iOS 8.0.80, 15 unread). The threshold used here (10) is assumed. Android not captured: the top pill there uses the iOS position.' },
   newMsgPillBottom: { source: 'verified', note: 'On Android 8.0.79 a message arriving in the open chat shows 「N条新消息」 with a down chevron at the bottom right; on iOS 8.0.80 replies arriving in an open service chat showed no pill.' },
-  mpCapsuleMenu: { source: 'verified', note: 'The capsule ··· opens a sheet: mini program name and company, 转发给朋友 / 分享到朋友圈 / 星标 / 收藏 / 添加到我的小程序 / 添加到桌面 / 浮窗 / 设置 / 反馈与投诉 / 重新进入小程序 / 复制链接 / 翻译, 取消.' },
-  welcomeKf: { source: 'verified', note: 'After following, the account greets through a customer-service message (agent name + avatar above the bubble).' },
-  scanOpensChat: { source: 'verified', note: 'Scanning an account parameter QR (e.g. a subscribe code) as a follower opens that account chat; replies arrive there.' },
-  menuBar: { source: 'verified', note: 'A service account with a custom menu shows a keyboard toggle and 1–3 menu items instead of the input bar (iOS 8.0.80, 腾讯客服). 二四 活页 has no menu on the device.' },
+  mpCapsuleMenu: { source: 'verified', note: 'The capsule ··· opens a sheet: mini program name and company, 转发给朋友 / 分享到朋友圈 / 星标 / 收藏 / 添加到我的小程序 / 添加到桌面 / 浮窗 / 设置 / 反馈与投诉 / 重新进入小程序 / 复制链接 / 翻译, 取消. iOS 8.0.80; Android has its own menu (mpMenuRecentsAndroid).' },
+  welcomeKf: { source: { ios: 'verified', android: 'assumed' }, note: 'After following, the account greets through a customer-service message (agent name + avatar above the bubble). Seen on iOS 8.0.80 (2026-12-01, 二四 活页); Android not captured.' },
+  scanOpensChat: { source: { ios: 'verified', android: 'assumed' }, note: 'Scanning an account parameter QR (e.g. a subscribe code) as a follower opens that account chat; replies arrive there. Seen on iOS 8.0.80 (2026-12-01); Android not checked.' },
+  menuBar: { source: 'verified', note: 'A service account with a custom menu shows a keyboard toggle and 1–3 menu items instead of the input bar (iOS 8.0.80, 腾讯客服). 二四 活页 has no menu on the device. Android 8.0.79 too (招商银行, 2026-12-01).' },
   menuTap: { source: 'doc', note: 'Menu item types: view opens a web page, miniprogram opens the mini program (linked mini programs only), click sends an event that opens a 1-minute, 3-message customer-service window. At most 3 top-level items × 5 sub-items.' },
-  menuKeyboard: { source: 'verified', note: 'The keyboard toggle swaps the menu for the input bar, which then starts with a menu icon to switch back (iOS 8.0.80, 招商银行).' },
-  menuSub: { source: 'verified', note: 'A top-level item with ≡ opens a sub-menu card above it (one row per item, each with a link / mini-program / chat mark); tapping outside closes it (iOS 8.0.80, 招商银行).' },
-  pushCode: { source: 'verified', note: 'Scanning a LivePage push code as a follower: the account sends only the page card; the extra 「你在电脑上扫码的那一页…」 text in our code was not seen on the device (iOS 8.0.80, 2026-12-01).' },
-  keywordReplies: { source: 'verified', note: 'Keyword replies arrive in the account chat: link cards and texts from the agent, mini-program cards, image messages, texts with blue links.' },
-  typingTitle: { source: 'verified', note: 'While the account prepares a reply, the chat title reads 「对方正在输入...」.' },
-  aiLabel: { source: 'verified', note: 'AI-written customer-service replies carry 「内容由第三方 AI 生成」 under the bubble.' },
-  noticesRow: { source: 'verified', note: 'Once its notices are read, 「服务号」 shows a compact 「通知」 row; it opens the 「服务号通知」 list.' },
+  menuKeyboard: { source: 'verified', note: 'The keyboard toggle swaps the menu for the input bar, which then starts with a menu icon to switch back (iOS 8.0.80, 招商银行). Android 8.0.79 too (招商银行, 2026-12-01).' },
+  menuSub: { source: 'verified', note: 'A top-level item with ≡ opens a sub-menu card above it (one row per item, each with a link / mini-program / chat mark); tapping outside closes it (iOS 8.0.80, 招商银行). Android 8.0.79 too (招商银行, 2026-12-01).' },
+  pushCode: { source: { ios: 'verified', android: 'assumed' }, note: 'Scanning a LivePage push code as a follower: the account sends only the page card; the extra 「你在电脑上扫码的那一页…」 text in our code was not seen on the device (iOS 8.0.80, 2026-12-01). Android not checked.' },
+  keywordReplies: { source: 'verified', note: 'Keyword replies arrive in the account chat: link cards and texts from the agent, mini-program cards, image messages, texts with blue links. Reply kinds seen on iOS 8.0.80 (2026-12-01, 二四 活页); on Android 8.0.79 a reply to 「1」 arrived in the chat (2026-12-02).' },
+  typingTitle: { source: { ios: 'verified', android: 'assumed' }, note: 'While the account prepares a reply, the chat title reads 「对方正在输入...」. Seen on iOS 8.0.80 (2026-12-01); Android not captured, drawn with the iOS title.' },
+  aiLabel: { source: { ios: 'verified', android: 'assumed' }, note: 'AI-written customer-service replies carry 「内容由第三方 AI 生成」 under the bubble. Seen on iOS 8.0.80 (2026-12-01); Android not captured, drawn the iOS way.' },
+  noticesRow: { source: 'verified', note: 'Once its notices are read, 「服务号」 shows a compact 「通知」 row; it opens the 「服务号通知」 list. iOS 8.0.80; Android 8.0.79 also opens 「服务号」 on a 「通知」 row (2026-12-02).' },
   detailOpensWeb: { source: 'verified', note: '查看详情 on a template notice opens the linked page in the WeChat browser (× close, title over domain, ···) (iOS 8.0.80). Android 8.0.79 (2026-12-01): the same for a 服务通知 card (企业微信 → exmail.qq.com) and a 二四 活页 notice in 「通知」; tapping anywhere on a 服务通知 card does the same as 查看详情; while loading the title is the bare domain with a 3dp green line under the nav.' },
-  mpSubscribeAuth: { source: 'verified', note: 'wx.requestSubscribeMessage shows 「<小程序> 申请 · 发送一次以下消息」 with one switch per template; 允许 stays grey until a switch is on; 总是保持以上选择 is pre-ticked.' },
-  mpSubscribeAllowReturns: { source: 'verified', note: 'After 允许, the subscribe page closes and the reader is back on the page body.' },
-  privacyBeforeClipboard: { source: 'verified', note: 'The first clipboard call shows 「用户隐私保护提示」 (拒绝 / 同意); after 同意 the copy goes through and the mini program shows its toast.' },
-  sharePicker: { source: 'verified', note: '发给朋友 opens 「选择聊天」 (最近聊天, 创建聊天, 转到其他应用); picking a chat opens the 「发送给」 sheet with the card, a message field and 取消 / 发送.' },
+  mpSubscribeAuth: { source: 'verified', note: 'wx.requestSubscribeMessage shows 「<小程序> 申请 · 发送一次以下消息」 with one switch per template; 允许 stays grey until a switch is on; 总是保持以上选择 is pre-ticked. iOS 8.0.80 and Android 8.0.79 (2026-12-01).' },
+  mpSubscribeAllowReturns: { source: { ios: 'verified', android: 'assumed' }, note: 'After 允许, the subscribe page closes and the reader is back on the page body. Seen on iOS 8.0.80; on Android only 拒绝 was captured.' },
+  privacyBeforeClipboard: { source: 'verified', note: 'The first clipboard call shows 「用户隐私保护提示」 (拒绝 / 同意); after 同意 the copy goes through and the mini program shows its toast. The prompt seen on iOS 8.0.80 and Android 8.0.79; the copy and toast after 同意 only on iOS.' },
+  sharePicker: { source: 'verified', note: '发给朋友 opens 「选择聊天」 (最近聊天, 创建聊天, 转到其他应用); picking a chat opens the 「发送给」 sheet with the card, a message field and 取消 / 发送. iOS 8.0.80; Android 8.0.79 too, with the rows in pickerRecentsAndroid.' },
   shareSend: { source: 'assumed', note: '发送 puts the card into the chosen chat and returns to the mini program (not sent on the test device).' },
-  shareImage: { source: 'verified', note: 'wx.showShareImageMenu: dark overlay with the image and 发送给朋友 / 分享到朋友圈 / 收藏 / 保存图片 / 转发为贴图, × to close.' },
-  oaFollowNoSheet: { source: 'verified', note: 'Following a subscription account (profile button 「关注公众号」, then grey 「已关注公众号」) shows no 「小红点提醒」 sheet, unlike a service account (iOS 8.0.80, 36氪, 2026-12-01).' },
-  oaWelcomeDm: { source: 'verified', note: 'A subscription account\'s welcome after following is a 私信, not an article: the 「公众号」 entry takes its time and moves up with its preview unchanged; inside 「公众号」 a grey 「N条新通知 >」 pill with the account\'s round avatar sits above the article card; it opens the reader\'s 留言 / 赞 / 私信 page on 私信 (red 「+N」), and the pill is gone afterwards (iOS 8.0.80, 36氪, 2026-12-01). Whether the entry shows a red dot for it was not seen.' },
-  oaMoreEmpty: { source: 'verified', note: '「更多消息」 inside 「公众号」 stayed empty right after following an account whose welcome had arrived: the welcome 私信 does not show there (iOS 8.0.80, 2026-12-01). What fills it (older article pushes) is not captured yet.' },
-  oaFolder: { source: 'verified', note: 'Inside: the newest article as a card (source, headline, thumbnail, 查看余下N条), then 更多消息 and 看一看. Subscription-account content lives in the 「公众号」 entry, red [N条通知] prefix and dot, no count.' },
+  shareImage: { source: 'verified', note: 'wx.showShareImageMenu: dark overlay with the image and 发送给朋友 / 分享到朋友圈 / 收藏 / 保存图片 / 转发为贴图, × to close. iOS 8.0.80 and Android 8.0.79 (2026-12-01).' },
+  oaFollowNoSheet: { source: { ios: 'verified', android: 'assumed' }, note: 'Following a subscription account (profile button 「关注公众号」, then grey 「已关注公众号」) shows no 「小红点提醒」 sheet, unlike a service account (iOS 8.0.80, 36氪, 2026-12-01). Android not captured (the Android test account follows no subscription account).' },
+  oaWelcomeDm: { source: { ios: 'verified', android: 'assumed' }, note: 'A subscription account\'s welcome after following is a 私信, not an article: the 「公众号」 entry takes its time and moves up with its preview unchanged; inside 「公众号」 a grey 「N条新通知 >」 pill with the account\'s round avatar sits above the article card; it opens the reader\'s 留言 / 赞 / 私信 page on 私信 (red 「+N」), and the pill is gone afterwards (iOS 8.0.80, 36氪, 2026-12-01). Whether the entry shows a red dot for it was not seen. Android not captured: the pill and the 私信 page are drawn with the iOS layout there.' },
+  oaMoreEmpty: { source: { ios: 'verified', android: 'assumed' }, note: '「更多消息」 inside 「公众号」 stayed empty right after following an account whose welcome had arrived: the welcome 私信 does not show there (iOS 8.0.80, 2026-12-01). What fills it (older article pushes) is not captured yet. Android not captured; drawn with the iOS layout there.' },
+  oaFolder: { source: { ios: 'verified', android: 'assumed' }, note: 'Inside: the newest article as a card (source, headline, thumbnail, 查看余下N条), then 更多消息 and 看一看. Subscription-account content lives in the 「公众号」 entry, red [N条通知] prefix and dot, no count. Seen on iOS 8.0.80 (2026-12-01). On Android only the empty state was seen (oaFolderEmpty); the card, 更多消息 and 看一看 are drawn with the iOS layout there.' },
 };
 
 const H = 3600e3;
@@ -515,7 +538,7 @@ function pickerScene(w, t) {
 export function act(w0, a) {
   const w = clone(w0);
   const t = top(w);
-  const log = (text, rule) => w.log.push({ at: w.now, text, rule, source: rule ? RULES[rule]?.source : undefined });
+  const log = (text, rule) => w.log.push({ at: w.now, text, rule, source: rule ? ruleSource(rule, w.version) : undefined }); // resolved for this world's platform
   w.toast = null; w.toastApp = null; // toasts last one step
 
   switch (a.type) {

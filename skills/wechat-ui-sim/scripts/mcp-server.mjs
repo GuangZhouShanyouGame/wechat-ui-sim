@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { createInterface } from 'node:readline';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const { createWorld, act, view, targets, RULES } = await import(join(here, '..', 'sim', 'world.js'));
+const { createWorld, act, view, targets, rulesFor, platformOf } = await import(join(here, '..', 'sim', 'world.js'));
 const { comparePlans, toMarkdown } = await import(join(here, '..', 'sim', 'compare.js'));
 const WORLDS = join(here, '..', 'sim', 'worlds');
 
@@ -57,12 +57,12 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: { screenshot: { type: 'boolean' } } } },
   { name: 'wechat_event', description: 'Something happens outside the phone. type: notice {account,title,fields,link,purpose} · kf {account,text,agent} · user-message {chat,text} (keyword replies arrive after wait:replies) · scan {account,code} · receive {chat,message:{kind:text|link|miniprogram|image,text,title,appName,from,mention}} · follow {account} · subscribe-auth {account,count} · subscription-notice {account,title,fields} · mp-subscribe-message {appName,title,fields} · advance {hours,minutes}. Refused sends are logged with the rule and its source.',
     inputSchema: { type: 'object', properties: { event: { type: 'object' }, screenshot: { type: 'boolean' } }, required: ['event'] } },
-  { name: 'wechat_log', description: 'Every step so far, each with the rule applied and whether it was verified on a device, taken from docs, or assumed.',
+  { name: 'wechat_log', description: 'Every step so far, each with the rule applied and its source on this world\'s platform (ios / android, from the world version): verified on a device, taken from docs, or assumed.',
     inputSchema: { type: 'object', properties: {} } },
   { name: 'wechat_compare', description: 'Compare reach plans: each plan = {name, channel, send:[events], watch:<list row id>, open:[taps]}. Runs every plan from the same starting world and reports delivered or not (and why), what the chat list shows (count / red dot / nothing), position, change in the 微信 (N) count, taps to the content, and which rules were not verified on a device. Pass `world` (object) or `worldName`.',
     inputSchema: { type: 'object', properties: { title: { type: 'string' }, world: { type: 'object' }, worldName: { type: 'string' }, plans: { type: 'array' } }, required: ['plans'] } },
-  { name: 'wechat_rules', description: 'All behaviour rules the simulator applies, with their source (verified / doc / assumed).',
-    inputSchema: { type: 'object', properties: {} } },
+  { name: 'wechat_rules', description: 'All behaviour rules the simulator applies. Each has `source` (verified / doc / assumed) for the current world\'s platform, `sources` per platform ({ios, android}) and a note. Pass platform ("ios" | "android") to resolve for the other one.',
+    inputSchema: { type: 'object', properties: { platform: { type: 'string', enum: ['ios', 'android'] } } } },
 ];
 
 async function call(name, args = {}) {
@@ -81,7 +81,7 @@ async function call(name, args = {}) {
       const results = comparePlans(seed, args.plans);
       return { content: [{ type: 'text', text: toMarkdown(args.title || '方案对比', results) }, { type: 'text', text: JSON.stringify(results) }] };
     }
-    case 'wechat_rules': return { content: [{ type: 'text', text: JSON.stringify(RULES, null, 2) }] };
+    case 'wechat_rules': { const platform = platformOf(args.platform || world.version); return { content: [{ type: 'text', text: JSON.stringify({ platform, rules: rulesFor(platform) }, null, 2) }] }; }
     default: throw new Error(`unknown tool ${name}`);
   }
 }
