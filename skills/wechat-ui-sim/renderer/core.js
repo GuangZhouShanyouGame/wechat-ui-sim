@@ -1260,7 +1260,8 @@ SCREEN_CSS['share-picker'] = (t) => {
   .sp-l{left:16px}.sp-r{right:16px}
   .sp-s{height:${p.searchH}px;padding:${p.searchPad}px 8px 0}
   .sp-list{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:${p.radius}px ${p.radius}px 0 0;overflow:hidden}
-  .sp-sec{height:${p.secH}px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:14px;color:#7f7f7f}
+  .sp-sec{box-sizing:border-box;height:${p.secH}px;display:flex;align-items:center;justify-content:space-between;padding:${p.secPadT ?? 0}px 16px 0;font-size:14px;color:#7f7f7f}
+  .sp-sec>span:first-child{color:${p.secColor ?? '#7f7f7f'};font-weight:${p.secWeight ?? 400}}
   .sp-links{display:flex;align-items:center;color:#576b95}
   .sp-sep{width:.5px;height:14px;background:#d9d9d9;margin:0 8px}
   .sp-row{position:relative;height:${p.rowH}px;display:flex;align-items:center;padding-left:16px}
