@@ -559,7 +559,7 @@ function miniProgram(scene, t, dev) {
       <div class="nav mp-nav">${scene.back ? `<span class="mp-home" data-sim="mp:back" style="left:${t.miniProgram.backX ?? t.miniProgram.homeX}px">${icon('back-outlined', 24, fg)}</span>` : scene.home === false ? '' : `<span class="mp-home" data-sim="mp:home">${homeIcon(fg)}</span>`}
         <div class="nav-title" style="color:${fg};font-weight:${mp.titleWeight}">${esc(scene.title || '')}</div></div></div>
     ${capsule(dark)}
-    <div class="mp-body" style="top:${top + t.nav.height}px;background:${scene.bodyBg || '#fff'}">${content}</div>${scene.loading ? `<div style="position:absolute;left:0;top:${top + t.nav.height}px;height:3px;width:${scene.loading === true ? 83 : scene.loading}px;background:${t.platform === 'android' ? '#58be6a' : t.color.green};z-index:6"></div>` : ''}${t.platform === 'android' ? '<div class="gesture" style="z-index:12"></div>' : ''}`;
+    <div class="mp-body" style="top:${top + t.nav.height}px;background:${scene.bodyBg || '#fff'}">${content}</div>${scene.loading ? `<div style="position:absolute;left:0;top:${top + t.nav.height}px;height:3px;width:${scene.loading === true ? 83 : scene.loading}px;background:${t.platform === 'android' ? '#58be6a' : t.color.green};z-index:6"></div>` : ''}${t.platform === 'android' ? (scene.content ? '<div class="gesture" style="z-index:12"></div>' : '<div style="position:absolute;left:0;right:0;bottom:0;height:15px;background:#f7f7f7;z-index:11"></div><div class="gesture" style="z-index:12;background:#949494"></div>') : ''}`;
 }
 
 // ---------- inside the 「公众号」 entry ----------
