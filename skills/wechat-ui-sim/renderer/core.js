@@ -1453,12 +1453,13 @@ SCREEN_CSS['oa-more'] = (t) => `
 // group-chat-webhook-news-card.png, Xiaomi 17 Pro Max, 2026-12-02. Not WeChat: its own grey
 // (#ebedf0) ground, ← back, ✦ and ⋮ on the right, a 38dp robot avatar and a 256dp-wide card
 // with the cover on top (cropped to 256×156), a 2-line title and a 3-line grey description.
-const WECOM = { bg: '#ebedf0', sys: '#9ea0a3', link: '#3a6ea5', titleSize: 18.5, timeSize: 13, sysSize: 14, sysPitch: 40.6,
+const WECOM = { bg: '#ebedf0', sys: '#9ea0a3', link: '#417ce8', titleSize: 18.5, timeSize: 13, sysSize: 12.9, sysPitch: 40.6,
   av: 38, avX: 10, avR: 6, nameSize: 12.5, nameColor: '#9ea0a3', cardX: 58, cardW: 255.7, imgH: 156.3, radius: 8,
-  tSize: 16.6, tLine: 21, tColor: '#000', dSize: 13.9, dLine: 17.3, dColor: '#85888c', inputTop: 796.7 };
+  tSize: 15.8, tLine: 21, tColor: '#000', dSize: 12.8, dLine: 17.3, dColor: '#85888c', inputTop: 796.7 };
 function wecomGroup(scene, t, dev) {
   const W = WECOM;
-  const robot = `<svg viewBox="0 0 38 38" width="38" height="38" style="display:block"><rect width="38" height="38" rx="${W.avR}" fill="#5ca8f1"/><path d="M11 12.5h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-4.5 3.3v-3.3H11a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z" fill="#fff"/><circle cx="15" cy="19" r="1.4" fill="#5ca8f1"/><circle cx="19" cy="19" r="1.4" fill="#5ca8f1"/><circle cx="23" cy="19" r="1.4" fill="#5ca8f1"/></svg>`;
+  // WeCom's default 群机器人 avatar: a speech bubble with two eyes and a slanted tail (group-chat-webhook-news-card.png).
+  const robot = `<svg viewBox="0 0 38 38" width="38" height="38" style="display:block"><rect width="38" height="38" rx="${W.avR}" fill="#5ca8f1"/><path d="M13.5 12.8H28.3a3 3 0 0 1 3 3V27.9a3 3 0 0 1-3 3H24.3L25.5 26.3 18.1 35.3V30.9H13.5a3 3 0 0 1-3-3V15.8a3 3 0 0 1 3-3z" fill="#fff"/><circle cx="17.1" cy="21.3" r="1.9" fill="#5ca8f1"/><circle cx="24.7" cy="21.3" r="1.9" fill="#5ca8f1"/></svg>`;
   let y = dev.statusBar + 60; // first item top (time stamp line)
   const items = (scene.messages || []).map((m) => {
     if (m.type === 'time') { const h = `<div class="wc-time" style="top:${y}px">${esc(m.text)}</div>`; y += 36.7; return h; }
