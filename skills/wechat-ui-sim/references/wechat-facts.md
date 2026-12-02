@@ -189,3 +189,13 @@ From the accessibility tree and pixels of the golden screenshots: status bar 48p
 | 合并转发: 多选 › 转发 → sheet 逐条转发 / 合并转发 / 取消 → 「选择聊天」 → 「发送给」 with a small 聊天记录 card. The card's title is Android 「<me>与<chat>的聊天记录」, iOS (from 文件传输助手) 「<me>的聊天记录」; summary lines 「<sender>: [位置] X / [公众号名片] X / [文件] X」; the row preview is 「[聊天记录]」. Opened: a 「聊天记录」 page with the date under the title and each message with name + time. | Verified, iOS 8.0.80 and Android 8.0.79, 2026-12-02 |
 | A 视频号 share in a chat: portrait cover card with the 视频号 mark and author; row preview 「[视频号] <author>的视频」. 位置 / 公众号名片 cards: white, hairline label line. A file card: name, size, type tile (Android). | Verified (file: Android only) |
 | A 公众号 article's ··· menu: logo + name ›, Android 「转发给」 recents, then iOS 转发给朋友 分享到朋友圈 收藏 搜一搜 用电脑打开 用默认浏览器打开 / 听全文 稍后听 不喜欢 投诉 复制链接 赞、收藏和最近阅读; Android … 在浏览器中打开 / 浮窗 听全文 保存为图片 不喜欢 投诉 复制链接. | Seen, iOS and Android |
+
+## Added in loop 23 (2026-12-02; LLLL on Android 8.0.79, Ron on iOS 8.0.80; nothing sent)
+
+| Fact | Status |
+|---|---|
+| A mini program's wx.getLocation (小程序示例 › 接口 › 位置 › 获取位置): white half sheet, 「小程序示例 申请」 + ⓘ, 「获取你的位置信息」, the declared purpose, 拒绝 (grey, green text) / 允许 (green), unticked 「已阅读并接受《小程序示例小程序隐私保护指引》」. 拒绝 closes it with nothing else; the page keeps 「未获取」. | Verified, iOS and Android (allow not tried) |
+| 收藏 from a message's long-press menu: a dark bar above the input bar 「✓ 已收藏 … 添加标签 >」 for ~2 s. iOS's first 收藏 ever showed a 「如何查看收藏」 alert (确定) instead. iOS 名片 messages have no 收藏 in their menu. | Verified, iOS and Android |
+| 删除 a message: Android asks 「确认删除？」 取消 / 删除 (red) in a centred dialog; iOS asks 「是否删除该条消息?」 确定 (red) / 取消 in a bottom sheet. No toast afterwards; the message is gone from that phone. | Verified, iOS and Android |
+| Offline: the chat list shows a pink 「当前无法连接网络，可检查网络设置是否正常。」 strip with a red ! above the rows within ~4 s; it goes ~6 s after the network returns; the title is unchanged. Airplane mode alone kept Wi-Fi on and showed nothing. | Verified, Android (iOS not tried) |
+| 朋友圈 ·· on a post: a dark box 「♡ 赞 \| ▭ 评论」 to its left; tapping elsewhere closes it. | Verified, Android (赞 / 评论 not tapped) |

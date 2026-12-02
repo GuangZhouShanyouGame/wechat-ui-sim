@@ -167,6 +167,11 @@ export const RULES = {
   recordMessage: { source: { ios: 'verified', android: 'verified' }, note: 'A 合并转发 聊天记录 card: title (Android 「<me>与<chat>的聊天记录」, iOS from 文件传输助手 「<me>的聊天记录」), up to three grey summary lines 「<sender>: [位置] X / [公众号名片] X / [文件] X」, a hairline and 「聊天记录」. The row previews 「[聊天记录]」 (both). Tapping opens the 「聊天记录」 page: the title, the date under it, each message with avatar (only when the sender changes), name + time (Android HH:MM:SS) and the card on a light grey panel.' },
   mergeForward: { source: { ios: 'verified', android: 'verified' }, note: '多选 › 转发 opens an action sheet 逐条转发 / 合并转发 / 取消. 合并转发 → 「选择聊天」 → 「发送给」 with a small 聊天记录 card → 发送 puts the record card in that chat and returns to the chat (out of 多选). 逐条转发 not tried.' },
   xcardPreviews: { source: { ios: 'assumed', android: 'assumed' }, note: 'Chat-row previews 「[文件] name」, 「[位置] title」, 「[公众号名片] name」 (「[个人名片]」 for a person), 「[视频]」: the same tags are verified inside 聊天记录 summary lines, the rows themselves were not captured (newer messages covered them).' },
+  favToast: { source: { ios: 'verified', android: 'verified' }, note: '收藏 in a message\'s long-press menu shows WeChat\'s own dark bar above the input bar for ~2 s: 「✓ 已收藏」 left, grey 「添加标签 >」 right (2026-12-02 loop 23, 文件传输助手, a PDF on Android and a 聊天记录 card on iOS). On iOS the very first 收藏 of the account showed a centred alert 「如何查看收藏」 (收藏的内容将会上传保存，在其他设备上登录微信也可以查看。/ 在「我 > 收藏」中，你可以查看收藏的内容，该内容仅自己可见。, 确定) and no bar; the next 收藏 showed the bar. iOS 名片 messages have no 收藏 item. 添加标签 not tapped.' },
+  deleteMessage: { source: { ios: 'verified', android: 'verified' }, note: '删除 in the long-press menu asks first — Android: a centred dialog 「确认删除？」 取消 | 删除 (red); iOS: a bottom sheet 「是否删除该条消息?」 确定 (red) / 取消 — then the message disappears from this phone only, with no toast; the list keeps its bottom edge (2026-12-02 loop 23, 文件传输助手: a video on Android, a 名片 on iOS). Assumed: the chat row falls back to the previous message when the last one is deleted.' },
+  momentsMenu: { source: { ios: 'assumed', android: 'verified' }, note: 'The ·· under a 朋友圈 post opens a small dark box to its left: ♡ 赞 | ▭ 评论; a tap anywhere else closes it (Android 8.0.79, 2026-12-02 loop 23; nothing liked or commented). Assumed, never tapped: 赞 adds your name to the likes box (and the item then reads 取消); 评论 opens the keyboard with a comment field.' },
+  netBanner: { source: { ios: 'assumed', android: 'verified' }, note: 'With no network the chat list shows a pink strip 「当前无法连接网络，可检查网络设置是否正常。」 with a red round ! above the rows (above 已登录Mac); it came within 4 s of airplane mode + Wi-Fi off and went ~6 s after the network was back, the title unchanged (Android 8.0.79, 2026-12-02 loop 23; airplane mode alone left Wi-Fi on and showed nothing). iOS not tried. Engine event {type: "network", online: false|true}.' },
+  mpLocationAuth: { source: { ios: 'verified', android: 'verified' }, note: 'A mini program calling wx.getLocation the first time shows a white half sheet: logo, 「<小程序> 申请」, ⓘ, 「获取你的位置信息」, the purpose text the developer declared, 拒绝 (grey, green text) | 允许 (green), and an unticked 「已阅读并接受《…小程序隐私保护指引》」 (2026-12-02 loop 23, 小程序示例 › 接口 › 位置 › 获取位置 on both phones). 拒绝 closes it silently — no toast, the page still shows 未获取. Allow and asking again after a refusal are not tried (assumed: 允许 returns the location; after 拒绝 the call fails silently until changed in 设置).' },
   articleMenu: { source: { ios: 'verified', android: 'verified' }, note: 'The ··· on a 公众号 article opens a sheet: the account logo + name ›, (Android) a 「转发给」 row of recent chats, then two rows of tiles — iOS 转发给朋友 分享到朋友圈 收藏 搜一搜 用电脑打开 用默认浏览器打开 / 听全文 稍后听 不喜欢 投诉 复制链接 赞、收藏和最近阅读; Android … 在浏览器中打开 / 浮窗 听全文 保存为图片 不喜欢 投诉 复制链接 — and 取消. Only 分享到朋友圈 was tapped (compose page, cancelled; loop 20); the other tiles are not modelled.' },
   mpPhoneAuth: { source: { ios: 'verified', android: 'verified' }, note: 'A mini-program button with open-type getPhoneNumber raises WeChat\'s half-screen (iOS 8.0.80 / Android 8.0.79, 接龙管家 个人信息 › 获取手机号, 2026-12-02): app icon + name and ⓘ, bold 「申请获取并验证你的手机号」, the developer\'s reason in grey, a white card with the masked WeChat-bound number over 「微信绑定号码」, a white 「不允许」 card and a 「使用其它号码」 link; the page behind dims 30%. 不允许 closes it with nothing else on screen (both). Tapping the number (allow) was not done: assumed to close and hand the number to the mini program. No 用户隐私保护提示 came first there (the mini program had not asked for one).' },
   mpNicknameStrip: { source: { ios: 'verified', android: 'verified' }, note: 'Focusing a nickname input (type="nickname") puts a 「用微信昵称」 card with the account\'s WeChat nickname on a grey band above the keyboard (iOS 8.0.80 / Android 8.0.79, 2026-12-02, 接龙管家 › 个人信息). Tapping it (fills the field with the nickname) was not tried: assumed.' },
@@ -391,6 +396,7 @@ export function listScene(w) {
     statusBar: { time: fmtTime(w, w.now) },
     unreadTotal: total,
     chats: rows.map((r) => r.row),
+    ...(w.offline ? { netError: true } : {}), // rule netBanner
   };
   // A held / swiped row (rule rowActions): Android draws the pressed row and the long-press menu,
   // iOS the row slid left with its buttons.
@@ -600,6 +606,7 @@ export function view(w) {
   if (t.screen === 'webview' && t.halfChat) { const cs = chatScene(w, t.halfChat); scene.halfChat = { title: cs.title, messages: cs.messages, input: cs.input }; } // rule halfScreenChat
   if (w.sheet) scene.sheet = w.sheet;
   if (w.alert) scene.alert = w.alert;
+  if (w.favToast) scene.favToast = true; // rule favToast
   if (w.toast) { scene.toast = w.toast; if (w.toastApp) scene.toastApp = w.toastApp; }
   if (w.banner) scene.msgBanner = { name: w.banner.name, avatar: w.banner.avatar, text: w.banner.text, simId: `banner:${w.banner.chat}` };
   return scene;
@@ -712,7 +719,7 @@ const domainOf = (u) => { try { return new URL(u).host; } catch { return ''; } }
 // rule momentsFeed: the world's `moments` posts (fictional), `momentsCover` as the cover
 function momentsScene(w, t) {
   return { screen: 'moments', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) }, cover: w.momentsCover,
-    me: { name: w.me?.name || '我', avatar: w.me?.avatar }, posts: (w.moments || []).map((p) => ({ ...p })) };
+    me: { name: w.me?.name || '我', avatar: w.me?.avatar }, posts: (w.moments || []).map((p) => ({ ...p, liked: (p.likes || []).includes(w.me?.name || '我') })), ...(t.menu != null ? { menu: t.menu } : {}) };
 }
 // rule articlePage: the article's own page (w.pages[url] or a placeholder) with WeChat's bottom bar
 function articleScene(w, t) {
@@ -806,11 +813,17 @@ function pickerScene(w, t) {
 // World events: {type:'receive', chat, message}, {type:'notice', account, title, fields, link},
 //               {type:'kf', account, text}, {type:'follow', account}, {type:'advance', hours}
 
+// rule deleteMessage: drop a message from this phone's copy of the chat
+function deleteMessage(w, chatId, msgId) {
+  const c = chat(w, chatId); if (!c) return;
+  c.messages = c.messages.filter((m) => m.id !== msgId);
+}
+
 export function act(w0, a) {
   const w = clone(w0);
   const t = top(w);
   const log = (text, rule) => w.log.push({ at: w.now, text, rule, source: rule ? ruleSource(rule, w.version) : undefined }); // resolved for this world's platform
-  w.toast = null; w.toastApp = null; w.banner = null; // toasts and banners last one step
+  w.toast = null; w.toastApp = null; w.banner = null; w.favToast = null; // toasts and banners last one step
 
   switch (a.type) {
     case 'back':
@@ -835,6 +848,13 @@ export function act(w0, a) {
         if (t.screen === 'webview' && !String(w.version).startsWith('android')) { t.halfChat = c.id; log(`点横幅：「${c.name}」会话以半屏盖在网页上（入口未验证）`, 'halfScreenChatEntry'); break; }
         w.stack.push({ screen: 'chat', chat: c.id }); log(`点横幅：打开「${c.name}」会话（未验证）`, 'inAppBanner'); break;
       }
+      if (w.alert?.del != null) { // rule deleteMessage (Android confirm)
+        const del = w.alert.del; w.alert = null;
+        if (kind === 'msgdel' && id === 'confirm') { deleteMessage(w, t.chat, del); log('点「删除」：消息从这台手机上删掉，没有提示', 'deleteMessage'); }
+        else log('取消删除', 'deleteMessage');
+        break;
+      }
+      if (w.alert?.fav) { w.alert = null; log('点「确定」：关掉「如何查看收藏」', 'favToast'); break; }
       if (w.alert) { w.alert = null; log('点「知道了」：关掉提示', 'groupNoticeAlert'); break; }
       if (w.sheet) { sheetTap(w, t, kind, id, log); break; }
       if (t.screen === 'webview' && t.halfChat) { // rule halfScreenChat
@@ -865,6 +885,12 @@ export function act(w0, a) {
       }
       if (kind === 'search' && id === 'open' && ['chat-list', 'discover', 'contacts'].includes(t.screen)) { w.stack.push({ screen: 'search', query: '' }); log('点搜索：打开「搜索」页（最近在搜，键盘弹起）', 'searchPage'); break; }
       if (((t.screen === 'discover' && kind === 'discover') || (t.screen === 'me' && kind === 'me')) && id === 'moments') { w.stack.push({ screen: 'moments' }); log('打开「朋友圈」：封面、自己的名字和头像，下面是朋友的动态', 'momentsFeed'); break; }
+      if (t.screen === 'moments' && kind === 'moments' && t.menu != null) { // rule momentsMenu
+        const pi = t.menu; t.menu = null;
+        if (id === 'like') { const p = (w.moments || [])[pi]; const me = w.me?.name || '我'; if (p) { p.likes = p.likes || []; p.liked = !p.likes.includes(me); p.likes = p.liked ? [...p.likes, me] : p.likes.filter((x) => x !== me); } log(p?.liked ? '点「赞」：我的名字加进点赞框（未在真机上点过）' : '点「取消」：取消点赞（未验证）', 'momentsMenu'); break; }
+        log(id === 'comment' ? '点「评论」：评论输入框（未建模）' : '点别处：收起「赞 / 评论」', 'momentsMenu'); break;
+      }
+      if (t.screen === 'moments' && kind === 'moments' && id === 'more') { t.menu = Number(String(a.target).split(':')[2]); log('点 ··：左边弹出「赞 | 评论」', 'momentsMenu'); break; }
       if (t.screen === 'moments' && kind === 'moments') { log(`朋友圈里点了「${{ camera: '相机（发表）', cover: '封面', me: '自己的头像', more: '··', profile: '头像', image: '图片', link: '链接卡片' }[id.split(':')[0]] || id}」（之后未建模）`, 'momentsFeed'); break; }
       if (t.screen === 'article' && kind === 'nav' && id === 'more') { // rule articleMenu
         const n = w.oaItems.find((x) => x.id === t.item) || {}; const acc = w.chats.find((c) => c.name === n.source);
@@ -982,6 +1008,16 @@ export function act(w0, a) {
           if (String(w.version).startsWith('android')) { recallMessage(held); log('点「撤回」：消息变成「你撤回了一条消息 重新编辑」（安卓不再确认）', 'recallOwn'); break; }
           w.sheet = { kind: 'actions', title: '撤回该条消息?', items: [{ text: '撤回', red: true, simId: 'sheet:recall' }], simId: 'sheet:cancel', button: '取消', recall: held.id };
           log('点「撤回」：底部弹出「撤回该条消息?」', 'recallOwn'); break;
+        }
+        if (kind === 'msgact' && id === 'fav' && held) { // rule favToast
+          w.favorites = [...(w.favorites || []), held.id];
+          if (!String(w.version).startsWith('android') && !w.favSeen) { w.favSeen = true; w.alert = { fav: true, title: '如何查看收藏', text: '收藏的内容将会上传保存，在其他设\n备上登录微信也可以查看。\n\n在「我 > 收藏」中，你可以查看收藏\n的内容，该内容仅自己可见。', buttons: [{ text: '确定', simId: 'alert:ok' }] }; log('点「收藏」：第一次收藏，弹出「如何查看收藏」', 'favToast'); break; }
+          w.favSeen = true; w.favToast = true; log('点「收藏」：输入栏上方出现「✓ 已收藏  添加标签 >」', 'favToast'); break;
+        }
+        if (kind === 'msgact' && id === 'delete' && held) { // rule deleteMessage
+          if (String(w.version).startsWith('android')) { w.alert = { del: held.id, text: '确认删除？', buttons: [{ text: '取消', color: '#191919', simId: 'msgdel:cancel' }, { text: '删除', color: '#eb5048', simId: 'msgdel:confirm' }] }; log('点「删除」：弹出「确认删除？」', 'deleteMessage'); break; }
+          w.sheet = { kind: 'actions', title: '是否删除该条消息?', items: [{ text: '确定', red: true, simId: 'sheet:delete' }], simId: 'sheet:cancel', button: '取消', del: held.id };
+          log('点「删除」：底部弹出「是否删除该条消息?」', 'deleteMessage'); break;
         }
         if (kind === 'msgact' && id === 'quote' && held) { // rule quoteReply
           const c = chat(w, t.chat);
@@ -1131,6 +1167,10 @@ export function act(w0, a) {
       break;
     }
 
+    case 'network': { // rule netBanner: {type: 'network', online: false|true}
+      w.offline = a.online === false;
+      log(w.offline ? '手机断网：会话列表顶上出现「当前无法连接网络，可检查网络设置是否正常。」' : '网络恢复：几秒后提示条消失', 'netBanner'); break;
+    }
     case 'receive': {
       const c = chat(w, a.chat); if (!c) throw new Error(`no chat ${a.chat}`);
       const m = { id: a.message.id || `m${Date.now()}${c.messages.length}`, from: a.message.from || c.name, ...a.message, at: w.now };
@@ -1357,6 +1397,11 @@ function doHotspot(w, t, h, log) {
     w.sheet = { kind: 'phone-auth', appName: t.appName, appIcon: t.appIcon || app.appIcon, reason: d.phone.reason || '', number: w.phoneNumber || '138****0000', simId: 'sheet:deny' };
     log(`${h.label || '获取手机号'}：微信弹出「申请获取并验证你的手机号」半屏`, 'mpPhoneAuth');
   }
+  else if (d.location) { // rule mpLocationAuth
+    if (app.location === 'denied') log(`${h.label || '获取位置'}：之前拒绝过，不再弹窗，调用直接失败（未验证）`, 'mpLocationAuth');
+    else if (app.location === 'allowed') log(`${h.label || '获取位置'}：已允许，直接拿到位置（未验证）`, 'mpLocationAuth');
+    else { w.sheet = { kind: 'mp-location', appName: t.appName, appIcon: t.appIcon || app.appIcon, text: d.location.reason || '', simId: 'sheet:deny' }; log(`${h.label || '获取位置'}：微信弹出「获取你的位置信息」半屏`, 'mpLocationAuth'); }
+  }
   else if (d.nickname) { t.nicknameStrip = true; log(`${h.label || '昵称'}：输入框获得焦点，键盘上方出现「用微信昵称 ${w.me?.name || '我'}」`, 'mpNicknameStrip'); }
   else if (d.avatar) { // rule mpChooseAvatar
     w.sheet = { kind: 'actions', rowH: String(w.version).startsWith('android') ? 55 : 54.5, gap: 8, cancelH: String(w.version).startsWith('android') ? 70 : 89, chooseAvatar: true,
@@ -1427,6 +1472,17 @@ function sheetTap(w, t, kind, id, log) {
   if (sh.kind === 'article-menu') { // rule articleMenu
     w.sheet = null;
     log(kind === 'sheet' ? '取消：收起菜单' : `点「${ARTICLE_TILE_LABEL[id] || id}」（之后的页面未建模）`, 'articleMenu'); return;
+  }
+  if (sh.del != null) { // rule deleteMessage (iOS confirm)
+    w.sheet = null;
+    if (kind === 'sheet' && id === 'delete') { deleteMessage(w, t.chat, sh.del); log('点「确定」：消息从这台手机上删掉，没有提示', 'deleteMessage'); }
+    else log('取消删除', 'deleteMessage');
+    return;
+  }
+  if (sh.kind === 'mp-location') { // rule mpLocationAuth
+    w.sheet = null;
+    const app = (w.apps || {})[sh.appName]; if (app) app.location = id === 'allow' ? 'allowed' : id === 'deny' ? 'denied' : app.location;
+    log(id === 'allow' ? '点「允许」：小程序拿到位置（未在真机上点过）' : id === 'deny' ? '点「拒绝」：半屏收起，没有任何提示，页面不变' : `点「${id}」（未建模）`, 'mpLocationAuth'); return;
   }
   if (sh.recall != null) { // rule recallOwn (iOS confirm)
     w.sheet = null;
@@ -1604,6 +1660,7 @@ export function targets(w) {
     const sh = s.sheet;
     if (sh.kind === 'subscribe-auth') return [...sh.items.map((x, i) => ({ id: `switch:${i}`, label: `${x.on ? '关闭' : '打开'}「${x.title}」` })), { id: 'sheet:keep', label: '总是保持以上选择' }, { id: 'sheet:deny', label: '拒绝' }, { id: 'sheet:allow', label: sh.items.some((x) => x.on) ? '允许' : '允许（灰）' }];
     if (sh.kind === 'privacy') return [{ id: 'sheet:deny', label: '拒绝' }, { id: 'sheet:allow', label: '同意' }];
+    if (sh.kind === 'mp-location') return [{ id: 'sheet:deny', label: '拒绝' }, { id: 'sheet:allow', label: '允许' }];
     if (sh.kind === 'share-confirm') return [{ id: 'sheet:cancel', label: '取消' }, { id: 'sheet:send', label: '发送' }];
     if (sh.kind === 'share-image') return [{ id: 'sheet:cancel', label: '关闭' }];
     if (sh.kind === 'at-picker') return [...sh.members.map((m, i) => ({ id: `at:${i}`, label: `提醒 ${m.name}` })), { id: 'at:close', label: '收起' }];
@@ -1615,6 +1672,7 @@ export function targets(w) {
     if (sh.kind === 'capsule-menu') return [...['settings', 'mine', 'share', 'fav', 'link'].map((k) => ({ id: `mpmenu:${k}`, label: MP_TILE_LABEL[k] })), { id: sh.simId || 'sheet:cancel', label: '取消' }];
     return [{ id: sh.simId, label: sh.button }];
   }
+  if (s.alert) return (s.alert.buttons || [{ text: s.alert.button || '知道了', simId: 'alert:ok' }]).map((b, i) => ({ id: b.simId || `alert:${i}`, label: b.text }));
   const ban = s.msgBanner ? [{ id: s.msgBanner.simId, label: `点顶部横幅「${s.msgBanner.name}」` }] : [];
   if (ban.length) return [...ban, ...targetsNoBanner(w, s, hot)];
   return targetsNoBanner(w, s, hot);
@@ -1629,6 +1687,7 @@ function targetsNoBanner(w, s, hot) {
   if (s.screen === 'service-settings') return [{ id: 'nav:back', label: '返回' }, ...s.groups.flatMap((g) => g.rows.filter((r) => r.simId).map((r) => ({ id: r.simId, label: `${r.switch ? '关闭' : '打开'}「${r.title}」` })))];
   if (s.screen === 'group-info') return [{ id: 'nav:back', label: '返回' }, { id: 'gi:mute', label: `${s.muted ? '关闭' : '打开'}「消息免打扰」` }, { id: 'gi:pin', label: `${s.pinned ? '关闭' : '打开'}「置顶聊天」` }, { id: 'gi:save', label: `${s.saved ? '关闭' : '打开'}「保存到通讯录」` }, { id: 'gi:shownames', label: `${s.showNames === false ? '打开' : '关闭'}「显示群成员昵称」` }, { id: 'gi:name', label: '群聊名称' }, { id: 'gi:notice', label: '群公告' }, { id: 'gi:add', label: '+ 添加成员' }];
   if (s.screen === 'article') return [{ id: 'nav:back', label: '返回' }, { id: 'nav:more', label: '···' }, ...[['like', '赞'], ['share', '分享'], ['heart', '推荐'], ['comment', '留言']].map(([k, l]) => ({ id: `article:${k}`, label: l }))];
+  if (s.screen === 'moments' && s.menu != null) return [{ id: `moments:like:${s.menu}`, label: s.posts[s.menu]?.liked ? '取消' : '赞' }, { id: `moments:comment:${s.menu}`, label: '评论' }, { id: 'moments:menu:close', label: '点别处收起' }];
   if (s.screen === 'moments') return [{ id: 'nav:back', label: '返回' }, { id: 'moments:camera', label: '相机' }, ...s.posts.map((p, i) => ({ id: `moments:more:${i}`, label: `「${p.name}」的 ··` }))];
   if (s.screen === 'search') return [{ id: 'nav:back', label: '返回' }, ...(s.query ? [{ id: 'search:clear', label: '清空' }, ...s.sections.flatMap((sec) => sec.rows.map((r) => ({ id: `search:open:${r.name}`, label: `${sec.title}：${r.name}` }))), { id: 'search:web:0', label: `搜一搜「${s.query}」` }] : (s.recent || []).map((r, i) => ({ id: `search:recent:${i}`, label: `最近在搜：${r}` })))];
   if (s.screen === 'chat-record') return [{ id: 'nav:back', label: '返回' }, ...s.items.map((x, i) => ({ id: x.simId, label: `${x.sender} 的第 ${i + 1} 条` }))];

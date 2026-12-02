@@ -415,3 +415,12 @@ Opened from the chat-list search (`search:open`). `query` ('' = empty page), `re
 - `chat-record` — the page a 聊天记录 card opens: `title`, `date` (nav subtitle), `items: [{sender, avatar, time, message, simId}]`; the avatar only where the sender changes, each card on #f7f7f7, a hairline from x64. Android times read HH:MM:SS, iOS HH:MM. Calibrated both (0.8–0.9%).
 - `sheet: {kind: "share-confirm", card: {type: "record", title, lines}}` — 「发送给」 after 合并转发: a small 聊天记录 card, the sheet starts lower (drawn from the goldens, not calibrated).
 - `sheet: {kind: "actions", items: [逐条转发, 合并转发]}` is the 多选 › 转发 sheet (calibrated both, 0.6–1.1%). In 多选 mode the bar's 转发 is `data-sim="ms:forward"`.
+
+## Loop 23 additions
+
+- `sheet: {kind: "mp-location", appName, appIcon, title, text, guide}` — a mini program asking for the location (wx.getLocation): white sheet (iOS from 576pt, Android from 553.3dp), logo + 「<app> 申请」 + ⓘ, `title` (default 「获取你的位置信息」), the developer's purpose `text`, 拒绝 (`sheet:deny`, grey with green text) | 允许 (`sheet:allow`), unticked 「已阅读并接受《<app>小程序隐私保护指引》」 (`sheet:guide`). Calibrated both (0.8% / 1.3%).
+- `favToast: true` (or `{text, action}`) on any screen — the dark bar 「✓ 已收藏 … 添加标签 >」 16 above the input bar after 收藏 (`fav:tags`). Calibrated both (1.1% / 1.4%).
+- `alert` takes `title` (bold line above `text`; a blank line in `text` is a paragraph gap) — iOS 「如何查看收藏」 after the first 收藏 (1.0%). Buttons now get a hairline between them, and `color` per button: Android 删除 confirm 「确认删除？」 取消 | 删除 (`#eb5048`) (1.3%).
+- iOS 删除 confirm is `sheet: {kind: "actions", title: "是否删除该条消息?", items: [{text: "确定", red: true}]}` (1.0%).
+- `chat-list` `netError: true` (or a text) — the pink 「当前无法连接网络，可检查网络设置是否正常。」 strip with a red ! above the rows (and above `desktopBar`). Android 2.1%; iOS drawn the same, not captured.
+- `moments` `menu: <post index>` — the ·· popup: a #4c4c4c box left of the ··, ♡ 赞 | ▭ 评论 (`moments:like:<i>`, `moments:comment:<i>`; a post with `liked: true` reads 取消), the rest of the page closes it (`moments:menu:close`). Android 1.7%.

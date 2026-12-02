@@ -94,3 +94,11 @@ Chat → person icon (`nav:person`) → profile → ··· (`nav:more`) → 置�
 - `msg:<id>` on an image message opens the picture (`image-viewer`). On Android `image:longpress` opens the picture sheet; an image message with `qr: {account, code}` adds the code row, and `image:code` → 「已扫描，正在处理...」 → `image:continue` → 「正在加载」 → `image:continue` → the account chat with the code's replies (rule imageQrSheet, Android verified).
 - A message with `kind: "broadcast"` renders as the Android 群发 full-width card (rule broadcastCard).
 
+
+## Loop 23 additions
+
+- `msgact:fav` shows the 「✓ 已收藏 添加标签 >」 bar for one step (rule favToast); on iOS the world's first 收藏 shows the 「如何查看收藏」 alert instead (`alert:ok`). Both verified.
+- `msgact:delete` asks first — Android: centred 「确认删除？」 (`msgdel:confirm` / `msgdel:cancel`); iOS: the 「是否删除该条消息?」 sheet (`sheet:delete` / `sheet:cancel`) — then drops the message from the chat, no toast (rule deleteMessage, verified both).
+- 朋友圈: `moments:more:<i>` opens the 赞 | 评论 box (rule momentsMenu, Android verified); `moments:like:<i>` adds or removes your name in the likes (assumed, never tapped on a device), `moments:comment:<i>` only logs, `moments:menu:close` closes.
+- Event `{type: "network", online: false}` puts the 「当前无法连接网络…」 strip on the chat list until `{type: "network", online: true}` (rule netBanner, Android verified).
+- A mini-program page hotspot with `do: {location: {reason}}` stands for a wx.getLocation call: the first time it opens the 「获取你的位置信息」 sheet; `sheet:deny` closes it with no toast (verified both), `sheet:allow` is assumed; after either choice the sheet does not come back (assumed).

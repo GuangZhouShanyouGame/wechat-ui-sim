@@ -83,4 +83,6 @@ h2{font-size:15px;margin:0;font-weight:600}
 .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#1a1d1b;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100vw - 32px)}
 .toast.on{opacity:.92}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
-@media (max-width:640px){.hero{padding-top:20px}h1{font-size:22px}.layout{padding-top:20px}}
+@media (max-width:640px){.hero{padding-top:20px}h1{font-size:22px}.layout{padding-top:20px}
+  .stage-bar{flex-wrap:nowrap;gap:16px}.scenes{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1;gap:4px 18px}.scenes::-webkit-scrollbar{display:none}.scenes button{white-space:nowrap;flex:none}
+  .cmd code{white-space:pre;word-break:normal;overflow-x:auto}}
