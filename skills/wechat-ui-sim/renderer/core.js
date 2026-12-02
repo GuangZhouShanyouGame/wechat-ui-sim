@@ -574,7 +574,7 @@ function oaFolder(scene, t, dev) {
       <div class="of-ms"${sim({ simId: scene.moreSimId })}>${esc(scene.moreLabel || '更多消息')} ${icon('arrow-outlined', 18, '#9a9a9a')}</div>
       <div class="of-feed">${esc(scene.feedTitle || '看一看')}</div>${(scene.feed || []).map((f) => `<div class="of-k"${sim(f)}>
         ${f.title ? `<div class="of-kh">${esc(f.title)}</div>` : ''}<div class="of-ki" style="height:${f.imageHeight || 155}px">${f.image ? avatarInner(f.image, f.title, t) : ''}</div>
-        <div class="of-ks">${esc(f.source || '')}</div></div>`).join('')}</div></div>`;
+        <div class="of-ks">${esc(f.source || '')}</div></div>`).join('')}${scene.videos ? `<div class="of-vids">${scene.videos.slice(0, 2).map((v) => `<div class="of-v"${sim(v)}>${v.image ? avatarInner(v.image, '', t) : ''}<span class="of-play"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="14" fill="rgba(0,0,0,.3)" stroke="#fff" stroke-width="1.5"/><path d="M12 9.8v10.4l8.4-5.2z" fill="#fff"/></svg></span></div>`).join('')}</div>` : ''}</div></div>`;
 }
 
 // ---------- inside the 「服务号」 entry ----------
@@ -766,6 +766,8 @@ const SCREEN_CSS = {
   .of-ki{margin-top:10.25px;border-radius:6px;overflow:hidden;background:#f2f2f2}
   .of-ki>*{width:100%;height:100%;object-fit:cover;display:block}
   .of-ks{margin-top:7.5px;font-size:15px;line-height:24px;color:#b2b2b2}
+  .of-vids{display:flex;gap:8px;margin:12px 8px 0}.of-v{position:relative;flex:1;height:260px;border-radius:8px;overflow:hidden;background:#f2f2f2}.of-v>img,.of-v>div{width:100%;height:100%;object-fit:cover;display:block}
+  .of-play{position:absolute;left:50%;top:50%;margin:-15px 0 0 -15px;display:flex}
   `,
   'service-folder': (t, dev) => {
     const sf = t.serviceFolder;

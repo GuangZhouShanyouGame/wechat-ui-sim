@@ -158,6 +158,7 @@ Calibrated on Android 8.0.79 (0.18%).
 | `personBadge` | | red count on the person icon (the notification count) |
 | `moreLabel`, `feedTitle` | `更多消息`, `看一看` | |
 | `feed` | | 看一看 articles below the header, each `{title, image, imageHeight, source, simId}`: white rounded card, title (up to two lines), a 366pt-wide picture (`imageHeight`, default 155), grey source name. Calibrated on iOS 8.0.80. |
+| `videos` | | up to two 看一看 video tiles `{image, simId}` side by side under the feed (260pt tall, play button) |
 | `scrollY` | `0` | scrolls the content up by this many points (to show the feed) |
 
 ## `webview` — WeChat's in-app browser
