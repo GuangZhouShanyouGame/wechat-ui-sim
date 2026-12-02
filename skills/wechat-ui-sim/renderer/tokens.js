@@ -127,7 +127,7 @@ TOKENS['android-8.0.79'] = {
     // mp-share-confirm.png (Android): 「发送给：」, 40dp avatar, 174.6×208.3 card, 312dp field, 119.7dp buttons.
     confirm: { ...IOS.sheets.confirm, top: 330.3, headTop: 355, toTop: 396.3, cardX: 112.7, cardTop: 452.7, inTop: 673.3, btnTop: 741.3 },
     privacy: { ...IOS.sheets.privacy, top: 546, x: 24, titleTop: 585.5, bodyTop: 624.2, btnTop: 742, btnW: 131, denyX: 60.3, okX: 208.7, green: '#58be6a', denyBg: '#f3f3f3' },
-    menu: { ...IOS.sheets.menu, top: 335.7, headH: 73.6, iconTop: 23.6, iconLeft: 12, nameLeft: 48.7, nameTop: 20.3, companyTop: 41.8, nameSize: 16.5, companySize: 13, recentsLabelTop: 14, recentsTileTop: 42.7, recentsNameGap: 8, recentsDivider: 136.7, rowTop: 161.4, rowPitch: 110, gridH: 387.4, cancelTop: 461, cancelPad: 18.6, tileX: 12, tilePitch: 68, labelGap: 7.6, labelSize: 11, labelLine: 14 } },
+    menu: { ...IOS.sheets.menu, top: 335.7, headH: 73.6, iconTop: 23.6, iconLeft: 12, nameLeft: 48.7, nameTop: 20.3, companyTop: 41.8, nameSize: 15, nameWeight: 600, companySize: 11.8, recentsLabelX: 16, recentsLabelSize: 12.3, recentsLabelTop: 14, recentsTileTop: 42.7, recentsNameGap: 8, recentsDivider: 136.7, rowTop: 161.4, rowPitch: 110, gridH: 387.4, cancelTop: 461, cancelPad: 18.6, tileX: 12, tilePitch: 68, labelGap: 7.6, labelSize: 11, labelLine: 14 } },
   // group-chat-miniprogram-card.png (Android): a hairline 12dp under the cover, then a violet 「S」 and a smaller 「小程序」.
   mpCard: { ...IOS.mpCard, footer: 33.3, footerPadT: 12.3, footerSize: 10.5, footerIcon: '#7a8bdc', footerIconW: 9.6, footerGap: 3.7, footerPadL: 6.7, footerLine: { inset: 6.3, top: 12 } },
   miniProgram: { ...IOS.miniProgram, capX: 294.7, capY: 56, capW: 96, capH: 32, homeX: 14, backX: 16, titleWeight: 500 },

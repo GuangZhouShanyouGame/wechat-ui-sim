@@ -798,7 +798,7 @@ const SCREEN_CSS = {
 
 // ---------- half-screen sheets (over any screen) ----------
 const MENU_TILES = [
-  ['转发给朋友', 'share'], ['当前页面不可分享', 'moments', true], ['星标', 'star'], ['收藏', 'fav'], ['添加到\n我的小程序', 'mine'], ['添加到桌面', 'desktop'],
+  ['转发给朋友', 'share'], ['当前页面不\n可分享', 'moments', true], ['星标', 'star'], ['收藏', 'fav'], ['添加到\n我的小程序', 'mine'], ['添加到桌面', 'desktop'],
   ['浮窗', 'float', false, 'NEW'], ['设置', 'gear'], ['反馈与投诉', 'warn'], ['重新进入\n小程序', 'reload'], ['复制链接', 'link'], ['翻译', 'translate'],
 ];
 // Android 8.0.79 (miniprogram-capsule-menu.png, Xiaomi): no 星标, 浮窗 without NEW,
@@ -808,8 +808,8 @@ const MENU_TILES_ANDROID = [
   [['浮窗', 'dots'], ['设置', 'gear'], ['反馈与投诉', 'warn'], ['重新进入\n小程序', 'reload'], ['复制链接', 'link'], ['翻译', 'translate']],
 ];
 // 分享到朋友圈 aperture: eight coloured shutter blades around a dark hole (mp-share-image-sheet.png).
-const APERTURE = (() => {
-  const C = ['#fa5151', '#7d5bf5', '#2f8bf5', '#10aeff', '#07c160', '#91d300', '#ffc300', '#fa9d3b'];
+// The capsule menu's disabled 朋友圈 tile is the same aperture in grey on white.
+const aperture = (C, gap) => {
   const R = 13, r = 4.6, f = (v) => v.toFixed(2);
   const pt = (rad, a) => [14 + rad * Math.cos(a), 14 + rad * Math.sin(a)];
   let d = '';
@@ -821,10 +821,12 @@ const APERTURE = (() => {
   for (let i = 0; i < 8; i++) {
     const a = -Math.PI / 2 + (i * Math.PI) / 4;
     const [x0, y0] = pt(r, a), len = Math.sqrt(R * R - r * r);
-    d += `<path d="M${f(x0)} ${f(y0)}l${f(len * Math.cos(a + Math.PI / 2))} ${f(len * Math.sin(a + Math.PI / 2))}" stroke="#2c2c2c" stroke-width="1.4"/>`;
+    d += `<path d="M${f(x0)} ${f(y0)}l${f(len * Math.cos(a + Math.PI / 2))} ${f(len * Math.sin(a + Math.PI / 2))}" stroke="${gap}" stroke-width="1.4"/>`;
   }
-  return `<svg width="28" height="28" viewBox="0 0 28 28" style="transform:scale(.97)">${d}<circle cx="14" cy="14" r="${r}" fill="#2c2c2c"/></svg>`;
-})();
+  return `<svg width="28" height="28" viewBox="0 0 28 28" style="transform:scale(.97)">${d}<circle cx="14" cy="14" r="${r}" fill="${gap}"/></svg>`;
+};
+const APERTURE = aperture(['#fa5151', '#7d5bf5', '#2f8bf5', '#10aeff', '#07c160', '#91d300', '#ffc300', '#fa9d3b'], '#2c2c2c');
+const APERTURE_OFF = aperture(Array(8).fill('#cfcfcf'), '#fff');
 // wx.showShareImageMenu tiles draw their glyphs larger than the capsule-menu tiles.
 const SHARE_IMAGE_SCALE = { share: 1.07, 'moments-c': 1, fav: 1.2, save: 1.16, sticker: 1.6 };
 function tileIcon(k) {
@@ -832,7 +834,7 @@ function tileIcon(k) {
   const line = 'fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"';
   switch (k) {
     case 'share': return s('<path d="M15 5.5v5C8 11 4.5 15 3.5 22.5 6.5 18 10 16.5 15 16.5v5l9.5-8z" fill="#07c160"/>');
-    case 'moments': return s('<circle cx="14" cy="14" r="10" fill="none" stroke="#d6d6d6" stroke-width="2.4"/><path d="M14 4v10M24 14H14M14 24v-10M4 14h10M7 7l7 7M21 7l-7 7M21 21l-7-7M7 21l7-7" stroke="#d6d6d6" stroke-width="2"/>');
+    case 'moments': return APERTURE_OFF;
     case 'star': return s('<path d="M14 3.5l3.2 6.6 7.2 1-5.2 5 1.3 7.2L14 19.9l-6.5 3.4 1.3-7.2-5.2-5 7.2-1z" fill="none" stroke="#2aaeff" stroke-width="2" stroke-linejoin="round"/>');
     case 'fav': return s('<path d="M14 3 24 8.5 14 14 4 8.5z" fill="#2f8bf5"/><path d="M4 8.5 14 14v11L4 19.5z" fill="#ffc300"/><path d="M24 8.5 14 14v11l10-5.5z" fill="#fa5151"/>');
     case 'mine': return s('<circle cx="8" cy="8" r="4.5" fill="#ffc300"/><circle cx="19" cy="8" r="4.5" fill="#ffc300"/><circle cx="8" cy="19" r="4.5" fill="#ffc300"/><path d="M17 17l7 7M17 17h5M17 17v5" stroke="#ffc300" stroke-width="2" stroke-linecap="round"/>');
@@ -978,20 +980,20 @@ const SHEET_CSS = (t) => {
   .sm{background:#f7f7f7;overflow:hidden}
   .sm-h{position:relative;height:${m.headH}px;background:#fff}
   .sm-ic{position:absolute;left:${m.iconLeft ?? 16}px;top:${m.iconTop}px;width:28px;height:28px;border-radius:50%;overflow:hidden}
-  .sm-n{position:absolute;left:${m.nameLeft ?? 52}px;top:${m.nameTop}px;display:flex;align-items:center;font-size:${m.nameSize ?? 15}px;line-height:20px;color:#1a1a1a;letter-spacing:-0.2px}
+  .sm-n{position:absolute;left:${m.nameLeft ?? 52}px;top:${m.nameTop}px;display:flex;align-items:center;font-size:${m.nameSize ?? 15}px;font-weight:${m.nameWeight ?? 400};line-height:20px;color:#1a1a1a;letter-spacing:-0.2px}
   .sm-c{position:absolute;left:${m.nameLeft ?? 52}px;top:${m.companyTop}px;font-size:${m.companySize ?? 11.5}px;line-height:15px;color:#b2b2b2}
   .sm-g{position:relative;height:${m.gridH}px}
   .smt{position:absolute;width:56px}
   .smt-i{width:56px;height:56px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center}
-  .smt-new{position:absolute;left:32px;top:-6px;height:16px;padding:0 6px;border-radius:8px;background:#fa5151;color:#fff;font-size:11px;line-height:16px;font-weight:600}
+  .smt-new{position:absolute;left:32px;top:-7px;height:13.5px;padding:0 3px;border-radius:7px;background:#fa5151;color:#fff;font-size:11px;line-height:13.5px;font-weight:600}
   .smt-l{margin:${m.labelGap}px -8px 0;text-align:center;font-size:${m.labelSize ?? 10}px;line-height:${m.labelLine ?? 12}px;color:#6f6f6f}
-  .smr-l{position:absolute;left:${m.tileX}px;top:${m.recentsLabelTop ?? 0}px;font-size:14px;line-height:20px;color:#1a1a1a}
+  .smr-l{position:absolute;left:${m.recentsLabelX ?? m.tileX}px;top:${m.recentsLabelTop ?? 0}px;font-size:${m.recentsLabelSize ?? 14}px;line-height:20px;color:#1a1a1a}
   .smr{position:absolute;top:${m.recentsTileTop ?? 0}px;width:56px}
   .smr-a{width:56px;height:56px;border-radius:6px;overflow:hidden}
   .smr-a.more{box-sizing:border-box;border:1.3px dashed #b8b8b8;display:flex;align-items:center;justify-content:center}
   .smr-a.more span{width:16px;height:1.3px;background:#b8b8b8}
   .smr-n{margin:${m.recentsNameGap ?? 8}px -10px 0;text-align:center;font-size:${m.labelSize ?? 10}px;line-height:${m.labelLine ?? 12}px;color:#6f6f6f;white-space:nowrap}
-  .smr-d{position:absolute;left:${m.tileX}px;right:${m.tileX}px;top:${m.recentsDivider ?? 0}px;height:.5px;background:#dedede}
+  .smr-d{position:absolute;left:${m.tileX}px;right:0;top:${m.recentsDivider ?? 0}px;height:.5px;background:#dedede}
   .smt-l.off{color:#b3b3b3}
   .sm-x{position:absolute;left:0;right:0;top:${m.cancelTop}px;bottom:0;border-top:.5px solid #dedede;text-align:center;padding-top:${m.cancelPad}px;font-size:15px;line-height:20px;color:#576b95}
   .sh-dim.light{background:rgba(0,0,0,.45)}
