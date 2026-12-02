@@ -934,7 +934,7 @@ export function targets(w) {
       ...s.chats.filter((c) => holdable.has(c.simId)).map((c) => ({ id: `hold:${c.simId.slice(5)}`, label: `${String(w.version).startsWith('android') ? '长按' : '左滑'}「${c.name}」` })),
       { id: 'drawer:open', label: '下拉：「最近」' }];
   }
-  if (s.screen === 'recent-drawer') return [{ id: 'drawer:close', label: '收起（点底部「微信」）' }, ...s.apps.map((a) => ({ id: a.simId, label: `打开「${a.name}」` }))];
+  if (s.screen === 'recent-drawer') return [{ id: 'drawer:close', label: '收起（点底部「微信」）' }, ...(s.apps || (s.sections || []).flatMap((x) => x.apps || [])).map((a) => ({ id: a.simId, label: `打开「${a.name}」` }))]; // Android puts the apps in sections
   if (s.screen === 'oa-folder') return [{ id: 'nav:back', label: '返回' }, { id: 'nav:person', label: '我的公众号页' }, ...(s.noticePill ? [{ id: 'oa:dm', label: s.noticePill.text }] : []), ...(s.card ? [{ id: s.card.simId, label: s.card.title }] : [])];
   if (s.screen === 'oa-messages') return [{ id: 'nav:back', label: '返回' }];
   if (s.screen === 'oa-me') return [{ id: 'nav:back', label: '返回' }, { id: 'oame:following', label: '我关注的公众号' }];
