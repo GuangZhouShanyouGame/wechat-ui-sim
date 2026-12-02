@@ -443,7 +443,7 @@ function chatPage(scene, t, dev) {
     ${scene.keyboard ? `<div class="kb" style="height:${ib.keyboard}px"></div>` : ''}
     ${scene.menu && scene.menu.length && scene.menuMode !== 'keyboard' ? menuBar(scene.menu, ib, dev, scene.submenu, t) : `<div class="ib${scene.menu && scene.menu.length ? ' ib-menu' : ''}" style="height:${ib.height + (scene.keyboard ? 0 : (scene.inputFlush ? 0 : dev.homeIndicator))}px;bottom:${scene.keyboard ? ib.keyboard : 0}px">
       ${scene.menu && scene.menu.length ? (t.platform === 'android' ? `<span class="ib-ic ib-mt" data-sim="menu:toggle" style="left:10.7px;top:14.7px">${ANDROID_MENU_TOGGLE}</span><span class="ib-mdiv"></span>` : `<span class="ib-ic ib-mt" data-sim="menu:toggle" style="left:12.5px;top:15px">${MENU_TOGGLE}</span><span class="ib-mdiv"></span>`) : ''}<span class="ib-ic" style="left:${(scene.menu && scene.menu.length ? 72 : (ib.voiceX ?? 24)) - ib.iconSize / 2}px">${icon('voice-outlined', ib.iconSize, t.color.navText)}</span>
-      <div class="ib-f">${field}${ib.mic ? `<span class="ib-mic">${icon('mike-outlined', ib.mic, '#737373')}</span>` : ''}</div>
+      <div class="ib-f">${field}${scene.keyboard && !scene.input?.text && ib.caret ? '<span class="ib-caret"></span>' : ''}${(ib.mic || (scene.keyboard && ib.kbMic)) ? `<span class="ib-mic">${icon('mike-outlined', ib.mic || ib.kbMic, '#737373')}</span>` : ''}</div>
       <span class="ib-ic" style="left:${(ib.emojiX ?? 350) - ib.iconSize / 2}px">${icon('sticker-outlined', ib.iconSize, t.color.navText)}</span>
       <span class="ib-ic" style="left:${(ib.plusX ?? 390) - ib.iconSize / 2}px">${icon('add2-outlined', ib.iconSize, t.color.navText)}</span>
     </div>`}${scene.newMessages ? newMessagesPill(scene.newMessages, t, dev) : ''}${t.platform === 'android' ? '<div class="gesture"></div>' : ''}${html.includes('class="cp"') ? FIT_PUNCT : ''}`;
@@ -717,6 +717,7 @@ const SCREEN_CSS = {
   .m-lmk{display:inline-block;vertical-align:${c.linkMark?.shift ?? -2.6}px;margin:0 ${c.linkMark?.mr ?? 1.6}px 0 ${c.linkMark?.ml ?? 4}px}
   .ib-ic{position:absolute;top:${ib.fieldTop + ib.fieldHeight / 2 - ib.iconSize / 2}px}
   .ib-mic{position:absolute;right:${ib.micRight ?? 14}px;top:50%;transform:translateY(-50%);display:flex}
+  .ib-caret{position:absolute;left:${(ib.caret || {}).x}px;top:50%;width:2px;height:${(ib.caret || {}).h}px;margin-top:${-((ib.caret || {}).h || 0) / 2}px;border-radius:1px;background:${t.color.green}}
   .ib-f{position:absolute;left:${ib.fieldLeft}px;right:${ib.fieldRight}px;top:${ib.fieldTop}px;height:${ib.fieldHeight}px;background:#fff;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:15px;letter-spacing:-0.24px}
   .ib-ph{color:#b2b2b2}.ib-text{color:${t.color.text};align-self:center;margin-right:auto;padding-left:10px}
   `;

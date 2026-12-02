@@ -67,7 +67,7 @@ export const TOKENS = {
     miniProgram: { capX: 321, capY: 54, capW: 87, capH: 32, homeX: 18, titleWeight: 600, ring: 64.5, splashIcon: 48, splashCenter: 330.5, nameGap: 15, nameSize: 17 },
     // Mini-program card in a chat (group-chat-miniprogram-card.png).
     mpCard: { width: 258, padX: 6, headPadX: 10, headTop: 10, icon: 20, appNameSize: 13, appNameColor: '#7f7f7f', titleSize: 17, cover: 246, coverH: 196.8, footer: 32, footerSize: 12, footerColor: '#7f7f7f' },
-    inputBar: { height: 56, bg: '#f6f6f6', line: '#dddddd', fieldTop: 7, fieldHeight: 39, fieldLeft: 48.5, fieldRight: 89, iconSize: 32, keyboard: 301 },
+    inputBar: { height: 56, bg: '#f6f6f6', line: '#dddddd', fieldTop: 7, fieldHeight: 39, fieldLeft: 48.5, fieldRight: 89, iconSize: 32, keyboard: 301, kbMic: 19.5, micRight: 11.2, caret: { x: 9.5, h: 21 } },
     // Full-width template-message card inside a service chat.
     templateCard: { x: 14, radius: 5, padTop: 22, padX: 19, titleSize: 17, rowSize: 15, rowHeight: 30, valueX: 99.5, labelColor: '#888888', iconColor: '#b2b2b2', actionHeight: 44, actionSize: 14 },
     // Link card (article / page) in a chat bubble.
