@@ -345,7 +345,7 @@ function message(m, t, prev) {
     // Grey centred notice (邀请入群 / 安全提示); names in `links` are drawn in link blue.
     let txt = esc(m.text || '');
     for (const l of m.links || []) txt = txt.split(esc(l)).join(`<span class="m-sys-l">${esc(l)}</span>`);
-    const top = prev ? (prev.type === 'system' ? c.sysGap : prev.type === 'time' ? c.sysAfterTime : c.beforeTime) : 0;
+    const top = prev ? (prev.type === 'system' ? c.sysGap : prev.type === 'time' ? c.sysAfterTime : (c.sysBefore ?? c.beforeTime)) : 0;
     return `<div class="m-sys"${sim(m)} style="margin-top:${top}px">${txt}</div>`;
   }
   if (m.type === 'template') {
@@ -366,7 +366,7 @@ function message(m, t, prev) {
   const name = m.sender && !me ? `<div class="m-name">${esc(m.sender)}</div>` : '';
   // Un-named bubbles in a 1:1 chat sit closer on Android (kf-chat.png): plainGap / plainAfterTime.
   const plain = !name && c.plainGap != null && prev && !['time', 'system', 'template'].includes(prev.type) && !(prev.sender && prev.from !== 'me');
-  const top = prev ? (prev.type === 'time' ? (!name && c.plainAfterTime != null ? c.plainAfterTime : c.afterTime) : plain ? c.plainGap : c.msgGap) : c.msgGap;
+  const top = prev ? (prev.type === 'time' ? (!name && c.plainAfterTime != null ? c.plainAfterTime : c.afterTime) : prev.type === 'system' && c.afterSystem != null ? c.afterSystem : plain ? c.plainGap : c.msgGap) : c.msgGap;
   let body;
   if (m.type === 'miniprogram') {
     const mp = t.mpCard;
