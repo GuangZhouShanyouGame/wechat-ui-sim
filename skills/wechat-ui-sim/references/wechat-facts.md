@@ -117,6 +117,15 @@ Use this when a mockup or UX argument depends on how WeChat behaves. Each item s
 | Mini program 设置 (capsule ··· › 设置): header 「允许"<name>"使用」, rows 订阅消息 › and 个人信息与权限使用记录 ›. 订阅消息 opens 「通知管理」: 接收通知 switch, then 「允许"<name>"发送以下通知」 with one row per template the user has answered (state 接收 / 拒收 ›). | Verified, iOS 8.0.80 (2026-12-02). Not built |
 | 「最近」 drawer, long-press on a mini-program icon: the icon grows and greys, its label goes, and two drop zones replace the peeking chat-list bar: 「拖动到此处添加为我的小程序」 (dark grey, left half) and 「拖动到此处删除小程序」 (red, right half, bin icon). Release without dragging: nothing happens. Dragging needs press-hold-then-move in one touch; a plain slow swipe scrolls the drawer. | Verified, iOS 8.0.80 (2026-12-02). Not built |
 
+## Added in loop 12 (2026-12-02)
+
+| Behaviour | Status |
+|---|---|
+| 「最近」 drawer, delete by drag: press on an icon, keep the finger down ~1.5 s, then drag onto 「拖动到此处删除小程序」 and let go. The mini program leaves 「最近使用的小程序」 at once (no confirmation was seen afterwards; the drop itself was not caught on a frame) and the others close up; its entry under 「常用的小程序」 stays. A synthetic W3C pointer sequence (down, pause, move) scrolled the drawer instead; XCUITest's own press-then-drag worked. | Verified, iOS 8.0.80, 2026-12-02 |
+| After that delete, the mini program starts as on a first visit: the icon splash, a loading page titled 「<小程序>小程序提供服务」 with the green line and the mini program's own first-run toast, its first-run coach marks again, the capsule ··· menu offering 「添加到我的小程序」. The privacy consent is gone too: the first clipboard use shows 「用户隐私保护提示」 again. | Verified, iOS 8.0.80, 2026-12-02 |
+| The same delete does **not** clear a kept subscribe choice: 设置 › 订阅消息 › 通知管理 still lists the template as 接收, and the subscribe button again shows no sheet (a spinner in the button, then back to the page). The template's own page offers 接收 / 接收并提醒 (「设置后，将通过消息横幅提醒你」) / 不接收, plus 查看消息示例; there is no way back to "ask me". | Verified, iOS 8.0.80, 2026-12-02 |
+| Privacy prompt 拒绝 on iOS: the sheet closes and nothing else happens — no toast, nothing copied, the page as before. | Verified, iOS 8.0.80, 2026-12-02 (Android: same, 2026-12-01) |
+
 ## Layout constants (iOS, iPhone 11, 8.0.80)
 
 From the accessibility tree and pixels of the golden screenshots: status bar 48pt; nav bar 44pt; search strip 52pt with a 36pt field inset 8pt, radius 6pt; chat row 72pt, avatar 48pt at x=16 with radius 6pt, text at x=76, title 17pt `#191919`, preview 14pt `#b2b2b2`, time 12pt `#cccccc`; divider 0.5pt `#e5e5e5` from x=76; badge red `#fa5151`; WeChat green `#07c160`; tab bar 56pt + 34pt home area, background `#f7f7f7`, top line `#dedede`.
