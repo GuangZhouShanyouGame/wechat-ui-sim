@@ -1143,8 +1143,10 @@ SCREEN_CSS['service-notifications'] = (t, dev) => {
   .sn-card.sa .sn-app.div{border-bottom-width:.34px}
   .sn-card.sa .sn-ic{width:24px;height:24px;margin-right:8px}
   .sn-card.sa .sn-k{width:86.6px}
+  .sn-card.sa .sn-bell{right:${n.moreRight - 0.4}px;bottom:3px}
+  .sn-card.sa .sn-bell>svg{width:18px;height:18px}
   .sn-card.sa .sn-rows{padding-top:${n.rowsTop + 2}px;padding-bottom:${n.rowsBottom - 1}px}
-  .sn-card.sa .sn-act>svg{width:18px;height:18px;margin-right:${n.chevRight - (n.actInsetR ?? 0) + 4.5}px}
+  .sn-card.sa .sn-act>svg{margin-right:${n.chevRight - (n.actInsetR ?? 0) - 0.2}px;color:${n.saChevron || n.chevron}!important}
   .sn-ban{position:relative;margin:12px ${n.x}px 8px;height:56px;background:#fff;border-radius:${n.radius}px;display:flex;align-items:center;padding:0 17px 0 16px}
   .sn-bi{flex:none;width:32px;height:32px;border-radius:50%;overflow:hidden;margin-right:8.7px}
   .sn-bt{flex:1;font-size:16px;color:${t.color.text}}
@@ -1191,7 +1193,7 @@ SCREEN_CSS['service-notifications-ios'] = (t) => {
   .sni-k{flex:none;width:${n.valueX}px;color:${n.label}}
   .sni-v{flex:1;min-width:0;color:#000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sni-act{position:relative;height:${n.actH}px;margin:0 ${n.actRight}px 0 ${n.actLeft}px;border-top:.5px solid #e5e5e5;display:flex;align-items:center;justify-content:space-between;font-size:${n.actSize}px;color:#000;letter-spacing:-0.3px}
-  .sni-chev{display:flex;margin-right:-6px}
+  .sni-chev{display:flex;margin-right:0}
   `;
 };
 
