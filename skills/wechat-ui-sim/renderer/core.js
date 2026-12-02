@@ -1248,7 +1248,8 @@ function sharePicker(scene, t, dev) {
 }
 // Android 8.0.79 「选择聊天」 (mp-share-picker.png, Xiaomi): white header with a ⌄ close
 // button, a grey 「最近转发」 strip of 56dp tiles, then a rounded list sheet whose
-// header links read 创建聊天 | 转到WeCom; rows are 56dp.
+// header links read 创建聊天 | 转到WeCom; rows are 56dp. The search glyph is 16.3dp of ink
+// (WeUI search icon at 24dp), centred where the 18dp one was so the label stays put.
 function sharePickerAndroid(scene, t, dev) {
   const wc = '<span class="sp-wc"><svg width="18" height="15" viewBox="0 0 18 15"><path d="M8 1C4.1 1 1 3.6 1 6.8c0 1.8 1 3.4 2.6 4.5L3 13.5l2.7-1.4c.7.2 1.5.3 2.3.3 3.9 0 7-2.6 7-5.8S11.9 1 8 1z" fill="none" stroke="#1677ff" stroke-width="1.6"/><circle cx="14.5" cy="11" r="1.6" fill="#fa9d3b"/><circle cx="12.3" cy="13" r="1.3" fill="#07c160"/><circle cx="16.4" cy="13.4" r="1.2" fill="#f25643"/></svg></span>';
   const rows = (scene.chats || []).map((c) => `<div class="apk-row${c.pinned ? ' apk-pin' : ''}"${sim(c)}><span class="apk-av">${avatarInner(c.avatar, c.name, t)}</span><span class="apk-n">${esc(c.name || '')}</span>${c.count ? `<span class="apk-c">(${esc(c.count)})</span>` : ''}${c.tag === 'wecom' ? wc : ''}${c.folder ? `<span class="apk-chev">${icon('arrow-outlined', 22, '#b2b2b2')}</span>` : ''}</div>`).join('');
@@ -1256,7 +1257,7 @@ function sharePickerAndroid(scene, t, dev) {
   const more = scene.recents ? `<div class="apk-t" style="left:${16 + scene.recents.length * 72}px"><span class="apk-ti apk-more"><span></span></span></div>` : '';
   return `<div class="apk-top">${statusBar(scene.statusBar || {}, dev, t)}
     <div class="nav apk-nav"><span class="apk-x" data-sim="picker:close"><svg width="12" height="8" viewBox="0 0 12 8"><path d="M1 1.5l5 5 5-5" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="nav-title">${esc(scene.title || '选择聊天')}</div><span class="apk-multi">多选</span></div>
-    <div class="apk-s"><div class="apk-f">${icon('search-outlined', 18, '#b2b2b2')}<span>搜索</span></div></div></div>
+    <div class="apk-s"><div class="apk-f"><span style="display:flex;margin:0 -3px">${icon('search-outlined', 24, '#b2b2b2')}</span><span>搜索</span></div></div></div>
     ${scene.recents ? `<div class="apk-rec"><div class="apk-rl">最近转发</div>${recents}${more}</div>` : ''}
     <div class="apk-list" style="top:${scene.recents ? 328.7 : 152}px"><div class="apk-sec"><span>最近聊天</span><span class="apk-links"><span>创建聊天</span><span class="apk-sep"></span><span>转到WeCom</span></span></div>${rows}</div>${'<div class="gesture"></div>'}`;
 }
