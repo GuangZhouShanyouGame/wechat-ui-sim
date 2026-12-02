@@ -1273,12 +1273,12 @@ SCREEN_CSS['share-picker-android'] = () => `
   .apk-rl{position:absolute;left:16px;top:16px;font-size:14px;line-height:20px;font-weight:500;color:#181818}
   .apk-t{position:absolute;top:50.7px;width:56px}
   .apk-ti{display:block;width:56px;height:56px;border-radius:6px;overflow:hidden}
-  .apk-more{box-sizing:border-box;border:1.2px dashed #b9b9b9;display:flex;align-items:center;justify-content:center}
-  .apk-more>span{width:14px;height:1.4px;background:#b9b9b9}
+  .apk-more{box-sizing:border-box;border:1.2px dashed #b2b2b2;display:flex;align-items:center;justify-content:center}
+  .apk-more>span{width:22px;height:1.3px;background:#b2b2b2}
   .apk-tn{display:block;width:64px;margin-left:-4px;margin-top:8px;text-align:center;font-size:12px;line-height:17px;color:#6b6b6b}
   .apk-list{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:12px 12px 0 0;overflow:hidden}
-  .apk-sec{height:43.6px;background:#f7f7f7;display:flex;align-items:center;justify-content:space-between;padding:0 17px 0 16px;font-size:14px;font-weight:500;color:#181818}
-  .apk-links{display:flex;align-items:center;font-weight:400;color:#5b6a92}
+  .apk-sec{height:43.6px;background:#f7f7f7;display:flex;align-items:center;justify-content:space-between;padding:0 16px 0 16px;font-size:14px;font-weight:500;color:#181818}
+  .apk-links{display:flex;align-items:center;font-weight:400;color:#5b6a92;letter-spacing:-0.43px} /* 创建聊天 from 229.3dp, 转到WeCom 306.3–383dp (mp-share-picker.png) */
   .apk-sep{width:1px;height:14px;background:#d9d9d9;margin:0 10px}
   .apk-row{position:relative;height:56px;display:flex;align-items:center;padding-left:16px}
   .apk-pin{background:#f7f7f7}
@@ -1286,7 +1286,7 @@ SCREEN_CSS['share-picker-android'] = () => `
   .apk-av{flex:none;width:40px;height:40px;border-radius:4px;overflow:hidden;margin-right:17px}
   .apk-n{font-size:16.5px;color:#191919;white-space:nowrap}
   .apk-c{margin-left:4px;font-size:15px;color:#acacac}
-  .apk-chev{position:absolute;right:12px;display:flex}
+  .apk-chev{position:absolute;right:16.5px;display:flex}
   .sp-wc{margin-left:4px;display:flex}
 `;
 SCREEN_CSS['share-picker'] = (t) => {
