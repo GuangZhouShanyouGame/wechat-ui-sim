@@ -1417,7 +1417,7 @@ SCREEN_CSS['service-profile'] = (t, dev) => {
   .pf-i{display:inline-flex;width:13px;height:13px;border:1px solid #9a9a9a;border-radius:50%;font-size:9px;line-height:11px;justify-content:center;color:#9a9a9a}
   .pf-d{position:absolute;left:20px;right:20px;font-size:${p.descSize}px;line-height:${p.descLine}px;color:${t.color.text}}
   .pf-btns{position:absolute;left:20px;right:20px;height:${p.btnH}px;display:flex;gap:${p.btnGap}px}
-  .pf-b{flex:1;display:flex;align-items:center;justify-content:center;background:${p.btnBg};border-radius:${p.btnRadius}px;font-size:${p.btnSize}px;color:${t.color.text}}
+  .pf-b{flex:1;display:flex;align-items:center;justify-content:center;background:${p.btnBg};border-radius:${p.btnRadius}px;font-size:${p.btnSize}px;font-weight:${p.btnWeight || 400};color:${t.color.text}}
   .pf-tabs{position:absolute;left:20px;display:flex;gap:${p.tabGap}px;font-size:${p.tabSize}px;line-height:20px;color:#737373}
   .pf-tab{position:relative;display:flex;align-items:center}
   .pf-tab.on{color:${t.color.text};font-weight:600}
