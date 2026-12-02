@@ -36,14 +36,14 @@ export const RULES = {
   rowActions: { source: 'verified', note: 'Chat-row actions. Android 8.0.79: long-press opens a small white menu at the finger — 标为未读 / 置顶该聊天 / 不显示该聊天 / 删除该聊天; on a pinned service account 标为未读 / 取消置顶 / 不再关注 / 不显示该聊天 / 删除该聊天; the pressed row turns grey. iOS 8.0.80: a left swipe shows 标为未读 (blue) / 不显示 (orange) / 删除 (red), no pin action; a long-press there opened the chat. Once a row is unread the first action reads 标为已读 (both 2026-12-01).' },
   markUnread: { source: 'verified', note: '标为未读 puts an unread mark on the row without moving it: a red 「1」 that counts toward 微信 (N) and the tab badge on an unmuted chat, a red dot and no change to 微信 (N) on a muted one; 标为已读 removes it (iOS 8.0.80 文件传输助手, Android 8.0.79 文件传输助手 and the muted 24小助理, 2026-12-01).' },
   markUnreadOpen: { source: 'verified', note: 'Opening a chat marked unread clears the mark: 文件传输助手 marked unread (微信 (2)), opened, back — no badge, 微信 (1) (iOS 8.0.80, 2026-12-01). Inside the chat the back button already counted only the other unread chats. Same on Android 8.0.79 (2026-12-02): a 1:1 chat marked unread, WeChat(5); opened — back badge 4; back — no badge, WeChat(4).' },
-  rowPin: { source: { ios: 'assumed', android: 'verified' }, note: '置顶该聊天 (Android long-press menu) puts the chat at the very top of the pinned block — above pinned chats with newer messages, so pinned chats are ordered by when they were pinned — with the grey pinned background; the phone shows its own toast 「已置顶」 (WeChat icon + text). On a pinned person chat the menu reads 标为未读 / 取消置顶 / 不显示该聊天 / 删除该聊天, and 取消置顶 puts the row back by time with 「已取消置顶」 (Android 8.0.79, 文件传输助手, 2026-12-01; undone). On iOS pinning is in chat details → 置顶聊天. iOS: the order by pin time is not checked (iOS pins from chat details; its swipe has no pin).' },
+  rowPin: { source: { ios: 'verified', android: 'verified' }, note: '置顶该聊天 (Android long-press menu) puts the chat at the very top of the pinned block — above pinned chats with newer messages, so pinned chats are ordered by when they were pinned — with the grey pinned background; the phone shows its own toast 「已置顶」 (WeChat icon + text). On a pinned person chat the menu reads 标为未读 / 取消置顶 / 不显示该聊天 / 删除该聊天, and 取消置顶 puts the row back by time with 「已取消置顶」 (Android 8.0.79, 文件传输助手, 2026-12-01; undone). On iOS pinning is in chat details → 置顶聊天. iOS 8.0.80 (2026-12-01, 文件传输助手): pinning is the 置顶聊天 switch in the chat\'s 聊天详情 (··· in the chat); no toast. The chat goes to the top of the pinned block, above the pinned 二四 活页 with a newer message, as on Android. Switched off, it does not go back by time: it sits at the top of the unpinned rows (above the newer 公众号 row) until a newer message arrives elsewhere, i.e. it sorts as of the unpin.' },
   rowHide: { source: 'assumed', note: '不显示（该聊天）: the row leaves the list and comes back with the next message; not triggered on a device.' },
   rowDelete: { source: 'assumed', note: '删除（该聊天）: the row and its messages go; not triggered on a device (it would really delete history).' },
   recentDrawer: { source: 'verified', note: 'Pulling the chat list down opens 「最近」. iOS 8.0.80: no status bar, dark blurred backdrop, 搜索小程序, the 「听音乐可前往「发现 > 听一听」」 hint, 「最近使用的小程序」 as round icons four per row (体验版 tag on trial builds), 「刚刚看过的直播、视频、文章等将出现在这里。」, and the chat list peeking up as a 「微信 ⊕」 bar that closes it (2026-12-01). Android 8.0.79: the status bar stays, a small 「搜索」 pill sits right of the title instead of the field, no 听一听 hint, two titled sections 「最近使用的小程序」 (更多 >) and 「常用的小程序」, and the peeking bar repeats the chat-list header (WeChat(N), search, +); tapping it closes the drawer (2026-12-02).' },
   oaFolderEmpty: { source: { ios: 'assumed', android: 'verified' }, note: 'Android 8.0.79 (2026-12-02), an account that follows no subscription account: 「公众号」 still has its row (no preview) and opens to 「暂无消息」 alone under the search and person icons — no card, 更多消息 or 看一看. iOS not checked (the iOS test account follows subscription accounts).' },
-  oaMe: { source: { ios: 'assumed', android: 'verified' }, note: 'The person icon in 「公众号」 opens the reader\'s own page (Android 8.0.79, 2026-12-02): 设置 at the top right, then 我关注的公众号 / 赞、收藏和最近阅读 / 赞赏和付费 / 划线和留言 / 稍后听和播放历史, then 通知. 我关注的公众号 (tabs 最近更新 / 最近关注) said 「暂无关注的公众号」 although the account follows two service accounts: it lists subscription accounts only. iOS 8.0.80 (golden oa-me.png) shows the same list plus a 浏览身份 row on top (and 我的公众号 for an account owner), but the simulator draws the Android layout on iOS, and the subscription-only 我关注的公众号 was not checked there.' },
-  msgLongPress: { source: { ios: 'assumed', android: 'verified' }, note: 'Long-pressing a message (Android 8.0.79, 2026-12-02) opens a dark panel above it (below when there is no room), five actions per row, no scrim. A text message: 复制 转发 收藏 删除 多选 / 引用 提醒 连续朗读 翻译 搜一搜, with the whole text selected between two green handles. A link card: 转发 收藏 引用 删除 多选 / 提醒 连续朗读 (no 复制), the card greyed. Dismissed with back. iOS not captured; the simulator draws the Android panel on iOS.' },
-  copyToast: { source: { ios: 'assumed', android: 'verified' }, note: '复制 closes the menu and shows the phone\'s own toast with WeChat\'s icon, 「已复制」, for under a second (Android 8.0.79, HyperOS, 2026-12-02). Copying a URL also made HyperOS offer 「打开浏览器」 in a banner, which is the phone, not WeChat. iOS not checked.' },
+  oaMe: { source: { ios: 'verified', android: 'verified' }, note: 'The person icon in 「公众号」 opens the reader\'s own page (Android 8.0.79, 2026-12-02): 设置 at the top right, then 我关注的公众号 / 赞、收藏和最近阅读 / 赞赏和付费 / 划线和留言 / 稍后听和播放历史, then 通知. 我关注的公众号 (tabs 最近更新 / 最近关注) said 「暂无关注的公众号」 although the account follows two service accounts: it lists subscription accounts only. iOS 8.0.80 (golden oa-me.png) shows the same list plus a 浏览身份 row on top (and 我的公众号 for an account owner), but the simulator draws the Android layout on iOS, and the subscription-only 我关注的公众号 was not checked there. Checked on iOS 8.0.80 (2026-12-01): the same rows with 浏览身份 (the reader\'s name and avatar) on top, and 我的公众号 with the owned account below 通知 for an account owner; 我关注的公众号 listed only the subscription account 36氪, not the three service accounts the reader follows — subscription accounts only, as on Android.' },
+  msgLongPress: { source: { ios: 'verified', android: 'verified' }, note: 'Long-pressing a message (Android 8.0.79, 2026-12-02) opens a dark panel above it (below when there is no room), five actions per row, no scrim. A text message: 复制 转发 收藏 删除 多选 / 引用 提醒 连续朗读 翻译 搜一搜, with the whole text selected between two green handles. A link card: 转发 收藏 引用 删除 多选 / 提醒 连续朗读 (no 复制), the card greyed. Dismissed with back. iOS 8.0.80 (2026-12-01): a 1.5 s press on a text bubble (500 ms is too short and opens nothing) gives the same ten actions in the same order and the same #4c4c4c colour, with filled glyphs, a 305.5pt panel (radius 8, 58.1pt pitch, 73pt rows) and 14pt labels; the text is selected with two small green handles.' },
+  copyToast: { source: { ios: 'verified', android: 'verified' }, note: '复制 closes the menu and shows the phone\'s own toast with WeChat\'s icon, 「已复制」, for under a second (Android 8.0.79, HyperOS, 2026-12-02). Copying a URL also made HyperOS offer 「打开浏览器」 in a banner, which is the phone, not WeChat. **iOS shows nothing**: the menu fades out in about 0.2 s and no toast appears (iOS 8.0.80, 2026-12-01, frames every 0.35 s for 3 s); the clipboard held the text.' },
   kfFolder: { source: { ios: 'assumed', android: 'verified' }, note: 'Customer-service conversations (mini programs, WeCom 微信客服) are folded into a 「客服消息」 entry; opening it lists each conversation (Android 8.0.79, 2026-12-01). iOS not captured; the simulator draws the Android 客服消息 page on iOS.' },
   kfChatShape: { source: { ios: 'assumed', android: 'verified' }, note: 'A customer-service chat shows the agent name with 「>」 and the company under it; unsent messages carry a red 「!」; 「已接入智能助手」 appears as a grey system line (Android 8.0.79). iOS not captured; drawn with the Android layout there.' },
   kfMenu: { source: { ios: 'assumed', android: 'verified' }, note: 'Tapping a msgmenu 「选：…」 line sends exactly that text as the user\'s message; 小叶同学 first says 「我看看哈，稍等～」, the grey 「已接入智能助手」 line appears, then the answer arrives (Android 8.0.79, 2026-12-01). Nothing is executed without 「确认执行」 (our code, core/space/src/kf/pipeline.ts). iOS not checked.' },
@@ -63,8 +63,8 @@ export const RULES = {
   serviceFolder: { source: 'verified', note: 'Service accounts have no row of their own; they live in the 「服务号」 entry. iOS 8.0.80 and Android 8.0.79 (2026-12-01).' },
   serviceNoticeLifts: { source: 'verified', note: 'A template notice moves 「服务号」 up with [N条通知] and a dot; the title count does not change. iOS 8.0.80 (2026-12-01); on Android 8.0.79 the entry carried the dot and [N条通知] that opening it cleared (serviceFolderClears).' },
   serviceFreeformSilent: { source: { ios: 'verified', android: 'verified' }, note: 'Customer-service (free-form) messages to an unpinned account. iOS 8.0.80 (2026-12-01, two kf messages at 02:28 right after following, 消息免打扰 on by default): the list did not change. Android 8.0.79 differs: the folded 「服务号」 entry always moves up by time with 「<account>: <message preview>」; with 消息免打扰 on that is all (2026-12-02 18:10, kf link card), with it off the entry also gets a red dot and a red 「[<account>通知]」 prefix, 「[<account>等N条通知]」 for several — not the template wording 「[N条通知]」 — and 微信 (N) stays the same (2026-12-01 22:19: a 小叶同学 kf text, i.e. message/custom/send with customservice.kf_account and aimsgcontext.is_ai_msg=1, then a kf image). Inside, 「N条通知」 shows a one-line card 「<account>: <preview>」 with a yellow bell over a peek of the previous one. In the 「通知」 list these kf messages are one-line rows (kfNoticeLines). Messages that arrive while the account chat is open leave the entry alone (serviceOpenChatQuiet). iOS was also seen with a dot and 「[二四 活页通知]」 once (2026-12-02 18:31, 免打扰 off) but that is not modelled on iOS.' },
-  serviceOpenChatQuiet: { source: { ios: 'assumed', android: 'verified' }, note: 'A message that arrives while its service account\'s chat is on screen leaves the folded 「服务号」 entry alone: no move, no dot, no new preview, no 「通知」 row. Seen on Android 8.0.79 with the account unpinned and 免打扰 off (2026-12-01 22:52–22:54 PST): a push-code card and a passive subscribe reply, both into the chat a scan had just opened. The simulator applies it to customer-service messages arriving in the open chat too; that case is inferred, not seen. iOS not checked.' },
-  kfNoticeLines: { source: { ios: 'assumed', android: 'verified' }, note: 'In the 「通知」 list (服务号 → 通知) free-form kf messages that reached the folder show as one-line white rows — account logo, 「<account>: <preview>」, blue 「查看」 — under their time label, between the template cards; several in the same minute share one label (Android 8.0.79, 2026-12-01 22:53 PST: 18:10 link card, 22:19 text + image). Row 54dp tall, 16dp from the sides, 10dp apart, 32dp logo. Where 「查看」 goes is assumed to be the chat, like noticeOpensChat. iOS not checked; there the rows are left out.' },
+  serviceOpenChatQuiet: { source: { ios: 'verified', android: 'verified' }, note: 'A message that arrives while its service account\'s chat is on screen leaves the folded 「服务号」 entry alone: no move, no dot, no new preview, no 「通知」 row. Seen on Android 8.0.79 with the account unpinned and 免打扰 off (2026-12-01 22:52–22:54 PST): a push-code card and a passive subscribe reply, both into the chat a scan had just opened. The simulator applies it to customer-service messages arriving in the open chat too; that case is inferred, not seen. iOS 8.0.80 (2026-12-01 23:34 PST), account unpinned and 免打扰 off: a push-code scan opened the chat over the image page and the card arrived there; 「服务号」 stayed at its 18:31 entry with no dot, 微信 (3) unchanged, no new row in 「服务号通知」.' },
+  kfNoticeLines: { source: { ios: 'verified', android: 'verified' }, note: 'In the 「通知」 list (服务号 → 通知) free-form kf messages that reached the folder show as one-line white rows — account logo, 「<account>: <preview>」, blue 「查看」 — under their time label, between the template cards; several in the same minute share one label (Android 8.0.79, 2026-12-01 22:53 PST: 18:10 link card, 22:19 text + image). Row 54dp tall, 16dp from the sides, 10dp apart, 32dp logo. Where 「查看」 goes is assumed to be the chat, like noticeOpensChat. iOS 8.0.80 (2026-12-01): the same one-line row with 查看 under its time label, in a list titled 「服务号通知」 (Android: 「通知」).' },
   serviceFolderClears: { source: 'verified', note: 'Opening 「服务号」 clears its dot and [N条通知]; the preview keeps the last notice title (iOS 8.0.80 and Android 8.0.79, 2026-12-01).' },
   mpWarmStartAndroid: { source: 'verified', note: 'On Android a mini program opens straight to the page shell without the icon splash, warm or cold (after force-stopping WeChat): just the nav bar, capsule and a green progress line until the page loads (8.0.79, 2026-12-01).' },
   mpHome: { source: { ios: 'verified', android: 'verified' }, note: 'The house button left of the title (回到首页) relaunches the mini program on its home page, which draws its own top bar (活页 LivePage → 微信读者 / the reader\'s workspace home). iOS 8.0.80 (2026-12-01); Android 8.0.79 (2026-12-01 22:21: a page opened from a group\'s mini-program card, house → home at once, no splash, no progress line).' },
@@ -84,7 +84,7 @@ export const RULES = {
   templateAllowed: { source: 'doc', note: 'Template messages: certified service accounts only, user-triggered service notices only; no marketing, promotion, red packets or coupons.' },
   serviceNotificationsCount: { source: { ios: 'assumed', android: 'verified' }, note: '「服务通知」 shows a red count and adds to 微信 (N) (Android 8.0.79, 2026-12-01). iOS not checked.' },
   mpCardOpens: { source: 'verified', note: 'Tapping a mini-program card in a chat shows the launch splash (icon + name + capsule), then the page with the capsule (··· and ⦿) and a home button (iOS 8.0.80). Android 8.0.79 opens without the splash: see mpWarmStartAndroid.' },
-  mpCapsuleClose: { source: { ios: 'assumed', android: 'verified' }, note: 'The capsule ⦿ closes the mini program and returns to the chat it was opened from. Seen on Android 8.0.79 (back to the group chat, 2026-12-01); iOS close not captured.' },
+  mpCapsuleClose: { source: { ios: 'verified', android: 'verified' }, note: 'The capsule ⦿ closes the mini program and returns to the chat it was opened from. Seen on Android 8.0.79 (back to the group chat, 2026-12-01). iOS 8.0.80 (2026-12-01): ⦿ on the 水果英语 page closed it straight back to the 小叶同学 · 测试班 group chat.' },
   newMsgPillTop: { source: { ios: 'verified', android: 'assumed' }, note: 'Opening a chat with many unread messages shows 「N条新消息」 with an up chevron at the top right (iOS 8.0.80, 15 unread). The threshold used here (10) is assumed. Android not captured: the top pill there uses the iOS position.' },
   newMsgPillBottom: { source: 'verified', note: 'On Android 8.0.79 a message arriving in the open chat shows 「N条新消息」 with a down chevron at the bottom right; on iOS 8.0.80 replies arriving in an open service chat showed no pill.' },
   mpCapsuleMenu: { source: 'verified', note: 'The capsule ··· opens a sheet: mini program name and company, 转发给朋友 / 分享到朋友圈 / 星标 / 收藏 / 添加到我的小程序 / 添加到桌面 / 浮窗 / 设置 / 反馈与投诉 / 重新进入小程序 / 复制链接 / 翻译, 取消. iOS 8.0.80; Android has its own menu (mpMenuRecentsAndroid).' },
@@ -226,7 +226,7 @@ export function listScene(w) {
     const unread = unreadOf(w, c) || (c.markedUnread ? 1 : 0); // rule markUnread
     if (!c.muted) total += unread;
     rows.push({
-      id: c.id, at: last?.at || 0, pinned: c.pinned, pinnedAt: c.pinnedAt,
+      id: c.id, at: Math.max(last?.at || 0, c.unpinnedAt ?? 0), pinned: c.pinned, pinnedAt: c.pinnedAt, // iOS: an unpinned chat sorts as of the unpin (rule rowPin)
       row: {
         simId: `chat:${c.id}`, name: c.name, avatar: c.avatar || (c.kind === 'group' ? { group: groupMembers(c) } : undefined), tag: c.tag, pinned: c.pinned, muted: c.muted,
         preview: last ? previewOf(last, c) : '', time: fmtTime(w, last?.at),
@@ -319,6 +319,11 @@ export function listScene(w) {
   return scene;
 }
 
+function chatInfoScene(w, t) {
+  const c = chat(w, t.chat);
+  return { screen: 'chat-info', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) }, members: [{ name: c.name, avatar: c.avatar }], pinned: !!c.pinned };
+}
+
 function rowMenuItems(w, c, row) {
   const unread = row.unread || row.dot;
   const first = unread ? { text: '标为已读', simId: 'rowmenu:read' } : { text: '标为未读', simId: 'rowmenu:unread' };
@@ -385,6 +390,7 @@ export function chatScene(w, id) {
     statusBar: { time: fmtTime(w, w.now) },
     title: c.kind === 'group' ? `${c.name}(${c.members || new Set(c.messages.map((m) => m.from)).size + 1})` : c.name, right: c.kind === 'service' ? ['person'] : ['more'],
     input: { placeholder: '可按住 转文字' },
+    chatInfo: String(w.version).startsWith('ios') && !['service', 'group', 'kf'].includes(c.kind) ? true : undefined,
     menu: c.menu && c.menu.length ? c.menu.map((m) => ({ title: m.title, mini: m.type === 'miniprogram', sub: m.sub ? m.sub.map((x) => ({ title: x.title, mark: x.type === 'miniprogram' ? 'mini' : x.type === 'click' ? 'chat' : 'link' })) : undefined })) : undefined,
     menuMode: c.menu && c.menu.length && c.menuKeyboard ? 'keyboard' : undefined,
     submenu: c.menu && c.menu.length && !c.menuKeyboard && c.openSub != null ? c.openSub : undefined,
@@ -443,6 +449,7 @@ export function view(w) {
     : t.screen === 'service-settings' ? settingsScene(w, t)
     : t.screen === 'recent-drawer' ? drawerScene(w)
     : t.screen === 'oa-me' ? { screen: 'oa-me', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) } }
+    : t.screen === 'chat-info' ? chatInfoScene(w, t)
     : { screen: t.screen };
   if (w.sheet) scene.sheet = w.sheet;
   if (w.toast) { scene.toast = w.toast; if (w.toastApp) scene.toastApp = w.toastApp; }
@@ -527,10 +534,10 @@ function notificationsScene(w, t) {
     return { screen: 'service-notifications', title: '服务通知', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) },
       items: w.serviceNotifications.flatMap((n) => [{ type: 'time', text: fmtTime(w, n.at) }, { type: 'card', simId: `sdetail:${n.id}`, appName: n.from, appIcon: n.avatar, title: n.title, rows: n.fields || [] }]) };
   }
-  // Android lists kf messages as one-line rows between the cards (rule kfNoticeLines); iOS leaves them out.
+  // kf messages are one-line rows between the cards on both platforms (rule kfNoticeLines).
   const android = String(w.version).startsWith('android');
   let lastTime = null;
-  const items = [...w.notices].filter((n) => android || !n.kf).sort((a, b) => a.at - b.at).flatMap((n) => {
+  const items = [...w.notices].sort((a, b) => a.at - b.at).flatMap((n) => {
     const time = fmtTime(w, n.at); const head = time === lastTime ? [] : [{ type: 'time', text: time }]; lastTime = time;
     const acc = chat(w, n.account);
     return [...head, n.kf
@@ -592,6 +599,13 @@ export function act(w0, a) {
       if (kind === 'nav' && id === 'person' && t.screen === 'chat' && chat(w, t.chat)?.kind === 'service') {
         w.stack.push({ screen: 'service-profile', account: t.chat }); log(`打开「${chat(w, t.chat).name}」的资料页`); break;
       }
+      if (kind === 'nav' && id === 'more' && t.screen === 'chat' && String(w.version).startsWith('ios') && !['group', 'kf'].includes(chat(w, t.chat)?.kind)) {
+        w.stack.push({ screen: 'chat-info', chat: t.chat }); log('会话右上角「···」：聊天详情', 'rowPin'); break;
+      }
+      if (kind === 'chatinfo' && id === 'pin' && t.screen === 'chat-info') {
+        const c = chat(w, t.chat); c.pinned = !c.pinned; c.pinnedAt = c.pinned ? w.now : undefined; c.unpinnedAt = c.pinned ? undefined : w.now;
+        log(c.pinned ? `置顶聊天：打开，「${c.name}」排到置顶区最上面（没有提示）` : `置顶聊天：关闭，「${c.name}」排到非置顶的最上面，直到有更新的消息（没有提示）`, 'rowPin'); break;
+      }
       if (kind === 'nav' && id === 'profile' && t.screen === 'chat') { log('点会话标题：客服资料页（没有建模，停在原处）'); break; }
       if (kind === 'nav' && id === 'more' && t.screen === 'service-profile') {
         const c = chat(w, t.account);
@@ -619,7 +633,7 @@ export function act(w0, a) {
         const held = chat(w, t.chat).messages.find((x) => x.id === t.msgMenu); t.msgMenu = null;
         if (kind === 'msgact' && id === 'copy' && held && (held.kind || 'text') === 'text') {
           w.clipboard = held.text || ''; if (String(w.version).startsWith('android')) { w.toast = '已复制'; w.toastApp = 'wechat'; }
-          log('点「复制」：菜单收起，系统提示「已复制」', 'copyToast'); break;
+          log(String(w.version).startsWith('android') ? '点「复制」：菜单收起，系统提示「已复制」' : '点「复制」：菜单淡出，没有任何提示（已复制到剪贴板）', 'copyToast'); break;
         }
         log(kind === 'msgact' && id !== 'close' ? `点「${id}」：菜单收起（这个操作没有建模）` : '收起消息菜单', 'msgLongPress'); break;
       }
@@ -908,7 +922,7 @@ function rowMenuTap(w, t, id, log) {
   if (id === 'unread') { c.markedUnread = true; log(`标为未读：「${c.name}」${muted ? '显示红点，微信 (N) 不变' : '显示红色「1」，计入微信 (N) 和底部角标'}，位置不变`, 'markUnread'); return; }
   if (id === 'read') { c.markedUnread = false; c.readAt = w.now; for (const n of w.notices.filter((x) => x.account === c.id)) n.pinSeen = true; log(`标为已读：「${c.name}」的未读标记清除`, 'markUnread'); return; }
   if (id === 'pin' || id === 'unpin') {
-    c.pinned = id === 'pin'; c.pinnedAt = c.pinned ? w.now : undefined;
+    c.pinned = id === 'pin'; c.pinnedAt = c.pinned ? w.now : undefined; c.unpinnedAt = undefined;
     if (String(w.version).startsWith('android')) { w.toast = c.pinned ? '已置顶' : '已取消置顶'; w.toastApp = 'wechat'; }
     log(`${c.pinned ? '置顶：「' + c.name + '」排到置顶区最上面（按置顶先后，不按消息时间）' : '取消置顶：「' + c.name + '」回到按时间的位置'}${String(w.version).startsWith('android') ? `，系统提示「${w.toast}」` : ''}`, 'rowPin'); return;
   }
@@ -988,6 +1002,7 @@ export function targets(w) {
   if (s.screen === 'oa-folder') return [{ id: 'nav:back', label: '返回' }, { id: 'nav:person', label: '我的公众号页' }, ...(s.noticePill ? [{ id: 'oa:dm', label: s.noticePill.text }] : []), ...(s.card ? [{ id: s.card.simId, label: s.card.title }] : [])];
   if (s.screen === 'oa-messages') return [{ id: 'nav:back', label: '返回' }];
   if (s.screen === 'oa-me') return [{ id: 'nav:back', label: '返回' }, { id: 'oame:following', label: '我关注的公众号' }];
+  if (s.screen === 'chat-info') return [{ id: 'nav:back', label: '返回' }, { id: 'chatinfo:pin', label: s.pinned ? '置顶聊天：关' : '置顶聊天：开' }];
   if (s.screen === 'kf-folder') return [{ id: 'nav:back', label: '返回' }, ...s.chats.map((c) => ({ id: c.simId, label: c.name }))];
   if (s.screen === 'service-folder') return [{ id: 'nav:back', label: '返回' }, ...(s.read ? [{ id: 'notices:list', label: '通知' }] : s.notices.map((n) => ({ id: n.simId, label: `${n.account}: ${n.title}` })))];
   if (s.screen === 'miniprogram') return s.splash || s.loading ? [{ id: 'mp:continue', label: '等待加载完成' }, { id: 'capsule:close', label: '关闭' }] : [...(s.back ? [{ id: 'mp:back', label: '返回' }] : !s.customNav ? [{ id: 'mp:home', label: '回到首页' }] : []), ...hot, { id: 'capsule:more', label: '···' }, { id: 'capsule:close', label: '关闭' }];
@@ -997,5 +1012,5 @@ export function targets(w) {
 }
 const MSG_ACT = { 复制: 'copy', 转发: 'forward', 收藏: 'fav', 删除: 'delete', 多选: 'multi', 引用: 'quote', 提醒: 'remind', 连续朗读: 'read', 翻译: 'translate', 搜一搜: 'search' };
 function chatTargets(s) {
-  return [{ id: 'nav:back', label: '返回' }, ...((s.right || []).includes('person') ? [{ id: 'nav:person', label: '资料页' }] : []), ...(s.newMessages ? [{ id: 'pill:new-messages', label: '点「N条新消息」' }] : []), ...(s.typing || s.pendingReplies ? [{ id: 'wait:replies', label: '等对方回复' }] : []), ...(s.submenu != null ? [...s.menu[s.submenu].sub.map((m, i) => ({ id: `submenu:${i}`, label: `子菜单「${m.title}」` })), { id: 'submenu:close', label: '收起子菜单' }] : s.menu && s.menuMode !== 'keyboard' ? [...s.menu.map((m, i) => ({ id: `menu:${i}`, label: `菜单「${m.title}」` })), { id: 'menu:keyboard', label: '切换到输入框' }] : s.menu ? [{ id: 'menu:toggle', label: '切回菜单' }] : []), ...s.messages.filter((m) => ['link', 'miniprogram', 'template'].includes(m.type)).map((m) => ({ id: m.simId, label: m.title || m.text })), ...s.messages.flatMap((m) => (m.menu || []).map((o) => ({ id: o.simId, label: `${o.prefix ?? '选：'}${o.text}` })))];
+  return [{ id: 'nav:back', label: '返回' }, ...((s.right || []).includes('person') ? [{ id: 'nav:person', label: '资料页' }] : []), ...(s.chatInfo ? [{ id: 'nav:more', label: '···（聊天详情）' }] : []), ...(s.newMessages ? [{ id: 'pill:new-messages', label: '点「N条新消息」' }] : []), ...(s.typing || s.pendingReplies ? [{ id: 'wait:replies', label: '等对方回复' }] : []), ...(s.submenu != null ? [...s.menu[s.submenu].sub.map((m, i) => ({ id: `submenu:${i}`, label: `子菜单「${m.title}」` })), { id: 'submenu:close', label: '收起子菜单' }] : s.menu && s.menuMode !== 'keyboard' ? [...s.menu.map((m, i) => ({ id: `menu:${i}`, label: `菜单「${m.title}」` })), { id: 'menu:keyboard', label: '切换到输入框' }] : s.menu ? [{ id: 'menu:toggle', label: '切回菜单' }] : []), ...s.messages.filter((m) => ['link', 'miniprogram', 'template'].includes(m.type)).map((m) => ({ id: m.simId, label: m.title || m.text })), ...s.messages.flatMap((m) => (m.menu || []).map((o) => ({ id: o.simId, label: `${o.prefix ?? '选：'}${o.text}` })))];
 }

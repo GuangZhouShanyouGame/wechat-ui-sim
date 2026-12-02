@@ -82,7 +82,8 @@ Rules the renderer applies for you, matching the client:
 | chat-list row actions — iOS left swipe (`swipe`: 标为未读/标为已读 · 不显示 · 删除), Android long-press menu (`pressed` row + list `popup`, 取消置顶 on a pinned chat), rows marked unread, a newly pinned chat | calibrated: iOS · 8.0.80 (1.9%); Android · 8.0.79 (1.8–2.1%) |
 | `recent-drawer` — 「最近」 pulled down from the chat list: 搜索小程序, recently used mini programs, empty state; on Android `sections` (最近使用的 / 常用的小程序) and the chat-list header on the peeking bar | calibrated: iOS · 8.0.80 (1.0%); Android · 8.0.79 (1.5%) |
 | message long-press (`chat` with `msgMenu`) — the dark action panel on a message, the text selected (`selected`) or the card greyed (`pressed`); 复制 → the phone's 「已复制」 toast | calibrated: Android · 8.0.79 (2.3%, toast 2.7%). iOS not built |
-| `oa-me` — the reader's own 公众号 page (the person icon in 「公众号」) | calibrated: Android · 8.0.79 (0.9%) |
+| `oa-me` — the reader's own 公众号 page (the person icon in 「公众号」) | calibrated: Android · 8.0.79 (0.9%); iOS · 8.0.80 (0.9%, with 浏览身份) |
+| `chat-info` — 聊天详情 of a one-to-one chat with the 置顶聊天 switch (iOS) | calibrated: iOS · 8.0.80 (0.8%, 文件传输助手) |
 | `wecom-group` — **企业微信 5.0.7**, not WeChat: a WeCom group chat with a 群机器人 (webhook) news card | calibrated: Android 16 · 企业微信 5.0.7 (2.0%, cover masked). iOS WeCom and other robot message types not built |
 | phone-number / user-info authorisation half-screens | not built (no device capture yet) |
 

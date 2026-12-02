@@ -69,7 +69,7 @@ Customer-service chats (微信客服 / 小程序客服, kf-chat.png on Android) 
 | `muted` | false | muted bell after the title (an account or chat with 消息免打扰 on) |
 | `backBadge` | | number in the grey pill next to the back arrow |
 | `msgsTop` | | offset of the first message from the top of the message area (points): pins the list there instead of anchoring it to the bottom, to reproduce a chat scrolled into its history |
-| `msgMenu` | | long-press menu on a message (Android 8.0.79): `{at, items, left, top, arrowX, below}`. `at` = the held message's `simId`; without `top` the menu is placed on it (above, or below when there is no room). `items` default to the text-message set 复制 转发 收藏 删除 多选 / 引用 提醒 连续朗读 翻译 搜一搜; a link card has no 复制. Each action is `data-sim="msgact:<copy|forward|fav|delete|multi|quote|remind|read|translate|search>"`; the backdrop is `msgact:close`. On the held message set `selected: true` (text: highlighted with two green handles) or `pressed: true` (link card: greyed) |
+| `msgMenu` | | long-press menu on a message (Android 8.0.79; iOS 8.0.80 has its own geometry and filled glyphs): `{at, items, left, top, arrowX, below}`. `at` = the held message's `simId`; without `top` the menu is placed on it (above, or below when there is no room). `items` default to the text-message set 复制 转发 收藏 删除 多选 / 引用 提醒 连续朗读 翻译 搜一搜; a link card has no 复制. Each action is `data-sim="msgact:<copy|forward|fav|delete|multi|quote|remind|read|translate|search>"`; the backdrop is `msgact:close`. On the held message set `selected: true` (text: highlighted with two green handles) or `pressed: true` (link card: greyed) |
 | `navDivider` | false | hairline under the nav bar (WeChat shows it once messages scroll under it) |
 | `input` | | `{"placeholder": "可按住 转文字"}` or `{"text": "…"}` for the input bar |
 | `messages` | [] | top to bottom; when they overflow, the page sticks to the bottom like the phone |
@@ -146,7 +146,7 @@ The capsule sits at x 321, y 54, 87×32pt on every page: ··· (`data-sim="caps
 
 ## `service-notifications` on iOS — 「服务号通知」
 
-Same `items` as above (`{type:"time"}` and `{type:"card", appName, appIcon, title, rows, actions, simId, bell}`); on iOS cards have the account header with a divider, a bell next to the title and 查看详情 >. `title` defaults to 「服务号通知」; nav icons ≡ and ⚙.
+Same `items` as above (`{type:"time"}` and `{type:"card", appName, appIcon, title, rows, actions, simId, bell}`); on iOS cards have the account header with a divider, a bell next to the title and 查看详情 >. `{type:"line", avatar, text, action, simId}` is a customer-service message as a one-line white row (24pt logo, 15pt text, blue 「查看」), as on Android. `title` defaults to 「服务号通知」; nav icons ≡ and ⚙.
 
 ## `service-folder` read state
 
@@ -175,7 +175,11 @@ Calibrated on Android 8.0.79 (0.18%).
 
 ## `oa-me` — the reader's own 公众号 page (the person icon in 「公众号」)
 
-Grey page, back and a 「设置」 text button (`rightText`), then white rounded cards: `groups: [[{title, simId}], …]`, default 我关注的公众号 / 赞、收藏和最近阅读 / 赞赏和付费 / 划线和留言 / 稍后听和播放历史, then 通知. Calibrated on Android 8.0.79 (0.9%).
+Grey page, back and a 「设置」 text button (`rightText`), then white rounded cards: `groups: [[{title, simId}], …]`, default 我关注的公众号 / 赞、收藏和最近阅读 / 赞赏和付费 / 划线和留言 / 稍后听和播放历史, then 通知. On iOS a 「浏览身份」 row comes first: `reader: {name, avatar}` (grey name, 32pt avatar). Calibrated on Android 8.0.79 (0.9%) and iOS 8.0.80 (0.9%, the owner-only 我的公众号 block is not drawn).
+
+## `chat-info` — 聊天详情 of a one-to-one chat (iOS)
+
+`members: [{name, avatar}]` (the 48pt member tile), `pinned` (the 置顶聊天 switch, `data-sim="chatinfo:pin"`), `rows` to replace the default 查找聊天内容 › / 置顶聊天 / 设置当前聊天背景 › / 清空聊天记录 (each `{title, chevron, toggle, simId}`). Calibrated on iOS 8.0.80 with 文件传输助手 (0.8%); a person's or a group's page has more rows and is not built.
 
 ## `webview` — WeChat's in-app browser
 

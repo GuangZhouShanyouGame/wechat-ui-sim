@@ -661,6 +661,216 @@
   },
   {
    "platform": "ios",
+   "key": "msgmenu-copy",
+   "file": "ios/msgmenu-copy.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/chat-msg-menu-text.png",
+   "crop": [
+    184,
+    808,
+    44,
+    44
+   ],
+   "px": [
+    44,
+    44
+   ],
+   "pt": [
+    22.0,
+    22.0
+   ],
+   "note": "message long-press menu glyph (text message)"
+  },
+  {
+   "platform": "ios",
+   "key": "msgmenu-delete",
+   "file": "ios/msgmenu-delete.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/chat-msg-menu-text.png",
+   "crop": [
+    532,
+    808,
+    44,
+    44
+   ],
+   "px": [
+    44,
+    44
+   ],
+   "pt": [
+    22.0,
+    22.0
+   ],
+   "note": "message long-press menu glyph (text message)"
+  },
+  {
+   "platform": "ios",
+   "key": "msgmenu-fav",
+   "file": "ios/msgmenu-fav.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/chat-msg-menu-text.png",
+   "crop": [
+    416,
+    808,
+    44,
+    44
+   ],
+   "px": [
+    44,
+    44
+   ],
+   "pt": [
+    22.0,
+    22.0
+   ],
+   "note": "message long-press menu glyph (text message)"
+  },
+  {
+   "platform": "ios",
+   "key": "msgmenu-forward",
+   "file": "ios/msgmenu-forward.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/chat-msg-menu-text.png",
+   "crop": [
+    300,
+    808,
+    44,
+    44
+   ],
+   "px": [
+    44,
+    44
+   ],
+   "pt": [
+    22.0,
+    22.0
+   ],
+   "note": "message long-press menu glyph (text message)"
+  },
+  {
+   "platform": "ios",
+   "key": "msgmenu-multi",
+   "file": "ios/msgmenu-multi.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/chat-msg-menu-text.png",
+   "crop": [
+    648,
+    808,
+    44,
+    44
+   ],
+   "px": [
+    44,
+    44
+   ],
+   "pt": [
+    22.0,
+    22.0
+   ],
+   "note": "message long-press menu glyph (text message)"
+  },
+  {
+   "platform": "ios",
+   "key": "msgmenu-quote",
+   "file": "ios/msgmenu-quote.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/chat-msg-menu-text.png",
+   "crop": [
+    184,
+    954,
+    44,
+    44
+   ],
+   "px": [
+    44,
+    44
+   ],
+   "pt": [
+    22.0,
+    22.0
+   ],
+   "note": "message long-press menu glyph (text message)"
+  },
+  {
+   "platform": "ios",
+   "key": "msgmenu-read",
+   "file": "ios/msgmenu-read.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/chat-msg-menu-text.png",
+   "crop": [
+    416,
+    954,
+    44,
+    44
+   ],
+   "px": [
+    44,
+    44
+   ],
+   "pt": [
+    22.0,
+    22.0
+   ],
+   "note": "message long-press menu glyph (text message)"
+  },
+  {
+   "platform": "ios",
+   "key": "msgmenu-remind",
+   "file": "ios/msgmenu-remind.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/chat-msg-menu-text.png",
+   "crop": [
+    300,
+    954,
+    44,
+    44
+   ],
+   "px": [
+    44,
+    44
+   ],
+   "pt": [
+    22.0,
+    22.0
+   ],
+   "note": "message long-press menu glyph (text message)"
+  },
+  {
+   "platform": "ios",
+   "key": "msgmenu-search",
+   "file": "ios/msgmenu-search.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/chat-msg-menu-text.png",
+   "crop": [
+    648,
+    954,
+    44,
+    44
+   ],
+   "px": [
+    44,
+    44
+   ],
+   "pt": [
+    22.0,
+    22.0
+   ],
+   "note": "message long-press menu glyph (text message)"
+  },
+  {
+   "platform": "ios",
+   "key": "msgmenu-translate",
+   "file": "ios/msgmenu-translate.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/chat-msg-menu-text.png",
+   "crop": [
+    532,
+    954,
+    44,
+    44
+   ],
+   "px": [
+    44,
+    44
+   ],
+   "pt": [
+    22.0,
+    22.0
+   ],
+   "note": "message long-press menu glyph (text message)"
+  },
+  {
+   "platform": "ios",
    "key": "oa-folder",
    "px": [
     96,
