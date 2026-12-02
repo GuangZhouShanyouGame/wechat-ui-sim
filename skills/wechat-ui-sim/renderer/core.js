@@ -794,7 +794,7 @@ const SCREEN_CSS = {
   .sf-c{position:relative;height:58px;margin:0 20px;border-bottom:.5px solid #e0e0e0;display:flex;align-items:center;font-size:${sf.headerSize}px;letter-spacing:-0.24px}
   .sf-cl{font-weight:600;color:${t.color.text}}
   .sf-cr{margin-left:auto;color:#b2b2b2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
-  .sf-cc{display:flex;margin-right:-7px}
+  .sf-cc{display:flex;margin-right:-1px}
   .sf-feedh.c{height:61.5px}
   .sf-feedh.c .sf-h2{top:26px}
   .sf-feedh.c .sf-tabs{top:25px}
