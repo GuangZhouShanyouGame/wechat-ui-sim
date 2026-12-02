@@ -2,13 +2,24 @@
 
 The simulator keeps a **world**: chats, followed accounts, notices, the clock and the screen stack. Every screen is drawn from it. A user's taps and outside events change it under rules that each carry a source: `verified` (seen on a device), `doc` (WeChat's official docs, see `wechat-rules-docs.md`) or `assumed` (not checked yet). Nothing is invented silently: a refused send says which rule refused it.
 
+### Sources are per platform
+
+A behaviour seen on one phone is not verified on the other. A rule's `source` in `sim/world.js` is either one value for both platforms or one per platform:
+
+```js
+oaWelcomeDm: { source: { ios: 'verified', android: 'assumed' }, note: '… (iOS 8.0.80, 36氪, 2026-12-01) … Android not captured …' }
+listOrder:   { source: 'verified', note: '… iOS 8.0.80 and Android 8.0.79.' }
+```
+
+A platform left out of the object counts as `assumed`. The world's platform comes from its `version` (`ios-…` or `android-…`). Every log entry's `source` is already resolved for that platform, so the try-it page, `wechat_log`, `sim.mjs log` and `wechat_compare` (whose result also names its `platform`) show 「推测」 on Android for a rule seen only on iOS. `wechat_rules` returns `{ platform, rules }`, each rule with `source` for the current world's platform, `sources: {ios, android}` and the note; pass `platform` to read the other one (`sim.mjs rules --platform android` does the same). In code use `ruleSource(rule, versionOrPlatform)` or `rulesFor(platform)` rather than reading `RULES[x].source`. A rule's note says which device and version it was seen on, and when an Android screen is drawn with the iOS layout (or the other way round) because that platform has no capture. Rules that only ever fire on one platform (`mpWarmStartAndroid`, `pickerRecentsAndroid`, `mpMenuRecentsAndroid`) keep a single value.
+
 Three ways in, one engine (`sim/world.js`):
 
 | who | how |
 |---|---|
 | People | Try-it page: https://guangzhoushanyougame.github.io/wechat-ui-sim/workbench/ — tap the phone, fire outside events (push, scan a code), undo, see each step as the matching `wechat_*` call, copy the run as a replay script; `?world=<url>` loads your own world |
 | Agents (MCP) | `claude mcp add wechat-sim -- node skills/wechat-ui-sim/scripts/mcp-server.mjs`; tools `wechat_reset`, `wechat_screen`, `wechat_tap`, `wechat_back`, `wechat_event`, `wechat_compare`, `wechat_log`, `wechat_rules`; `screenshot: true` returns a PNG |
-| Agents (shell) | `scripts/sim.mjs new|screen|tap|back|event|log` (state in a session file), `scripts/compare-plans.mjs plans.json [--png dir]` |
+| Agents (shell) | `scripts/sim.mjs new|screen|tap|back|event|log|rules` (state in a session file; `new <world> --platform android` picks the phone), `scripts/compare-plans.mjs plans.json [--png dir]` |
 
 ## World file
 
@@ -57,7 +68,7 @@ A plan is `{name, channel, send:[events], watch:<row id>, open:[taps]}`; all pla
 
 ## Custom menus and 「公众号」 articles
 
-An account in a world may carry `menu: [{title, type: "miniprogram" | "view" | "click", appName, url, pageTitle, replies}]`. Tapping an item follows WeChat's documented menu types (`doc`): a mini-program item opens it (splash, or on Android straight to the page when it is still warm), a view item opens the web page, a click item opens a 1-minute, 3-message customer-service window and delivers its `replies`. The keyboard toggle swaps the menu for the input bar (`assumed`). Worlds may also carry `oaItems: [{id, source, sourceIcon, title, thumb, url, at}]`; `folder:oa` opens the 「公众号」 page and `oa:<id>` opens the article. A `kind: "subscription"` account with `welcome` and `followed: false` can be followed (`open-profile`, then `profile:follow`): no sheet, the welcome lands in 私信 (`oaDms`), the 「公众号」 entry takes its time, and a 「N条新通知」 pill (`oa:dm`) opens 留言 / 赞 / 私信 (verified, iOS).
+An account in a world may carry `menu: [{title, type: "miniprogram" | "view" | "click", appName, url, pageTitle, replies}]`. Tapping an item follows WeChat's documented menu types (`doc`): a mini-program item opens it (splash, or on Android straight to the page when it is still warm), a view item opens the web page, a click item opens a 1-minute, 3-message customer-service window and delivers its `replies`. The keyboard toggle swaps the menu for the input bar (`assumed`). Worlds may also carry `oaItems: [{id, source, sourceIcon, title, thumb, url, at}]`; `folder:oa` opens the 「公众号」 page and `oa:<id>` opens the article. A `kind: "subscription"` account with `welcome` and `followed: false` can be followed (`open-profile`, then `profile:follow`): no sheet, the welcome lands in 私信 (`oaDms`), the 「公众号」 entry takes its time, and a 「N条新通知」 pill (`oa:dm`) opens 留言 / 赞 / 私信 (verified on iOS; on Android these rules are `assumed` and the screens use the iOS layout, since the Android test account follows no subscription account).
 
 ## Customer-service chats and msgmenu
 
@@ -71,4 +82,4 @@ A chat with `kind: "kf"` (and `company`) is a customer-service conversation: it 
 
 ## Pinning a service account
 
-Chat → person icon (`nav:person`) → profile → ··· (`nav:more`) → 置顶服务号 (`sheet:pin`). The account then also gets its own pinned row at the top of the list: blue-grey name, latest notice title, muted bell (verified on Android 8.0.79 and iOS 8.0.80). 设置 (`sheet:settings`) → 消息免打扰 (`setting:mute`): WeChat's own note under the switch says on = red dot, no number, so off makes that row show a count (meaning verified from the iOS 设置 text; the count on the pinned row itself not yet seen on a device). A template notice to a pinned account updates the row and leaves 「服务号」 alone (verified, Android 8.0.79). On iOS the 设置 page has the iOS layout (each switch with its own note). Compare with `sim/plans/pinned-vs-folded.json`.
+Chat → person icon (`nav:person`) → profile → ··· (`nav:more`) → 置顶服务号 (`sheet:pin`). The account then also gets its own pinned row at the top of the list: blue-grey name, latest notice title, muted bell (verified on Android 8.0.79 and iOS 8.0.80). 设置 (`sheet:settings`) → 消息免打扰 (`setting:mute`): WeChat's own note under the switch says on = red dot, no number, so off makes that row show a count (meaning verified from the iOS 设置 text; the count on the pinned row seen on Android 8.0.79 and iOS 8.0.80). A template notice to a pinned account updates the row and leaves 「服务号」 alone (verified, Android 8.0.79). On iOS the 设置 page has the iOS layout (each switch with its own note). Compare with `sim/plans/pinned-vs-folded.json`.
