@@ -780,7 +780,7 @@ const SCREEN_CSS = {
   .of-more>svg{margin-right:3.5px}
   .of-ms{height:82px;display:flex;align-items:center;justify-content:center;gap:2px;font-size:14px;letter-spacing:-0.24px;color:#9a9a9a}
   .of-feed{padding:0 16px;font-size:17px;font-weight:600;letter-spacing:-0.41px;color:#1a1a1a;line-height:24px}
-  .of-k{margin:13px 8px 0;background:#fff;border-radius:8px;padding:14px 16px 10.5px}
+  .of-k{margin:19px 8px 0;background:#fff;border-radius:8px;padding:14px 16px 10.5px}
   .of-kh{font-size:17px;line-height:24.5px;color:#1a1a1a;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .of-ki{margin-top:10.25px;border-radius:6px;overflow:hidden;background:#f2f2f2}
   .of-ki>*{width:100%;height:100%;object-fit:cover;display:block}
