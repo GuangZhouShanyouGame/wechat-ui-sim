@@ -10,5 +10,13 @@
  {
   "file": "group-miniprogram.json",
   "label": "群里的小程序卡片：唤起小程序"
+ },
+ {
+  "file": "oa-follow.json",
+  "label": "关注订阅号：欢迎语进「私信」，「1条新通知」"
+ },
+ {
+  "file": "row-actions.json",
+  "label": "会话行操作：置顶、标为未读（安卓长按 / iOS 左滑）"
  }
 ]

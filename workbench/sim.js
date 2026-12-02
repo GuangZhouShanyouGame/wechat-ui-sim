@@ -45,6 +45,21 @@ const SCENARIOS = [
     prompt: '新用户扫码关注我们的服务号、订阅一页内容，再把它分享到群。整条路径在微信里长什么样？哪些环节没在真机上验证过？',
     demo: [{ type: 'scan', account: 'svc', code: 'sub' }, { tap: /^chat:svc|^folder:service/ }],
   },
+  {
+    id: 'oa', label: '关注订阅号', world: 'oa-follow.json',
+    prompt: '用户关注我们的公众号后，欢迎语在哪里能看到？会有红点吗？',
+    demo: [{ type: 'follow', account: 'study' }, { tap: /^folder:oa$/ }, { tap: /^oa:dm$/ }],
+  },
+  {
+    // A step with `on` plays on that platform only: iOS rows swipe (no 置顶 there), Android rows long-press.
+    id: 'rows', label: '置顶和标为未读', world: 'row-actions.json',
+    prompt: '用户把我们的服务号置顶或标为未读，会话列表会怎么变？iOS 和安卓一样吗？',
+    demo: [
+      { tap: /^hold:coffee$/ }, { tap: /^rowmenu:unread$/ },
+      { tap: /^hold:chen$/, on: 'android' }, { tap: /^rowmenu:pin$/, on: 'android' },
+      { tap: /^chat:coffee$/, on: 'ios' }, { type: 'back', on: 'ios' },
+    ],
+  },
 ];
 const SRC = { verified: '已验证', doc: '文档', assumed: '推测' };
 
@@ -126,7 +141,8 @@ function start({ demo = false } = {}) {
   $('world-json').value = JSON.stringify(seed, null, 1);
   buildEvents();
   draw();
-  if (demo && scenario.demo.length) playDemo(scenario.demo.slice());
+  const demoSteps = scenario.demo.filter((d) => !d.on || d.on === platform).map(({ on, ...d }) => d);
+  if (demo && demoSteps.length) playDemo(demoSteps);
 }
 
 // The agent's first moves, played slowly so the reader can follow; any tap of theirs stops it.
@@ -193,6 +209,8 @@ function noteFor(screen) {
     chat: '点卡片打开；左上角返回',
     miniprogram: '右上角胶囊 ··· 打开菜单，⦿ 关闭',
     webview: '网页（页面内容是占位）',
+    'oa-folder': '点「N条新通知」看私信',
+    'oa-messages': '留言 / 赞 / 私信；左上角返回',
   }[screen] || '';
 }
 

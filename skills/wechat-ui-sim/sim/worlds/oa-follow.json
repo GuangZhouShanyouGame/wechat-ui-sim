@@ -1,0 +1,23 @@
+{
+  "name": "关注订阅号：欢迎语进「私信」",
+  "now": "2026-12-01T10:20:00+08:00",
+  "chats": [
+    {"id": "files", "kind": "file-helper", "name": "文件传输助手", "avatar": "file-helper", "pinned": true,
+     "messages": [{"from": "me", "kind": "image", "at": "2026-11-30T20:00:00+08:00"}]},
+    {"id": "mom", "name": "妈妈", "avatar": "mom-baby", "readAt": "2026-12-01T09:00:00+08:00",
+     "messages": [{"from": "妈妈", "text": "降温了，多穿点", "at": "2026-12-01T09:35:00+08:00"}]},
+    {"id": "class", "kind": "group", "name": "三年二班家长群", "muted": true, "readAt": "2026-12-01T08:00:00+08:00",
+     "messages": [{"from": "王老师", "text": "明天带好美术工具", "at": "2026-12-01T09:10:00+08:00"}]},
+    {"id": "chen", "name": "陈晓", "avatar": "woman-cafe-selfie",
+     "messages": [{"from": "陈晓", "text": "好的，明天见", "at": "2026-11-30T21:30:00+08:00"}]},
+    {"id": "study", "kind": "subscription", "name": "小林学习", "avatar": "brand-books", "followed": false,
+     "welcome": [{"text": "你好，欢迎关注小林学习！\n每周二、周五更新一篇学习方法。\n回复「资料」领取本周练习。"}]}
+  ],
+  "oaItems": [
+    {"id": "a1", "source": "城市漫游", "sourceIcon": {"text": "城", "color": "#fa5151"},
+     "title": "周末去哪儿：五条适合带孩子的城市漫游路线", "thumb": "mountain-mist",
+     "url": "https://news.example/weekend", "read": true, "at": "2026-12-01T08:20:00+08:00"},
+    {"id": "a2", "source": "咖啡日记", "title": "一杯拿铁的 5 种拉花", "thumb": "latte",
+     "url": "https://news.example/latte", "read": true, "at": "2026-12-01T07:00:00+08:00"}
+  ]
+}
