@@ -331,6 +331,10 @@ function mpCover(cv, seed, t) {
   }
   return avatarInner(cv ?? 'auto:scenery', seed, t);
 }
+// The mini-program 「S」 alone (card footers, share card): width w, ink edge to ink edge.
+function mpGlyph(color, w) {
+  return `<svg width="${w}" height="${(w * 10.6 / 11.3).toFixed(2)}" viewBox="3.35 3.75 11.3 10.6" style="display:block;flex:none"><path d="M12.3 9.15A2.2 2.2 0 1 0 9 7.25V10.85A2.2 2.2 0 1 1 5.7 8.95" fill="none" stroke="${color}" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+}
 function linkIcon(color, size = 12) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 12 12" style="display:block"><path d="M5 7l2-2M4.2 5.6 3 6.8a1.8 1.8 0 0 0 2.5 2.5l1.2-1.2M7.8 6.4 9 5.2a1.8 1.8 0 0 0-2.5-2.5L5.3 3.9" stroke="${color}" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>`;
 }
@@ -370,7 +374,7 @@ function message(m, t, prev) {
       <div class="mpc-h"><span class="mpc-ic">${avatarInner(m.appIcon ?? { text: (m.appName || '?').slice(0, 1), color: '#07c160' }, m.appName, t)}</span><span class="mpc-an">${esc(m.appName || '')}</span></div>
       <div class="mpc-t">${esc(m.title || '')}</div>
       <div class="mpc-cv">${mpCover(m.cover, m.title, t)}</div>
-      <div class="mpc-f">${linkIcon('#7f7f7f', 14)}<span>小程序</span></div></div>`;
+      <div class="mpc-f">${mpGlyph(mp.footerIcon || '#7f7f7f', mp.footerIconW || 12.7)}<span>小程序</span></div></div>`;
   } else if (m.type === 'link') {
     body = `<div class="bubble lc${name ? ' named' : ''}"${sim(m)}>
       <div class="lc-title">${esc(m.title || '')}</div>
@@ -649,7 +653,8 @@ const SCREEN_CSS = {
   .mpc-pg-t{position:absolute;left:21px;right:40px;top:47px;font-size:15px;line-height:28px;font-weight:600}
   .mpc-pg-f{position:absolute;left:21px;bottom:19px;display:flex;align-items:center;gap:5px;font-size:7.5px;color:rgba(232,235,232,.55)}
   .mpc-pg-dot{width:12px;height:12px;border-radius:50%;background:rgba(232,235,232,.25)}
-  .mpc-f{height:${mp.footer}px;display:flex;align-items:center;gap:4px;padding:0 ${mp.headPadX - mp.padX}px;font-size:${mp.footerSize}px;color:${mp.footerColor}}
+  .mpc-f{position:relative;height:${mp.footer}px;display:flex;align-items:center;gap:${mp.footerGap ?? 5.7}px;padding:${mp.footerPadT ?? 0}px ${mp.headPadX - mp.padX}px 0 ${mp.footerPadL ?? mp.headPadX - mp.padX}px;font-size:${mp.footerSize}px;color:${mp.footerColor}}
+  ${mp.footerLine ? `.mpc-f::before{content:"";position:absolute;left:${mp.footerLine.inset}px;right:${mp.footerLine.inset}px;top:${mp.footerLine.top}px;height:1px;transform:scaleY(.34);background:#e5e5e5}` : ''}
   .tc{margin-left:${tc.x}px;margin-right:${tc.x}px;background:#fff;border-radius:${tc.radius}px;padding-top:${tc.padTop}px}
   .tc-head{position:relative;height:24px;padding:0 ${tc.padX}px}
   .tc-title{letter-spacing:-0.41px;font-size:${tc.titleSize}px;line-height:24px;color:${t.color.text}}
@@ -905,8 +910,8 @@ function sheetHTML(sh, t, dev) {
       <div class="sc-card">${sh.card ? miniCard(sh.card, t) : ''}</div>
       <div class="sc-in"><span class="sc-ph">${esc(sh.message || '发消息')}</span><span class="sc-mic">${icon('mike-outlined', 24, '#1a1a1a')}</span></div>
       <span class="sc-emo">${icon('sticker-outlined', 32, '#1a1a1a')}</span>
-      <div class="sa-b deny sc-b" data-sim="sheet:cancel" style="top:${c.btnTop}px;color:#1a1a1a">取消</div>
-      <div class="sa-b allow sc-b" data-sim="sheet:send" style="top:${c.btnTop}px">发送</div></div>`;
+      <div class="sa-b deny sc-b" data-sim="sheet:cancel" style="top:${c.btnTop}px;color:#1a1a1a;background:#e1e1e1">取消</div>
+      <div class="sa-b allow sc-b" data-sim="sheet:send" style="top:${c.btnTop}px">发送</div></div>${t.platform === 'android' ? '<div class="gesture" style="z-index:12"></div>' : ''}`;
   }
   if (sh.kind === 'share-image') {
     const g = k.shareImage;
@@ -921,7 +926,7 @@ function sheetHTML(sh, t, dev) {
 // The compact mini-program card shown inside the send-confirm sheet.
 function miniCard(m, t) {
   return `<div class="mcm"><div class="mcm-h"><span class="mcm-ic">${avatarInner(m.appIcon ?? { text: (m.appName || '?').slice(0, 1), color: '#07c160' }, m.appName, t)}</span><span>${esc(m.appName || '')}</span></div>
-    <div class="mcm-t">${esc(m.title || '')}</div><div class="mcm-cv"><div class="mcm-sc">${mpCover(m.cover, m.title, t)}</div></div><div class="mcm-f">${linkIcon('#7f7f7f', 9)}<span>小程序</span></div></div>`;
+    <div class="mcm-t">${esc(m.title || '')}</div><div class="mcm-cv"><div class="mcm-sc">${mpCover(m.cover, m.title, t)}</div></div><div class="mcm-f">${mpGlyph('#7f7f7f', 8)}<span>小程序</span></div></div>`;
 }
 function followIllustration(appIcon, t) {
   const sq = (x, fill, dot) => `<rect x="${x}" y="78" width="32" height="32" rx="3" fill="${fill}"/>${dot ? `<circle cx="${x + 30}" cy="80" r="5" fill="#fa5151"/>` : ''}`;
@@ -1001,7 +1006,7 @@ const SHEET_CSS = (t) => {
   .sc-to{position:absolute;left:24px;right:24px;top:${k.confirm.toTop}px;height:48px;display:flex;align-items:center}
   .sc-av{width:48px;height:48px;border-radius:4px;overflow:hidden}
   .sc-n{margin-left:12px;font-size:17px;color:#1a1a1a;letter-spacing:-0.3px}
-  .sc-chev{margin-left:auto;margin-right:-6px;display:flex}
+  .sc-chev{margin-left:auto;margin-right:${t.platform === 'android' ? 11 : 10}px;display:flex}
   .sc-card{position:absolute;left:${k.confirm.cardX}px;top:${k.confirm.cardTop}px;width:180px;height:206px;background:#fff;border-radius:3px;overflow:hidden}
   .mcm{padding:7px 6px 0}
   .mcm-h{display:flex;align-items:center;gap:3px;height:12px;font-size:8px;color:#7f7f7f}
@@ -1019,7 +1024,7 @@ const SHEET_CSS = (t) => {
   .mcm-f{height:22px;display:flex;align-items:center;gap:2px;font-size:7.5px;color:#7f7f7f}
   .sc-in{position:absolute;left:24px;top:${k.confirm.inTop}px;width:322px;height:44px;border-radius:8px;background:#fff;display:flex;align-items:center;padding-left:12px}
   .sc-ph{font-size:17px;color:#b2b2b2}
-  .sc-mic{position:absolute;right:10px;top:10px;display:flex}
+  .sc-mic{position:absolute;right:${t.platform === 'android' ? 6.7 : 10}px;top:10px;display:flex}
   .sc-emo{position:absolute;left:358px;top:${k.confirm.inTop + 6}px;display:flex}
   ${t.platform === 'android' ? `
   .sc-h{top:${k.confirm.headTop}px}
