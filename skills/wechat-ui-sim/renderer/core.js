@@ -1347,7 +1347,8 @@ function androidCss(t, dev) {
   .sf-tip{position:absolute;right:14px;top:17px;height:39.5px;padding:0 33px 0 12.5px;display:flex;align-items:center;background:#fff;border-radius:8px;font-size:13.7px;color:${t.color.text};box-shadow:0 1px 6px rgba(0,0,0,.06);z-index:2}
   .sf-tip::after{content:"";position:absolute;right:9px;bottom:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
   .sf-tipx{position:absolute;right:10.5px;top:50%;transform:translateY(-50%);display:flex}
-  .tx{letter-spacing:${t.chat.tracking ?? -0.41}px} /* MiSans sets CJK about 16.1dp apart at 17sp */
+  .tx{letter-spacing:${t.chat.tracking ?? -0.41}px;word-spacing:${t.chat.wordSpacing ?? 0}px} /* MiSans sets CJK about 16.1dp apart at 17sp; its spaces are ~1dp narrower */
+  .tx .po,.tx .pc{margin:0} /* Android keeps 「」 full width in bubbles (service-chat-pinned-login-notice.png) */
   .msg:has(.m-name) .m-av{margin-top:-3px} /* a named sender's avatar sits 3dp above the name line (group-chat-miniprogram-card.png) */
   .mb-mk:not(.mb-chat){margin-left:5.6px} /* mini-program mark ~6dp after the menu title */
   .tc-act{margin:0 16px}.tc-chev{margin-right:-3.4px} /* 查看详情 rule inset 16dp both sides, chevron 15.3dp from the card edge */
