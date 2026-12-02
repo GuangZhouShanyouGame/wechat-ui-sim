@@ -68,8 +68,8 @@ export const RULES = {
   serviceFolderClears: { source: 'verified', note: 'Opening 「服务号」 clears its dot and [N条通知]; the preview keeps the last notice title (iOS 8.0.80 and Android 8.0.79, 2026-12-01).' },
   mpWarmStartAndroid: { source: 'verified', note: 'On Android a mini program opens straight to the page shell without the icon splash, warm or cold (after force-stopping WeChat): just the nav bar, capsule and a green progress line until the page loads (8.0.79, 2026-12-01).' },
   mpHome: { source: { ios: 'verified', android: 'verified' }, note: 'The house button left of the title (回到首页) relaunches the mini program on its home page, which draws its own top bar (活页 LivePage → 微信读者 / the reader\'s workspace home). iOS 8.0.80 (2026-12-01); Android 8.0.79 (2026-12-01 22:21: a page opened from a group\'s mini-program card, house → home at once, no splash, no progress line).' },
-  mpSubscribeDeny: { source: { ios: 'assumed', android: 'verified' }, note: 'Tapping 拒绝 in the subscribe popup returns to the page body with no message (Android 8.0.79; the 「没开提醒，下次再点也行」 toast in our code was not seen). iOS 拒绝 not captured.' },
-  privacyDenySilent: { source: { ios: 'assumed', android: 'verified' }, note: 'Tapping 拒绝 in the privacy prompt silently does nothing: no copy, no toast (Android 8.0.79, 活页 复制链接). iOS 拒绝 not captured.' },
+  mpSubscribeDeny: { source: { ios: 'assumed', android: 'verified' }, note: 'Tapping 拒绝 in the subscribe popup returns to the page body with no message (Android 8.0.79; the 「没开提醒，下次再点也行」 toast in our code was not seen). iOS 拒绝 not captured. iOS still blocked (2026-12-02): the mini program\'s 设置 › 订阅消息 lists one template, already 接收 with the choice kept, so no sheet appears; resetting needs the mini program deleted from the 最近 drawer (press-hold-then-drag).' },
+  privacyDenySilent: { source: { ios: 'assumed', android: 'verified' }, note: 'Tapping 拒绝 in the privacy prompt silently does nothing: no copy, no toast (Android 8.0.79, 活页 复制链接). iOS 拒绝 not captured. iOS still blocked (2026-12-02): the test account already agreed, and the mini program\'s 设置 has no way to withdraw it (only 订阅消息 and 个人信息与权限使用记录); resetting needs the mini program deleted from the 最近 drawer (press-hold-then-drag).' },
   pickerRecentsAndroid: { source: 'verified', note: 'On Android 「选择聊天」 starts with a 「最近转发」 row of recent targets, closes with a ⌄ button, and the list header reads 创建聊天 | 转到WeCom (8.0.79).' },
   mpMenuRecentsAndroid: { source: 'verified', note: 'On Android the capsule ··· menu starts with a 「转发给」 row of recent chats; there is no 星标 tile (8.0.79).' },
   noticeOpensChat: { source: { ios: 'verified', android: 'verified' }, note: 'Tapping a notice card inside 「服务号」 opens that account chat. iOS 8.0.80 (2026-12-01); Android 8.0.79 (2026-12-01 22:20: the unread 「二四 活页: [图片]」 card opened the 二四 活页 chat at its newest messages; from the read 「通知」 list, tapping a card\'s account header opens the chat scrolled to that notice).' },
@@ -109,7 +109,8 @@ export const RULES = {
   oaFollowNoSheet: { source: { ios: 'verified', android: 'assumed' }, note: 'Following a subscription account (profile button 「关注公众号」, then grey 「已关注公众号」) shows no 「小红点提醒」 sheet, unlike a service account (iOS 8.0.80, 36氪, 2026-12-01). Android not captured (the Android test account follows no subscription account).' },
   oaWelcomeDm: { source: { ios: 'verified', android: 'assumed' }, note: 'A subscription account\'s welcome after following is a 私信, not an article: the 「公众号」 entry takes its time and moves up with its preview unchanged; inside 「公众号」 a grey 「N条新通知 >」 pill with the account\'s round avatar sits above the article card; it opens the reader\'s 留言 / 赞 / 私信 page on 私信 (red 「+N」), and the pill is gone afterwards (iOS 8.0.80, 36氪, 2026-12-01). Whether the entry shows a red dot for it was not seen. Android not captured: the pill and the 私信 page are drawn with the iOS layout there.' },
   oaMoreEmpty: { source: { ios: 'verified', android: 'assumed' }, note: '「更多消息」 inside 「公众号」 stayed empty right after following an account whose welcome had arrived: the welcome 私信 does not show there (iOS 8.0.80, 2026-12-01). What fills it (older article pushes) is not captured yet. Android not captured; drawn with the iOS layout there.' },
-  inAppBanner: { source: { ios: 'verified', android: 'assumed' }, note: 'A message arriving while you are elsewhere in WeChat (not on the chat list, not in that chat) drops a banner from the top: a rounded light-grey card with the chat\'s avatar, its name and a one-line preview, over whatever is open, for about 4 s, then it goes by itself. Seen on iOS 8.0.80 (2026-12-01): a keyword reply from the pinned, unmuted 二四 活页 while its link page was open in the browser. Assumed: it does not show for muted chats or for accounts folded into 「服务号」/「公众号」, and tapping it opens the chat (the earlier half-screen chat over a webview may be what a tap gives; not caught). Android not seen.' },
+  plusMenu: { source: { ios: 'verified', android: 'assumed' }, note: 'The + on the chat list opens a dark #4c4c4c menu under it with an arrow to the +: 发起群聊 / 添加朋友 / 扫一扫 / 收付款, list not dimmed (iOS 8.0.80, golden chatlist-plus-menu). What each item opens is not modelled; tapping elsewhere closes it (assumed). Android not built.' },
+  inAppBanner: { source: { ios: 'verified', android: 'assumed' }, note: 'A message arriving while you are elsewhere in WeChat (not on the chat list, not in that chat) drops a banner from the top: a rounded light-grey card with the chat\'s avatar, its name and a one-line preview, over whatever is open, for about 4–6 s, then it goes by itself. Seen twice on iOS 8.0.80: 2026-12-01 a keyword reply from the pinned, unmuted 二四 活页 while its link page was open in the browser; 2026-12-02 the same, timed with frames 0.27 s apart: link card tapped 0.5 s after the send, page loading (domain title, green line), banner in 2.8 s after the send, up for ~6.2 s over the nav of a passcode-gate page, gone without a tap; closing the page then showed the reply in the chat. Assumed: it does not show for muted chats or for accounts folded into 「服务号」/「公众号」, and tapping it opens the chat (the earlier half-screen chat over a webview may be what a tap gives; not caught). Android not seen.' },
   oaFollowing: { source: { ios: 'verified', android: 'verified' }, note: '「我关注的公众号」 (公众号 → person icon): pills 最近更新 / 最近关注, then the followed subscription accounts with their newest article and its relative time; service accounts are not listed. iOS 8.0.80: 36氪 only, though the reader follows three service accounts (2026-12-01). Android 8.0.79: 「暂无关注的公众号」 for a reader who follows two service accounts and no subscription account (2026-12-02). 最近关注 (order by follow time) was not opened.' },
   oaFolder: { source: { ios: 'verified', android: 'assumed' }, note: 'Inside: the newest article as a card (source, headline, thumbnail, 查看余下N条), then 更多消息 and 看一看. Subscription-account content lives in the 「公众号」 entry, red [N条通知] prefix and dot, no count. Seen on iOS 8.0.80 (2026-12-01). On Android only the empty state was seen (oaFolderEmpty); the card, 更多消息 and 看一看 are drawn with the iOS layout there.' },
 };
@@ -455,6 +456,7 @@ export function view(w) {
     : t.screen === 'oa-me' ? { screen: 'oa-me', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) } }
     : t.screen === 'chat-info' ? chatInfoScene(w, t)
     : { screen: t.screen };
+  if (t.screen === 'chat-list' && t.plusMenu && !String(w.version).startsWith('android')) scene.plusMenu = true;
   if (w.sheet) scene.sheet = w.sheet;
   if (w.toast) { scene.toast = w.toast; if (w.toastApp) scene.toastApp = w.toastApp; }
   if (w.banner) scene.msgBanner = { name: w.banner.name, avatar: w.banner.avatar, text: w.banner.text, simId: `banner:${w.banner.chat}` };
@@ -601,6 +603,15 @@ export function act(w0, a) {
         const c = chat(w, id); if (!c) throw new Error(`no chat ${id}`);
         t.rowMenu = id; const android = String(w.version).startsWith('android');
         log(android ? `长按「${c.name}」：弹出菜单（${c.markedUnread ? '标为已读' : '标为未读'} / ${c.pinned ? '取消置顶' : '置顶'} / 不显示 / 删除）` : `左滑「${c.name}」：露出 标为未读 / 不显示 / 删除`, 'rowActions'); break;
+      }
+      if (t.screen === 'chat-list' && t.plusMenu) { // rule plusMenu: an item or anywhere else closes the menu
+        t.plusMenu = false;
+        const item = { group: '发起群聊', add: '添加朋友', scan: '扫一扫', pay: '收付款' }[kind === 'plus' ? id : ''];
+        log(item ? `点「${item}」（之后的页面未建模）` : '收起 + 菜单', 'plusMenu'); break;
+      }
+      if (kind === 'plus' && id === 'open' && t.screen === 'chat-list') {
+        if (String(w.version).startsWith('android')) throw new Error('plus menu: iOS only for now');
+        t.plusMenu = true; log('点右上角 +：发起群聊 / 添加朋友 / 扫一扫 / 收付款', 'plusMenu'); break;
       }
       if (kind === 'drawer' && id === 'open' && t.screen === 'chat-list') { w.stack.push({ screen: 'recent-drawer' }); log('下拉会话列表：打开「最近」（最近使用的小程序）', 'recentDrawer'); break; }
       if (t.screen === 'recent-drawer') {
@@ -919,7 +930,7 @@ function maybeBanner(w, c, m, log) {
   if (t.screen === 'chat-list' || (t.screen === 'chat' && t.chat === c.id)) return;
   if (c.kind === 'subscription' || (c.kind === 'service' && (!c.pinned || svcMuted(c))) || (c.kind !== 'service' && c.muted)) return;
   w.banner = { chat: c.id, name: c.name, avatar: c.avatar, text: previewOf(m, c) };
-  log(`顶部横幅：「${c.name}」${previewOf(m, c)}（约 4 秒后自己消失）`, 'inAppBanner');
+  log(`顶部横幅：「${c.name}」${previewOf(m, c)}（约 4–6 秒后自己消失）`, 'inAppBanner');
 }
 function addReply(w, acc, m) {
   acc.messages.push({ id: `r${acc.messages.length}_${w.log.length}`, from: m.agent || acc.name, ...m, kind: m.kind || (m.agent ? 'kf' : 'text'), at: w.now });
@@ -1036,11 +1047,12 @@ function targetsNoBanner(w, s, hot) {
   if (s.screen === 'service-notifications') return [{ id: 'nav:back', label: '返回' }, ...s.items.filter((x) => x.simId).map((x) => ({ id: x.simId, label: x.type === 'line' ? `查看：${x.text}` : `查看详情：${x.title}` }))];
   if (s.screen === 'chat-list') {
     const held = s.chats.find((c) => c.pressed || c.swipe);
+    if (s.plusMenu) return [['group', '发起群聊'], ['add', '添加朋友'], ['scan', '扫一扫'], ['pay', '收付款']].map(([k, l]) => ({ id: `plus:${k}`, label: l })).concat([{ id: 'plus:close', label: '收起' }]);
     if (held) return [...(s.popup?.items || held.swipe?.items || []).map((x) => ({ id: x.simId, label: x.text })), { id: 'rowmenu:close', label: '收起' }];
     const holdable = new Set(w.chats.filter((c) => !['service', 'subscription', 'kf'].includes(c.kind) || c.pinned).map((c) => `chat:${c.id}`));
     return [...s.chats.map((c) => ({ id: c.simId, label: c.name })),
       ...s.chats.filter((c) => holdable.has(c.simId)).map((c) => ({ id: `hold:${c.simId.slice(5)}`, label: `${String(w.version).startsWith('android') ? '长按' : '左滑'}「${c.name}」` })),
-      { id: 'drawer:open', label: '下拉：「最近」' }];
+      { id: 'drawer:open', label: '下拉：「最近」' }, ...(String(w.version).startsWith('android') ? [] : [{ id: 'plus:open', label: '右上角 +' }])];
   }
   if (s.screen === 'recent-drawer') return [{ id: 'drawer:close', label: '收起（点底部「微信」）' }, ...(s.apps || (s.sections || []).flatMap((x) => x.apps || [])).map((a) => ({ id: a.simId, label: `打开「${a.name}」` }))]; // Android puts the apps in sections
   if (s.screen === 'oa-folder') return [{ id: 'nav:back', label: '返回' }, { id: 'nav:person', label: '我的公众号页' }, ...(s.noticePill ? [{ id: 'oa:dm', label: s.noticePill.text }] : []), ...(s.card ? [{ id: s.card.simId, label: s.card.title }] : [])];

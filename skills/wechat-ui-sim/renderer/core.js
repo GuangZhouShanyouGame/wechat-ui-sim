@@ -331,7 +331,7 @@ function chatList(scene, t, dev) {
   return `
     <div class="top"${sy ? ` style="position:relative;z-index:3;box-shadow:0 .5px 0 ${t.color.navLine || '#d5d5d5'}"` : ''}>${statusBar(scene.statusBar, dev, t)}
       <div class="nav"><div class="nav-title">${esc(title)}</div>
-        <div class="nav-right">${navSearch ? `<span class="nav-srch">${icon('search-outlined', 24, t.color.navText)}</span>` : ''}<div class="plus">${icon('add-outlined', 14, t.color.navText)}</div></div></div>
+        <div class="nav-right">${navSearch ? `<span class="nav-srch">${icon('search-outlined', 24, t.color.navText)}</span>` : ''}<div class="plus" data-sim="plus:open">${icon('add-outlined', 14, t.color.navText)}</div></div></div>
       ${sy ? '' : searchStrip}
     </div>
     ${sy ? `<div class="list" style="position:absolute;left:0;right:0;top:${dev.statusBar + t.nav.height - sy}px">${searchStrip}${rowsHTML}</div>` : `<div class="list">${rowsHTML}</div>`}
@@ -1948,12 +1948,26 @@ SCREEN_CSS['oa-following'] = (t) => `
   .of-empty{position:absolute;left:0;right:0;top:362.8px;text-align:center;font-size:14px;line-height:20px;color:#a5a5a5}
 `;
 // In-app message banner (webview-msg-banner.png, iOS 8.0.80, 2026-12-01): a reply from the pinned 二四 活页 arrived while
-// its link page was open; for about 4 s a rounded #f1f1f1 card (16pt from the sides, y 56–112, radius 14, soft shadow)
+// its link page was open; for 4–6 s (6.2 s on 2026-12-02) a rounded #f1f1f1 card (16pt from the sides, y 56–112, radius 14, soft shadow)
 // covered the page's nav: 40pt avatar at x 28, the chat name (15pt semibold) over a one-line 15pt preview.
 function msgBanner(b, t, dev) {
   return `<div class="mbn"${b.simId ? ` data-sim="${esc(b.simId)}"` : ''} style="top:${dev.statusBar + 8}px"><div class="mbn-av">${avatarInner(b.avatar, b.name, t)}</div>
     <div class="mbn-n">${esc(b.name || '')}</div><div class="mbn-t">${esc(b.text || '')}</div></div>`;
 }
+// Chat-list + menu (chatlist-plus-menu.png, iOS 8.0.80): a #4c4c4c panel at x 270–402, y 97–309 (radius 3, no dimming of
+// the list) with a small arrow up to the +; four 53pt rows: glyph centred at x 298, white 17pt label at x 318.5, #5e5e5e
+// hairlines from x 319. Glyphs are crops from the golden (official/ios/plusmenu-*).
+const PLUS_ITEMS = [['group', '发起群聊'], ['add', '添加朋友'], ['scan', '扫一扫'], ['pay', '收付款']];
+function plusMenu(t, dev) {
+  const rows = PLUS_ITEMS.map(([k, label], i) => `<div class="pm-r" data-sim="plus:${k}">${i ? '<i class="pm-d"></i>' : ''}<span class="pm-i">${offArt('plusmenu-' + k, t, 24, 24) || '<svg width="22" height="22" viewBox="0 0 22 22" style="display:block"><circle cx="11" cy="11" r="8" fill="none" stroke="#fff" stroke-width="1.6"/></svg>'}</span><span class="pm-l">${label}</span></div>`).join('');
+  return `<div class="pm" style="top:${dev.statusBar + 49}px"><svg class="pm-a" width="12" height="6" viewBox="0 0 12 6"><path d="M0 6 6 0l6 6z" fill="#4c4c4c"/></svg>${rows}</div>`;
+}
+const PLUS_CSS = `.pm{position:absolute;z-index:25;left:270px;width:132px;border-radius:3px;background:#4c4c4c}
+  .pm-a{position:absolute;right:13.5px;top:-5.5px;display:block}
+  .pm-r{position:relative;height:53px;display:flex;align-items:center}
+  .pm-d{position:absolute;left:49px;right:0;top:0;height:0.5px;background:#5e5e5e}
+  .pm-i{position:absolute;left:16px;top:14.5px;width:24px;height:24px}
+  .pm-l{position:absolute;left:48.5px;top:0;line-height:53px;font-size:17px;color:#fff;white-space:nowrap}`;
 const BANNER_CSS = `.mbn{position:absolute;z-index:30;left:16px;right:16px;height:56px;border-radius:14px;background:#f1f1f1;box-shadow:0 2px 14px rgba(0,0,0,.16)}
   .mbn-av{position:absolute;left:12px;top:8px;width:40px;height:40px;border-radius:6px;overflow:hidden}.mbn-av>*{width:100%!important;height:100%!important}
   .mbn-n{position:absolute;left:60.5px;right:14px;top:7px;font-size:15px;line-height:21px;font-weight:500;color:#191919;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2000,8 +2014,8 @@ function renderHTML(scene) {
   const homeInd = dev.homeIndicator && scene.homeIndicator ? '<div class="home-ind"></div>' : '';
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=${dev.width}">
-<title>${esc(scene.name || 'WeChat mockup')}</title><style>${css(t, dev)}${SCREEN_CSS[scene.screen] ? SCREEN_CSS[scene.screen](t, dev) : ''}${scene.screen === 'service-notifications' && t.platform !== 'android' ? SCREEN_CSS['service-notifications-ios'](t, dev) : ''}${scene.sheet ? SHEET_CSS(t) : ''}${scene.hotspots ? '.hot{position:absolute;z-index:5}' : ''}${scene.msgBanner ? BANNER_CSS : ''}${scene.toast ? `.toast{position:absolute;z-index:20;left:50%;transform:translateX(-50%);max-width:${t.toast.maxW}px;padding:${t.toast.padV}px ${t.toast.padH}px;border-radius:8px;background:#4c4c4c;color:#fff;font-size:${t.toast.size}px;line-height:${t.toast.line}px;text-align:center;letter-spacing:-0.2px}` : ''}${t.platform === 'android' ? androidCss(t, dev) : ''}</style></head>
-<body>${screen(scene, t, dev)}${(scene.hotspots || []).map((h) => `<div class="hot" data-sim="${esc(h.target)}" title="${esc(h.label || '')}" style="left:${h.x}px;top:${h.y}px;width:${h.w}px;height:${h.h}px"></div>`).join('')}${wm}${homeInd}${scene.msgBanner ? msgBanner(scene.msgBanner, t, dev) : ''}${scene.sheet ? sheetHTML(scene.sheet, t, dev) : ''}${t.platform === 'android' && (['subscribe-auth', 'privacy', 'share-image'].includes(scene.sheet?.kind) || scene.screen === 'service-notifications') ? ANDROID_NAV_BAND : ''}${scene.toast ? (scene.toastApp ? systemToast(scene, t) : `<div class="toast" style="top:${scene.toastTop ?? 420}px">${esc(scene.toast).replace(/\n/g, '<br>')}</div>`) : ''}</body></html>`;
+<title>${esc(scene.name || 'WeChat mockup')}</title><style>${css(t, dev)}${SCREEN_CSS[scene.screen] ? SCREEN_CSS[scene.screen](t, dev) : ''}${scene.screen === 'service-notifications' && t.platform !== 'android' ? SCREEN_CSS['service-notifications-ios'](t, dev) : ''}${scene.sheet ? SHEET_CSS(t) : ''}${scene.hotspots ? '.hot{position:absolute;z-index:5}' : ''}${scene.msgBanner ? BANNER_CSS : ''}${scene.plusMenu ? PLUS_CSS : ''}${scene.toast ? `.toast{position:absolute;z-index:20;left:50%;transform:translateX(-50%);max-width:${t.toast.maxW}px;padding:${t.toast.padV}px ${t.toast.padH}px;border-radius:8px;background:#4c4c4c;color:#fff;font-size:${t.toast.size}px;line-height:${t.toast.line}px;text-align:center;letter-spacing:-0.2px}` : ''}${t.platform === 'android' ? androidCss(t, dev) : ''}</style></head>
+<body>${screen(scene, t, dev)}${(scene.hotspots || []).map((h) => `<div class="hot" data-sim="${esc(h.target)}" title="${esc(h.label || '')}" style="left:${h.x}px;top:${h.y}px;width:${h.w}px;height:${h.h}px"></div>`).join('')}${wm}${homeInd}${scene.msgBanner ? msgBanner(scene.msgBanner, t, dev) : ''}${scene.plusMenu && t.platform !== 'android' ? plusMenu(t, dev) : ''}${scene.sheet ? sheetHTML(scene.sheet, t, dev) : ''}${t.platform === 'android' && (['subscribe-auth', 'privacy', 'share-image'].includes(scene.sheet?.kind) || scene.screen === 'service-notifications') ? ANDROID_NAV_BAND : ''}${scene.toast ? (scene.toastApp ? systemToast(scene, t) : `<div class="toast" style="top:${scene.toastTop ?? 420}px">${esc(scene.toast).replace(/\n/g, '<br>')}</div>`) : ''}</body></html>`;
 }
 
 // One avatar's inner markup (48pt box), for editor thumbnails.

@@ -883,6 +883,90 @@
   },
   {
    "platform": "ios",
+   "key": "plusmenu-add",
+   "file": "ios/plusmenu-add.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/chatlist-plus-menu.png",
+   "crop": [
+    572,
+    329,
+    48,
+    48
+   ],
+   "px": [
+    48,
+    48
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "chat-list + menu glyph on #4c4c4c"
+  },
+  {
+   "platform": "ios",
+   "key": "plusmenu-group",
+   "file": "ios/plusmenu-group.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/chatlist-plus-menu.png",
+   "crop": [
+    572,
+    223,
+    48,
+    48
+   ],
+   "px": [
+    48,
+    48
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "chat-list + menu glyph on #4c4c4c"
+  },
+  {
+   "platform": "ios",
+   "key": "plusmenu-pay",
+   "file": "ios/plusmenu-pay.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/chatlist-plus-menu.png",
+   "crop": [
+    572,
+    541,
+    48,
+    48
+   ],
+   "px": [
+    48,
+    48
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "chat-list + menu glyph on #4c4c4c"
+  },
+  {
+   "platform": "ios",
+   "key": "plusmenu-scan",
+   "file": "ios/plusmenu-scan.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/chatlist-plus-menu.png",
+   "crop": [
+    572,
+    435,
+    48,
+    48
+   ],
+   "px": [
+    48,
+    48
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "chat-list + menu glyph on #4c4c4c"
+  },
+  {
+   "platform": "ios",
    "key": "service-folder",
    "px": [
     96,

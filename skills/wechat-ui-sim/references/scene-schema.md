@@ -201,9 +201,13 @@ Grey page, back and a 「设置」 text button (`rightText`), then white rounded
 
 `back: true` puts a back arrow (`mp:back`) where the home button is, for pages below the first. `customNav: true` is a page that draws its own top bar (navigationStyle custom): WeChat keeps only the status bar and the capsule, and `content` starts right under the status bar. `loading: true` (or a width in pt) draws the green progress line under an empty nav bar — Android shows this instead of the icon splash.
 
+## `plusMenu` — the chat list's + menu (iOS)
+
+`plusMenu: true` on a `chat-list` scene opens the menu under the +: a #4c4c4c panel at x 270–402, y 97–309 (radius 3) with an arrow up to the +, four 53pt rows 发起群聊 / 添加朋友 / 扫一扫 / 收付款 (glyphs cropped from the phone, white 17pt labels), the list behind not dimmed. Targets `plus:open` (the + itself), `plus:group|add|scan|pay`, `plus:close`. iOS 8.0.80, chatlist-plus-menu.png 2.0%. Android not built.
+
 ## `msgBanner` — in-app message banner (any screen)
 
-`msgBanner: {name, avatar, text, simId}` drops WeChat's own message banner over the top of the screen: a #f1f1f1 card 16pt from the sides at y 56–112 (radius 14, soft shadow), 40pt avatar, the chat name (15pt semibold) over a one-line preview. Seen when a reply arrived while a link page was open (iOS 8.0.80, webview-msg-banner.png, 0.3%); it goes away by itself after about 4 s. Android not seen.
+`msgBanner: {name, avatar, text, simId}` drops WeChat's own message banner over the top of the screen: a #f1f1f1 card 16pt from the sides at y 56–112 (radius 14, soft shadow), 40pt avatar, the chat name (15pt semibold) over a one-line preview. Seen when a reply arrived while a link page was open (iOS 8.0.80, webview-msg-banner.png 0.3%, webview-msg-banner-gate.png 0.3%); it goes away by itself after 4–6 s. Android not seen.
 
 ## `oa-following` — 「我关注的公众号」
 
