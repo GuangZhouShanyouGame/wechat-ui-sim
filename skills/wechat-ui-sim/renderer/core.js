@@ -270,22 +270,34 @@ function chatList(scene, t, dev) {
 }
 
 // ---------- shared nav for inner pages ----------
-function innerNav({ title = '', backBadge, right = [], bg, divider, sb, personBadge, subtitle, titleArrow, muted }, t, dev) {
+// slots: per-icon slot widths ({search: 56}) and padR: right padding, where a screen spaces its nav icons differently.
+function innerNav({ title = '', backBadge, right = [], bg, divider, sb, personBadge, subtitle, titleArrow, muted, slots = {}, padR }, t, dev) {
   const rightIcons = right
     .map((r) => {
-      if (r === 'person') return `<span class="ni" data-sim="nav:person" style="width:40px;position:relative">${icon('me-outlined', 24, t.color.navText)}${personBadge ? `<span class="badge" style="right:-2px;top:-8px">${esc(personBadge)}</span>` : ''}</span>`;
-      if (r === 'search') return `<span class="ni" style="width:40px">${icon('search-outlined', 24, t.color.navText)}</span>`;
-      if (r === 'more') return `<span class="ni" data-sim="nav:more" style="width:40px">${icon('more-outlined', 24, t.color.navText)}</span>`;
-      if (r === 'gear') return `<span class="ni" style="width:32px">${icon('setting-outlined', 24, t.color.navText)}</span>`;
-      if (r === 'menu') return `<span class="ni" style="width:40px"><svg width="18" height="14" viewBox="0 0 18 14" style="display:block"><path d="M1 1.5h16M1 7h16M1 12.5h16" stroke="${t.color.navText}" stroke-width="1.6" stroke-linecap="round"/></svg></span>`;
-      return '';
+      if (slots[r] != null) return innerNav.icon(r, t, personBadge).replace(/style="width:\d+px/, `style="width:${slots[r]}px`);
+      return innerNav.icon(r, t, personBadge);
     })
     .join('');
+  return innerNav.wrap({ title, backBadge, bg, divider, sb, subtitle, titleArrow, muted, padR }, rightIcons, t, dev);
+}
+innerNav.icon = (r, t, personBadge) => {
+  if (r === 'person') return `<span class="ni" data-sim="nav:person" style="width:40px;position:relative">${icon('me-outlined', 24, t.color.navText)}${personBadge ? `<span class="badge" style="right:-2px;top:-8px">${esc(personBadge)}</span>` : ''}</span>`;
+  if (r === 'search') return `<span class="ni" style="width:40px">${icon('search-outlined', 24, t.color.navText)}</span>`;
+  if (r === 'more') return `<span class="ni" data-sim="nav:more" style="width:40px">${icon('more-outlined', 24, t.color.navText)}</span>`;
+  // 「听」 (iOS 公众号 folder): headphones, red dot when there is something new (oa-folder-kankan.png)
+  if (r === 'listen' || r === 'listen-dot') return `<span class="ni" style="width:40px"><svg width="24" height="24" viewBox="0 0 24 24" style="display:block;overflow:visible"><path d="M4.4 15.5V11.6a7.6 7.6 0 0 1 15.2 0v3.9" fill="none" stroke="${t.color.navText}" stroke-width="1.3"/><rect x="4.6" y="12.4" width="3.7" height="7.2" rx="1.85" fill="none" stroke="${t.color.navText}" stroke-width="1.2" transform="rotate(-8 6.45 16)"/><rect x="15.7" y="12.4" width="3.7" height="7.2" rx="1.85" fill="none" stroke="${t.color.navText}" stroke-width="1.2" transform="rotate(8 17.55 16)"/>${r === 'listen-dot' ? `<circle cx="23.9" cy="1.9" r="4" fill="${t.color.red}"/>` : ''}</svg></span>`;
+  if (r === 'gear') return `<span class="ni" style="width:32px">${icon('setting-outlined', 24, t.color.navText)}</span>`;
+  if (r === 'menu') return t.platform === 'android'
+    ? `<span class="ni" style="width:40px"><svg width="16.7" height="14" viewBox="0 0 16.7 14" style="display:block"><path d="M0 1.2h16.7M0 7h16.7M0 12.8h16.7" stroke="${t.color.navText}" stroke-width="1.4"/></svg></span>`
+    : `<span class="ni" style="width:40px"><svg width="18" height="14" viewBox="0 0 18 14" style="display:block"><path d="M1 1.5h16M1 7h16M1 12.5h16" stroke="${t.color.navText}" stroke-width="1.6" stroke-linecap="round"/></svg></span>`;
+  return '';
+};
+innerNav.wrap = ({ title, backBadge, bg, divider, sb, subtitle, titleArrow, muted, padR }, rightIcons, t, dev) => {
   const bb = backBadge ? `<span class="nb">${esc(backBadge)}</span>` : '';
   return `<div class="top" style="background:${bg}">${statusBar(sb || {}, dev, t)}
     <div class="nav inner${divider ? ' div' : ''}"><span class="back" data-sim="nav:back">${icon('back-outlined', 24, t.color.navText)}${bb}</span>
-      ${subtitle != null || titleArrow ? `<div class="nav-title nt2"${titleArrow ? ' data-sim="nav:profile"' : ''}><span class="nt2-t">${esc(title)}${titleArrow ? `<span class="nt2-a">${icon('arrow-outlined', 22, t.color.navText)}</span>` : ''}</span>${subtitle != null ? `<span class="nt2-s">${esc(subtitle)}</span>` : ''}</div>` : `<div class="nav-title">${esc(title)}${muted ? `<span class="nt-mute">${icon('bellring-off-outlined', t.nav.muteSize || 16, t.nav.muteColor || '#b2b2b2')}</span>` : ''}</div>`}<div class="nav-right2">${rightIcons}</div></div></div>`;
-}
+      ${subtitle != null || titleArrow ? `<div class="nav-title nt2"${titleArrow ? ' data-sim="nav:profile"' : ''}><span class="nt2-t">${esc(title)}${titleArrow ? `<span class="nt2-a">${icon('arrow-outlined', 22, t.color.navText)}</span>` : ''}</span>${subtitle != null ? `<span class="nt2-s">${esc(subtitle)}</span>` : ''}</div>` : `<div class="nav-title">${esc(title)}${muted ? `<span class="nt-mute">${icon('bellring-off-outlined', t.nav.muteSize || 16, t.nav.muteColor || '#b2b2b2')}</span>` : ''}</div>`}<div class="nav-right2"${padR != null ? ` style="padding-right:${padR}px"` : ''}>${rightIcons}</div></div></div>`;
+};
 
 // ---------- chat page ----------
 // iOS CoreText compresses CJK brackets and lets a paragraph-final full stop hang
@@ -537,7 +549,7 @@ function oaFolder(scene, t, dev) {
       <div class="of-src"><span class="of-si">${avatarInner(c.sourceIcon ?? { text: (c.source || '?').slice(0, 1), color: '#fa5151' }, c.source, t)}</span><span class="of-sn">${esc(c.source || '')}</span><span class="of-x"><svg width="20" height="14" viewBox="0 0 20 14" style="display:block"><rect x=".5" y=".5" width="19" height="13" rx="6.5" fill="none" stroke="#d5d5d5"/><path d="M7.6 4.6l4.8 4.8M12.4 4.6 7.6 9.4" stroke="#b2b2b2" stroke-width="1"/></svg></span></div>
       <div class="of-body"><div class="of-txt"><div class="of-h">${esc(c.title || '')}</div><div class="of-m">${esc(c.meta || '')}</div></div><div class="of-th">${c.thumb ? avatarInner(c.thumb, c.title, t) : ''}</div></div>
       <div class="of-more"${sim({ simId: c.moreSimId })}><span>${esc(c.more || '查看余下')}</span>${icon('arrow-outlined', 24, '#b2b2b2')}</div></div>` : '';
-  return `${innerNav({ title: scene.title || '公众号', right: ['search', 'person'], bg: '#ededed', sb: scene.statusBar, personBadge: scene.personBadge }, t, dev)}
+  return `${innerNav({ title: scene.title || '公众号', right: scene.right || ['search', 'person'], bg: '#ededed', sb: scene.statusBar, personBadge: scene.personBadge }, t, dev)}
     <div class="of" style="top:${dev.statusBar + t.nav.height}px"><div style="transform:translateY(${-(scene.scrollY || 0)}px)">${card}
       <div class="of-ms"${sim({ simId: scene.moreSimId })}>${esc(scene.moreLabel || '更多消息')} ${icon('arrow-outlined', 18, '#9a9a9a')}</div>
       <div class="of-feed">${esc(scene.feedTitle || '看一看')}</div>${(scene.feed || []).map((f) => `<div class="of-k"${sim(f)}>
@@ -569,7 +581,7 @@ function serviceFolder(scene, t, dev) {
     })
     .join('');
   const tab = scene.feedTab === 'following' ? 1 : 0;
-  return `${innerNav({ title: scene.title || '服务号', right: ['search', 'person'], bg: sf.bg, sb: scene.statusBar }, t, dev)}
+  return `${innerNav({ title: scene.title || '服务号', right: ['search', 'person'], bg: sf.bg, sb: scene.statusBar, slots: t.platform === 'android' ? {} : { search: 56 } }, t, dev)}
     <div class="sf" style="top:${dev.statusBar + t.nav.height}px">
       ${t.platform === 'android' && scene.tip ? `<div class="sf-tip">${esc(scene.tip === true ? '轻触可设置重要通知' : scene.tip)}<span class="sf-tipx">×</span></div>` : ''}${scene.read && notices[0] ? `<div class="sf-c"${scene.notificationsSimId ? sim({ simId: scene.notificationsSimId }) : ''}><span class="sf-cl">通知</span><span class="sf-cr">${esc(notices[0].account || '')} : ${esc(notices[0].title || '')}</span><span class="sf-cc">${icon('arrow-outlined', 18, sf.moreColor)}</span></div>` : count ? `<div class="sf-h">${esc(count)}条通知</div>${cards}<div class="sf-more">全部通知 ${icon('arrow-outlined', 18, sf.moreColor)}</div>` : ''}
       <div class="sf-feedh${scene.read ? ' c' : ''}"><span class="sf-h2">贴图</span><span class="sf-tabs"><span class="${tab === 0 ? 'on' : ''}">推荐</span><span class="${tab === 1 ? 'on' : ''}">关注</span></span></div>
@@ -1036,7 +1048,7 @@ function serviceNotifications(scene, t, dev) {
         <div class="sn-title">${esc(it.title || '')}${it.bell ? `<span class="sn-bell">${icon('bellring-on-outlined', 20, n.more)}</span>` : ''}</div><div class="sn-rows">${rows}</div>${acts}</div>`;
     })
     .join('');
-  return `${innerNav({ title: scene.title || '服务通知', right: scene.right || ['search', 'menu'], bg: t.color.bg, divider: true, sb: scene.statusBar }, t, dev)}
+  return `${innerNav({ title: scene.title || '服务通知', right: scene.right || ['search', 'menu'], bg: t.color.bg, divider: true, sb: scene.statusBar, slots: { menu: (scene.right || [])[0] === 'menu' ? 48 : 40 }, padR: (scene.right || [])[0] === 'menu' ? undefined : t.notifCard.navRightPad - 3.5 }, t, dev)}
     <div class="sn" style="top:${dev.statusBar + t.nav.height}px">${scene.banner ? `<div class="sn-ban"${sim(scene.banner)}><span class="sn-bi">${avatarInner(scene.banner.avatar ?? 'auto:brand', scene.banner.text, t)}</span><span class="sn-bt">${esc(scene.banner.text || '')}</span><span class="sn-ba">${esc(scene.banner.action || '查看')}</span></div>` : ''}${items}</div>${t.platform === 'android' ? '<div class="gesture"></div>' : ''}`;
 }
 SCREEN_CSS['service-notifications'] = (t, dev) => {
@@ -1089,7 +1101,7 @@ function serviceNotificationsIOS(scene, t, dev) {
         <div class="sni-title"><span>${esc(it.title || '')}</span>${it.bell === false ? '' : `<span class="sni-bell">${icon('bellring-on-outlined', 18, n.more)}</span>`}</div><div class="sni-rows">${rows}</div>${acts}</div>`;
     })
     .join('');
-  return `${innerNav({ title: scene.title || '服务号通知', right: scene.right || ['menu', 'gear'], bg: t.color.bg, sb: scene.statusBar }, t, dev)}
+  return `${innerNav({ title: scene.title || '服务号通知', right: scene.right || ['menu', 'gear'], bg: t.color.bg, sb: scene.statusBar, slots: { menu: 32 } }, t, dev)}
     <div class="sni" style="top:${dev.statusBar + t.nav.height}px">${items}</div>`;
 }
 SCREEN_CSS['service-notifications-ios'] = (t) => {
@@ -1293,7 +1305,7 @@ function serviceProfile(scene, t, dev) {
   // iOS adds a grey 「N篇原创内容」 line under the description (service-profile-followed.png, iOS 8.0.80).
   const shift = (scene.renamedFrom ? p.renameShift : 0) + (scene.descLines > 1 ? (scene.descLines - 1) * p.descLine : 0) + (scene.stats ? p.statsLine : 0);
   const feed = (scene.feed || []).slice(0, 2).map((f) => `<div class="pf-tile"><div class="pf-ti">${f.image ? avatarInner(f.image, f.title, t) : ''}</div><div class="pf-tt">${esc(f.title || '')}</div><div class="pf-tm2"><span>${esc(f.date || '')}</span><span>${f.likes != null ? `${icon('like-outlined', 14, '#b2b2b2')}${esc(f.likes)}` : ''}</span></div></div>`).join('');
-  return `${innerNav({ title: scene.navTitle || '服务号', right: ['search', 'more'], bg: '#fff', sb: scene.statusBar }, t, dev)}
+  return `${innerNav({ title: scene.navTitle || '服务号', right: ['search', 'more'], bg: '#fff', sb: scene.statusBar, slots: t.platform === 'android' ? {} : { search: 24 } }, t, dev)}
     <div class="pf">
       <div class="pf-av">${avatarInner(scene.avatar, scene.name, t)}</div>
       <div class="pf-n">${esc(scene.name || '')}</div>
