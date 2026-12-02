@@ -510,7 +510,15 @@ const FIT_PUNCT = `<script>(function(){
     ph.classList.remove('fit');var b0=rt(pv,pv.length-1);ph.classList.add('fit');
     if(Math.abs(rt(pv,pv.length-1)-b0)>=2||Math.abs(rt(ph.firstChild,0)-b0)>=2){ph.classList.remove('fit');
       var mb=bx.closest('.m-body');if(mb){mb.style.width=getComputedStyle(mb).maxWidth;bx.style.justifyContent='flex-start'}}}}
-  fitPh();if(document.fonts)document.fonts.ready.then(fitPh);
+  // Like the phone, size a wrapped bubble to its longest line rather than the max width.
+  function shrink(){var tx=document.querySelectorAll('.tx');for(var i=0;i<tx.length;i++){var bx=tx[i],mb=bx.closest('.m-body');
+    if(!mb||(mb.style.width&&mb.dataset.sw!=='1'))continue;mb.style.width='';bx.style.justifyContent='';
+    var w=document.createTreeWalker(bx,NodeFilter.SHOW_TEXT),n,r=-1e9,tops={},R2=document.createRange();
+    while(n=w.nextNode()){if(!n.length)continue;R2.selectNodeContents(n);var rs=R2.getClientRects();for(var q=0;q<rs.length;q++)if(rs[q].width>0){r=Math.max(r,rs[q].right);tops[Math.round(rs[q].top)]=1}}
+    if(Object.keys(tops).length<2)continue;var mr=mb.getBoundingClientRect(),pr=parseFloat(getComputedStyle(bx).paddingRight);
+    var nw=Math.ceil((r-mr.left+pr)*2)/2;if(nw<mr.width-0.5){mb.style.width=nw+'px';mb.dataset.sw='1';bx.style.justifyContent='flex-start'}}}
+  function run(){fitPh();shrink()}
+  run();if(document.fonts)document.fonts.ready.then(run);
   for(var k=0;k<bubbles.length;k++){var cps=bubbles[k].querySelectorAll('.cp');
     for(var j=0;j<cps.length;j++){var cp=cps[j],cs=chars(bubbles[k]),idx=-1;
       for(var q=0;q<cs.length;q++)if(cs[q][0].parentNode===cp){idx=q;break}
@@ -642,7 +650,7 @@ const SCREEN_CSS = {
   .bubble.me{background:${c.meBubble}}
   .msg.me .bubble::before{left:auto;right:-5px;border:5px solid transparent;border-right:0;border-left-color:${c.meBubble}}
   .tx{padding:${c.padV + 1}px ${c.padH}px ${c.padV - 1}px ${c.padH}px;letter-spacing:-0.41px;font-size:${c.textSize}px;line-height:${c.lineHeight}px;color:${t.color.text};word-break:break-word}
-  .tx{display:flex;justify-content:center;min-width:${c.minBubble}px}.tx-in{min-width:0}
+  .tx{display:flex;justify-content:${c.shortAlign || 'center'};min-width:${c.minBubble}px}.tx-in{min-width:0}
   .po{margin-left:-4.5px}.pc{margin-right:-4.5px}.cp.hang{display:inline-block;width:0;white-space:nowrap}.cp.adj{margin-right:-4.5px}.nw{white-space:nowrap}.ph{display:inline-block;width:0;white-space:nowrap}.ph.fit{width:auto}
   .lc{width:${lc.width}px;height:${lc.height}px;padding:0 ${lc.padX}px}
   .lc-title{padding-top:9px;letter-spacing:-0.41px;font-size:${lc.titleSize}px;line-height:24px;color:${t.color.text};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
