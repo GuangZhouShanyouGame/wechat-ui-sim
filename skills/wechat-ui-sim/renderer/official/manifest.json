@@ -7,6 +7,300 @@
  "assets": [
   {
    "platform": "android",
+   "key": "ct-chatonly",
+   "file": "android/ct-chatonly.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/contacts.png",
+   "crop": [
+    48,
+    480,
+    120,
+    120
+   ],
+   "px": [
+    120,
+    120
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "通讯录 entry tile"
+  },
+  {
+   "platform": "android",
+   "key": "ct-group",
+   "file": "android/ct-group.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/contacts.png",
+   "crop": [
+    48,
+    648,
+    120,
+    120
+   ],
+   "px": [
+    120,
+    120
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "通讯录 entry tile"
+  },
+  {
+   "platform": "android",
+   "key": "ct-newfriend",
+   "file": "android/ct-newfriend.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/contacts.png",
+   "crop": [
+    48,
+    312,
+    120,
+    120
+   ],
+   "px": [
+    120,
+    120
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "通讯录 entry tile"
+  },
+  {
+   "platform": "android",
+   "key": "ct-oa",
+   "file": "android/ct-oa.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/contacts.png",
+   "crop": [
+    48,
+    984,
+    120,
+    120
+   ],
+   "px": [
+    120,
+    120
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "通讯录 entry tile"
+  },
+  {
+   "platform": "android",
+   "key": "ct-service",
+   "file": "android/ct-service.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/contacts.png",
+   "crop": [
+    48,
+    1152,
+    120,
+    120
+   ],
+   "px": [
+    120,
+    120
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "通讯录 entry tile"
+  },
+  {
+   "platform": "android",
+   "key": "ct-tag",
+   "file": "android/ct-tag.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/contacts.png",
+   "crop": [
+    48,
+    816,
+    120,
+    120
+   ],
+   "px": [
+    120,
+    120
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "通讯录 entry tile"
+  },
+  {
+   "platform": "android",
+   "key": "ct-wecom",
+   "file": "android/ct-wecom.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/contacts.png",
+   "crop": [
+    48,
+    1415,
+    120,
+    120
+   ],
+   "px": [
+    120,
+    120
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "通讯录 entry tile"
+  },
+  {
+   "platform": "android",
+   "key": "disc-channels",
+   "file": "android/disc-channels.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/discover-loop21.png",
+   "crop": [
+    48,
+    530,
+    72,
+    72
+   ],
+   "px": [
+    72,
+    72
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "发现 page row icon (20dp glyph on white)"
+  },
+  {
+   "platform": "android",
+   "key": "disc-miniprogram",
+   "file": "android/disc-miniprogram.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/discover-loop21.png",
+   "crop": [
+    48,
+    1301,
+    72,
+    72
+   ],
+   "px": [
+    72,
+    72
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "发现 page row icon (20dp glyph on white)"
+  },
+  {
+   "platform": "android",
+   "key": "disc-moments",
+   "file": "android/disc-moments.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/discover-loop21.png",
+   "crop": [
+    48,
+    337,
+    72,
+    72
+   ],
+   "px": [
+    72,
+    72
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "发现 page row icon (20dp glyph on white)"
+  },
+  {
+   "platform": "android",
+   "key": "disc-nearby",
+   "file": "android/disc-nearby.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/discover-loop21.png",
+   "crop": [
+    48,
+    1108,
+    72,
+    72
+   ],
+   "px": [
+    72,
+    72
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "发现 page row icon (20dp glyph on white)"
+  },
+  {
+   "platform": "android",
+   "key": "disc-scan",
+   "file": "android/disc-scan.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/discover-loop21.png",
+   "crop": [
+    48,
+    722,
+    72,
+    72
+   ],
+   "px": [
+    72,
+    72
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "发现 page row icon (20dp glyph on white)"
+  },
+  {
+   "platform": "android",
+   "key": "disc-search",
+   "file": "android/disc-search.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/discover-loop21.png",
+   "crop": [
+    48,
+    916,
+    72,
+    72
+   ],
+   "px": [
+    72,
+    72
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "发现 page row icon (20dp glyph on white)"
+  },
+  {
+   "platform": "android",
+   "key": "disc-wechatout",
+   "file": "android/disc-wechatout.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/discover-loop21.png",
+   "crop": [
+    48,
+    1495,
+    72,
+    72
+   ],
+   "px": [
+    72,
+    72
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "发现 page row icon (20dp glyph on white)"
+  },
+  {
+   "platform": "android",
    "key": "emoji-wuzuixiao",
    "px": [
     69,
@@ -274,6 +568,237 @@
   },
   {
    "platform": "android",
+   "key": "mc-at",
+   "file": "android/mc-at.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/share-moments-compose.png",
+   "crop": [
+    96,
+    1278,
+    72,
+    72
+   ],
+   "px": [
+    72,
+    72
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "分享到朋友圈 row icon: 提醒谁看"
+  },
+  {
+   "platform": "android",
+   "key": "mc-location",
+   "file": "android/mc-location.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/share-moments-compose.png",
+   "crop": [
+    96,
+    1109,
+    72,
+    72
+   ],
+   "px": [
+    72,
+    72
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "分享到朋友圈 row icon: 所在位置"
+  },
+  {
+   "platform": "android",
+   "key": "mc-who",
+   "file": "android/mc-who.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/share-moments-compose.png",
+   "crop": [
+    96,
+    1447,
+    72,
+    72
+   ],
+   "px": [
+    72,
+    72
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "分享到朋友圈 row icon: 谁可以看"
+  },
+  {
+   "platform": "android",
+   "key": "me-fav",
+   "file": "android/me-fav.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/me.png",
+   "crop": [
+    48,
+    938,
+    72,
+    72
+   ],
+   "px": [
+    72,
+    72
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "我 page row icon"
+  },
+  {
+   "platform": "android",
+   "key": "me-moments",
+   "file": "android/me-moments.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/me.png",
+   "crop": [
+    48,
+    1106,
+    72,
+    72
+   ],
+   "px": [
+    72,
+    72
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "我 page row icon"
+  },
+  {
+   "platform": "android",
+   "key": "me-pay",
+   "file": "android/me-pay.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/me.png",
+   "crop": [
+    48,
+    746,
+    72,
+    72
+   ],
+   "px": [
+    72,
+    72
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "我 page row icon"
+  },
+  {
+   "platform": "android",
+   "key": "me-qr",
+   "file": "android/me-qr.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/me.png",
+   "crop": [
+    1087,
+    299,
+    66,
+    66
+   ],
+   "px": [
+    66,
+    66
+   ],
+   "pt": [
+    22.0,
+    22.0
+   ],
+   "note": "我 header: QR code glyph"
+  },
+  {
+   "platform": "android",
+   "key": "me-settings",
+   "file": "android/me-settings.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/me.png",
+   "crop": [
+    48,
+    1636,
+    72,
+    72
+   ],
+   "px": [
+    72,
+    72
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "我 page row icon"
+  },
+  {
+   "platform": "android",
+   "key": "me-shop",
+   "file": "android/me-shop.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/me.png",
+   "crop": [
+    48,
+    1274,
+    72,
+    72
+   ],
+   "px": [
+    72,
+    72
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "我 page row icon"
+  },
+  {
+   "platform": "android",
+   "key": "me-status",
+   "file": "android/me-status.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/me.png",
+   "crop": [
+    302,
+    523,
+    288,
+    81
+   ],
+   "px": [
+    288,
+    81
+   ],
+   "pt": [
+    96.0,
+    27.0
+   ],
+   "note": "我 header: 「+ 状态」 and the circle pills"
+  },
+  {
+   "platform": "android",
+   "key": "me-sticker",
+   "file": "android/me-sticker.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/me.png",
+   "crop": [
+    48,
+    1442,
+    72,
+    72
+   ],
+   "px": [
+    72,
+    72
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "我 page row icon"
+  },
+  {
+   "platform": "android",
    "key": "menu-chat-mark",
    "px": [
     30,
@@ -319,6 +844,69 @@
     21.33,
     21.33
    ]
+  },
+  {
+   "platform": "android",
+   "key": "ms-bar",
+   "file": "android/ms-bar.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/group-chat-multiselect.png",
+   "crop": [
+    0,
+    2391,
+    1200,
+    216
+   ],
+   "px": [
+    1200,
+    216
+   ],
+   "pt": [
+    400.0,
+    72.0
+   ],
+   "note": "多选 bottom bar: 转发 复制 收藏 删除 邮件 (Android)"
+  },
+  {
+   "platform": "android",
+   "key": "ms-off",
+   "file": "android/ms-off.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/group-chat-multiselect.png",
+   "crop": [
+    21,
+    584,
+    78,
+    78
+   ],
+   "px": [
+    78,
+    78
+   ],
+   "pt": [
+    26.0,
+    26.0
+   ],
+   "note": "多选 checkbox, not selected (on #ededed)"
+  },
+  {
+   "platform": "android",
+   "key": "ms-on",
+   "file": "android/ms-on.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/group-chat-multiselect.png",
+   "crop": [
+    21,
+    799,
+    78,
+    78
+   ],
+   "px": [
+    78,
+    78
+   ],
+   "pt": [
+    26.0,
+    26.0
+   ],
+   "note": "多选 checkbox, selected"
   },
   {
    "platform": "android",
@@ -964,6 +1552,90 @@
   },
   {
    "platform": "android",
+   "key": "voice-rec-bottom",
+   "file": "android/voice-rec-bottom.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/chat-voice-recording.png",
+   "crop": [
+    0,
+    2070,
+    1200,
+    538
+   ],
+   "px": [
+    1200,
+    538
+   ],
+   "pt": [
+    400.0,
+    179.33
+   ],
+   "note": "按住说话 overlay (Android): 取消 / 滑到这里 转文字 buttons and the light arc"
+  },
+  {
+   "platform": "android",
+   "key": "voice-rec-bottom-cancel",
+   "file": "android/voice-rec-bottom-cancel.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/chat-voice-recording-cancel.png",
+   "crop": [
+    0,
+    2070,
+    1200,
+    538
+   ],
+   "px": [
+    1200,
+    538
+   ],
+   "pt": [
+    400.0,
+    179.33
+   ],
+   "note": "按住说话 overlay (Android) slid onto 取消: 取消 highlighted white"
+  },
+  {
+   "platform": "android",
+   "key": "voice-rec-bubble",
+   "file": "android/voice-rec-bubble.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/chat-voice-recording.png",
+   "crop": [
+    318,
+    1308,
+    558,
+    300
+   ],
+   "px": [
+    558,
+    300
+   ],
+   "pt": [
+    186.0,
+    100.0
+   ],
+   "note": "按住说话 overlay (Android): green bubble with the waveform and its tail, on the 75% scrim"
+  },
+  {
+   "platform": "android",
+   "key": "voice-rec-bubble-cancel",
+   "file": "android/voice-rec-bubble-cancel.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/chat-voice-recording-cancel.png",
+   "crop": [
+    93,
+    1308,
+    270,
+    300
+   ],
+   "px": [
+    270,
+    300
+   ],
+   "pt": [
+    90.0,
+    100.0
+   ],
+   "note": "按住说话 overlay (Android) slid onto 取消: red bubble with the waveform, on the scrim"
+  },
+  {
+   "platform": "android",
    "key": "wecom-robot",
    "px": [
     114,
@@ -997,6 +1669,342 @@
     48.0,
     48.0
    ]
+  },
+  {
+   "platform": "ios",
+   "key": "ct-addfriend",
+   "file": "ios/ct-addfriend.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/contacts.png",
+   "crop": [
+    746,
+    116,
+    52,
+    48
+   ],
+   "px": [
+    52,
+    48
+   ],
+   "pt": [
+    26.0,
+    24.0
+   ],
+   "note": "通讯录 nav: add-friend glyph on #ededed"
+  },
+  {
+   "platform": "ios",
+   "key": "ct-group",
+   "file": "ios/ct-group.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/contacts.png",
+   "crop": [
+    32,
+    416,
+    80,
+    80
+   ],
+   "px": [
+    80,
+    80
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "通讯录 entry tile"
+  },
+  {
+   "platform": "ios",
+   "key": "ct-newfriend",
+   "file": "ios/ct-newfriend.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/contacts.png",
+   "crop": [
+    32,
+    304,
+    80,
+    80
+   ],
+   "px": [
+    80,
+    80
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "通讯录 entry tile"
+  },
+  {
+   "platform": "ios",
+   "key": "ct-oa",
+   "file": "ios/ct-oa.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/contacts.png",
+   "crop": [
+    32,
+    640,
+    80,
+    80
+   ],
+   "px": [
+    80,
+    80
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "通讯录 entry tile"
+  },
+  {
+   "platform": "ios",
+   "key": "ct-service",
+   "file": "ios/ct-service.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/contacts.png",
+   "crop": [
+    32,
+    752,
+    80,
+    80
+   ],
+   "px": [
+    80,
+    80
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "通讯录 entry tile"
+  },
+  {
+   "platform": "ios",
+   "key": "ct-tag",
+   "file": "ios/ct-tag.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/contacts.png",
+   "crop": [
+    32,
+    528,
+    80,
+    80
+   ],
+   "px": [
+    80,
+    80
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "通讯录 entry tile"
+  },
+  {
+   "platform": "ios",
+   "key": "ct-wecom",
+   "file": "ios/ct-wecom.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/contacts.png",
+   "crop": [
+    32,
+    960,
+    80,
+    80
+   ],
+   "px": [
+    80,
+    80
+   ],
+   "pt": [
+    40.0,
+    40.0
+   ],
+   "note": "通讯录 entry tile"
+  },
+  {
+   "platform": "ios",
+   "key": "disc-channels",
+   "file": "ios/disc-channels.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/discover-loop21.png",
+   "crop": [
+    32,
+    218,
+    48,
+    48
+   ],
+   "px": [
+    48,
+    48
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "发现 page row icon (20pt glyph on white)"
+  },
+  {
+   "platform": "ios",
+   "key": "disc-game",
+   "file": "ios/disc-game.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/discover-loop21.png",
+   "crop": [
+    32,
+    1066,
+    48,
+    48
+   ],
+   "px": [
+    48,
+    48
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "发现 page row icon (20pt glyph on white)"
+  },
+  {
+   "platform": "ios",
+   "key": "disc-kankan",
+   "file": "ios/disc-kankan.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/discover-loop21.png",
+   "crop": [
+    32,
+    698,
+    48,
+    48
+   ],
+   "px": [
+    48,
+    48
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "发现 page row icon (20pt glyph on white)"
+  },
+  {
+   "platform": "ios",
+   "key": "disc-listen",
+   "file": "ios/disc-listen.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/discover-loop21.png",
+   "crop": [
+    32,
+    570,
+    48,
+    48
+   ],
+   "px": [
+    48,
+    48
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "发现 page row icon (20pt glyph on white)"
+  },
+  {
+   "platform": "ios",
+   "key": "disc-live",
+   "file": "ios/disc-live.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/discover-loop21.png",
+   "crop": [
+    32,
+    330,
+    48,
+    48
+   ],
+   "px": [
+    48,
+    48
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "发现 page row icon (20pt glyph on white)"
+  },
+  {
+   "platform": "ios",
+   "key": "disc-miniprogram",
+   "file": "ios/disc-miniprogram.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/discover-loop21.png",
+   "crop": [
+    32,
+    1194,
+    48,
+    48
+   ],
+   "px": [
+    48,
+    48
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "发现 page row icon (20pt glyph on white)"
+  },
+  {
+   "platform": "ios",
+   "key": "disc-nearby",
+   "file": "ios/disc-nearby.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/discover-loop21.png",
+   "crop": [
+    32,
+    938,
+    48,
+    48
+   ],
+   "px": [
+    48,
+    48
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "发现 page row icon (20pt glyph on white)"
+  },
+  {
+   "platform": "ios",
+   "key": "disc-scan",
+   "file": "ios/disc-scan.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/discover-loop21.png",
+   "crop": [
+    32,
+    458,
+    48,
+    48
+   ],
+   "px": [
+    48,
+    48
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "发现 page row icon (20pt glyph on white)"
+  },
+  {
+   "platform": "ios",
+   "key": "disc-search",
+   "file": "ios/disc-search.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/discover-loop21.png",
+   "crop": [
+    32,
+    810,
+    48,
+    48
+   ],
+   "px": [
+    48,
+    48
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "发现 page row icon (20pt glyph on white)"
   },
   {
    "platform": "ios",
@@ -1108,6 +2116,342 @@
   },
   {
    "platform": "ios",
+   "key": "iv-sheet-bottom",
+   "file": "ios/iv-sheet-bottom.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/image-viewer-actions.png",
+   "crop": [
+    0,
+    1600,
+    828,
+    192
+   ],
+   "px": [
+    828,
+    192
+   ],
+   "pt": [
+    414.0,
+    96.0
+   ],
+   "note": "iOS image long-press sheet: hairline + 取消 + bottom"
+  },
+  {
+   "platform": "ios",
+   "key": "iv-sheet-code",
+   "file": "ios/iv-sheet-code.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/image-viewer-actions.png",
+   "crop": [
+    0,
+    1460,
+    828,
+    140
+   ],
+   "px": [
+    828,
+    140
+   ],
+   "pt": [
+    414.0,
+    70.0
+   ],
+   "note": "iOS image long-press sheet: 识别图中二维码 row"
+  },
+  {
+   "platform": "ios",
+   "key": "iv-sheet-top",
+   "file": "ios/iv-sheet-top.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/image-viewer-actions.png",
+   "crop": [
+    0,
+    950,
+    828,
+    510
+   ],
+   "px": [
+    828,
+    510
+   ],
+   "pt": [
+    414.0,
+    255.0
+   ],
+   "note": "iOS image long-press sheet: material backdrop + two tile rows (转发给朋友 … 翻译)"
+  },
+  {
+   "platform": "ios",
+   "key": "iv-toolbar",
+   "file": "ios/iv-toolbar.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/image-viewer.png",
+   "crop": [
+    280,
+    1624,
+    520,
+    72
+   ],
+   "px": [
+    520,
+    72
+   ],
+   "pt": [
+    260.0,
+    36.0
+   ],
+   "note": "iOS image viewer bottom-right toolbar: AI处理 pill, 转发, 下载, 网格, ··· on black"
+  },
+  {
+   "platform": "ios",
+   "key": "mc-aiwrite",
+   "file": "ios/mc-aiwrite.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/share-moments-compose.png",
+   "crop": [
+    637,
+    694,
+    132,
+    40
+   ],
+   "px": [
+    132,
+    40
+   ],
+   "pt": [
+    66.0,
+    20.0
+   ],
+   "note": "分享到朋友圈: ·· AI帮写"
+  },
+  {
+   "platform": "ios",
+   "key": "mc-at",
+   "file": "ios/mc-at.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/share-moments-compose.png",
+   "crop": [
+    63,
+    910,
+    48,
+    48
+   ],
+   "px": [
+    48,
+    48
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "分享到朋友圈 row icon: 提醒谁看"
+  },
+  {
+   "platform": "ios",
+   "key": "mc-location",
+   "file": "ios/mc-location.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/share-moments-compose.png",
+   "crop": [
+    64,
+    798,
+    48,
+    48
+   ],
+   "px": [
+    48,
+    48
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "分享到朋友圈 row icon: 所在位置"
+  },
+  {
+   "platform": "ios",
+   "key": "mc-who",
+   "file": "ios/mc-who.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/share-moments-compose.png",
+   "crop": [
+    64,
+    1022,
+    48,
+    48
+   ],
+   "px": [
+    48,
+    48
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "分享到朋友圈 row icon: 谁可以看"
+  },
+  {
+   "platform": "ios",
+   "key": "me-fav",
+   "file": "ios/me-fav.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/me.png",
+   "crop": [
+    32,
+    648,
+    48,
+    48
+   ],
+   "px": [
+    48,
+    48
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "我 page row icon"
+  },
+  {
+   "platform": "ios",
+   "key": "me-moments",
+   "file": "ios/me-moments.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/me.png",
+   "crop": [
+    32,
+    760,
+    48,
+    48
+   ],
+   "px": [
+    48,
+    48
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "我 page row icon"
+  },
+  {
+   "platform": "ios",
+   "key": "me-qr",
+   "file": "ios/me-qr.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/me.png",
+   "crop": [
+    752,
+    237,
+    44,
+    44
+   ],
+   "px": [
+    44,
+    44
+   ],
+   "pt": [
+    22.0,
+    22.0
+   ],
+   "note": "我 header: QR code glyph"
+  },
+  {
+   "platform": "ios",
+   "key": "me-service",
+   "file": "ios/me-service.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/me.png",
+   "crop": [
+    32,
+    520,
+    48,
+    48
+   ],
+   "px": [
+    48,
+    48
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "我 page row icon"
+  },
+  {
+   "platform": "ios",
+   "key": "me-settings",
+   "file": "ios/me-settings.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/me.png",
+   "crop": [
+    32,
+    1112,
+    48,
+    48
+   ],
+   "px": [
+    48,
+    48
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "我 page row icon"
+  },
+  {
+   "platform": "ios",
+   "key": "me-status",
+   "file": "ios/me-status.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/me.png",
+   "crop": [
+    220,
+    356,
+    196,
+    56
+   ],
+   "px": [
+    196,
+    56
+   ],
+   "pt": [
+    98.0,
+    28.0
+   ],
+   "note": "我 header: 「+ 状态」 and the circle pills"
+  },
+  {
+   "platform": "ios",
+   "key": "me-sticker",
+   "file": "ios/me-sticker.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/me.png",
+   "crop": [
+    32,
+    984,
+    48,
+    48
+   ],
+   "px": [
+    48,
+    48
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "我 page row icon"
+  },
+  {
+   "platform": "ios",
+   "key": "me-works",
+   "file": "ios/me-works.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/me.png",
+   "crop": [
+    32,
+    872,
+    48,
+    48
+   ],
+   "px": [
+    48,
+    48
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "我 page row icon"
+  },
+  {
+   "platform": "ios",
    "key": "menu-mini-mark",
    "px": [
     22,
@@ -1141,6 +2485,69 @@
     17.0,
     17.0
    ]
+  },
+  {
+   "platform": "ios",
+   "key": "ms-bar",
+   "file": "ios/ms-bar.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/group-chat-multiselect.png",
+   "crop": [
+    0,
+    1612,
+    828,
+    180
+   ],
+   "px": [
+    828,
+    180
+   ],
+   "pt": [
+    414.0,
+    90.0
+   ],
+   "note": "多选 bottom bar: 转发 复制 收藏 删除 ··· (iOS)"
+  },
+  {
+   "platform": "ios",
+   "key": "ms-off",
+   "file": "ios/ms-off.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/group-chat-multiselect.png",
+   "crop": [
+    16,
+    1364,
+    52,
+    52
+   ],
+   "px": [
+    52,
+    52
+   ],
+   "pt": [
+    26.0,
+    26.0
+   ],
+   "note": "多选 checkbox, not selected (on #ededed)"
+  },
+  {
+   "platform": "ios",
+   "key": "ms-on",
+   "file": "ios/ms-on.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/group-chat-multiselect.png",
+   "crop": [
+    16,
+    1222,
+    52,
+    52
+   ],
+   "px": [
+    52,
+    52
+   ],
+   "pt": [
+    26.0,
+    26.0
+   ],
+   "note": "多选 checkbox, selected"
   },
   {
    "platform": "ios",
@@ -2026,90 +3433,6 @@
     18.0,
     15.0
    ]
-  },
-  {
-   "platform": "android",
-   "key": "voice-rec-bubble",
-   "file": "android/voice-rec-bubble.png",
-   "source": "android-16_wechat-8.0.79_xiaomi17promax/chat-voice-recording.png",
-   "crop": [
-    318,
-    1308,
-    558,
-    300
-   ],
-   "px": [
-    558,
-    300
-   ],
-   "pt": [
-    186.0,
-    100.0
-   ],
-   "note": "按住说话 overlay (Android): green bubble with the waveform and its tail, on the 75% scrim"
-  },
-  {
-   "platform": "android",
-   "key": "voice-rec-bubble-cancel",
-   "file": "android/voice-rec-bubble-cancel.png",
-   "source": "android-16_wechat-8.0.79_xiaomi17promax/chat-voice-recording-cancel.png",
-   "crop": [
-    93,
-    1308,
-    270,
-    300
-   ],
-   "px": [
-    270,
-    300
-   ],
-   "pt": [
-    90.0,
-    100.0
-   ],
-   "note": "按住说话 overlay (Android) slid onto 取消: red bubble with the waveform, on the scrim"
-  },
-  {
-   "platform": "android",
-   "key": "voice-rec-bottom",
-   "file": "android/voice-rec-bottom.png",
-   "source": "android-16_wechat-8.0.79_xiaomi17promax/chat-voice-recording.png",
-   "crop": [
-    0,
-    2070,
-    1200,
-    538
-   ],
-   "px": [
-    1200,
-    538
-   ],
-   "pt": [
-    400.0,
-    179.33
-   ],
-   "note": "按住说话 overlay (Android): 取消 / 滑到这里 转文字 buttons and the light arc"
-  },
-  {
-   "platform": "android",
-   "key": "voice-rec-bottom-cancel",
-   "file": "android/voice-rec-bottom-cancel.png",
-   "source": "android-16_wechat-8.0.79_xiaomi17promax/chat-voice-recording-cancel.png",
-   "crop": [
-    0,
-    2070,
-    1200,
-    538
-   ],
-   "px": [
-    1200,
-    538
-   ],
-   "pt": [
-    400.0,
-    179.33
-   ],
-   "note": "按住说话 overlay (Android) slid onto 取消: 取消 highlighted white"
   }
  ]
 }

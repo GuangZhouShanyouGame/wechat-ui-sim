@@ -151,6 +151,9 @@ export const RULES = {
   draftRow: { source: { ios: 'verified', android: 'verified' }, note: 'Text left in the field when you go back stays as a draft: the chat row previews it as a red 「[草稿]」 plus the text, and the chat opens with it in the field (iOS with the keyboard up). iOS 8.0.80: the row\'s time becomes the draft time and it sorts by it (moved above an 11:13 row at 11:47); after deleting the text the preview goes back to the last message but the time stays the draft time. Android 8.0.79: the time stays the last message\'s (11:12) and the row does not move; clearing brings the old preview back unchanged (2026-12-02, 小叶同学 · 测试班; drafts cleared afterwards).' },
   voiceRecording: { source: { ios: 'verified', android: 'verified' }, note: 'While 按住 说话 is held the whole screen dims (iOS 70%, Android 75% black), a green bubble with a waveform floats in the middle over 「松手 发语音」, and the bottom shows two curved buttons 取消 (left) and 「滑到这里 转文字」 (right) above a light arc. Release sends the voice. Sliding onto 取消 (Android 8.0.79, 2026-12-02) turns the bubble into a smaller red one over 取消, 「松手 取消」, 取消 white; releasing there sends nothing. Onto 转文字 turns it into text (not modelled). iOS cancel not done (assumed the same).' },
   groupNoticeAlert: { source: { ios: 'verified', android: 'verified' }, note: 'On 聊天信息, tapping 群公告 when the group has none and you are not the owner shows an alert instead of a page: iOS 「只有群主 <owner> 或群管理员才能修改群公告。」 / 我知道了, Android 「只有群主及管理员可以编辑群公告」 / 知道了 (2026-12-02, 小叶同学 · 测试班). With a notice set, or as the owner, the 群公告 page opens (not seen, not modelled).' },
+  patNotice: { source: { ios: 'verified', android: 'verified' }, note: '拍一拍 (double-tap a member\'s avatar in a group): a centred #6b6b6b line under a time label, iOS semibold 「"LLLL" 拍了拍 "小叶同学群发助手2"」 (the patted member sees their own group nickname, not 我), Android 「我拍了拍"X"」 on the patter\'s phone. The chat row previews the same text with the pat time; no unread count, 微信 (N) unchanged (Ron\'s phone, 2026-12-02 12:51). Android shows a one-time sheet 「撤回拍一拍消息 / 2 分钟内长按拍一拍消息可以撤回」 the first time.' },
+  tabSwitch: { source: { ios: 'verified', android: 'verified' }, note: 'The tab bar switches between 微信 / 通讯录 / 发现 / 我; the badges stay on the bar (2026-12-02). The entries on 发现 and 我 differ per account and setting (Ron: no 朋友圈 in 发现, 直播 / 听一听 / 看一看 / 游戏; LLLL: 朋友圈, WeChat Out).' },
+  multiSelect: { source: { ios: 'verified', android: 'verified' }, note: 'Message menu 多选: the held message is ticked, every message row gets a round checkbox, nav = 取消 + 「已选择 N 条消息」, the input bar becomes 转发 / 复制 / 收藏 / 删除 / ··· (Android 邮件), and a 「↑ 选择到这里」 pill; 取消 returns to the chat (2026-12-02, both). What the bar buttons do was not tried.' },
   mpPhoneAuth: { source: { ios: 'verified', android: 'verified' }, note: 'A mini-program button with open-type getPhoneNumber raises WeChat\'s half-screen (iOS 8.0.80 / Android 8.0.79, 接龙管家 个人信息 › 获取手机号, 2026-12-02): app icon + name and ⓘ, bold 「申请获取并验证你的手机号」, the developer\'s reason in grey, a white card with the masked WeChat-bound number over 「微信绑定号码」, a white 「不允许」 card and a 「使用其它号码」 link; the page behind dims 30%. 不允许 closes it with nothing else on screen (both). Tapping the number (allow) was not done: assumed to close and hand the number to the mini program. No 用户隐私保护提示 came first there (the mini program had not asked for one).' },
   mpChooseAvatar: { source: { ios: 'verified', android: 'verified' }, note: 'An avatar button (open-type chooseAvatar) opens an action sheet: 「用微信头像」 with the current WeChat avatar as a 20pt thumbnail under it, 从相册选择, 拍照, then 取消 (iOS 8.0.80 / Android 8.0.79, 2026-12-02, 接龙管家). 取消 closes it. Choosing an item was not done (assumed: the picture goes to the mini program).' },
   mpNickname: { source: { ios: 'verified', android: 'verified' }, note: 'A nickname field (input type nickname) shows a grey strip 「用微信昵称」 over the WeChat nickname above the keyboard (2026-12-02, 接龙管家). Not tapped; dismissing the keyboard left the value unchanged (the mini program still toasted its own 「修改成功」 on iOS). The strip is not drawn by the simulator.' },
@@ -214,7 +217,7 @@ const top = (w) => w.stack[w.stack.length - 1];
 const chat = (w, id) => w.chats.find((c) => c.id === id);
 
 function unreadOf(w, c) {
-  return c.messages.filter((m) => m.from !== 'me' && m.at > c.readAt && m.kind !== 'system' && m.kind !== 'recall').length; // a recalled message leaves the count (rule recallOther)
+  return c.messages.filter((m) => m.from !== 'me' && m.at > c.readAt && m.kind !== 'system' && m.kind !== 'recall' && m.kind !== 'pat').length; // a recalled message leaves the count (rule recallOther)
 }
 
 // Calendar fields in the phone's own time zone, whatever zone this code runs in.
@@ -248,6 +251,7 @@ function previewOf(m, c) {
     sticker: '[动画表情]',
   }[m.kind || 'text'] ?? m.text ?? '';
   if (m.kind === 'recall') return m.from === 'me' ? '你撤回了一条消息' : `"${m.from}" 撤回了一条消息`; // rules recallOwn / recallOther
+  if (m.kind === 'pat') return m.text; // rule patNotice
   return who + body;
 }
 
@@ -517,6 +521,7 @@ function toRendered(w, c, m) {
   const simId = `msg:${m.id}`;
   if (m.kind === 'template') return { type: 'template', simId, title: m.title, rows: m.fields || [], action: '查看详情' };
   if (m.kind === 'system') return { type: 'system', text: m.text || '' };
+  if (m.kind === 'pat') return { type: 'pat', simId, text: m.text }; // rule patNotice (text fixed per platform when it happened)
   if (m.kind === 'recall') return m.from === 'me' ? { type: 'recall', simId, reedit: m.text ? undefined : false } : { type: 'recall', simId, sender: m.from }; // rules recallOwn / recallOther
   const mine = m.from === 'me';
   const sender = c.kind === 'group' && !mine ? m.from : m.kind === 'kf' && c.kind !== 'kf' ? m.agent : undefined;
@@ -560,16 +565,32 @@ export function view(w) {
     : t.screen === 'oa-me' ? { screen: 'oa-me', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) } }
     : t.screen === 'chat-info' ? chatInfoScene(w, t)
     : t.screen === 'group-info' ? groupInfoScene(w, t)
+    : ['discover', 'contacts', 'me'].includes(t.screen) ? tabPageScene(w, t)
     : t.screen === 'image-viewer' ? { screen: 'image-viewer', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) }, image: t.image,
       ...(t.scanning ? { spinnerToast: { text: t.scanning === 1 ? '已扫描，正在处理...' : '正在加载' } } : {}) }
     : { screen: t.screen };
   if (t.screen === 'chat-list' && t.plusMenu && !String(w.version).startsWith('android')) scene.plusMenu = true;
+  if (t.screen === 'chat' && t.multi) scene.multiSelect = { selected: t.multi }; // rule multiSelect
   if (t.screen === 'webview' && t.halfChat) { const cs = chatScene(w, t.halfChat); scene.halfChat = { title: cs.title, messages: cs.messages, input: cs.input }; } // rule halfScreenChat
   if (w.sheet) scene.sheet = w.sheet;
   if (w.alert) scene.alert = w.alert;
   if (w.toast) { scene.toast = w.toast; if (w.toastApp) scene.toastApp = w.toastApp; }
   if (w.banner) scene.msgBanner = { name: w.banner.name, avatar: w.banner.avatar, text: w.banner.text, simId: `banner:${w.banner.chat}` };
   return scene;
+}
+
+// 发现 / 通讯录 / 我 (rule tabSwitch): the chat list's badges stay on the tab bar; 通讯录 lists the one-to-one chats by initial.
+function tabPageScene(w, t) {
+  const ls = listScene(w);
+  const base = { screen: t.screen, version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) }, unreadTotal: ls.unreadTotal, tabBadges: ls.tabBadges, tabLabels: ls.tabLabels };
+  if (t.screen === 'me') return { ...base, name: w.me?.name || '我', wxid: w.me?.wxid || 'wxid_example', avatar: w.me?.avatar };
+  if (t.screen === 'contacts') {
+    const people = w.chats.filter((c) => c.kind === 'person' || (!c.kind && !c.folder));
+    const by = {};
+    for (const c of people) { const k = /^[a-z]/i.test(c.name) ? c.name[0].toUpperCase() : '#'; (by[k] = by[k] || []).push({ name: c.name, avatar: c.avatar }); }
+    return { ...base, sections: Object.keys(by).sort().map((k) => ({ title: k, rows: by[k] })) };
+  }
+  return base;
 }
 
 // 「最近」 (rule recentDrawer). Android keeps the status bar and repeats the chat-list title, with its count, on the peeking bar.
@@ -747,6 +768,15 @@ export function act(w0, a) {
         if (kind === 'halfchat') { log('半屏会话右上的浮窗按钮（未建模）', 'halfScreenChat'); break; }
         if (kind === 'msg' || kind === 'msgmenu') { const keep = t.halfChat; t.halfChat = null; w.stack.push({ screen: 'chat', chat: keep }); log('（半屏里点消息：按全屏会话处理）', 'halfScreenChatEntry'); return act(w, a); }
       }
+      if (kind === 'tab' && ['chat-list', 'discover', 'contacts', 'me'].includes(t.screen)) { // rule tabSwitch
+        const screen = id === 'chats' ? 'chat-list' : id; w.stack = [{ screen }];
+        log(`切到「${{ chats: '微信', contacts: '通讯录', discover: '发现', me: '我' }[id] || id}」`, 'tabSwitch'); break;
+      }
+      if (t.screen === 'chat' && t.multi) { // rule multiSelect
+        if (kind === 'ms' && id === 'cancel') { t.multi = null; log('点「取消」：退出多选', 'multiSelect'); break; }
+        if (kind === 'ms' && id.startsWith('toggle:')) { const i = Number(id.slice(7)); t.multi = t.multi.includes(i) ? t.multi.filter((x) => x !== i) : [...t.multi, i]; log(`多选：已选择 ${t.multi.length} 条消息`, 'multiSelect'); break; }
+        log('多选模式下的这个按钮没有建模（转发 / 收藏 / 删除 等没在真机上点过）', 'multiSelect'); break;
+      }
       if (t.screen === 'chat-list' && t.rowMenu) { rowMenuTap(w, t, kind === 'rowmenu' ? id : 'close', log); break; }
       if (kind === 'hold' && t.screen === 'chat-list') {
         const c = chat(w, id); if (!c) throw new Error(`no chat ${id}`);
@@ -847,6 +877,10 @@ export function act(w0, a) {
       }
       if (t.screen === 'chat' && t.msgMenu != null) {
         const held = chat(w, t.chat).messages.find((x) => x.id === t.msgMenu); t.msgMenu = null;
+        if (kind === 'msgact' && id === 'multi' && held) { // rule multiSelect
+          const i = chatScene(w, t.chat).messages.findIndex((x) => x.simId === `msg:${held.id}`);
+          t.multi = [i]; log('点「多选」：每条消息前出现勾选框，长按的那条已勾上，底部换成 转发 / 复制 / 收藏 / 删除 栏', 'multiSelect'); break;
+        }
         if (kind === 'msgact' && id === 'recall' && held && held.from === 'me') { // rule recallOwn
           if (String(w.version).startsWith('android')) { recallMessage(held); log('点「撤回」：消息变成「你撤回了一条消息 重新编辑」（安卓不再确认）', 'recallOwn'); break; }
           w.sheet = { kind: 'actions', title: '撤回该条消息?', items: [{ text: '撤回', red: true, simId: 'sheet:recall' }], simId: 'sheet:cancel', button: '取消', recall: held.id };
@@ -1039,6 +1073,17 @@ export function act(w0, a) {
         w.notices.push({ id: `kf${w.notices.length}`, kf: true, account: acc.id, title: previewOf(m, acc), fields: [], at: w.now, read: false, folderSeen: false });
         log(`「${acc.name}」发来客服消息（窗口剩 ${win.left} 条）：安卓「服务号」入口上浮，红点 + 「[${acc.name}通知]」${svcMuted(acc) ? '（免打扰也一样）' : ''}，微信 (N) 不变`, 'serviceFreeformSilent');
       } else log(`「${acc.name}」发来客服消息（窗口剩 ${win.left} 条）：列表不变`, 'serviceFreeformSilent');
+      break;
+    }
+
+    case 'pat': { // 拍一拍 in a group (rule patNotice): {type:'pat', chat, from: member name or 'me', target: member name}
+      const c = chat(w, a.chat); if (!c) throw new Error(`no chat ${a.chat}`);
+      const android = String(w.version).startsWith('android');
+      const mine = c.myNick || w.me?.name || '我'; // iOS names the patted member even on their own phone (Ron saw his own nickname)
+      const nm = (x, tgt) => (x === 'me' ? (tgt && !android ? `"${mine}"` : '我') : `"${x}"`);
+      const text = android ? `${nm(a.from || 'me')}拍了拍${nm(a.target, 1)}` : `${nm(a.from || 'me')} 拍了拍 ${nm(a.target, 1)}`;
+      c.messages.push({ id: (w.seq = (w.seq || 0) + 1, `p${w.seq}`), kind: 'pat', from: a.from || 'me', target: a.target, text, at: w.now });
+      log(`拍一拍：${text}（会话行显示这句，不加未读数）`, 'patNotice');
       break;
     }
 
@@ -1464,8 +1509,9 @@ function targetsNoBanner(w, s, hot) {
     const holdable = new Set(w.chats.filter((c) => !['service', 'subscription', 'kf'].includes(c.kind) || c.pinned).map((c) => `chat:${c.id}`));
     return [...s.chats.map((c) => ({ id: c.simId, label: c.name })),
       ...s.chats.filter((c) => holdable.has(c.simId)).map((c) => ({ id: `hold:${c.simId.slice(5)}`, label: `${String(w.version).startsWith('android') ? '长按' : '左滑'}「${c.name}」` })),
-      { id: 'drawer:open', label: '下拉：「最近」' }, ...(String(w.version).startsWith('android') ? [] : [{ id: 'plus:open', label: '右上角 +' }])];
+      { id: 'drawer:open', label: '下拉：「最近」' }, ...(String(w.version).startsWith('android') ? [] : [{ id: 'plus:open', label: '右上角 +' }]), ...[['chats', '微信'], ['contacts', '通讯录'], ['discover', '发现'], ['me', '我']].filter(([k]) => (k === 'chats' ? 'chat-list' : k) !== s.screen).map(([k, l]) => ({ id: `tab:${k}`, label: `底部「${l}」` }))];
   }
+  if (['discover', 'contacts', 'me'].includes(s.screen)) return [['chats', '微信'], ['contacts', '通讯录'], ['discover', '发现'], ['me', '我']].filter(([k]) => (k === 'chats' ? 'chat-list' : k) !== s.screen).map(([k, l]) => ({ id: `tab:${k}`, label: `底部「${l}」` })); // rule tabSwitch
   if (s.screen === 'recent-drawer') {
     const all = s.apps || (s.sections || []).flatMap((x) => x.apps || []);
     const held = all.find((a) => a.held);
@@ -1484,6 +1530,7 @@ function targetsNoBanner(w, s, hot) {
   if (s.screen === 'service-folder') return [{ id: 'nav:back', label: '返回' }, ...(s.read ? [{ id: 'notices:list', label: '通知' }] : s.notices.map((n) => ({ id: n.simId, label: `${n.account}: ${n.title}` })))];
   if (s.screen === 'miniprogram') return s.splash || s.loading ? [{ id: 'mp:continue', label: '等待加载完成' }, { id: 'capsule:close', label: '关闭' }] : [...(s.back ? [{ id: 'mp:back', label: '返回' }] : !s.customNav ? [{ id: 'mp:home', label: '回到首页' }] : []), ...hot, { id: 'capsule:more', label: '···' }, { id: 'capsule:close', label: '关闭' }];
   if (s.screen === 'chat' && s.msgMenu) return [...s.msgMenu.items.map((x) => ({ id: `msgact:${MSG_ACT[x] || x}`, label: x })), { id: 'msgact:close', label: '收起' }];
+  if (s.screen === 'chat' && s.multiSelect) return [{ id: 'ms:cancel', label: '取消' }, ...s.messages.map((m, i) => (m.simId ? { id: `ms:toggle:${i}`, label: `勾选 / 取消勾选第 ${i + 1} 行` } : null)).filter(Boolean)]; // rule multiSelect
   if (s.screen === 'chat') return [...chatTargets(s), ...inputTargets(w, s),
     ...s.messages.filter((m) => m.type === 'voice' && m.simId).map((m) => ({ id: m.simId, label: `播放 ${m.seconds}" 语音` })),
     ...s.messages.filter((m) => m.type === 'recall' && !m.sender && m.reedit !== false && m.simId).map((m) => ({ id: `reedit:${m.simId.slice(4)}`, label: '重新编辑' })),

@@ -364,3 +364,21 @@ Not WeChat: this is the WeCom app (企业微信 5.0.7, Android), for checking wh
 | `messages` | [] | `{type: "time", text}`; `{type: "system", text, links: [...]}` (grey centred lines, `links` drawn blue); `{type: "news", sender, avatar?, title, desc, image}` — robot avatar (default blue robot icon), sender name, 256dp-wide white card: cover cropped to 256×156, title up to two lines, grey description up to four lines |
 
 Calibrated against one Android 16 · WeCom 5.0.7 capture (2.0%, cover masked). iOS WeCom, multi-article news, markdown / text / template_card robot messages are not built.
+
+## `discover`, `contacts`, `me` (the other tabs)
+
+Shared: `statusBar`, `unreadTotal` (the 微信 tab count), `tabBadges`, `tabLabels`. Each tab is tappable (`tab:chats|contacts|discover|me`).
+
+- `discover`: `groups` — array of groups, each an array of rows `{key, title, value, dot, thumb}`. `key` picks WeChat's glyph (iOS: channels live scan listen kankan search nearby game miniprogram; Android: moments channels scan search nearby miniprogram wechatout); `value` is grey text left of the chevron (`\n` for two lines), `dot` a red dot after it, `thumb` an avatar-style image (36pt) with the dot on its corner. Default rows follow the captured account per platform.
+- `me`: `name`, `wxid`, `avatar`, `groups` (keys iOS: service fav moments works sticker settings; Android: pay fav moments shop sticker settings).
+- `contacts`: `entries` (default: 新的朋友 群聊 标签 公众号 服务号; Android adds 仅聊天的朋友), `sections: [{title, rows: [{name, avatar, tile}]}]` (`tile: "wecom"` for the enterprise entry), `index` (the letters on the right).
+
+## `moments-compose`
+
+分享到朋友圈 for a link: `link: {title, thumb}`, `text` (empty shows 「这一刻的想法...」), `visibility` (default 公开). 发表 is drawn, never modelled.
+
+## Chat additions (loop 20)
+
+- message `{type: "pat", actor, target, suffix}` — 拍一拍; `actor` / `target` a name or `"me"` (→ 我); or `text` verbatim. iOS semibold with spaces, Android regular without.
+- `multiSelect: {selected: [message index]}` on a `chat` scene — 多选 mode; `selectTo: true` adds 「↑ 选择到这里」.
+- `image-viewer` on iOS: `toolbar: false`; `sheet: {kind: "image-actions", code: {}}` for the iOS long-press sheet with 识别图中二维码.
