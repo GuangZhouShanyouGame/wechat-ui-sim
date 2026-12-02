@@ -16,6 +16,7 @@ export const TOKENS = {
       surface: '#ffffff',
       pinned: '#efefef',
       divider: '#e5e5e5',
+      pinnedDivider: '#d7d7d7',
       tabbarBg: '#f7f7f7',
       tabbarLine: '#dedede',
       text: '#191919', // rgba(0,0,0,.9)

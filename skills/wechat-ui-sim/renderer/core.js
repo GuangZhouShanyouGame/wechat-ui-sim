@@ -230,7 +230,8 @@ function css(t, dev) {
   .row-bottom{position:absolute;left:0;right:0;top:${r.previewTop}px;height:22px;display:flex;align-items:center}
   .preview{margin-right:12px;font-size:${r.previewSize}px;color:${c.textSecondary};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
   .muted{flex:none;margin-left:6px}
-  .divider{position:absolute;left:${r.textX}px;right:0;bottom:0;height:.5px;background:${c.divider}}
+  .divider{position:absolute;z-index:1;left:${r.textX}px;right:0;bottom:0;height:1px;transform:scaleY(.5);transform-origin:bottom;background:${c.divider}}
+  .row.pinned .divider{background:${c.pinnedDivider || c.divider}}
   .tabbar{position:absolute;left:0;right:0;bottom:0;background:${c.tabbarBg};border-top:.5px solid ${c.tabbarLine};display:flex;align-items:flex-start;padding-top:7px}
   .tab{flex:1;display:flex;flex-direction:column;align-items:center}
   .tab-ic{position:relative;height:${t.tabbar.iconSize}px}
