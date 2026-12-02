@@ -1330,6 +1330,7 @@ function androidCss(t, dev) {
   .sf-tip::after{content:"";position:absolute;right:24px;bottom:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
   .sf-tipx{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:20px;color:#b2b2b2}
   .tx{letter-spacing:${t.chat.tracking ?? -0.41}px} /* MiSans sets CJK about 16.1dp apart at 17sp */
+  .msg:has(.m-name) .m-av{margin-top:-3px} /* a named sender's avatar sits 3dp above the name line (group-chat-miniprogram-card.png) */
   .ph{display:inline;width:auto} /* Android does not hang a paragraph-final 。！？ past the bubble edge (kf-chat.png) */
   .bubble.tx:not(.named){line-height:${t.chat.plainLine || t.chat.lineHeight}px;padding-top:${(t.chat.plainPadV ?? t.chat.padV) + 0.5}px;padding-bottom:${(t.chat.plainPadV ?? t.chat.padV) - 0.5}px}
   .gesture{position:absolute;left:50%;bottom:7.3px;width:151.6px;height:3.4px;margin-left:-75.8px;border-radius:2px;background:${c.gestureBar}}
