@@ -52,6 +52,7 @@ Android (`version: android-8.0.79`): the title has no space before the count (`�
 | `muted` | false | bell icon; unread shows as a dot |
 | `notice` | | red prefix in the preview, e.g. `[13条通知]` on the 公众号 entry |
 | `mention` | | red `[有人@我]` prefix (`true`) or custom text |
+| `redText` | | a substring of `preview` drawn red, e.g. `"[语音]"` in Android's 「Ron: [语音] 10"」 row for an unplayed voice (1.9%) |
 | `draft` | false | red `[草稿]` prefix before `preview` (text typed in the chat and left unsent). iOS sets the row time to when the draft was left and moves the row up; Android keeps the last message's time. Calibrated on both (1.9–2.1%) |
 | `nameColor` | | `link` (the blue-grey #576b95 seen on some contacts) or any CSS colour for the name |
 | `tag` | | `wecom` draws the WeCom (企业微信) group mark; `ai` the grey 「AI」 chip after an AI bot's name (微信 ClawBot; iOS 8.0.80, drawn and calibrated in the chat-list cases); any other string is drawn as small blue text |
@@ -74,7 +75,7 @@ Customer-service chats (微信客服 / 小程序客服, kf-chat.png on Android) 
 | `msgMenu` | | long-press menu on a message (Android 8.0.79; iOS 8.0.80 has its own geometry and filled glyphs): `{at, items, left, top, arrowX, below}`. `at` = the held message's `simId`; without `top` the menu is placed on it (above, or below when there is no room). `items` default to the text-message set 复制 转发 收藏 删除 多选 / 引用 提醒 连续朗读 翻译 搜一搜; a link card has no 复制. Each action is `data-sim="msgact:<copy|forward|fav|delete|recall|multi|quote|remind|read|translate|search>"` (a message of mine under 2 minutes old has 撤回 in place of 删除; iOS draws the panel 337.5pt wide over my own message); the backdrop is `msgact:close`. On the held message set `selected: true` (text: highlighted with two green handles) or `pressed: true` (link card: greyed) |
 | `navDivider` | false | hairline under the nav bar (WeChat shows it once messages scroll under it) |
 | `input` | | `{"placeholder": "可按住 转文字"}` or `{"text": "…"}` for the input bar. `caret: true` draws the green caret after the text (always with `keyboard`). `quote: {sender, text}` is a 引用 draft: a grey 「sender：text」 box with ⓧ (`input:quote-close`) under the field, the bar 31pt taller (iOS). The mic leaves the field once there is text. Android with `text`: + becomes a green 「发送」 (`input:send`) and the field and smiley move left |
-| `voiceRecording` | false | iOS 「按住 说话」 held down: 70% black over the page, a green bubble with a waveform, 「松手 发语音」, the curved bottom with 取消 (`input:cancel`) and 滑到这里 转文字 (`input:totext`); lifting the finger anywhere else is `input:release`. Calibrated on iOS 8.0.80 (0.5%); Android not seen |
+| `voiceRecording` | false | iOS 「按住 说话」 held down: 70% black over the page, a green bubble with a waveform, 「松手 发语音」, the curved bottom with 取消 (`input:cancel`) and 滑到这里 转文字 (`input:totext`); lifting the finger anywhere else is `input:release`. Calibrated on iOS 8.0.80 (0.5%). Android: 75% black, the green bubble at the top third, 「松手 发语音」, and the dark bottom with 取消 / 转文字 (0.8%). `"cancel"` is the finger slid onto 取消: on Android the bubble turns red and the label reads 「松手 取消」 (1.2%) |
 | `keyboard` | | `true` draws the full keyboard; a number sets its height in points (the iOS short layout seen after @ is 227) |
 | `inputMode` | | `"voice"`: the field becomes the white 「按住 说话」 pill (`input:hold`) and the voice icon a keyboard icon (`input:keyboard`) |
 | `panel` | | `"emoji"` or `"plus"`: the 表情 / + panel under the input bar (WeChat's own art; iOS 386 / 274pt, Android 362.7 / 318.7dp tall). With `emoji` the smiley becomes a keyboard icon. `panelTab: "fav"` shows the 收藏 tab (骰子 at `panel:sticker-dice`; Android calibrated too), `"capture"` the 拍摄 tab (「拍自己的表情」); `panelSet: "single"` is the one-page + panel of a one-to-one chat or 文件传输助手 (照片/相册 拍摄 位置 收藏 个人名片 文件 音乐, no page dots); `panelPage: 2` the + panel's second page. Hotspots: `panel:tab-<search\|emoji\|fav\|capture>`, `panel:<tile>` (照片/相册 `photo`/`album`, `camera`, `voip`, `location`, `fav`, `grouptools`, `solitaire`, `live`, `card`, `file`, `music`), `panel:page1` / `panel:page2`. 红包 / 礼物 / 转账 are drawn but have no hotspot |
@@ -97,7 +98,7 @@ Message kinds (`type`):
 | `text` | `from` (`them` \| `me`), `avatar`, `sender`, `text`, `failed`, `menu` | `sender` draws the grey name above the bubble (customer-service messages); the account's own replies have no name. `\n` breaks lines. `from: "me"` (green, right side) is not calibrated yet |
 | `link` | `from`, `avatar`, `sender`, `title`, `desc`, `thumb` (any avatar value), `source` | article / page card in a bubble, 258×122pt |
 | `image` | `from`, `avatar`, `sender`, `src` (any avatar/image value), `w`, `h` | picture message, no bubble, 4pt corners; default 128×205 (a portrait poster) |
-| `voice` | `from`, `avatar`, `sender`, `seconds`, `played`, `transcribe` | voice message: the seconds and a three-arc glyph (mirrored on my side), wider with length (iOS 92.5pt / Android 84dp at 3"; per second beyond that assumed). Their unplayed voice gets a red dot; Android also the 「转文字」 pill (`transcribe: false` hides it, `played: true` drops both) |
+| `voice` | `from`, `avatar`, `sender`, `seconds`, `played`, `transcribe` | voice message: the seconds and a three-arc glyph (mirrored on my side), wider with length (iOS 92.5pt / Android 83.7dp at 3", then 9 per second: 155.5pt / 146.7dp at 10"; measured on both, 3–10 s). Their unplayed voice gets a red dot; Android also the 「转文字」 pill (`transcribe: false` hides it, `played: true` drops both) |
 | `sticker` | `from`, `avatar`, `sender`, `sticker` (official key after `sticker-`, e.g. `dice-5`), `src` (any image value), `size` | big emoji / sticker with no bubble: iOS 50pt, Android 65dp |
 | `recall` | `sender`, `reedit`, `simId` | 撤回 notice: without `sender` 「你撤回了一条消息 重新编辑」 (重新编辑 in link blue, `data-sim="reedit:<id>"`; `reedit: false` drops it), with `sender` 「"sender" 撤回了一条消息」 |
 | `broadcast` | `text` | Android: an account's 群发 text as a full-width white card, no avatar or tail, text inset ~32dp; `\n` pins the line breaks (Android 8.0.79, service-chat-welcome-history.png) |
@@ -192,9 +193,9 @@ Grey page, back and a 「设置」 text button (`rightText`), then white rounded
 
 `title` (default 「聊天信息 (N)」 / Android 「聊天信息(N)」), `members: [{name, avatar}]` (5 per row, `member:<i>`), `canAdd` (default true, `gi:add`), `canRemove` (the − tile, owner only), `name`, `notice` (iOS shows 「未设置」 when empty), `remark`, `myNick`, `muted`, `pinned`, `saved`, `showNames` (default true), `scrollY` to scroll down to 清空聊天记录 / 投诉 / 退出群聊. Rows: 群聊名称 `gi:name`, 群二维码 `gi:qr`, 群公告 `gi:notice`, 备注 `gi:remark`, 查找聊天内容 (Android 查找聊天记录) `gi:search`, the switches 消息免打扰 `gi:mute` / 置顶聊天 `gi:pin` / 保存到通讯录 `gi:save`, 我在本群的昵称 (Android 我在群里的昵称) `gi:nick`, 显示群成员昵称 `gi:shownames`, 清空聊天记录 `gi:clear`, 退出群聊 `gi:quit` (red). `groups` replaces the row groups. Platform differences: iOS white nav, Android grey nav and 背景 / 清空 / 投诉 in one card. Calibrated on iOS 8.0.80 and Android 8.0.79, top and bottom (1.3–1.6%, avatars masked).
 
-## `sheet: {kind: "at-picker"}` — 选择提醒的人 (iOS)
+## `sheet: {kind: "at-picker"}` — 选择提醒的人
 
-Typing @ in a group: a sheet from 160pt over a 50% dim, ⌄ (`at:close`), 「选择提醒的人」, 多选, a search box, then the members grouped by initial (`members: [{name, avatar, initial}]`; `initial` defaults to the first Latin letter, else #) with the index on the right. Rows are `at:<i>`. Calibrated on iOS 8.0.80 (0.5%).
+Typing @ in a group: on iOS a sheet from 160pt over a 50% dim; on Android from 201.3dp with a left-aligned grey search field and 56dp rows (0.7%); ⌄ (`at:close`), 「选择提醒的人」, 多选, a search box, then the members grouped by initial (`members: [{name, avatar, initial}]`; `initial` defaults to the first Latin letter, else #) with the index on the right. Rows are `at:<i>`. Calibrated on iOS 8.0.80 (0.5%).
 
 ## `chat-info` — 聊天详情 of a one-to-one chat (iOS)
 
@@ -269,6 +270,7 @@ Add `"sheet": {…}` to any scene; the screen underneath is dimmed.
 | `privacy` | `appName`, `guide` | 「用户隐私保护提示」 with 拒绝 (`sheet:deny`) / 同意 (`sheet:allow`) |
 | `share-confirm` | `to`, `toAvatar`, `card: {appName, appIcon, title, cover}`, `message` | 「发送给」 sheet over the picker: 取消 (`sheet:cancel`) / 发送 (`sheet:send`) |
 | `share-image` | `image` | dark wx.showShareImageMenu with the image and five tiles (`share-image:<i>`), × (`sheet:cancel`) |
+| `phone-auth` | `appName`, `appIcon`, `reason`, `number`, `numberLabel`, `deny`, `other` | wx getPhoneNumber: 30% dim, a #f7f7f7 sheet with the app, 「申请获取并验证你的手机号」, `reason`, the bound number as a white card with a green tick (`numberLabel` default 「微信绑定号码」), 不允许 (`sheet:deny`), 「使用其它号码」 (`sheet:other`); the number card is `sheet:allow`. Calibrated on iOS 8.0.80 (1.3%) and Android 8.0.79 (1.1%) |
 | `location` | | Android location-permission sheet (seen over 「服务号」): white panel from 483dp with no dim, × , a pin, title and note, 拒绝 (#f2f2f2) / 允许 (green), 「如何管理权限」 |
 
 ## `service-profile` — a service account's profile page
@@ -310,7 +312,11 @@ Nav: back, search, ··· (`nav:more`). Combine with `sheet: {kind: "actions", i
 
 ## `sheet: {kind: "actions"}` — bottom action sheet
 
-`items: [{text, red?, simId?}]`, then a gap and 取消 (`sheet:cancel`). `title` adds a grey question above the rows (iOS 撤回: 「撤回该条消息?」, 64.5pt). Dims the page at 60%. Measured on Android 8.0.79 (service-profile-more-*.png).
+`items: [{text, red?, simId?, avatar?, h?}]`, then a gap and 取消 (`sheet:cancel`). `rowH`, `gap` and `cancelH` override the row, gap and 取消 heights; an item's `avatar` draws a 20pt thumbnail under its text (the mini program's chooseAvatar sheet: 用微信头像 / 从相册选择 / 拍照, iOS 0.4%, Android 0.4%) and `h` sets that row's height. `title` adds a grey question above the rows (iOS 撤回: 「撤回该条消息?」, 64.5pt). Dims the page at 60%. Measured on Android 8.0.79 (service-profile-more-*.png).
+
+## `alert` — centred dialog on any screen
+
+`alert: {text, button?, buttons?}` draws WeChat's own centred alert over a dim: `text` (`\n` for line breaks), one button (default 「知道了」, `alert:ok`) or `buttons: [text, …]` (`alert:<i>`). Seen when a member who is not the owner taps an empty 群公告: iOS 「只有群主或群管理员才能修改群公告。」, Android 「只有群主及管理员可以编辑群公告」 (1.8% / 1.5%).
 
 ## `oa-folder` extras
 

@@ -1,0 +1,41 @@
+{
+ "screen": "group-info",
+ "version": "android-8.0.79",
+ "device": "xiaomi17promax",
+ "statusBar": {
+  "time": "11:08"
+ },
+ "members": [
+  {
+   "name": "阿青",
+   "avatar": "auto"
+  },
+  {
+   "name": "大周",
+   "avatar": "auto"
+  },
+  {
+   "name": "老陈",
+   "avatar": "auto"
+  },
+  {
+   "name": "小雨",
+   "avatar": "auto"
+  },
+  {
+   "name": "小林",
+   "avatar": "auto"
+  }
+ ],
+ "name": "周末徒步群",
+ "myNick": "小林",
+ "muted": false,
+ "pinned": false,
+ "saved": false,
+ "showNames": true,
+ "canRemove": false,
+ "alert": {
+  "text": "只有群主及管理员可以编辑群公告",
+  "button": "知道了"
+ }
+}

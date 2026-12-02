@@ -56,8 +56,8 @@ export const TOKENS = {
       aiGap: 5, aiSize: 11.3, aiAfter: 2.5, aiColor: '#a5a5a5', minBubble: 45, shortAlign: 'flex-start',
       // two of my own bubbles in a row sit 17pt apart, not 18 (group-chat-mine-loop18.png, 2026-12-02)
       meGap: 17,
-      // voice / sticker / 引用 / 撤回 (loop 18, group-chat-*-loop18 goldens, 2026-12-02). Voice: 3 s = 92.5pt wide; per-second growth assumed.
-      voice: { w3: 92.5, perSec: 7, perTen: 1.6, maxW: 222, h: 41, pad: 18, gap: 9, size: 15.5, dot: 9, dotGap: 8, transcribe: false, pillGap: 8, pillH: 20, pillPad: 8, pillSize: 12 },
+      // voice / sticker / 引用 / 撤回 (loop 18, group-chat-*-loop18 goldens, 2026-12-02). Voice: 3 s = 92.5pt wide, 10 s = 155.5pt (group-chat-voice-10s.png, loop 19) → 9pt per second up to 10 s; beyond 10 s assumed.
+      voice: { w3: 92.5, perSec: 9, perTen: 1.6, maxW: 222, h: 41, pad: 18, gap: 9, size: 15.5, dot: 9, dotGap: 8, transcribe: false, pillGap: 8, pillH: 20, pillPad: 8, pillSize: 12 },
       sticker: { size: 50, namedTop: 13 },
       quote: { gap: 4, h: 33, padX: 12, size: 14, bg: '#e1e1e1', color: '#666666', radius: 4 },
       recall: { linkGap: 6, before: 10, gap: 11 },
@@ -139,7 +139,8 @@ TOKENS['android-8.0.79'] = {
   // bubble is 13.7dp (AI label → my bubble 34dp bubble-to-bubble, my bubble → named reply 30dp; iOS keeps 17).
   // A time stamp sits 2.3dp further below a template card and 2dp closer above one (service-chat-template-cards.png, service-chat-scan-subscribed.png).
   chat: { ...IOS.chat, shortAlign: 'center', meBubble: '#a9ea7a', wxEmojiShift: -0.3, linkMark: { size: 21.5, ml: 9.7, mr: 9, shift: -2.5 }, beforeTime: 15, afterTime: 14, timeSize: 11.6, timeColor: '#a5a5a5', cardAfterTime: 4, cardGap: 6, beforeTimeAfterCard: 17.33, afterCard: 14.4, afterSystem: 12.5, sysBefore: 13, namedTop: 16, plainGap: 12, plainAfterTime: 10.3, gap: 11, maxBubble: 275, tracking: -0.7, wordSpacing: -1, plainLine: 24.5, plainPadV: 8.3, bookMarkLine: 0.25, aiSize: 12, aiAfter: 0, minBubble: 31, switchGap: 13.7, namedGap: 15.3, meGap: null,
-    voice: { w3: 84, perSec: 6.5, perTen: 1.5, maxW: 210, h: 40, pad: 8.7, gap: 8.5, size: 14.3, dot: 10, dotGap: 8, transcribe: true, pillGap: 8, pillH: 20, pillPad: 9.7, pillSize: 12 },
+    // 3 s = 83.7dp, 10 s = 146.7dp (group-chat-voice-10s.png, loop 19): 9dp per second up to 10 s; beyond 10 s assumed.
+    voice: { w3: 83.7, perSec: 9, perTen: 1.5, maxW: 210, h: 40, pad: 8.7, gap: 8.5, size: 14.3, dot: 10, dotGap: 8, transcribe: true, pillGap: 8, pillH: 20, pillPad: 9.7, pillSize: 12 },
     sticker: { size: 65, namedTop: 15 },
     quote: { gap: 4, h: 28.7, padX: 8.7, size: 13.6, bg: '#e1e1e1', color: '#666666', radius: 4 },
     recall: { linkGap: 8, gap: 15 }, failed: '#e66b66', failedSize: 21.7, failedGap: 8.3, menuColor: '#576b95' },

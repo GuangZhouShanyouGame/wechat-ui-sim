@@ -37,8 +37,8 @@ const SCENARIOS = [
   },
   {
     id: 'mp', label: '群里的小程序', world: 'group-miniprogram.json',
-    prompt: '家长把我们的小程序卡片转到班级群，其他家长点开会经过哪些界面？',
-    demo: [{ tap: /^chat:class/ }, { tap: /^msg:/ }],
+    prompt: '家长把我们的小程序卡片转到班级群，其他家长点开会经过哪些界面？填家长信息时点「获取手机号」，微信弹出什么？',
+    demo: [{ tap: /^chat:class/ }, { tap: /^msg:/ }, { tap: /^mp:continue$/ }, { tap: /^hot:0$/ }, { tap: /^hot:1$/ }],
   },
   {
     id: 'flow', label: '关注到分享全流程', world: 'xiaolin-full-flow.json',
@@ -68,6 +68,7 @@ const SCENARIOS = [
       { tap: /^chat:hike$/ }, { tap: /^input:emoji$/ }, { tap: /^panel:tab-fav$/, on: 'ios' }, { tap: /^panel:sticker-dice$/, on: 'ios' },
       { tap: /^input:keyboard$/ }, { tap: /^input:plus$/ }, { tap: /^input:keyboard$/ },
       { tap: /^msghold:a1$/ }, { tap: /^msgact:quote$/ },
+      { tap: /^input:voice$/ }, { tap: /^input:hold$/ }, { tap: /^input:cancel$/ },
     ],
   },
 ];

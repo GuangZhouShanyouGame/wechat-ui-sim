@@ -2026,6 +2026,90 @@
     18.0,
     15.0
    ]
+  },
+  {
+   "platform": "android",
+   "key": "voice-rec-bubble",
+   "file": "android/voice-rec-bubble.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/chat-voice-recording.png",
+   "crop": [
+    318,
+    1308,
+    558,
+    300
+   ],
+   "px": [
+    558,
+    300
+   ],
+   "pt": [
+    186.0,
+    100.0
+   ],
+   "note": "按住说话 overlay (Android): green bubble with the waveform and its tail, on the 75% scrim"
+  },
+  {
+   "platform": "android",
+   "key": "voice-rec-bubble-cancel",
+   "file": "android/voice-rec-bubble-cancel.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/chat-voice-recording-cancel.png",
+   "crop": [
+    93,
+    1308,
+    270,
+    300
+   ],
+   "px": [
+    270,
+    300
+   ],
+   "pt": [
+    90.0,
+    100.0
+   ],
+   "note": "按住说话 overlay (Android) slid onto 取消: red bubble with the waveform, on the scrim"
+  },
+  {
+   "platform": "android",
+   "key": "voice-rec-bottom",
+   "file": "android/voice-rec-bottom.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/chat-voice-recording.png",
+   "crop": [
+    0,
+    2070,
+    1200,
+    538
+   ],
+   "px": [
+    1200,
+    538
+   ],
+   "pt": [
+    400.0,
+    179.33
+   ],
+   "note": "按住说话 overlay (Android): 取消 / 滑到这里 转文字 buttons and the light arc"
+  },
+  {
+   "platform": "android",
+   "key": "voice-rec-bottom-cancel",
+   "file": "android/voice-rec-bottom-cancel.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/chat-voice-recording-cancel.png",
+   "crop": [
+    0,
+    2070,
+    1200,
+    538
+   ],
+   "px": [
+    1200,
+    538
+   ],
+   "pt": [
+    400.0,
+    179.33
+   ],
+   "note": "按住说话 overlay (Android) slid onto 取消: 取消 highlighted white"
   }
  ]
 }

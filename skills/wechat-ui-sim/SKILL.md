@@ -91,7 +91,9 @@ Rules the renderer applies for you, matching the client:
 | `group-info` — 聊天信息 of a group: members grid, 群聊名称 / 群公告 / 免打扰 / 置顶 … 退出群聊 | calibrated: iOS · 8.0.80 (1.6%), Android · 8.0.79 (1.4%) |
 | `chat-info` — 聊天详情 of a one-to-one chat with the 置顶聊天 switch (iOS) | calibrated: iOS · 8.0.80 (0.8%, 文件传输助手) |
 | `wecom-group` — **企业微信 5.0.7**, not WeChat: a WeCom group chat with a 群机器人 (webhook) news card | calibrated: Android 16 · 企业微信 5.0.7 (2.0%, cover masked). iOS WeCom and other robot message types not built |
-| phone-number / user-info authorisation half-screens | not built (no device capture yet) |
+| mini-program 获取手机号 half-screen (`sheet: {kind: "phone-auth"}`) and the chooseAvatar sheet (`actions` with an `avatar` item) | calibrated: iOS · 8.0.80, Android · 8.0.79 (0.4–1.3%) |
+| WeChat's centred `alert` (e.g. 群公告 for a non-owner) | calibrated: iOS · 8.0.80, Android · 8.0.79 |
+| location authorisation for a mini program, nickname 「用微信昵称」 strip | not built |
 
 
 For Android, put `"version": "android-8.0.79", "device": "xiaomi17promax"` in the scene; the default stays iOS.

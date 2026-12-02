@@ -1,0 +1,48 @@
+{
+ "screen": "miniprogram",
+ "splash": false,
+ "appName": "小林学习",
+ "appIcon": "brand-books",
+ "title": "家长信息",
+ "back": false,
+ "content": "<div style=\"font:15px -apple-system,'PingFang SC',sans-serif;color:#1a1a1a;background:#f6f7f9;min-height:100%;padding-top:12px\"><div style=\"margin:0 16px;background:#fff;border-radius:10px;overflow:hidden\"><div style=\"display:flex;justify-content:space-between;align-items:center;height:58px;padding:0 18px;border-bottom:.5px solid #eee\"><span>头像</span><span style=\"color:#888\"><span style=&quot;display:inline-block;width:40px;height:40px;border-radius:50%;background:#e5e5e5&quot;></span></span></div><div style=\"display:flex;justify-content:space-between;align-items:center;height:58px;padding:0 18px;border-bottom:.5px solid #eee\"><span>昵称</span><span style=\"color:#888\">微信用户</span></div><div style=\"display:flex;justify-content:space-between;align-items:center;height:58px;padding:0 18px;border-bottom:.5px solid #eee\"><span>手机号</span><span style=\"color:#576b95\">获取手机号</span></div></div></div>",
+ "hotspots": [
+  {
+   "x": 16,
+   "y": 104,
+   "w": 382,
+   "h": 58,
+   "label": "头像",
+   "do": {
+    "avatar": true
+   },
+   "target": "hot:0"
+  },
+  {
+   "x": 16,
+   "y": 220,
+   "w": 382,
+   "h": 58,
+   "label": "获取手机号",
+   "do": {
+    "phone": {
+     "reason": "用于接收孩子的作业提醒"
+    }
+   },
+   "target": "hot:1"
+  }
+ ],
+ "version": "ios-8.0.80",
+ "device": "iphone11",
+ "statusBar": {
+  "time": "19:30"
+ },
+ "sheet": {
+  "kind": "phone-auth",
+  "appName": "小林学习",
+  "appIcon": "brand-books",
+  "reason": "用于接收孩子的作业提醒",
+  "number": "138****6688",
+  "simId": "sheet:deny"
+ }
+}

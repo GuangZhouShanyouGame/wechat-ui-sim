@@ -52,7 +52,7 @@ Calibrated against iPhone 11 · WeChat 8.0.80 and Xiaomi 17 Pro Max · WeChat 8.
 | In-app browser, ··· sheet, picture QR sheet, half-screen chat, message banner | calibrated (half-screen seen once) | browser shell only |
 | Try-it page | live: six scenarios, iOS / Android, PNG, scene JSON and replay export | |
 
-Not built or not calibrated yet: Android 「公众号」 with articles; 留言 / 赞 lists with entries; 不显示 / 删除 effects; iOS 「客服消息」; phone-number / user-info authorisation half-screens; Android recording overlay and @ picker; dark mode. Rules the simulator applies without device evidence are marked 「推测」 (`assumed`) wherever they show.
+Not built or not calibrated yet: Android 「公众号」 with articles; 留言 / 赞 lists with entries; 不显示 / 删除 effects; iOS 「客服消息」; mini-program location authorisation and the nickname keyboard strip; 拍一拍; search and 发现 pages; dark mode. Rules the simulator applies without device evidence are marked 「推测」 (`assumed`) wherever they show.
 
 Fonts: rendering on macOS uses PingFang SC and SF like iOS. Elsewhere the browser falls back to whatever CJK font is installed, which changes glyph shapes but not layout.
 

@@ -1,0 +1,57 @@
+{
+ "screen": "chat",
+ "version": "android-8.0.79",
+ "device": "xiaomi17promax",
+ "statusBar": {
+  "time": "11:08"
+ },
+ "title": "周末徒步群(5)",
+ "right": [
+  "more"
+ ],
+ "input": {
+  "placeholder": "可按住 转文字"
+ },
+ "inputMode": "voice",
+ "groupInfo": true,
+ "voiceRecording": "cancel",
+ "typing": false,
+ "messages": [
+  {
+   "type": "time",
+   "text": "11:01"
+  },
+  {
+   "simId": "msg:a1",
+   "from": "them",
+   "sender": "阿青",
+   "seed": "阿青",
+   "type": "text",
+   "text": "明早八点地铁站集合"
+  },
+  {
+   "simId": "msg:a2",
+   "from": "them",
+   "sender": "阿青",
+   "seed": "阿青",
+   "type": "voice",
+   "seconds": 5
+  },
+  {
+   "simId": "msg:a3",
+   "from": "them",
+   "sender": "阿青",
+   "seed": "阿青",
+   "type": "text",
+   "text": "@小林 记得带头灯"
+  },
+  {
+   "simId": "msg:a4",
+   "from": "them",
+   "sender": "大周",
+   "seed": "大周",
+   "type": "sticker",
+   "sticker": "dice-5"
+  }
+ ]
+}

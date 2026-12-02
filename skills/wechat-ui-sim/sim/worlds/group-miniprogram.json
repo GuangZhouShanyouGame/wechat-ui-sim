@@ -2,15 +2,117 @@
   "name": "群里的小程序卡片",
   "now": "2026-12-01T19:30:00+08:00",
   "chats": [
-    {"id": "class", "kind": "group", "name": "三年二班家长群", "members": 42, "readAt": "2026-12-01T18:00:00+08:00",
-     "messages": [
-       {"from": "王老师", "avatar": "auntie-park", "text": "各位家长好，今天的英语作业已发布，请督促孩子在 9 点前完成。", "at": "2026-12-01T19:02:00+08:00"},
-       {"from": "王老师", "avatar": "auntie-park", "kind": "miniprogram", "appName": "小林学习", "appIcon": "brand-books", "title": "水果英语小练习", "desc": "跟读 4 句，再完成 4 道看图选词题，约 8 分钟。", "company": "示例教育科技有限公司", "at": "2026-12-01T19:03:00+08:00"},
-       {"from": "朵朵妈妈", "avatar": "mom-baby", "text": "收到，谢谢王老师", "at": "2026-12-01T19:10:00+08:00"}
-     ]},
-    {"id": "files", "kind": "file-helper", "name": "文件传输助手", "avatar": "file-helper", "pinned": true,
-     "messages": [{"from": "me", "kind": "image", "at": "2026-12-01T12:00:00+08:00"}]},
-    {"id": "chen", "name": "陈晓", "avatar": "woman-cafe-selfie",
-     "messages": [{"from": "陈晓", "text": "明天几点到？", "at": "2026-12-01T17:30:00+08:00"}]}
-  ]
+    {
+      "id": "class",
+      "kind": "group",
+      "name": "三年二班家长群",
+      "members": 42,
+      "readAt": "2026-12-01T18:00:00+08:00",
+      "messages": [
+        {
+          "from": "王老师",
+          "avatar": "auntie-park",
+          "text": "各位家长好，今天的英语作业已发布，请督促孩子在 9 点前完成。",
+          "at": "2026-12-01T19:02:00+08:00"
+        },
+        {
+          "from": "王老师",
+          "avatar": "auntie-park",
+          "kind": "miniprogram",
+          "appName": "小林学习",
+          "appIcon": "brand-books",
+          "title": "水果英语小练习",
+          "desc": "跟读 4 句，再完成 4 道看图选词题，约 8 分钟。",
+          "company": "示例教育科技有限公司",
+          "at": "2026-12-01T19:03:00+08:00"
+        },
+        {
+          "from": "朵朵妈妈",
+          "avatar": "mom-baby",
+          "text": "收到，谢谢王老师",
+          "at": "2026-12-01T19:10:00+08:00"
+        }
+      ]
+    },
+    {
+      "id": "files",
+      "kind": "file-helper",
+      "name": "文件传输助手",
+      "avatar": "file-helper",
+      "pinned": true,
+      "messages": [
+        {
+          "from": "me",
+          "kind": "image",
+          "at": "2026-12-01T12:00:00+08:00"
+        }
+      ]
+    },
+    {
+      "id": "chen",
+      "name": "陈晓",
+      "avatar": "woman-cafe-selfie",
+      "messages": [
+        {
+          "from": "陈晓",
+          "text": "明天几点到？",
+          "at": "2026-12-01T17:30:00+08:00"
+        }
+      ]
+    }
+  ],
+  "phoneNumber": "138****6688",
+  "apps": {
+    "小林学习": {
+      "appIcon": "brand-books",
+      "company": "示例教育科技有限公司",
+      "entry": "main",
+      "pages": {
+        "main": {
+          "title": "水果英语小练习",
+          "content": "<div style=\"font:15px -apple-system,'PingFang SC',sans-serif;color:#1a1a1a;background:#f5f6f3;min-height:100%\"><div style=\"padding:22px 18px\"><div style=\"font-size:13px;color:#6b726e\">每日作业</div><div style=\"font-size:24px;font-weight:700;margin:6px 0 12px\">水果英语小练习</div><div style=\"background:#fff;border-radius:10px;padding:14px\">跟读 4 句，再完成 4 道看图选词题，约 8 分钟。</div><div style=\"margin-top:14px;background:#fff;border-radius:10px;padding:14px;display:flex;justify-content:space-between\"><span>家长信息</span><span style=\"color:#576b95\">去填写 ›</span></div></div></div>",
+          "hotspots": [
+            {
+              "x": 16,
+              "y": 258,
+              "w": 382,
+              "h": 50,
+              "label": "家长信息 去填写",
+              "do": {
+                "page": "profile"
+              }
+            }
+          ]
+        },
+        "profile": {
+          "title": "家长信息",
+          "content": "<div style=\"font:15px -apple-system,'PingFang SC',sans-serif;color:#1a1a1a;background:#f6f7f9;min-height:100%;padding-top:12px\"><div style=\"margin:0 16px;background:#fff;border-radius:10px;overflow:hidden\"><div style=\"display:flex;justify-content:space-between;align-items:center;height:58px;padding:0 18px;border-bottom:.5px solid #eee\"><span>头像</span><span style=\"color:#888\"><span style=&quot;display:inline-block;width:40px;height:40px;border-radius:50%;background:#e5e5e5&quot;></span></span></div><div style=\"display:flex;justify-content:space-between;align-items:center;height:58px;padding:0 18px;border-bottom:.5px solid #eee\"><span>昵称</span><span style=\"color:#888\">微信用户</span></div><div style=\"display:flex;justify-content:space-between;align-items:center;height:58px;padding:0 18px;border-bottom:.5px solid #eee\"><span>手机号</span><span style=\"color:#576b95\">获取手机号</span></div></div></div>",
+          "hotspots": [
+            {
+              "x": 16,
+              "y": 104,
+              "w": 382,
+              "h": 58,
+              "label": "头像",
+              "do": {
+                "avatar": true
+              }
+            },
+            {
+              "x": 16,
+              "y": 220,
+              "w": 382,
+              "h": 58,
+              "label": "获取手机号",
+              "do": {
+                "phone": {
+                  "reason": "用于接收孩子的作业提醒"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
 }

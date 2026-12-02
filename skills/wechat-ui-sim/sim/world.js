@@ -134,23 +134,27 @@ export const RULES = {
   serviceFolderLocation: { source: { ios: 'assumed', android: 'verified' }, note: 'Android 8.0.79 showed a location-permission sheet over 「服务号」: white panel without a dim, ×, a pin glyph, a title and note asking to use the location, 拒绝 / 允许, 「如何管理权限」. What raised it was not recorded, so the simulator never raises it on its own; a scene can draw it (sheet kind `location`).' },
   // Loop 18 (2026-12-02, an internal test group 小叶同学 · 测试班; Ron on iOS 8.0.80, LLLL on Android 8.0.79)
   myBubble: { source: { ios: 'verified', android: 'verified' }, note: 'My own messages are green bubbles on the right with my avatar, no name over them in a group. iOS: two of mine in a row sit 17pt apart (18 for theirs). Calibrated on iOS (Ron, 测试 1–12) and Android (LLLL\'s 「欧克」).' },
-  voiceMessage: { source: { ios: 'verified', android: 'verified' }, note: 'A voice message is a bubble with the seconds and a three-arc glyph (mirrored on my side), wider with length: iOS 92.5pt at 3", Android 84dp. Their unplayed voice has a red dot beside it; Android also offers a 「转文字」 pill. The width per extra second is assumed (only 3" was seen).' },
-  voiceHold: { source: { ios: 'verified', android: 'verified' }, note: 'The voice icon left of the field switches the input to a white 「按住 说话」 pill and itself becomes a keyboard icon. iOS: holding it dims the chat and shows a green bubble with a waveform, 「松手 发语音」, 取消 and 「滑到这里 转文字」; releasing sends the voice. Android: same pill, recording overlay not captured. The overlay is rule voiceRecording.' },
+  voiceMessage: { source: { ios: 'verified', android: 'verified' }, note: 'A voice message is a bubble with the seconds and a three-arc glyph (mirrored on my side), wider with length: iOS 92.5pt at 3" and 155.5pt at 10", Android 83.7dp at 3" and 146.7dp at 10" — 9 per second on both (2026-12-02). Beyond 10 s the growth is assumed. Their unplayed voice has a red dot beside it; Android also offered a 「转文字」 pill on a 3" voice but not on a 10" one. On the receiver\'s Android list an unplayed voice previews 「sender: [语音] 10"」 with 「[语音]」 red.' },
+  voiceHold: { source: { ios: 'verified', android: 'verified' }, note: 'The voice icon left of the field switches the input to a white 「按住 说话」 pill and itself becomes a keyboard icon. Holding it shows the recording overlay (rule voiceRecording); releasing on the pill sends the voice (iOS, a 10" voice, 2026-12-02).' },
   voicePlay: { source: 'assumed', note: 'Tapping their voice message plays it and the red dot goes away; not tapped on a device.' },
   quoteReply: { source: { ios: 'verified', android: 'verified' }, note: '引用 in the long-press menu puts a grey box 「名字：原文」 under the input field (iOS, with an ⓧ to drop it; the bar grows 31pt). The sent message is a normal bubble with a grey quote box (#e1e1e1) under it, outside the bubble. Android draws the same box under their bubble.' },
   recallOwn: { source: { ios: 'verified', android: 'verified' }, note: 'Within 2 minutes the long-press menu on my own message has 撤回 where 删除 would be (删除 after that). iOS asks first in a sheet 「撤回该条消息?」 / 撤回 (red) / 取消; Android recalls at once. The message becomes a grey centred notice 「你撤回了一条消息 重新编辑」 (重新编辑 in link blue puts the text back into the field); the chat row reads 「你撤回了一条消息」.' },
   recallOther: { source: { ios: 'verified', android: 'verified' }, note: 'When someone else recalls, the notice is 「"名字" 撤回了一条消息」 with no link, and the chat row previews the same text (iOS 「"LLLL" 撤回了一条消息」); the recalled message no longer counts as unread (Android: Ron sent 5, one recalled, badge 4).' },
   reedit: { source: 'assumed', note: '重新编辑 puts the recalled text back into the input field; seen on the notice, not tapped.' },
   stickerMessage: { source: { ios: 'verified', android: 'verified' }, note: 'A sticker (here the 骰子 from 收藏) is sent as a bare picture with no bubble: iOS 50pt, Android 65dp; the dice lands on a random face.' },
-  mentionRow: { source: { ios: 'assumed', android: 'verified' }, note: 'A group message that @s me makes the chat row start with a red 「[有人@我]」 until the chat is opened, even when a later message (a recall) is the preview (Android 8.0.79). In the message the @name is plain text. iOS picks members from 「选择提醒的人」 after typing @.' },
+  mentionRow: { source: { ios: 'verified', android: 'verified' }, note: 'A group message that @s me makes the chat row start with a red 「[有人@我]」 until the chat is opened, even when a later message (a recall) is the preview (Android 8.0.79); iOS 8.0.80 (2026-12-02): 「[有人@我] LLLL: @小叶同学群发助手2 测试」 with a count of 1. In the message the @name is plain text. Opened with the @ message already on screen, no 「有人@我」 jump pill appears (a pill for an @ above the screen was not seen).' },
   emojiPanel: { source: { ios: 'verified', android: 'verified' }, note: 'The smiley icon opens the 表情 panel under the bar and itself becomes a keyboard icon (the field keeps its mic). Tabs: search, 表情 (所有表情 grid), 收藏 (heart: 骰子, 石头剪刀布 and the stickers I saved), 拍摄表情 (a dashed camera tile, iOS 「拍摄表情」 / Android 「拍自己的表情」 and 「表情将会上传保存，在其他设备也可查看」). The panel reopens on the tab used last (iOS, 2026-12-02). iOS has 删除 / 发送 keys in the grid; Android only the delete key. Tapping the keyboard icon closes it.' },
   plusPanel: { source: { ios: 'verified', android: 'verified' }, note: 'The + icon opens a two-page tile panel (group chat). iOS: 照片 拍摄 语音通话 位置 / 红包 礼物 转账 收藏, page 2 群工具 接龙 直播 个人名片 / 文件 音乐. Android: 相册 拍摄 语音通话 位置 / 红包 转账 收藏 群工具, page 2 接龙 直播 个人名片 文件 / 音乐. The simulator never opens 红包 / 礼物 / 转账; the other tiles open pages that are not modelled.' },
   // Loop 19 (2026-12-02, same group and phones; looked at only, nothing toggled or sent)
   groupInfo: { source: { ios: 'verified', android: 'verified' }, note: 'The ··· at the top right of a group chat opens 「聊天信息(N)」: the members 5 a row with names (cut with …), a dashed + tile (the owner also gets −, assumed), then 群聊名称 › (the name) / 群二维码 / 群公告 (iOS 「未设置」) / 备注 · 查找聊天内容 (Android 查找聊天记录) · 消息免打扰 / 置顶聊天 / 保存到通讯录 switches · 我在本群的昵称 (Android 我在群里的昵称) / 显示群成员昵称 · 设置当前聊天背景 · 清空聊天记录 · 投诉 · 退出群聊 in red. iOS 8.0.80 and Android 8.0.79, 2026-12-02; nothing on it was tapped, so what each row opens is not modelled and the simulator never clears or leaves a group.' },
   groupInfoToggles: { source: 'assumed', note: '消息免打扰 / 置顶聊天 on 聊天信息 act on the chat row as elsewhere: muted → the row shows the bell and a dot instead of a count and drops out of the title count (mutedDot, verified on other chats); pinned → top of the pinned block (rowPin, verified via 聊天详情 and the Android menu). Not toggled on the group itself.' },
   draftRow: { source: { ios: 'verified', android: 'verified' }, note: 'Text left in the field when you go back stays as a draft: the chat row previews it as a red 「[草稿]」 plus the text, and the chat opens with it in the field (iOS with the keyboard up). iOS 8.0.80: the row\'s time becomes the draft time and it sorts by it (moved above an 11:13 row at 11:47); after deleting the text the preview goes back to the last message but the time stays the draft time. Android 8.0.79: the time stays the last message\'s (11:12) and the row does not move; clearing brings the old preview back unchanged (2026-12-02, 小叶同学 · 测试班; drafts cleared afterwards).' },
-  voiceRecording: { source: { ios: 'verified', android: 'assumed' }, note: 'While 按住 说话 is held (iOS 8.0.80): the whole screen dims to 70% black, a green bubble with a waveform floats in the middle over 「松手 发语音」, and the bottom shows two curved buttons 取消 (left) and 「滑到这里 转文字」 (right) above a light arc. Release sends the voice; sliding onto 取消 drops it (assumed, not done); onto 转文字 turns it into text (not modelled). Android not captured: the simulator sends at once there.' },
-  atPicker: { source: { ios: 'verified', android: 'assumed' }, note: 'Typing @ in a group (iOS 8.0.80) slides up a sheet 「选择提醒的人」 (⌄ close, 多选 at the right, 搜索, members under A–Z / # headers, an index on the right edge; yourself not listed). Picking a member puts 「@名字 」 into the field; the sent bubble shows it as plain text and the other side gets 「[有人@我]」 (mentionRow). Android picker not captured: the simulator does not open one there.' },
+  voiceRecording: { source: { ios: 'verified', android: 'verified' }, note: 'While 按住 说话 is held the whole screen dims (iOS 70%, Android 75% black), a green bubble with a waveform floats in the middle over 「松手 发语音」, and the bottom shows two curved buttons 取消 (left) and 「滑到这里 转文字」 (right) above a light arc. Release sends the voice. Sliding onto 取消 (Android 8.0.79, 2026-12-02) turns the bubble into a smaller red one over 取消, 「松手 取消」, 取消 white; releasing there sends nothing. Onto 转文字 turns it into text (not modelled). iOS cancel not done (assumed the same).' },
+  groupNoticeAlert: { source: { ios: 'verified', android: 'verified' }, note: 'On 聊天信息, tapping 群公告 when the group has none and you are not the owner shows an alert instead of a page: iOS 「只有群主 <owner> 或群管理员才能修改群公告。」 / 我知道了, Android 「只有群主及管理员可以编辑群公告」 / 知道了 (2026-12-02, 小叶同学 · 测试班). With a notice set, or as the owner, the 群公告 page opens (not seen, not modelled).' },
+  mpPhoneAuth: { source: { ios: 'verified', android: 'verified' }, note: 'A mini-program button with open-type getPhoneNumber raises WeChat\'s half-screen (iOS 8.0.80 / Android 8.0.79, 接龙管家 个人信息 › 获取手机号, 2026-12-02): app icon + name and ⓘ, bold 「申请获取并验证你的手机号」, the developer\'s reason in grey, a white card with the masked WeChat-bound number over 「微信绑定号码」, a white 「不允许」 card and a 「使用其它号码」 link; the page behind dims 30%. 不允许 closes it with nothing else on screen (both). Tapping the number (allow) was not done: assumed to close and hand the number to the mini program. No 用户隐私保护提示 came first there (the mini program had not asked for one).' },
+  mpChooseAvatar: { source: { ios: 'verified', android: 'verified' }, note: 'An avatar button (open-type chooseAvatar) opens an action sheet: 「用微信头像」 with the current WeChat avatar as a 20pt thumbnail under it, 从相册选择, 拍照, then 取消 (iOS 8.0.80 / Android 8.0.79, 2026-12-02, 接龙管家). 取消 closes it. Choosing an item was not done (assumed: the picture goes to the mini program).' },
+  mpNickname: { source: { ios: 'verified', android: 'verified' }, note: 'A nickname field (input type nickname) shows a grey strip 「用微信昵称」 over the WeChat nickname above the keyboard (2026-12-02, 接龙管家). Not tapped; dismissing the keyboard left the value unchanged (the mini program still toasted its own 「修改成功」 on iOS). The strip is not drawn by the simulator.' },
+  atPicker: { source: { ios: 'verified', android: 'verified' }, note: 'Typing @ in a group slides up a sheet 「选择提醒的人」 (⌄ close, 多选 at the right, 搜索, members under index headers, an index on the right edge; yourself not listed). Android 8.0.79 (2026-12-02): pinyin initials (V / X / #), search left-aligned, no 所有人 for a non-owner. Picking a member puts 「@名字 」 into the field; the sent bubble shows it as plain text and the other side gets 「[有人@我]」 (mentionRow).' },
   plusPanelSingle: { source: { ios: 'verified', android: 'verified' }, note: 'In a one-to-one chat (文件传输助手) the + panel has one page and no dots: 照片 (Android 相册) 拍摄 位置 收藏 / 个人名片 文件 音乐 — no 语音通话, 红包, 转账 or 群工具 there (iOS 8.0.80 and Android 8.0.79, 2026-12-02). A chat with a friend adds call and payment tiles (not captured).' },
   sendButton: { source: { ios: 'verified', android: 'verified' }, note: 'Android: once the field has text, + turns into a green 「发送」 button and the field and smiley move left. iOS keeps + and sends with the keyboard\'s send key.' },
 };
@@ -165,6 +169,7 @@ export function createWorld(seed = {}) {
     now,
     tzMinutes: seed.tzMinutes ?? 480, // phone clock zone, default Beijing time
     me: seed.me || { name: '我' },
+    phoneNumber: seed.phoneNumber, myAvatar: seed.myAvatar, // shown by the getPhoneNumber / chooseAvatar sheets (rules mpPhoneAuth, mpChooseAvatar)
     chats: (seed.chats || []).map((c, i) => ({
       id: c.id || `c${i}`,
       kind: c.kind || 'person', // person | group | file-helper | service | subscription
@@ -173,7 +178,7 @@ export function createWorld(seed = {}) {
       pinned: !!c.pinned,
       muted: !!c.muted,
       tag: c.tag,
-      members: c.members, memberList: c.memberList, notice: c.notice, owner: c.owner, myNick: c.myNick, // group-info fields (rule groupInfo)
+      members: c.members, memberList: c.memberList, notice: c.notice, owner: c.owner, ownerIsMe: c.ownerIsMe, myNick: c.myNick, // group-info fields (rule groupInfo)
       company: c.company,
       agent: c.agent, agentAvatar: c.agentAvatar, welcome: c.welcome, keywords: c.keywords, codes: c.codes, menu: c.menu, profile: c.profile, muteSet: c.muteSet,
       followed: c.kind === 'service' || c.kind === 'subscription' ? c.followed !== false : undefined,
@@ -395,6 +400,11 @@ function groupInfoTap(w, t, id, log) {
   if (id === 'pin') { c.pinned = !c.pinned; c.pinnedAt = c.pinned ? w.now : undefined; c.unpinnedAt = c.pinned ? undefined : w.now; log(c.pinned ? `置顶聊天：打开，「${c.name}」排到置顶区最上面` : '置顶聊天：关闭', 'groupInfoToggles'); return; }
   if (id === 'save') { c.saved = !c.saved; log(`保存到通讯录：${c.saved ? '打开（通讯录 › 群聊 里能找到，没有建模）' : '关闭'}`, 'groupInfo'); return; }
   if (id === 'shownames') { c.showNames = c.showNames === false; log(`显示群成员昵称：${c.showNames ? '打开' : '关闭'}（气泡上的名字随之显示 / 隐藏，没有建模）`, 'groupInfo'); return; }
+  if (id === 'notice' && !c.notice && !c.ownerIsMe) { // rule groupNoticeAlert
+    const android = String(w.version).startsWith('android');
+    w.alert = { text: android ? '只有群主及管理员可以编辑群公告' : `只有群主${c.owner ? ` ${c.owner} ` : ''}或群管理员才能修改群公告。`, button: android ? '知道了' : '我知道了' };
+    log(`点「群公告」：群里还没有公告、我又不是群主，弹出「${w.alert.text}」`, 'groupNoticeAlert'); return;
+  }
   if (id === 'clear' || id === 'quit') throw new Error(`「${id === 'clear' ? '清空聊天记录' : '退出群聊'}」 会删掉记录 / 退群：模拟器不做`);
   const label = { name: '群聊名称', qr: '群二维码', notice: '群公告', remark: '备注', search: '查找聊天内容', nick: '我在本群的昵称', add: '+ 添加成员', remove: '− 删除成员', 'search-top': '搜索群成员' }[id] || id;
   log(`点「${label}」（之后的页面没有建模，停在本页）`, 'groupInfo');
@@ -556,6 +566,7 @@ export function view(w) {
   if (t.screen === 'chat-list' && t.plusMenu && !String(w.version).startsWith('android')) scene.plusMenu = true;
   if (t.screen === 'webview' && t.halfChat) { const cs = chatScene(w, t.halfChat); scene.halfChat = { title: cs.title, messages: cs.messages, input: cs.input }; } // rule halfScreenChat
   if (w.sheet) scene.sheet = w.sheet;
+  if (w.alert) scene.alert = w.alert;
   if (w.toast) { scene.toast = w.toast; if (w.toastApp) scene.toastApp = w.toastApp; }
   if (w.banner) scene.msgBanner = { name: w.banner.name, avatar: w.banner.avatar, text: w.banner.text, simId: `banner:${w.banner.chat}` };
   return scene;
@@ -707,6 +718,7 @@ export function act(w0, a) {
 
   switch (a.type) {
     case 'back':
+      if (w.alert) { w.alert = null; log('关掉提示', 'groupNoticeAlert'); break; }
       if (w.sheet) { w.sheet = null; log('关闭半屏'); break; }
       if (t.rowMenu) { t.rowMenu = null; log('收起会话菜单'); break; }
       if (t.msgMenu != null) { t.msgMenu = null; log('收起消息菜单', 'msgLongPress'); break; }
@@ -726,6 +738,7 @@ export function act(w0, a) {
         if (t.screen === 'webview' && !String(w.version).startsWith('android')) { t.halfChat = c.id; log(`点横幅：「${c.name}」会话以半屏盖在网页上（入口未验证）`, 'halfScreenChatEntry'); break; }
         w.stack.push({ screen: 'chat', chat: c.id }); log(`点横幅：打开「${c.name}」会话（未验证）`, 'inAppBanner'); break;
       }
+      if (w.alert) { w.alert = null; log('点「知道了」：关掉提示', 'groupNoticeAlert'); break; }
       if (w.sheet) { sheetTap(w, t, kind, id, log); break; }
       if (t.screen === 'webview' && t.halfChat) { // rule halfScreenChat
         const c = chat(w, t.halfChat);
@@ -1041,7 +1054,7 @@ export function act(w0, a) {
       const c = chat(w, t.chat);
       t.draft = { ...(t.draft || {}), text: a.replace ? a.text : `${t.draft?.text || ''}${a.text}` }; t.panel = null; t.inputMode = null;
       log(`在输入框里打字：「${t.draft.text}」${t.draft.text ? '' : '（清空）'}`);
-      if (c.kind === 'group' && String(a.text).endsWith('@') && !String(w.version).startsWith('android')) {
+      if (c.kind === 'group' && String(a.text).endsWith('@')) {
         w.sheet = { kind: 'at-picker', members: groupMemberList(w, c).filter((m) => !m.me), simId: 'at:close' };
         log('输入 @：弹出「选择提醒的人」', 'atPicker');
       }
@@ -1191,6 +1204,15 @@ function doHotspot(w, t, h, log) {
     else { w.toast = d.copy; log(`${h.label || '复制'}：${d.copy}`); }
   }
   else if (d.toast) { w.toast = d.toast; log(`${h.label || '点按'}：${d.toast}`, d.rule); }
+  else if (d.phone) { // rule mpPhoneAuth
+    w.sheet = { kind: 'phone-auth', appName: t.appName, appIcon: t.appIcon || app.appIcon, reason: d.phone.reason || '', number: w.phoneNumber || '138****0000', simId: 'sheet:deny' };
+    log(`${h.label || '获取手机号'}：微信弹出「申请获取并验证你的手机号」半屏`, 'mpPhoneAuth');
+  }
+  else if (d.avatar) { // rule mpChooseAvatar
+    w.sheet = { kind: 'actions', rowH: String(w.version).startsWith('android') ? 55 : 54.5, gap: 8, cancelH: String(w.version).startsWith('android') ? 70 : 89, chooseAvatar: true,
+      items: [{ text: '用微信头像', avatar: w.myAvatar || 'auto', h: String(w.version).startsWith('android') ? 79.3 : 79, simId: 'sheet:wxavatar' }, { text: '从相册选择', simId: 'sheet:album' }, { text: '拍照', simId: 'sheet:camera' }], simId: 'sheet:cancel', button: '取消' };
+    log(`${h.label || '头像'}：微信弹出「用微信头像 / 从相册选择 / 拍照」`, 'mpChooseAvatar');
+  }
   else if (d.picker) { w.stack.push({ screen: 'share-picker', fromChat: originChat(w), card: d.card || { appName: t.appName, appIcon: t.appIcon || app.appIcon, title: d.title || t.title } }); log(`${h.label || '发给朋友'}：打开「选择聊天」`, 'sharePicker'); }
   else if (d.shareImage) { w.sheet = { kind: 'share-image', image: d.shareImage, simId: 'sheet:cancel', button: '关闭' }; log(`${h.label || '分享图片'}：微信的分享图片菜单`, 'shareImage'); }
   else if (d.close) { while (top(w).screen === 'miniprogram') w.stack.pop(); log('关闭小程序', 'mpCapsuleClose'); }
@@ -1220,6 +1242,16 @@ function rowMenuTap(w, t, id, log) {
 
 function sheetTap(w, t, kind, id, log) {
   const sh = w.sheet;
+  if (sh.kind === 'phone-auth') { // rule mpPhoneAuth
+    w.sheet = null;
+    if (id === 'allow') { log('点手机号（允许）：半屏收起，小程序拿到手机号（未在真机上点过）', 'mpPhoneAuth'); return; }
+    if (id === 'other') { log('「使用其它号码」：之后的页面未建模', 'mpPhoneAuth'); return; }
+    log('点「不允许」：半屏收起，页面不变，没有提示', 'mpPhoneAuth'); return;
+  }
+  if (sh.chooseAvatar) { // rule mpChooseAvatar
+    w.sheet = null;
+    log(id === 'cancel' ? '取消：收起' : `「${{ wxavatar: '用微信头像', album: '从相册选择', camera: '拍照' }[id] || id}」：图片交给小程序（未在真机上点过，之后的页面未建模）`, 'mpChooseAvatar'); return;
+  }
   if (sh.kind === 'at-picker') { // rule atPicker
     w.sheet = null;
     if (kind === 'at' && /^\d+$/.test(id)) {
@@ -1334,15 +1366,15 @@ function inputTap(w, t, kind, id, log) {
     if (id === 'keyboard') { const rule = t.panel === 'emoji' ? 'emojiPanel' : t.panel === 'plus' ? 'plusPanel' : 'voiceHold'; t.inputMode = null; t.panel = null; log('点键盘图标：收起，回到输入框', rule); return; }
     if (id === 'emoji') { t.inputMode = null; t.panel = 'emoji'; t.panelTab = w.emojiTab || 'emoji'; t.panelPage = undefined; log(`点表情图标：下方打开表情面板（${EMOJI_TAB_LABEL[t.panelTab]}，上次用的那一页），图标变成键盘`, 'emojiPanel'); return; }
     if (id === 'plus') { const single = c.kind !== 'group'; t.inputMode = null; t.panel = 'plus'; t.panelPage = 1; t.panelTab = undefined; log(`点 +：下方打开功能面板（${(single ? PANEL_SINGLE[android ? 'android' : 'ios'] : PANEL_TILES[android ? 'android' : 'ios'][0]).map((k) => PANEL_TILE_LABEL[k]).join(' ')}${single ? '，只有一页' : ''}）`, single ? 'plusPanelSingle' : 'plusPanel'); return; }
-    if (id === 'hold' && !android && !t.recording) { t.recording = true; log('按住「按住 说话」：屏幕变暗，绿色气泡里是声波，「松手 发语音」，下方「取消」和「滑到这里 转文字」', 'voiceRecording'); return; }
-    if (id === 'cancel') { t.recording = false; log('滑到「取消」再松手：这段语音不发（未在真机上做）', 'voiceRecording'); return; }
+    if (id === 'hold' && !t.recording) { t.recording = true; log('按住「按住 说话」：屏幕变暗，绿色气泡里是声波，「松手 发语音」，下方「取消」和「滑到这里 转文字」', 'voiceRecording'); return; }
+    if (id === 'cancel') { t.recording = false; log(`滑到「取消」再松手：这段语音不发${android ? '（滑上去时气泡变红，「松手 取消」）' : ''}`, 'voiceRecording'); return; }
     if (id === 'totext') { t.recording = false; log('滑到「转文字」：转成文字（没有建模，这里当作取消）', 'voiceRecording'); return; }
     if (id === 'hold' || id === 'release') {
       t.recording = false;
       const secs = 3;
       c.messages.push({ id: `u${c.messages.length}`, from: 'me', kind: 'voice', seconds: secs, at: w.now });
       c.readAt = w.now; c.lastUserActionAt = w.now;
-      log(`按住说话再松手：发出一条 ${secs}" 语音${android ? '' : '（按住时屏幕变暗，绿色气泡显示声波，「松手 发语音」）'}`, 'voiceHold'); return;
+      log(`按住说话再松手：发出一条 ${secs}" 语音（按住时屏幕变暗，绿色气泡显示声波，「松手 发语音」）`, 'voiceHold'); return;
     }
     if (id === 'quote-close') { if (t.draft) t.draft.quote = null; log('点 ⓧ：去掉引用', 'quoteReply'); return; }
     if (id === 'send') {
