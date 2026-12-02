@@ -26,9 +26,9 @@ node skills/wechat-ui-sim/scripts/render.mjs scene.json --html out.html   # self
 
 PNG is rendered at the device's real scale (iPhone 11 → 828×1792). The HTML has inline CSS and SVG and no external requests, so it can be embedded in a page or deck.
 
-## Designer workbench
+## Try-it page for people
 
-Designers and reviewers can edit and export the same scenes in a browser, no install: https://guangzhoushanyougame.github.io/wechat-ui-sim/workbench/ . A scene JSON they copy from there renders identically here, and a scene you write can be imported there for them to adjust. When you hand a mockup to a human who will iterate on it, give them the scene JSON and this link.
+https://guangzhoushanyougame.github.io/wechat-ui-sim/workbench/ runs the same engine and renderer in a browser: a person taps the phone and sees the matching `wechat_*` calls and rule sources. It loads a world with `?world=<url>` (and `&platform=android`), so to let a person click through a world you wrote, host the JSON and send that link. Its 「复制回放脚本」 and 「复制当前界面的场景 JSON」 give you back exactly what they did or saw.
 
 ## Scene format
 
@@ -88,7 +88,7 @@ A typical mini-program path: `chat` (a `miniprogram` card in a group) → `minip
 
 A typical reach path takes three screens: `chat-list` (the 「服务号」 entry lifts with `[1条通知]`), `service-folder` (the notice card), `chat` (the full template card in the account's chat). `references/wechat-facts.md` says which of these transitions are verified.
 
-The renderer core is `renderer/core.js` (no file system; the Node host is `renderer/components.js`, the browser host is `workbench/app.js`).
+The renderer core is `renderer/core.js` (no file system; the Node host is `renderer/components.js`, the browser host is `workbench/sim.js`).
 
 If asked for a screen that is not built yet, say so and offer the closest built one rather than improvising a lookalike.
 
@@ -96,7 +96,7 @@ If asked for a screen that is not built yet, say so and offer the closest built 
 
 For UX evaluation, don't stop at stills: walk the flow. The simulator keeps a world (chats, followed accounts, notices, clock, screen stack); taps and outside events change it under rules marked `verified` (seen on a device), `doc` (official docs, `references/wechat-rules-docs.md`) or `assumed`.
 
-- People: 微信试玩 https://guangzhoushanyougame.github.io/wechat-ui-sim/workbench/play.html
+- People: https://guangzhoushanyougame.github.io/wechat-ui-sim/workbench/
 - Agents: MCP server `scripts/mcp-server.mjs` (`wechat_reset/screen/tap/back/event/compare/log/rules`, PNG on request) or the shell `scripts/sim.mjs`.
 - Comparing channels for one message (template notice vs customer-service vs subscribe message vs group card): `scripts/compare-plans.mjs plans.json --png dir` or `wechat_compare`. Report the 「未验证」 rules it lists alongside any conclusion.
 

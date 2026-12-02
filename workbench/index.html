@@ -3,150 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>微信效果图工作台</title>
-<meta name="description" content="编辑微信会话列表、服务号会话页、「服务号」入口场景，实时预览按真机校准的效果图，导出 PNG / HTML / 场景 JSON。">
-<link rel="stylesheet" href="style.css">
+<title>微信模拟器 · 给 Agent 用的 SKILL</title>
+<meta name="description" content="让你的 Agent 看见用户在微信里真正看到的样子：会话列表、服务号通知、小程序唤起、分享到群，按 iOS / 安卓真机校准，每条规则标明是否在真机验证过。">
+<link rel="stylesheet" href="sim.css">
 </head>
 <body>
-<header class="bar">
-  <div class="brand">
-    <b>微信效果图工作台</b>
-    <span class="muted">wechat-ui-sim</span>
+<header class="hero">
+  <div class="hero-top">
+    <div class="brand"><b>微信模拟器</b><span class="tag">给 Agent 用的 SKILL</span></div>
+    <nav class="links"><a href="https://github.com/GuangZhouShanyouGame/wechat-ui-sim" target="_blank" rel="noopener">GitHub ↗</a></nav>
   </div>
-  <div class="calib" id="calib"></div>
-  <a class="gh" href="play.html">微信试玩（交互）</a>
-  <a class="gh" href="https://github.com/GuangZhouShanyouGame/wechat-ui-sim" target="_blank" rel="noopener">GitHub</a>
+  <p class="pitch">让你的 Agent 看见用户在微信里<b>真正看到的样子</b>：推一条服务号通知、发一张小程序卡片，它能一步步点给你看，按 iOS / 安卓真机校准，每条规则都标明在真机上验证过没有。</p>
+  <div class="install">
+    <div class="cmd"><span class="muted small">Claude Code</span><code id="cmd-cc">/plugin marketplace add GuangZhouShanyouGame/wechat-ui-sim
+/plugin install wechat-ui-sim@wechat-ui-sim</code><button type="button" class="ghost" data-copy="cmd-cc">复制</button></div>
+    <div class="cmd"><span class="muted small">其他 Agent（MCP）</span><code id="cmd-mcp">node skills/wechat-ui-sim/scripts/mcp-server.mjs</code><button type="button" class="ghost" data-copy="cmd-mcp">复制</button></div>
+    <p class="muted small">或者把 <a href="https://github.com/GuangZhouShanyouGame/wechat-ui-sim/blob/main/skills/wechat-ui-sim/SKILL.md" target="_blank" rel="noopener">SKILL.md</a> 交给你的 Agent。下面是它在 Agent 手里的样子，可以直接点手机试。</p>
+  </div>
 </header>
 
 <main class="layout">
-  <section class="editor" aria-label="编辑">
-    <div class="card">
-      <div class="row-between">
-        <h2>场景</h2>
-        <select id="preset" aria-label="套用预设">
-          <option value="">套用预设…</option>
-        </select>
-      </div>
-      <div class="grid2">
-        <label>界面
-          <select id="screen"><option value="chat-list">会话列表</option><option value="chat">聊天 / 服务号会话页</option><option value="service-folder">「服务号」入口内页</option><option value="miniprogram">小程序页面 / 启动页</option><option value="service-notifications">「服务通知」/「服务号通知」页</option><option value="webview">微信内网页（H5）</option><option value="share-picker">「选择聊天」</option><option value="oa-folder">「公众号」入口内页</option><option value="kf-folder">「客服消息」入口内页</option><option value="service-profile">服务号资料页</option><option value="service-settings">服务号「设置」页</option></select>
-        </label>
-        <label>机型
-          <select id="device"></select>
-        </label>
-        <label>状态栏时间 <input id="sb-time" type="text" value="9:41"></label>
-        <label>电量 % <input id="sb-battery" type="number" min="0" max="100" value="100"></label>
-        <label class="check"><input id="sb-charging" type="checkbox"> 充电中（绿色电池）</label>
-        <label class="check"><input id="sb-percent" type="checkbox"> 电池内显示数字</label>
-        <label class="only-list">标题未读数
-          <input id="unread-total" type="number" min="0" placeholder="自动（不含免打扰）">
-        </label>
-        <label class="only-list">通讯录角标 <input id="tab-contacts" type="number" min="0" placeholder="无"></label>
-        <label class="check only-list"><input id="tab-discover" type="checkbox"> 「发现」红点</label>
-        <label class="check only-list"><input id="tab-me" type="checkbox"> 「我」红点</label>
-        <label class="only-chat">聊天标题 <input id="chat-title" type="text" placeholder="对方名字 / 服务号名"></label>
-        <label class="only-chat">返回键旁未读数 <input id="chat-backbadge" type="number" min="0" placeholder="无"></label>
-        <label class="only-chat">输入框提示 <input id="chat-placeholder" type="text" placeholder="留空 = 空白输入框"></label>
-        <label class="check only-chat"><input id="chat-navdiv" type="checkbox"> 导航栏下分隔线（消息滚动过时）</label>
-        <label class="check"><input id="wm-on" type="checkbox" checked> 效果图角标</label>
-        <label>角标文字 <input id="wm-text" type="text" value="效果图 · mockup"></label>
-      </div>
+  <section class="phone-col" aria-label="手机">
+    <div class="scenes" id="scenes" role="tablist" aria-label="场景"></div>
+    <div class="seg" role="group" aria-label="平台">
+      <button type="button" data-plat="ios" class="on">iOS</button><button type="button" data-plat="android">安卓</button>
     </div>
-
-    <div class="card" id="card-chats">
-      <div class="row-between">
-        <h2>会话 <span class="muted" id="row-count"></span></h2>
-        <div class="add">
-          <select id="add-kind" aria-label="新增会话类型">
-            <option value="chat">普通聊天</option>
-            <option value="group">群聊</option>
-            <option value="wecom">企业微信群</option>
-            <option value="oa">「公众号」入口</option>
-            <option value="service">「服务号」入口</option>
-            <option value="file">文件传输助手</option>
-            <option value="brand">品牌号 / 店铺</option>
-          </select>
-          <button id="add-row" type="button" class="primary">＋ 新增</button>
-        </div>
-      </div>
-      <p class="hint">置顶的会话会自动排到最上面并显示灰底。免打扰会话有未读时显示红点而不是数字。</p>
-      <ol id="rows" class="rows"></ol>
+    <div class="phone-wrap" id="phone-wrap">
+      <iframe id="phone" title="模拟的微信界面" width="414" height="896"></iframe>
     </div>
-
-    <div class="card" id="card-messages" hidden>
-      <div class="row-between">
-        <h2>消息 <span class="muted" id="msg-count"></span></h2>
-        <div class="add">
-          <select id="add-msg-kind" aria-label="新增消息类型">
-            <option value="time">时间分隔</option>
-            <option value="kf">客服消息（带名字）</option>
-            <option value="text">对方文字</option>
-            <option value="me">我发的文字</option>
-            <option value="group">群成员文字（带名字）</option>
-            <option value="system">系统提示（灰字居中）</option>
-            <option value="miniprogram">小程序卡片</option>
-            <option value="link">链接卡片</option>
-            <option value="template">模板通知卡片</option>
-          </select>
-          <button id="add-msg" type="button" class="primary">＋ 新增</button>
-        </div>
-      </div>
-      <p class="hint">消息按顺序从上往下排；超过一屏时像真机一样停在最底部。客服消息和群成员消息上方显示名字；服务号自己的回复不带名字。群聊：标题写成「群名(人数)」。底部可加半屏（sheet），在 JSON 里编辑。</p>
-      <ol id="msgs" class="rows"></ol>
+    <div class="phone-ctl">
+      <button id="btn-back" type="button">返回</button>
+      <button id="btn-undo" type="button">撤销</button>
+      <button id="btn-reset" type="button">重来</button>
     </div>
+    <p class="muted small center" id="screen-note"></p>
+  </section>
 
-    <div class="card" id="card-notices" hidden>
-      <div class="row-between">
-        <h2>通知 <span class="muted" id="notice-count"></span></h2>
-        <button id="add-notice" type="button" class="primary">＋ 新增通知</button>
-      </div>
-      <p class="hint">「服务号」入口里顶部是「N条通知」卡片，下面是贴图推荐流。多条通知的排法还没和真机对过。</p>
-      <ol id="notices" class="rows"></ol>
-      <div class="row-between"><h2>贴图推荐</h2><button id="add-feed" type="button">＋ 新增贴图</button></div>
-      <ol id="feed" class="rows"></ol>
+  <section class="side" aria-label="Agent 视角">
+    <div class="card ask">
+      <span class="muted small">你对 Agent 说</span>
+      <p class="prompt" id="prompt"></p>
     </div>
 
     <div class="card">
-      <h2>交给 Agent / 导入</h2>
-      <p class="hint">场景 JSON 可以直接交给装了 wechat-ui-sim 技能的 Agent 继续修改或做成多屏流程。</p>
-      <div class="btns">
-        <button id="copy-json" type="button">复制场景 JSON</button>
-        <button id="dl-json" type="button">下载 JSON</button>
-        <label class="filebtn">导入 JSON 文件<input id="import-file" type="file" accept="application/json,.json"></label>
+      <div class="row-between"><h2>Agent 这样调用</h2><button id="btn-copy" type="button" class="ghost">复制回放脚本</button></div>
+      <p class="legend small">每一步的返回带规则来源：<span class="src verified">已验证</span>真机看到过 <span class="src doc">文档</span>官方文档写的 <span class="src assumed">推测</span>还没验证</p>
+      <ol id="calls" class="calls"></ol>
+    </div>
+
+    <div class="card">
+      <h2>手机外面发生的事</h2>
+      <div class="ev-btns" id="ev-btns"></div>
+    </div>
+
+    <div class="card">
+      <div class="ev-btns">
+        <button id="dl-png" type="button" class="primary">导出 PNG</button>
+        <button id="copy-scene" type="button">复制当前界面的场景 JSON</button>
       </div>
-      <details>
-        <summary>粘贴 JSON 导入</summary>
-        <textarea id="import-text" rows="6" placeholder='{"screen":"chat-list","chats":[...]}  或 {"screen":"chat","messages":[...]}'></textarea>
-        <button id="import-apply" type="button">导入</button>
+      <details class="adv">
+        <summary>高级：直接改场景（world JSON）</summary>
+        <textarea id="world-json" rows="12" spellcheck="false"></textarea>
+        <div class="ev-btns"><button id="world-apply" type="button">应用并重来</button><a class="small" href="https://github.com/GuangZhouShanyouGame/wechat-ui-sim/blob/main/skills/wechat-ui-sim/references/scene-schema.md" target="_blank" rel="noopener">格式说明 ↗</a></div>
       </details>
     </div>
   </section>
-
-  <section class="preview" aria-label="预览">
-    <div class="stage" id="stage">
-      <div class="phone" id="phone"><iframe id="frame" title="效果图预览" scrolling="no"></iframe></div>
-    </div>
-    <div class="actions">
-      <button id="dl-png" type="button" class="primary">导出 PNG</button>
-      <button id="dl-html" type="button">导出 HTML</button>
-    </div>
-    <p class="muted small" id="export-note"></p>
-    <p id="status" class="status" role="status" aria-live="polite"></p>
-  </section>
 </main>
-
-<dialog id="picker">
-  <form method="dialog" class="picker">
-    <div class="row-between">
-      <h2>选头像</h2>
-      <button value="cancel" type="submit" class="ghost">关闭</button>
-    </div>
-    <div class="tabs" id="picker-tabs" role="tablist"></div>
-    <div id="picker-body" class="picker-body"></div>
-  </form>
-</dialog>
-
+<footer class="foot muted small">界面图标为微信原图（© Tencent），仅用于模拟；本项目与腾讯无关。导出图默认带「效果图」角标，请勿用于伪造聊天记录或通知。</footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
-<script type="module" src="app.js"></script>
+<script type="module" src="sim.js"></script>
 </body>
 </html>
