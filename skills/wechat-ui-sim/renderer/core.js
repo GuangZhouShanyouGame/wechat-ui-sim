@@ -1404,7 +1404,7 @@ SCREEN_CSS['service-profile'] = (t, dev) => {
   .pf-eb{display:flex;align-items:center;gap:6px;color:${p.expectColor}}
   .pf-post{margin-top:${p.postGap}px;background:#fff;border-radius:${p.cardRadius}px;padding:12px 14.7px 14px;min-height:240px}
   .pf-date{font-size:16px;color:#b2b2b2;line-height:22px}
-  .pf-img{margin:10px -14.7px 0;height:150px;overflow:hidden}
+  .pf-img{margin:${p.postImgGap ?? 10}px -14.7px 0;height:150px;overflow:hidden}
   .pf-pt{margin-top:10px;font-size:17px;line-height:24px;color:${t.color.text}}
   .pf-pm{font-size:13px;color:#b2b2b2;line-height:20px}
   .pf-st{position:absolute;left:20px;font-size:${p.statsSize}px;line-height:${p.statsLine}px;color:${p.statsColor}}
