@@ -663,11 +663,18 @@ function oaFolder(scene, t, dev) {
       <div class="of-body"><div class="of-txt"><div class="of-h">${esc(c.title || '')}</div><div class="of-m">${esc(c.meta || '')}</div></div><div class="of-th">${c.thumb ? avatarInner(c.thumb, c.title, t) : ''}</div></div>
       <div class="of-more"${sim({ simId: c.moreSimId })}><span>${esc(c.more || '查看余下')}</span>${icon('arrow-outlined', 24, '#b2b2b2')}</div></div>` : '';
   return `${innerNav({ title: scene.title || '公众号', right: scene.right || ['search', 'person'], bg: '#ededed', sb: scene.statusBar, personBadge: scene.personBadge }, t, dev)}
-    <div class="of" style="top:${dev.statusBar + t.nav.height}px"><div style="transform:translateY(${-(scene.scrollY || 0)}px)">${card}
+    <div class="of" style="top:${dev.statusBar + t.nav.height}px"><div style="transform:translateY(${-(scene.scrollY || 0)}px)">${notePill(scene.noticePill, t)}${card}
       <div class="of-ms"${sim({ simId: scene.moreSimId })}>${esc(scene.moreLabel || '更多消息')} ${icon('arrow-outlined', 18, '#9a9a9a')}</div>
       <div class="of-feed">${esc(scene.feedTitle || '看一看')}</div>${(scene.feed || []).map((f) => `<div class="of-k"${sim(f)}>
         ${f.title ? `<div class="of-kh">${esc(f.title)}</div>` : ''}<div class="of-ki" style="height:${f.imageHeight || 155}px">${f.image ? avatarInner(f.image, f.title, t) : ''}</div>
         <div class="of-ks">${esc(f.source || '')}</div></div>`).join('')}${scene.videos ? `<div class="of-vids">${scene.videos.slice(0, 2).map((v) => `<div class="of-v"${sim(v)}>${v.image ? avatarInner(v.image, '', t) : ''}<span class="of-play"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="14" fill="rgba(0,0,0,.3)" stroke="#fff" stroke-width="1.5"/><path d="M12 9.8v10.4l8.4-5.2z" fill="#fff"/></svg></span></div>`).join('')}</div>` : ''}</div></div>`;
+}
+
+// 「N条新通知」 pill on top of 「公众号」 when a followed account sent something that is not an article
+// (oa-folder-new-notice-pill.png, iOS 8.0.80: a welcome 私信 right after following 36氪). Opens 「私信」.
+function notePill(p, t) {
+  if (!p) return '';
+  return `<div class="of-pill"${sim(p)}><span class="of-pa">${avatarInner(p.avatar ?? { text: '公', color: '#1485ee' }, '', t)}</span><span class="of-pt">${esc(p.text || '1条新通知')}</span>${icon('arrow-outlined', 20, '#1a1a1a')}</div>`;
 }
 
 // ---------- inside the 「服务号」 entry ----------
@@ -846,6 +853,11 @@ const SCREEN_CSS = {
   .ni{display:flex;justify-content:center}
   .of{position:absolute;left:0;right:0;bottom:0;overflow:hidden}
   .of-card{position:relative;margin:12px 8px 0;background:#fff;border-radius:8px;height:187px}
+  .of-pill{margin:16px auto 0;width:max-content;height:40px;border-radius:20px;background:#e6e6e6;display:flex;align-items:center;padding:0 9px 0 12px}
+  .of-pill+.of-card{margin-top:20px}
+  .of-pa{width:24px;height:24px;border-radius:50%;overflow:hidden;flex:none}
+  .of-pa>*{width:100%;height:100%}
+  .of-pt{margin:0 6px 0 7px;font-size:15px;letter-spacing:-0.2px;color:#171717}
   .of-src{position:absolute;left:16px;right:16px;top:16px;height:16px;display:flex;align-items:center;gap:7px}
   .of-si{width:16px;height:16px;border-radius:50%;overflow:hidden;flex:none}
   .of-sn{font-size:15px;font-weight:600;color:#576b95;letter-spacing:-0.24px}
@@ -1292,7 +1304,7 @@ function webview(scene, t, dev) {
   else if (c) content = `<div class="mp-img">${avatarInner(c, scene.title, t)}</div>`;
   const bar = scene.loading ? `<div class="wv-bar" style="width:${Math.round(Math.min(1, scene.loading) * 100)}%"></div>` : '';
   return `<div class="top" style="background:${w.bg}">${statusBar(scene.statusBar || {}, dev, t)}
-    <div class="nav wv-nav"><span class="wv-x" data-sim="web:close">${icon('close-outlined', 24, t.color.navText)}</span>
+    <div class="nav wv-nav"><span class="wv-x" data-sim="web:close">${icon('close-outlined', w.xSize || 24, t.color.navText)}</span>
       <div class="wv-t"><div class="wv-title">${esc(scene.title || '')}</div>${scene.domain ? `<div class="wv-dom">${esc(scene.domain)}</div>` : ''}</div>
       <span class="wv-more" data-sim="web:more">${icon('more-outlined', 24, t.color.navText)}</span></div></div>
     <div class="wv-body" style="top:${dev.statusBar + t.nav.height}px;background:${scene.bodyBg || '#fff'}">${bar}${content}</div>`;
@@ -1302,14 +1314,14 @@ SCREEN_CSS.webview = (t) => {
   return `
   body{background:${w.bg}}
   .wv-nav{position:relative}
-  .wv-x{position:absolute;left:16px;top:0;height:100%;display:flex;align-items:center}
+  .wv-x{position:absolute;left:${w.xLeft ?? 16}px;top:0;height:100%;display:flex;align-items:center}
   .wv-more{position:absolute;right:16px;top:0;height:100%;display:flex;align-items:center}
   .wv-t{position:absolute;left:${w.titleX}px;right:${w.titleX}px;top:0;height:100%}
   .wv-title{position:absolute;left:0;right:0;top:${w.titleTop}px;height:22px;line-height:22px;font-size:${w.titleSize}px;font-weight:${w.titleWeight};color:${t.color.navText};text-align:center;white-space:nowrap;overflow:hidden;letter-spacing:-0.3px;-webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}
   .wv-title:only-child{top:${w.titleOnlyTop}px}
   .wv-dom{position:absolute;left:0;right:0;top:${w.domTop}px;height:15px;line-height:15px;font-size:${w.domSize}px;color:${w.domColor};text-align:center}
   .wv-body{position:absolute;left:0;right:0;bottom:0;overflow:hidden}
-  .wv-bar{position:absolute;left:0;top:0;height:2px;background:${t.color.green};z-index:2}
+  .wv-bar{position:absolute;left:0;top:0;height:${w.barH ?? 2}px;background:${w.barColor || t.color.green};z-index:2}
   .mp-img{width:100%;height:100%}
   .mp-img>img{object-position:top}
   `;
@@ -1477,7 +1489,7 @@ function serviceProfile(scene, t, dev) {
       <div class="pf-d" style="top:${p.descTop + (scene.renamedFrom ? p.renameShift : 0)}px">${esc(scene.desc || '')}</div>
       ${scene.stats ? `<div class="pf-st" style="top:${p.descTop + (scene.renamedFrom ? p.renameShift : 0) + scene.descLines * p.descLine + p.statsGap}px">${esc(scene.stats)}</div>` : ''}
       <div class="pf-btns" style="top:${p.btnTop + shift}px">
-        <span class="pf-b"${followed ? '' : ' data-sim="profile:follow"'}${followed ? '' : ` style="background:${p.followBg};color:#fff"`}>${followed ? '已关注服务号' : '关注服务号'}</span>${followed ? '<span class="pf-b" data-sim="profile:chat">私信</span>' : ''}</div>
+        <span class="pf-b"${followed ? '' : ' data-sim="profile:follow"'}${followed ? '' : ` style="background:${p.followBg};color:#fff"`}>${(scene.accountType === 'subscription' ? ['已关注公众号', '关注公众号'] : ['已关注服务号', '关注服务号'])[followed ? 0 : 1]}</span>${followed ? '<span class="pf-b" data-sim="profile:chat">私信</span>' : ''}</div>
       <div class="pf-tabs" style="top:${p.tabTop + shift}px">${tabs}</div>
       <div class="pf-ground" style="top:${p.groundTop + shift}px">
         ${scene.expect === false ? '' : `<div class="pf-exp"><span>${esc(scene.expectText || '作者近期没有发表内容')}</span><span class="pf-eb">${icon('bellring-on-outlined', 18, p.expectColor)}<span>期待更新</span></span></div>`}
@@ -1675,7 +1687,56 @@ SCREEN_CSS['recent-drawer'] = () => `
   .rd-peek>span:first-child{position:absolute;left:0;right:0;top:22px;text-align:center;font-size:17px;font-weight:500;color:rgba(255,255,255,.5)}
   .rd-plus{position:absolute;right:18px;top:24px;width:20px;height:20px;border:1.3px solid rgba(255,255,255,.5);border-radius:50%;display:flex;align-items:center;justify-content:center}
 `;
-const SCREENS = { 'recent-drawer': recentDrawer, 'wecom-group': wecomGroup, 'oa-more': oaMore, 'service-profile': serviceProfile, 'service-settings': serviceSettings, 'kf-folder': kfFolder, 'oa-folder': oaFolder, webview, 'share-picker': sharePicker, 'service-notifications': serviceNotifications, 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder, miniprogram: miniProgram };
+// The phone's own toast (HyperOS on the Xiaomi), e.g. 「已置顶」 after 置顶该聊天 (chatlist-pinned-toast.png,
+// Android 8.0.79): a #f5f5f5 pill 54.5dp high centred at 725.7dp, the app icon (23.3dp) then 14.5sp #313131 text; 116dp wide for 「已置顶」.
+function systemToast(scene, t) {
+  const top = scene.toastTop ?? 698.5;
+  const ico = offArt('toast-wechat', t, 23.33, 23.33, 'border-radius:5.5px') || `<svg width="23.3" height="23.3" viewBox="0 0 24 24" style="display:block"><rect width="24" height="24" rx="5.5" fill="#5fd06f"/><ellipse cx="10" cy="10.6" rx="6.1" ry="5.1" fill="#fff"/><ellipse cx="15" cy="14.2" rx="5" ry="4.2" fill="#fff" stroke="#5fd06f" stroke-width="1"/></svg>`;
+  return `<div style="position:absolute;z-index:20;left:50%;top:${top}px;transform:translateX(-50%);height:54px;padding:0 19.5px 0 20.6px;border-radius:18px;background:#f5f5f5;box-shadow:0 3px 14px rgba(0,0,0,.07);display:flex;align-items:center;gap:10.5px;white-space:nowrap">${ico}<span style="font-size:14.5px;color:#313131">${esc(scene.toast)}</span></div>`;
+}
+// 「公众号」 › 「N条新通知」 → the reader's own message centre (oa-me-dm-welcome.png, iOS 8.0.80, 2026-12-01):
+// white page, back, three tabs 留言 / 赞 / 私信 (92.5pt apart, active black with a 37.5×2 underline,
+// a red 「+N」 after the label), ···; each 私信 is a 40pt round avatar, name + grey time, then the text
+// (16pt on 21.5pt lines, links in #576b95); a 「— · —」 mark ends the list.
+function oaMessages(scene, t, dev) {
+  const tabs = scene.tabs || ['留言', '赞', '私信'];
+  const act = scene.active ?? 2;
+  const top = dev.statusBar;
+  const tabHtml = tabs.map((x, i) => `<span class="om-tab${i === act ? ' on' : ''}" style="left:${109.5 + 92.5 * i}px"${sim({ simId: `oamsg:tab:${i}` })}>${esc(x)}${(scene.badges || {})[i] ? `<sup class="om-b">${esc(scene.badges[i])}</sup>` : ''}${i === act ? '<i class="om-ul"></i>' : ''}</span>`).join('');
+  // Brackets squeezed as in chat bubbles (cjkText), and CJK spaced from Latin/digits (「是 36 氪」); links cut out first.
+  const linkify = (txt, links) => {
+    let parts = [[txt, false]];
+    for (const l of links || []) parts = parts.flatMap(([x, k]) => (k || !x.includes(l) ? [[x, k]] : x.split(l).flatMap((y, i) => (i ? [[l, true], [y, false]] : [[y, false]]))));
+    return parts.filter(([x]) => x).map(([x, k]) => (k ? `<span class="om-link">${cjkText(x, t)}</span>` : cjkText(x, t))).join('');
+  };
+  const msgs = (scene.messages || []).map((m) => `<div class="om-m"${sim(m)}><span class="om-av">${avatarInner(m.avatar ?? { text: (m.name || '?').slice(0, 1), color: '#1485ee' }, m.name, t)}</span>
+    <div class="om-h"><span class="om-n">${esc(m.name || '')}</span><span class="om-t">${esc(m.time || '')}</span></div><div class="om-x tx">${linkify(m.text || '', m.links)}</div></div>`).join('');
+  return `<div class="top" style="background:#fff">${statusBar(scene.statusBar || {}, dev, t)}
+    <div class="nav om-nav"><span class="back" data-sim="nav:back">${icon('back-outlined', 24, t.color.navText)}</span>${tabHtml}<span class="om-more" data-sim="oamsg:more">${icon('more-outlined', 24, t.color.navText)}</span></div></div>
+    <div class="om" style="top:${top + t.nav.height}px">${msgs}${scene.end !== false && msgs ? '<div class="om-end"><i></i><b></b><i></i></div>' : ''}</div>`;
+}
+SCREEN_CSS['oa-messages'] = (t) => `
+  body{background:#fff}
+  .om-nav{position:relative}
+  .back{position:absolute;left:16px;top:0;height:100%;display:flex;align-items:center}
+  .om-tab{position:absolute;top:0;height:100%;transform:translateX(-50%);display:flex;align-items:center;font-size:16px;color:#777;letter-spacing:-0.3px}
+  .om-tab.on{color:#191919;font-weight:500}
+  .om-b{position:absolute;left:100%;top:14.5px;margin-left:-1px;font-size:11.5px;line-height:12px;color:#fa5151;font-weight:400}
+  .om-ul{position:absolute;left:50%;bottom:5px;width:37.5px;height:2px;margin-left:-18.75px;background:#191919;border-radius:1px}
+  .om-more{position:absolute;right:16px;top:0;height:100%;display:flex;align-items:center}
+  .om{position:absolute;left:0;right:0;bottom:0;overflow:hidden}
+  .om-m{position:relative;padding:20px 18px 0 66px;min-height:60px}
+  .om-av{position:absolute;left:16px;top:20px;width:40px;height:40px;border-radius:50%;overflow:hidden}
+  .om-av>*{width:100%;height:100%}
+  .om-h{height:20px;display:flex;align-items:baseline;gap:9px;margin-top:-1px}
+  .om-n{font-size:15px;color:#191919}
+  .om-t{font-size:12.5px;color:#a5a5a5}
+  .om-x{margin-top:8px;font-size:16px;line-height:21.5px;color:#191919;letter-spacing:-0.45px;word-break:break-all;text-autospace:normal}
+  .om-link{color:#576b95}
+  .po{margin-left:-4.2px}.pc{margin-right:-4.2px}.cp.hang{display:inline-block;width:0;white-space:nowrap}.cp.adj{margin-right:-4.2px}.nw{white-space:nowrap}.ph{display:inline-block;width:0;white-space:nowrap}.ph.fit{width:auto}
+  .om-end{height:25px;margin-top:40px;display:flex;align-items:center;justify-content:center;gap:7px}
+  .om-end i{width:36px;height:1px;background:#e5e5e5}.om-end b{width:4px;height:4px;border-radius:50%;background:#e5e5e5}`;
+const SCREENS = { 'oa-messages': oaMessages, 'recent-drawer': recentDrawer, 'wecom-group': wecomGroup, 'oa-more': oaMore, 'service-profile': serviceProfile, 'service-settings': serviceSettings, 'kf-folder': kfFolder, 'oa-folder': oaFolder, webview, 'share-picker': sharePicker, 'service-notifications': serviceNotifications, 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder, miniprogram: miniProgram };
 
 function renderHTML(scene) {
   const t = TOKENS[scene.version || DEFAULT_VERSION];
@@ -1689,7 +1750,7 @@ function renderHTML(scene) {
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=${dev.width}">
 <title>${esc(scene.name || 'WeChat mockup')}</title><style>${css(t, dev)}${SCREEN_CSS[scene.screen] ? SCREEN_CSS[scene.screen](t, dev) : ''}${scene.screen === 'service-notifications' && t.platform !== 'android' ? SCREEN_CSS['service-notifications-ios'](t, dev) : ''}${scene.sheet ? SHEET_CSS(t) : ''}${scene.hotspots ? '.hot{position:absolute;z-index:5}' : ''}${scene.toast ? `.toast{position:absolute;z-index:20;left:50%;transform:translateX(-50%);max-width:${t.toast.maxW}px;padding:${t.toast.padV}px ${t.toast.padH}px;border-radius:8px;background:#4c4c4c;color:#fff;font-size:${t.toast.size}px;line-height:${t.toast.line}px;text-align:center;letter-spacing:-0.2px}` : ''}${t.platform === 'android' ? androidCss(t, dev) : ''}</style></head>
-<body>${screen(scene, t, dev)}${(scene.hotspots || []).map((h) => `<div class="hot" data-sim="${esc(h.target)}" title="${esc(h.label || '')}" style="left:${h.x}px;top:${h.y}px;width:${h.w}px;height:${h.h}px"></div>`).join('')}${wm}${homeInd}${scene.sheet ? sheetHTML(scene.sheet, t, dev) : ''}${t.platform === 'android' && (['subscribe-auth', 'privacy', 'share-image'].includes(scene.sheet?.kind) || scene.screen === 'service-notifications') ? ANDROID_NAV_BAND : ''}${scene.toast ? `<div class="toast" style="top:${scene.toastTop ?? 420}px">${esc(scene.toast).replace(/\n/g, '<br>')}</div>` : ''}</body></html>`;
+<body>${screen(scene, t, dev)}${(scene.hotspots || []).map((h) => `<div class="hot" data-sim="${esc(h.target)}" title="${esc(h.label || '')}" style="left:${h.x}px;top:${h.y}px;width:${h.w}px;height:${h.h}px"></div>`).join('')}${wm}${homeInd}${scene.sheet ? sheetHTML(scene.sheet, t, dev) : ''}${t.platform === 'android' && (['subscribe-auth', 'privacy', 'share-image'].includes(scene.sheet?.kind) || scene.screen === 'service-notifications') ? ANDROID_NAV_BAND : ''}${scene.toast ? (scene.toastApp ? systemToast(scene, t) : `<div class="toast" style="top:${scene.toastTop ?? 420}px">${esc(scene.toast).replace(/\n/g, '<br>')}</div>`) : ''}</body></html>`;
 }
 
 // One avatar's inner markup (48pt box), for editor thumbnails.
@@ -1721,11 +1782,12 @@ export const SCREEN_STATUS = {
     android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（企业微信「服务通知」卡片；服务号「通知」列表 + 顶部链接行）', uncalibrated: '小程序订阅消息卡片还没和真机对过' },
   },
   'oa-folder': {
-    calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（最新一篇的卡片、更多消息、看一看）',
-    uncalibrated: '「看一看」下面的推荐流、「更多消息」点进去的列表还没做',
+    calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（最新一篇的卡片、更多消息、看一看；关注后私信带来的「1条新通知」提示条）',
+    uncalibrated: '「看一看」下面的推荐流、「更多消息」点进去的列表还没做；安卓未截',
   },
 };
-SCREEN_STATUS.webview = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（微信内置浏览器外壳：× 、标题和域名、···）', uncalibrated: '网页本身是方案自己的内容；进度条样式还没和真机对过' };
+SCREEN_STATUS.webview = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（微信内置浏览器外壳：× 、标题和域名、···）', uncalibrated: '网页本身是方案自己的内容；iOS 进度条样式还没和真机对过', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（服务通知「查看详情」打开的浏览器外壳；加载中标题只有域名、导航下 3dp 绿色进度条）', uncalibrated: '网页本身是方案自己的内容' } };
+SCREEN_STATUS['oa-messages'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（「公众号」→「1条新通知」→ 留言/赞/私信 的私信页，订阅号关注后的欢迎语）', uncalibrated: '留言、赞两个标签页没截到；长段中文比真机早一个字换行；安卓未截' };
 SCREEN_STATUS['share-picker'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（「选择聊天」+「发送给」半屏）', uncalibrated: '多选模式、搜索结果还没做' };
 SCREEN_STATUS['chat-list'].android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01', uncalibrated: '状态栏图标是简化画法；字体按 MiSans 的位置对齐，Mac 上用苹方显示' };
 SCREEN_STATUS.chat.android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（服务号模板卡片、群聊小程序卡片、输入栏；服务号三项菜单栏、子菜单、键盘模式切换、「1条新消息」；客服会话：标题+「>」+主体名、自己的绿色气泡、发送失败「!」、「已接入智能助手」、蓝色选项行 msgmenu）', uncalibrated: 'iOS 的客服会话样式（副标题、发送失败、选项行）按安卓画，未校准；「N条新消息」：安卓只校准了底部（↓），iOS 只量了顶部（↑，chat-group.png 局部），另外两种未校准' };

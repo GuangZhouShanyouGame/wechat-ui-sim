@@ -27,6 +27,8 @@
 | `android-8.0.79` (status bar only) | Xiaomi 17 Pro Max | Android 16 | **企业微信 5.0.7** | 2026-12-02 | `wecom-group`: WeCom group chat with a 群机器人 news card (cover masked) | 1.7% |
 | `ios-8.0.80` | iPhone 11 | iOS 26.7.3 | 8.0.80 | 2026-12-01 | chat-list: left-swiped row (标为未读 and 标为已读 variants); a row marked unread; `recent-drawer` (「最近」, mini-program icons masked) | 1.9%, 1.9%; 1.9%; 1.0% |
 | `android-8.0.79` | Xiaomi 17 Pro Max | Android 16 | 8.0.79 | 2026-12-01 | chat-list: long-press menu on a chat and on a pinned account (pressed row, `popup`); a muted row marked unread (dot) next to an unmuted one (count) | 1.9%, 2.0%; 1.8% |
+| `ios-8.0.80` | iPhone 11 | iOS 26.7.3 | 8.0.80 | 2026-12-01 | chat-list: 文件传输助手 marked unread, then the same list after opening it (mark gone); oa-folder with the 「1条新通知」 pill; `oa-messages` (私信, 36氪 welcome) ‖ | 1.9%, 1.9%; 1.7%; 1.1% ‖ |
+| `android-8.0.79` | Xiaomi 17 Pro Max | Android 16 | 8.0.79 | 2026-12-01 | chat-list: 文件传输助手 newly pinned (top of the pinned block), with the HyperOS 「已置顶」 toast, long-press 取消置顶 menu; webview (× / title over domain / ···; loading frame titled by the domain, 3dp green line) | 1.9%, 2.0%, 2.1%; 0.4%, 0.2% |
 \* Share of differing pixels with status bar and photo avatars masked. Almost all of it is glyph anti-aliasing (headless Chromium vs iOS CoreText); element positions match to within 1pt.
 
 ‡ The mini-program card's cover and app icon are the mini program's own artwork and are masked; the cover box (246×196.8pt, 5:4) is compared. Positions below the 星期日 16:49 separator sit about 1pt low.
@@ -48,3 +50,4 @@
 
 ¶¶ Android text bubbles: 24dp lines with 8.3dp padding, un-named bubbles 12dp apart, 9dp after a time stamp, at most 278dp wide, and no hanging of a sentence-final 「？」 (iOS hangs it). Photo avatars masked. The rest is glyph shapes (MiSans on the phone, PingFang here).
 ††† The top of that capture is a half-scrolled link card (masked); the text bubble below it wraps one character earlier in Chromium than in MiSans, which moves the lines under it. Wrapped template values sit on a 21dp line.
+‖ The 私信 body past its first paragraph is masked: 13 lines of dense 16pt CJK where iOS fits one more character on some lines (and adds CJK–Latin spacing, emulated with `text-autospace`); unmasked the frame is 3.7%.

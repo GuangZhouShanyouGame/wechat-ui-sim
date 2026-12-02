@@ -331,6 +331,18 @@
   },
   {
    "platform": "android",
+   "key": "toast-wechat",
+   "px": [
+    70,
+    70
+   ],
+   "pt": [
+    23.33,
+    23.33
+   ]
+  },
+  {
+   "platform": "android",
    "key": "verified-badge",
    "px": [
     48,

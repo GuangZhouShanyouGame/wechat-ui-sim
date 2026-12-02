@@ -133,6 +133,8 @@ TOKENS['android-8.0.79'] = {
   mpCard: { ...IOS.mpCard, footer: 33.3, footerPadT: 12.3, footerSize: 10.5, footerIcon: '#7a8bdc', footerIconW: 9.6, footerGap: 3.7, footerPadL: 6.7, footerLine: { inset: 6.3, top: 12 } },
   serviceFolder: { ...IOS.serviceFolder, tile: 187.3, tileGap: 8.3, tileImage: 250, tileHeight: 331 },
   miniProgram: { ...IOS.miniProgram, capX: 294.7, capY: 56, capW: 96, capH: 32, homeX: 14, backX: 16, titleWeight: 500 },
+  // webview-notice-detail.png / webview-loading-domain.png (Android): × 13.3dp glyph centred at x20, 16.7sp title, 11.5sp domain; loading line 3dp #58be6a.
+  webview: { ...IOS.webview, xLeft: 9.1, xSize: 21.8, titleSize: 16.7, titleTop: 5, titleOnlyTop: 13, domTop: 26, domSize: 11.5, domColor: '#6b6b6b', barH: 3, barColor: '#58be6a' },
   templateCard: { ...IOS.templateCard, x: 16, radius: 8, padTop: 15.7, padX: 16.7, titleSize: 16.5, rowSize: 15, rowHeight: 31, valueX: 87.3, tracking: -0.6, wrapLine: 21, moreRight: 16.5, chevColor: '#e3e3e3', actionHeight: 44.3, rowsTop: 18.5, rowsBottom: 20.5, actionSize: 15 },
 };
 

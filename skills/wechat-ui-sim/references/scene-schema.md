@@ -190,7 +190,7 @@ Calibrated on Android 8.0.79 (0.18%).
 
 ## `toast` and `hotspots`
 
-`toast: "已复制 · …"` (and optional `toastTop`) draws the dark centred toast. `hotspots: [{x, y, w, h, target, label}]` adds tappable rectangles (in points) over any screen, so an image of your own page can be clicked through in the interactive mode.
+`toast: "已复制 · …"` (and optional `toastTop`) draws the dark centred toast. On Android, `toastApp: "wechat"` draws the phone's own toast instead: a #f5f5f5 pill with WeChat's app icon and the text (「已置顶」 / 「已取消置顶」 after the row menu), centred at 725.7dp (HyperOS, Android 8.0.79). `hotspots: [{x, y, w, h, target, label}]` adds tappable rectangles (in points) over any screen, so an image of your own page can be clicked through in the interactive mode.
 
 ## `sheet` — half-screen overlay on any screen
 
@@ -233,6 +233,21 @@ Nav: back, search, ··· (`nav:more`). Combine with `sheet: {kind: "actions", i
 ## `sheet: {kind: "actions"}` — bottom action sheet
 
 `items: [{text, red?, simId?}]`, then a gap and 取消 (`sheet:cancel`). Dims the page at 60%. Measured on Android 8.0.79 (service-profile-more-*.png).
+
+## `oa-folder` extras
+
+`noticePill: {avatar, text, simId}` puts the grey 「N条新通知 >」 pill (round account avatar, 15pt text) above the article card; the card then starts 20pt below it. WeChat shows it after a followed account sends a 私信 such as its welcome; it opens `oa-messages`. Calibrated on iOS 8.0.80.
+
+## `oa-messages` — 留言 / 赞 / 私信 (iOS)
+
+| field | | |
+|---|---|---|
+| `tabs`, `active` | 留言 / 赞 / 私信, 2 | three tabs in the nav bar, the active one black with a short underline |
+| `badges` | | `{"2": "+1"}`: red 「+N」 after a tab label |
+| `messages` | [] | `{name, avatar, time, text, links: [...]}`: 40pt round avatar, name + grey time, then the text (16pt, `\n` for line breaks, `links` drawn blue) |
+| `end` | true | the 「— · —」 mark under the last message |
+
+Calibrated on iOS 8.0.80 (a subscription account's welcome 私信). Long CJK text may wrap one character earlier than on the phone.
 
 ## `oa-more` — 「更多消息」 inside 「公众号」
 

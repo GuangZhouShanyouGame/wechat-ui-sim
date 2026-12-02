@@ -1,0 +1,85 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=414">
+<title>公众号私信：关注后的欢迎语</title><style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:414px;height:896px;overflow:hidden}
+  body{font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;-webkit-font-smoothing:antialiased;background:#ffffff;color:#191919;position:relative}
+  .sb{position:relative;display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 30px}
+  .sb-time{font-size:17px;font-weight:600;letter-spacing:-.3px;width:56px;text-align:center;margin-top:-4px}
+  .sb-right{display:flex;gap:5px;align-items:center;margin-top:-4px}
+  .sb-batt{position:relative;width:25px;height:12px;border:1px solid;border-radius:4px;padding:1px}
+  .sb-batt>div{height:100%;border-radius:2px}
+  .sb-batt>span{position:absolute;inset:0;font-size:9px;font-weight:700;text-align:center;line-height:10px}
+  .sb-batt::after{content:"";position:absolute;right:-3px;top:3.5px;width:1.5px;height:4px;background:currentColor;border-radius:0 1px 1px 0;opacity:.4}
+  .top{background:#ededed}
+  .nav{height:44px;display:flex;align-items:center;justify-content:center;position:relative}
+  .nav-title{font-size:17px;font-weight:500;color:#181818}
+  .nav-title .nt-mute{display:inline-flex;vertical-align:-2px;margin-left:5px}
+  .nav-right{position:absolute;right:16px;top:0;height:100%;display:flex;align-items:center}
+  .plus{width:20px;height:20px;border:1.3px solid #181818;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .search{height:52px;padding:8px 8px}
+  .search-f{height:36px;background:#ffffff;border-radius:6px;display:flex;align-items:center;justify-content:center;gap:6px;color:#b2b2b2;font-size:17px}
+  .list{background:#ffffff}
+  .row{position:relative;height:72px;display:flex;background:#ffffff}
+  .row.pinned{background:#efefef}
+  .row.pressed{background:#e7e7e7}.row.pinned.pressed{background:#d5d5d5}
+  .row.swiped{overflow:hidden}
+  .sw-clip{position:absolute;left:0;top:0;bottom:0;overflow:hidden}
+  .sw-in{position:absolute;left:-59.5px;top:0;width:100vw;height:100%}.sw-in .name{color:#afafaf}
+  .sw-acts{position:absolute;right:0;top:0;bottom:0;display:flex}
+  .sw-act{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px}
+  .rpop-x{position:absolute;inset:0;z-index:8}
+  .rpop{position:absolute;z-index:9;background:#fff;box-shadow:0 0 7px rgba(0,0,0,.1)}
+  .rpop-i{height:56px;display:flex;align-items:center;padding-left:17px;font-size:17px;color:#1a1a1a}
+  .av-wrap{position:absolute;left:16px;top:12px;width:48px;height:48px}
+  .av{width:100%;height:100%;border-radius:6px;overflow:hidden;background:#eee}
+  .badge{position:absolute;right:-7px;top:-7px;min-width:18px;height:18px;padding:0 7px;border-radius:9px;background:#fa5151;color:#fff;font-size:12px;line-height:18px;text-align:center;font-weight:500}
+  .badge.one{width:18px;padding:0}
+  .dot{position:absolute;right:-3px;top:-3px;width:10px;height:10px;border-radius:50%;background:#fa5151}
+  .row-main{position:absolute;left:76px;right:16px;top:0;height:100%}
+  .row-top{position:absolute;left:0;right:0;top:12px;height:25px;display:flex;align-items:center}
+  .name{font-size:17px;color:#191919;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .tag,.tag-wecom{flex:none;margin-left:4px;font-size:12px;color:#4a82c9}
+  .time{margin-left:auto;padding-left:8px;flex:none;font-size:12px;color:#cccccc;align-self:flex-start;margin-top:2px}
+  .row-bottom{position:absolute;left:0;right:0;top:38px;height:22px;display:flex;align-items:center}
+  .preview{margin-right:12px;font-size:14px;color:#b2b2b2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+  .muted{flex:none;margin-left:6px}
+  .divider{position:absolute;z-index:1;left:76px;right:0;bottom:0;height:1px;transform:scaleY(.5);transform-origin:bottom;background:#e5e5e5}
+  .row.pinned .divider{background:#d7d7d7}
+  .tabbar{position:absolute;left:0;right:0;bottom:0;background:#f7f7f7;border-top:.5px solid #dedede;display:flex;align-items:flex-start;padding-top:7px}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center}
+  .tab-ic{position:relative;height:28px}
+  .tab-l{font-size:10px;margin-top:1px}
+  .home-ind{position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:#000}
+  .wm{position:absolute;right:8px;bottom:98px;font-size:10px;color:rgba(0,0,0,.25);border:1px solid rgba(0,0,0,.12);border-radius:3px;padding:1px 4px;background:rgba(255,255,255,.6)}
+  
+  body{background:#fff}
+  .om-nav{position:relative}
+  .back{position:absolute;left:16px;top:0;height:100%;display:flex;align-items:center}
+  .om-tab{position:absolute;top:0;height:100%;transform:translateX(-50%);display:flex;align-items:center;font-size:16px;color:#777;letter-spacing:-0.3px}
+  .om-tab.on{color:#191919;font-weight:500}
+  .om-b{position:absolute;left:100%;top:14.5px;margin-left:-1px;font-size:11.5px;line-height:12px;color:#fa5151;font-weight:400}
+  .om-ul{position:absolute;left:50%;bottom:5px;width:37.5px;height:2px;margin-left:-18.75px;background:#191919;border-radius:1px}
+  .om-more{position:absolute;right:16px;top:0;height:100%;display:flex;align-items:center}
+  .om{position:absolute;left:0;right:0;bottom:0;overflow:hidden}
+  .om-m{position:relative;padding:20px 18px 0 66px;min-height:60px}
+  .om-av{position:absolute;left:16px;top:20px;width:40px;height:40px;border-radius:50%;overflow:hidden}
+  .om-av>*{width:100%;height:100%}
+  .om-h{height:20px;display:flex;align-items:baseline;gap:9px;margin-top:-1px}
+  .om-n{font-size:15px;color:#191919}
+  .om-t{font-size:12.5px;color:#a5a5a5}
+  .om-x{margin-top:8px;font-size:16px;line-height:21.5px;color:#191919;letter-spacing:-0.45px;word-break:break-all;text-autospace:normal}
+  .om-link{color:#576b95}
+  .po{margin-left:-4.2px}.pc{margin-right:-4.2px}.cp.hang{display:inline-block;width:0;white-space:nowrap}.cp.adj{margin-right:-4.2px}.nw{white-space:nowrap}.ph{display:inline-block;width:0;white-space:nowrap}.ph.fit{width:auto}
+  .om-end{height:25px;margin-top:40px;display:flex;align-items:center;justify-content:center;gap:7px}
+  .om-end i{width:36px;height:1px;background:#e5e5e5}.om-end b{width:4px;height:4px;border-radius:50%;background:#e5e5e5}</style></head>
+<body><div class="top" style="background:#fff"><div class="sb" style="height:48px">
+    <div class="sb-time" style="color:#000">9:41</div>
+    <div class="sb-right">
+      <svg width="18" height="12" viewBox="0 0 18 12"><g fill="#000"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8" opacity="1"/></g></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12"><path fill="#000" d="M8 2.2c2.3 0 4.4.9 6 2.4l1.2-1.2A10.2 10.2 0 0 0 8 .5 10.2 10.2 0 0 0 .8 3.4L2 4.6a8.5 8.5 0 0 1 6-2.4zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.2-1.2A6.8 6.8 0 0 0 8 3.9a6.8 6.8 0 0 0-4.8 1.9L4.4 7c1-.9 2.2-1.4 3.6-1.4zM8 9l2.4-1.2A3.4 3.4 0 0 0 8 7.1c-.9 0-1.8.3-2.4.7z"/></svg>
+      <div class="sb-batt" style="border-color:#00055"><div style="width:100%;background:#000"></div><span style="color:#fff"></span></div>
+    </div></div>
+    <div class="nav om-nav"><span class="back" data-sim="nav:back"><svg style="color:#181818;display:block" xmlns="http://www.w3.org/2000/svg" width="12" height="24" viewBox="0 0 12 24"><path fill="currentColor" fill-rule="evenodd" d="M10 19.438L8.955 20.5l-7.666-7.79a1.02 1.02 0 0 1 0-1.42L8.955 3.5L10 4.563L2.682 12z"/></svg></span><span class="om-tab" style="left:109.5px" data-sim="oamsg:tab:0">留言</span><span class="om-tab" style="left:202px" data-sim="oamsg:tab:1">赞</span><span class="om-tab on" style="left:294.5px" data-sim="oamsg:tab:2">私信<sup class="om-b">+1</sup><i class="om-ul"></i></span><span class="om-more" data-sim="oamsg:more"><svg style="color:#181818;display:block" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M6.75 12a1.75 1.75 0 1 1-3.5 0a1.75 1.75 0 0 1 3.5 0M12 10.25a1.75 1.75 0 1 1 0 3.5a1.75 1.75 0 0 1 0-3.5m7 0a1.75 1.75 0 1 1 0 3.5a1.75 1.75 0 0 1 0-3.5"/></svg></span></div></div>
+    <div class="om" style="top:92px"><div class="om-m"><span class="om-av"><div style="width:100%;height:100%;background:#1a6ef5;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:500">晨</div></span>
+    <div class="om-h"><span class="om-n">城市晨报</span><span class="om-t">刚刚</span></div><div class="om-x tx">你好<span class="cp">，</span>欢迎关注城市晨<span class="nw">报<span class="ph">！</span></span><br><br>早上<span class="po">【</span>7点早报<span class="pc">】</span><span class="cp adj">，</span>一天的新闻尽收眼底<span class="cp">；</span><br>晚上<span class="po">【</span>深度<span class="pc">】</span><span class="cp adj">，</span>把一件事讲<span class="nw">透<span class="ph">。</span></span><br><br><span class="om-link">点这里看往期</span></div></div><div class="om-end"><i></i><b></b><i></i></div></div><div class="wm">效果图 · mockup</div></body></html>
