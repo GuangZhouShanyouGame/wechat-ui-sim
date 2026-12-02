@@ -46,7 +46,7 @@ export const TOKENS = {
     // Chat page (service account / 1:1), measured from the 二四 活页 service chat.
     chat: {
       bg: '#ededed', bubble: '#ffffff', meBubble: '#95ec69',
-      avatar: 40, avatarRadius: 4, side: 12, gap: 13, maxBubble: 285,
+      avatar: 40, avatarRadius: 4, side: 12, gap: 13, maxBubble: 288,
       textSize: 17, lineHeight: 21, padV: 10, padH: 12, bubbleRadius: 4,
       nameSize: 12, nameColor: '#7f7f7f', timeSize: 14, timeColor: '#b2b2b2',
       timeBlock: 44, msgGap: 18, afterTime: 5, beforeTime: 12, cardGap: 12, bottomPad: 12,
