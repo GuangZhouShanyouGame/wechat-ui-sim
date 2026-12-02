@@ -302,7 +302,9 @@ function cjkText(raw) {
         // (iOS CoreText does this; Chrome cannot): marked here, fitted by FIT_PUNCT.
         .replace(/([，、。；：！？])(?!<\/span>)/g, '<span class="cp">$1</span>')
         // Two punctuation marks in a row: iOS sets the second one half width (」， ）： ）。).
-        .replace(/(<span class="pc">[」』）】]<\/span>)<span class="cp">([，、；：])<\/span>/g, '$1<span class="cp adj">$2</span>'),
+        .replace(/(<span class="pc">[」』）】]<\/span>)<span class="cp">([，、；：])<\/span>/g, '$1<span class="cp adj">$2</span>')
+        // Emoji draw about 1.2× the text size in WeChat bubbles (iOS: a 👋 in 17pt text is 19pt tall).
+        .replace(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*/gu, (e) => `<span class="emo">${e}</span>`),
     )
     .join('<br>');
 }
@@ -583,6 +585,7 @@ const SCREEN_CSS = {
   .nav.inner{justify-content:center}
   .nav.inner.div{border-bottom:.5px solid #d6d6d6}
   .back{position:absolute;left:16px;top:0;height:100%;display:flex;align-items:center;gap:8px}
+  .emo{font-size:${t.chat.emojiScale ?? 1.2}em;line-height:0;vertical-align:${t.chat.emojiShift ?? -0.08}em}
   .nb{min-width:24px;height:24px;margin-left:-4px;padding:0 7px;border-radius:12px;background:#d6d6d6;font-size:14px;line-height:24px;text-align:center;color:${t.color.navText}}
   .nav-right2{position:absolute;right:0;top:0;height:100%;display:flex;align-items:center;padding-right:8px}
   .ni{display:flex;justify-content:center}
