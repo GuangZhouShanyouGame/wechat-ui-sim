@@ -510,7 +510,8 @@ function capsule(dark) {
     <span class="cap-b" data-sim="capsule:close"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7.4" fill="none" stroke="${fg}" stroke-width="1.7"/><circle cx="9" cy="9" r="2.8" fill="${fg}"/></svg></span></div>`;
 }
 function homeIcon(color) {
-  return `<svg width="20" height="20" viewBox="0 0 20 20"><path d="M2.3 9.2 10 2.4l7.7 6.8M4.6 7.6v10h4v-5.2h2.8v5.2h4v-10" fill="none" stroke="${color}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+  // Roof with eaves that turn in to the walls, a short solid door (miniprogram-page.png, iOS and Android).
+  return `<svg width="20" height="20" viewBox="0 0 20 20" style="display:block"><path d="M10 1.1 0.9 10.3H4.6V18.8H15.4V10.3H19.1Z" fill="none" stroke="${color}" stroke-width="1.2" stroke-linejoin="round"/><rect x="9" y="15.4" width="2" height="3.4" fill="${color}"/></svg>`;
 }
 function miniProgram(scene, t, dev) {
   const mp = t.miniProgram;
@@ -534,7 +535,7 @@ function miniProgram(scene, t, dev) {
     <div class="mp-body" style="top:${top}px;background:${scene.bodyBg || '#fff'}">${content}</div>${t.platform === 'android' ? '<div class="gesture" style="z-index:12"></div>' : ''}`;
   }
   return `<div class="mp-top" style="background:${scene.navBg || (dark ? '#000' : '#fff')}">${statusBar({ ...(scene.statusBar || {}), dark }, dev, t)}
-      <div class="nav mp-nav">${scene.back ? `<span class="mp-home" data-sim="mp:back">${icon('back-outlined', 24, fg)}</span>` : scene.home === false ? '' : `<span class="mp-home" data-sim="mp:home">${homeIcon(fg)}</span>`}
+      <div class="nav mp-nav">${scene.back ? `<span class="mp-home" data-sim="mp:back" style="left:${t.miniProgram.backX ?? t.miniProgram.homeX}px">${icon('back-outlined', 24, fg)}</span>` : scene.home === false ? '' : `<span class="mp-home" data-sim="mp:home">${homeIcon(fg)}</span>`}
         <div class="nav-title" style="color:${fg};font-weight:${mp.titleWeight}">${esc(scene.title || '')}</div></div></div>
     ${capsule(dark)}
     <div class="mp-body" style="top:${top + t.nav.height}px;background:${scene.bodyBg || '#fff'}">${content}</div>${scene.loading ? `<div style="position:absolute;left:0;top:${top + t.nav.height}px;height:3px;width:${scene.loading === true ? 83 : scene.loading}px;background:${t.platform === 'android' ? '#58be6a' : t.color.green};z-index:6"></div>` : ''}${t.platform === 'android' ? '<div class="gesture" style="z-index:12"></div>' : ''}`;
