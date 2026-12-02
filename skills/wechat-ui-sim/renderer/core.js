@@ -1792,7 +1792,7 @@ function recentDrawer(scene, t, dev) {
   // A held icon (`held: true`, recent-drawer-icon-held.png) grows to 71pt at 47% opacity and loses its name, and the
   // peeking chat list gives way to two drop zones: 拖动到此处添加为我的小程序 (#515151) | 拖动到此处删除小程序 (#dc4946).
   const secs = scene.sections || [{ title: scene.sectionTitle || '最近使用的小程序', apps: scene.apps || [] }];
-  let y = 255, html = '', lastRow = 289;
+  let y = 255, html = '', lastRow = 289, rows = 0, nsec = 0;
   for (const sec of secs) {
     const apps = (sec.apps || []).slice(0, 8);
     if (!apps.length) continue;
@@ -1804,9 +1804,10 @@ function recentDrawer(scene, t, dev) {
       ${a.held ? '' : `<div class="rd-name">${esc(a.name)}</div>`}</div>`;
     }).join('');
     lastRow = y + 34 + (Math.ceil(apps.length / 4) - 1) * 89;
-    y = lastRow + 112;
+    y = lastRow + 112; rows += Math.ceil(apps.length / 4); nsec += 1;
   }
-  const emptyTop = Math.max(636, lastRow + 208.5);
+  // The empty-state line, fitted to three captures (2 rows in 1 section: 636; 1+1 rows: 674; 2+1 rows: 732.5)
+  const emptyTop = 481 + 58.5 * Math.max(rows, 1) + 38 * Math.max(nsec, 1);
   const held = secs.some((x) => (x.apps || []).some((a) => a.held));
   const hint = scene.hint === false ? '' : `<div class="rd-hint">${esc(scene.hint || '听音乐可前往「发现 > 听一听」')}<svg width="8" height="13" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></div>`;
   const drop = (k, cls, text) => `<div class="rd-drop ${cls}" data-sim="drop:${k}"><span class="rd-drop-i">${offArt(`drawer-${k}`, t, 22, 22) || (k === 'delete'
