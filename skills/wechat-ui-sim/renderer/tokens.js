@@ -130,6 +130,7 @@ TOKENS['android-8.0.79'] = {
     menu: { ...IOS.sheets.menu, top: 335.7, headH: 73.6, iconTop: 23.6, iconLeft: 12, nameLeft: 48.7, nameTop: 20.3, companyTop: 41.8, nameSize: 15, nameWeight: 600, companySize: 11.8, recentsLabelX: 16, recentsLabelSize: 12.3, recentsLabelTop: 14, recentsTileTop: 42.7, recentsNameGap: 8, recentsDivider: 136.7, rowTop: 161.4, rowPitch: 110, gridH: 387.4, cancelTop: 461, cancelPad: 18.6, tileX: 12, tilePitch: 68, labelGap: 7.6, labelSize: 11, labelLine: 14 } },
   // group-chat-miniprogram-card.png (Android): a hairline 12dp under the cover, then a violet 「S」 and a smaller 「小程序」.
   mpCard: { ...IOS.mpCard, footer: 33.3, footerPadT: 12.3, footerSize: 10.5, footerIcon: '#7a8bdc', footerIconW: 9.6, footerGap: 3.7, footerPadL: 6.7, footerLine: { inset: 6.3, top: 12 } },
+  serviceFolder: { ...IOS.serviceFolder, tile: 187.3, tileGap: 8.3, tileImage: 250, tileHeight: 331 },
   miniProgram: { ...IOS.miniProgram, capX: 294.7, capY: 56, capW: 96, capH: 32, homeX: 14, backX: 16, titleWeight: 500 },
   templateCard: { ...IOS.templateCard, x: 16, radius: 8, padTop: 15.7, padX: 16.7, titleSize: 16.5, rowSize: 15, rowHeight: 31, valueX: 87.3, tracking: -0.6, actionHeight: 44.3, rowsTop: 18.5, rowsBottom: 20.5, actionSize: 15 },
 };

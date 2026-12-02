@@ -1313,15 +1313,14 @@ function androidCss(t, dev) {
   .tab-l{margin-top:${tb.labelGap ?? 2}px}
   .sf-h{height:50.7px;padding-top:15.5px}
   .sf-card{padding:13.8px 0 10.2px}
-  .sf-head{padding:0 15px 0 11.7px;margin-bottom:8px}
+  .sf-head{padding:0 12.5px 0 11.7px;margin-bottom:8px}
   .sf-av{width:18px;height:18px;margin-right:11px}
   .sf-time{color:${t.serviceFolder.timeColor}}
-  .sf-bell{flex:none;margin-left:12px;display:flex}
+  .sf-bell{flex:none;margin-left:14px;display:flex}.sf-bell>svg{width:15.5px;height:15.5px}
   .sf-row{padding:0 12px 0 12.7px}
   .sf-k{width:80.3px}
   .sf-more{height:50px;padding-top:11px}
   .sf-feedh{height:54.6px}
-  .sf-tile{width:188px}
   .sf-tip{position:absolute;right:8px;top:21px;height:32px;padding:0 34px 0 13px;display:flex;align-items:center;background:#fff;border-radius:8px;font-size:14px;color:${t.color.text};box-shadow:0 1px 6px rgba(0,0,0,.06);z-index:2}
   .sf-tip::after{content:"";position:absolute;right:24px;bottom:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
   .sf-tipx{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:20px;color:#b2b2b2}
