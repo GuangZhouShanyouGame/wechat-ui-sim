@@ -88,7 +88,7 @@ Message kinds (`type`):
 Any `text` message also takes `links: ["点这里进群"]` (those substrings are drawn in link blue; an item can be `{text, mark: true, simId}` to put the grey-circled mini-program link glyph in front, as in welcome texts) and `aiLabel: true` (adds 「内容由第三方 AI 生成」 under the bubble). Short texts get a 45pt minimum bubble with the text centred.
 
 Chat-level extras: `typing: true` replaces the title with 「对方正在输入...」; `keyboard: true` lifts the input bar above a 301pt keyboard placeholder.
-| `template` | `title`, `rows` (`[[label, value], …]`), `action` (default `查看详情`), `bell` (false hides the bell), `wrap` (true lets long values wrap instead of fading) | full-width template-message card with bell and ··· icons |
+| `template` | `title`, `rows` (`[[label, value], …]`), `action` (default `查看详情`), `bell` (false hides the bell), `wrap` (true lets long values wrap instead of fading), `valueX` (label column width; WeChat widens it for 5-character labels, e.g. 110 on Android for 「公文发布人」) | full-width template-message card with bell and ··· icons |
 | `system` | `text`, `links` (substrings drawn in link blue) | grey centred notice, 14pt, e.g. 「"阿杰"邀请你加入了群聊…」 or the safety notice |
 | `miniprogram` | `from`, `avatar`, `sender`, `appName`, `appIcon` (any avatar value), `title`, `cover` (any avatar/image value, or `{page:{tag,text,footer}}` for a dark page card) | mini-program card, 258pt wide, cover 246×196.8 (5:4), footer 「小程序」 |
 

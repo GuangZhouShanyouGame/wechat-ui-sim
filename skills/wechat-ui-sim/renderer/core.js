@@ -351,7 +351,7 @@ function message(m, t, prev) {
   if (m.type === 'template') {
     const tc = t.templateCard;
     const rows = (m.rows || [])
-      .map(([k, v]) => `<div class="tc-row${m.wrap ? ' wrap' : ''}"><span class="tc-k">${esc(k)}</span><span class="tc-v">${esc(v)}</span></div>`)
+      .map(([k, v]) => `<div class="tc-row${m.wrap ? ' wrap' : ''}"><span class="tc-k"${m.valueX != null ? ` style="width:${m.valueX}px"` : ''}>${esc(k)}</span><span class="tc-v">${esc(v)}</span></div>`)
       .join('');
     const top = prev ? (prev.type === 'time' ? (c.cardAfterTime ?? c.afterTime) : c.cardGap) : 0;
     return `<div class="tc"${sim(m)} style="margin-top:${top}px">
@@ -673,7 +673,7 @@ const SCREEN_CSS = {
   .tc-title{letter-spacing:-0.41px;font-size:${tc.titleSize}px;line-height:24px;color:${t.color.text}}
   .tc-ic{position:absolute;top:50%;transform:translateY(-50%)}
   .tc-rows{padding:${tc.rowsTop ?? 17.5}px ${tc.padX}px ${tc.rowsBottom ?? 17.5}px}
-  .tc-row{display:flex;height:${tc.rowHeight}px;align-items:center;font-size:${tc.rowSize}px;letter-spacing:-0.24px}
+  .tc-row{display:flex;height:${tc.rowHeight}px;align-items:center;font-size:${tc.rowSize}px;letter-spacing:${tc.tracking ?? -0.24}px}
   .tc-k{flex:none;width:${tc.valueX}px;color:${tc.labelColor}}
   .tc-v{flex:1;min-width:0;color:#000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tc-act{position:relative;margin:0 19px;height:${tc.actionHeight}px;border-top:.5px solid #e5e5e5;display:flex;align-items:center;justify-content:space-between;padding-left:0;padding-bottom:1px;font-size:${tc.actionSize}px;letter-spacing:-0.15px;color:#000}
@@ -1323,6 +1323,7 @@ function androidCss(t, dev) {
   .sf-tip{position:absolute;right:8px;top:21px;height:32px;padding:0 34px 0 13px;display:flex;align-items:center;background:#fff;border-radius:8px;font-size:14px;color:${t.color.text};box-shadow:0 1px 6px rgba(0,0,0,.06);z-index:2}
   .sf-tip::after{content:"";position:absolute;right:24px;bottom:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
   .sf-tipx{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:20px;color:#b2b2b2}
+  .tx{letter-spacing:${t.chat.tracking ?? -0.41}px} /* MiSans sets CJK about 16.1dp apart at 17sp */
   .ph{display:inline;width:auto} /* Android does not hang a paragraph-final 。！？ past the bubble edge (kf-chat.png) */
   .bubble.tx:not(.named){line-height:${t.chat.plainLine || t.chat.lineHeight}px;padding-top:${(t.chat.plainPadV ?? t.chat.padV) + 0.5}px;padding-bottom:${(t.chat.plainPadV ?? t.chat.padV) - 0.5}px}
   .gesture{position:absolute;left:50%;bottom:7.3px;width:151.6px;height:3.4px;margin-left:-75.8px;border-radius:2px;background:${c.gestureBar}}
