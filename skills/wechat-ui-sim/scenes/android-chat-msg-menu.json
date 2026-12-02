@@ -1,0 +1,8 @@
+{"name":"安卓 · 长按消息的菜单（虚构）","screen":"chat","device":"xiaomi17promax","version":"android-8.0.79",
+ "statusBar":{"time":"20:31","battery":82},"title":"小林","right":["more"],
+ "messages":[
+  {"type":"time","text":"20:12"},
+  {"from":"them","avatar":"cartoon-girl","text":"周六的读书会改到下午三点，地址不变。"},
+  {"from":"me","avatar":"latte","text":"好的，报名页在这里 https://example.com/club/signup","links":["https://example.com/club/signup"],"selected":true,"simId":"msg:2"},
+  {"from":"them","avatar":"cartoon-girl","text":"收到，我转给大家"}],
+ "msgMenu":{"at":"msg:2"}}

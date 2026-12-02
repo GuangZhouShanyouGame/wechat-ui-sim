@@ -458,7 +458,7 @@ function message(m, t, prev) {
     body = `<div class="bubble lc${name ? ' named' : ''}"${sim(m)}>
       <div class="lc-title">${esc(m.title || '')}</div>
       <div class="lc-mid"><div class="lc-desc">${esc(m.desc || '')}</div><div class="lc-thumb">${avatarInner(m.thumb ?? 'auto:scenery', m.title, t)}</div></div>
-      <div class="lc-src">${linkIcon('#737373')}<span>${esc(m.source || '')}</span></div></div>`;
+      <div class="lc-src">${linkIcon('#737373')}<span>${esc(m.source || '')}</span></div>${m.pressed ? '<i class="m-pressed"></i>' : ''}</div>`;
   } else if (m.type === 'image') {
     // Picture messages have no bubble: the image itself, rounded, at its own aspect.
     const w = m.w || 128, h = m.h || Math.round(w * 1.6);
@@ -471,11 +471,13 @@ function message(m, t, prev) {
     links.forEach((l, i) => { raw = raw.split(l.text).join(`\u0001${i}\u0002`); });
     let text = cjkText(raw, t);
     links.forEach((l, i) => {
-      text = text.split(`\u0001${i}\u0002`).join(`<span class="m-link"${sim({ simId: l.simId })}>${l.mark ? `<span class="m-lmk">${offArt('mp-link-mark', t, t.chat.linkMark?.size ?? 17.2, t.chat.linkMark?.size ?? 17.2) || MP_LINK_MARK(t.chat.linkMark?.size ?? 17.2)}</span>` : ''}${esc(l.text)}</span>`);
+      text = text.split(`\u0001${i}\u0002`).join(`<span class="m-link"${sim({ simId: l.simId })}>${l.mark ? `<span class="m-lmk">${offArt('mp-link-mark', t, t.chat.linkMark?.size ?? 17.2, t.chat.linkMark?.size ?? 17.2) || MP_LINK_MARK(t.chat.linkMark?.size ?? 17.2)}</span>` : ''}${/^https?:\/\//.test(l.text) ? esc(l.text).replace(/\//g, '/<wbr>') : esc(l.text)}</span>`); // a URL wraps after a 「/」 (chat-copy-toast.png)
     });
     // msgmenu (WeChat customer-service choice links, kf-chat.png): one blue line per choice under the text.
     const choices = m.menu || m.choices || [];
     const menu = choices.length ? `<span class="tx-menu">${choices.map((o) => `<span class="tx-opt"${sim({ simId: o.simId || (o.id != null ? `msgmenu:${o.id}` : undefined) })}>${esc(o.prefix ?? '选：')}${esc(o.text || '')}</span>`).join('')}</span>` : '';
+    // selected: the text after a long-press, highlighted with the two green drag handles (chat-msg-menu-text.png)
+    if (m.selected) text = `<span class="tx-hl"><i class="tx-hd l"></i>${text}<i class="tx-hd r"></i></span>`;
     body = `<div class="bubble tx${me ? ' me' : ''}${name ? ' named' : ''}${menu ? ' has-menu' : ''}"${sim(m)}><span class="tx-in">${text}${menu}</span></div>`;
   }
   const ai = m.aiLabel ? `<div class="m-ai">${esc(m.aiLabel === true ? '内容由第三方 AI 生成' : m.aiLabel)}</div>` : '';
@@ -510,6 +512,27 @@ function newMessagesPill(v, t, dev) {
   const pos = top ? `top:${dev.statusBar + t.nav.height + 15}px` : `bottom:${t.inputBar.height + dev.homeIndicator + (android ? 44.3 : 44)}px`;
   return `<div class="nmp${android ? ' nmp-a' : ''}" style="${pos}" data-sim="pill:new-messages"><span class="nmp-c">${chev}</span><span class="nmp-t"><span class="nmp-n">${esc(String(o.count))}</span>条新消息</span></div>`;
 }
+// Long-press on a message (Android 8.0.79, chat-msg-menu-text.png / chat-msg-menu-link.png, 2026-12-02): a #4c4c4c
+// panel (radius 4) 5 actions wide on a 55.9dp pitch, rows 72dp with a #5e5e5e line inset 16dp between them,
+// white 24dp glyphs over 13sp labels, and a small arrow pointing at the message. No scrim. Text messages get
+// 复制 转发 收藏 删除 多选 / 引用 提醒 连续朗读 翻译 搜一搜 with the whole text selected; a link card has no 复制
+// (转发 收藏 引用 删除 多选 / 提醒 连续朗读) and is greyed while pressed. 复制 shows the phone's toast 「已复制」.
+const MSG_MENU_KEYS = { 复制: 'copy', 转发: 'forward', 收藏: 'fav', 删除: 'delete', 多选: 'multi', 引用: 'quote', 提醒: 'remind', 连续朗读: 'read', 翻译: 'translate', 搜一搜: 'search' };
+function msgMenu(mm, t) {
+  const items = mm.items || ['复制', '转发', '收藏', '删除', '多选', '引用', '提醒', '连续朗读', '翻译', '搜一搜'];
+  const left = mm.left ?? 70, top = mm.top ?? 210, w = mm.width ?? 288, rows = Math.ceil(items.length / 5), h = rows * 72 + 0.3;
+  const glyph = (k) => offArt('msgmenu-' + MSG_MENU_KEYS[k], t, 22, 22) || `<svg width="22" height="22" viewBox="0 0 22 22" style="display:block"><circle cx="11" cy="11" r="8" fill="none" stroke="#fff" stroke-width="1.6"/></svg>`;
+  const cells = items.map((k, i) => `<div class="mm-i" data-sim="msgact:${esc(MSG_MENU_KEYS[k] || k)}" style="left:${4.25 + (i % 5) * 55.9}px;top:${Math.floor(i / 5) * 72.7}px"><span class="mm-g">${glyph(k)}</span><span class="mm-l">${esc(k)}</span></div>`).join('');
+  const lines = Array.from({ length: rows - 1 }, (_, r) => `<i class="mm-div" style="top:${(r + 1) * 72.3}px"></i>`).join('');
+  const ax = (mm.arrowX ?? left + w / 2) - left;
+  const arrow = mm.below ? `<i class="mm-ar up" style="left:${ax - 6}px"></i>` : `<i class="mm-ar" style="left:${ax - 6}px"></i>`;
+  // at: the held message's simId. Without an explicit top the panel is placed by script: centred on the message
+  // (clamped 12dp from the edges), 9.7dp above it including the arrow, or below it when that would cover the status bar.
+  const place = mm.at && mm.top == null ? `<script>(function(){var b=document.querySelector('.msg [data-sim="${esc(mm.at)}"]'),p=document.querySelector('.mm');if(!b||!p)return;
+    var r=b.getBoundingClientRect(),W=${w},H=${h},cx=(r.left+r.right)/2,L=Math.min(Math.max(cx+2.3-W/2,12),innerWidth-12-W),T=r.top-9.7-H,up=T<48;if(up)T=r.bottom+9.7;
+    p.style.left=L+'px';p.style.top=T+'px';var a=p.querySelector('.mm-ar');a.style.left=(cx+2-L-6)+'px';if(up)a.classList.add('up')})()</script>` : '';
+  return `<div class="mm-x" data-sim="msgact:close"></div><div class="mm" style="left:${left}px;top:${top}px;width:${w}px;height:${h}px">${cells}${lines}${arrow}</div>${place}`;
+}
 function chatPage(scene, t, dev) {
   const ib = t.inputBar;
   const msgs = scene.messages || [];
@@ -518,14 +541,14 @@ function chatPage(scene, t, dev) {
     ? `<span class="ib-text">${esc(scene.input.text)}</span>`
     : scene.input?.placeholder ? `<span class="ib-ph">${esc(scene.input.placeholder)}</span>` : '';
   return `${innerNav({ title: scene.typing ? '对方正在输入...' : scene.title, subtitle: scene.typing ? undefined : scene.subtitle, titleArrow: !scene.typing && scene.titleArrow, backBadge: scene.backBadge, right: scene.right || ['person'], bg: t.chat.bg, divider: scene.navDivider, sb: scene.statusBar, muted: scene.muted }, t, dev)}
-    <div class="msgs" style="top:${dev.statusBar + t.nav.height}px;bottom:${ib.height + (scene.keyboard ? ib.keyboard : (scene.inputFlush ? 0 : dev.homeIndicator))}px"><div class="msgs-in">${html}</div></div>
+    <div class="msgs" style="top:${dev.statusBar + t.nav.height}px;bottom:${ib.height + (scene.keyboard ? ib.keyboard : (scene.inputFlush ? 0 : dev.homeIndicator))}px${scene.msgsTop != null ? ';justify-content:flex-start' : ''}"><div class="msgs-in"${scene.msgsTop != null ? ` style="margin-top:${scene.msgsTop}px"` : ''}>${html}</div></div>
     ${scene.keyboard ? `<div class="kb" style="height:${ib.keyboard}px"></div>` : ''}
     ${scene.menu && scene.menu.length && scene.menuMode !== 'keyboard' ? menuBar(scene.menu, ib, dev, scene.submenu, t) : `<div class="ib${scene.menu && scene.menu.length ? ' ib-menu' : ''}" style="height:${ib.height + (scene.keyboard ? 0 : (scene.inputFlush ? 0 : dev.homeIndicator))}px;bottom:${scene.keyboard ? ib.keyboard : 0}px">
       ${scene.menu && scene.menu.length ? (t.platform === 'android' ? `<span class="ib-ic ib-mt" data-sim="menu:toggle" style="left:10.7px;top:14.7px">${ANDROID_MENU_TOGGLE}</span><span class="ib-mdiv"></span>` : `<span class="ib-ic ib-mt" data-sim="menu:toggle" style="left:12.5px;top:15px">${MENU_TOGGLE}</span><span class="ib-mdiv"></span>`) : ''}<span class="ib-ic" style="left:${(scene.menu && scene.menu.length ? 72 : (ib.voiceX ?? 24)) - ib.iconSize / 2}px">${icon('voice-outlined', ib.iconSize, t.color.navText)}</span>
       <div class="ib-f">${field}${scene.keyboard && !scene.input?.text && ib.caret ? '<span class="ib-caret"></span>' : ''}${(ib.mic || (scene.keyboard && ib.kbMic)) ? `<span class="ib-mic">${icon('mike-outlined', ib.mic || ib.kbMic, '#737373')}</span>` : ''}</div>
       <span class="ib-ic" style="left:${(ib.emojiX ?? 350) - ib.iconSize / 2}px">${icon('sticker-outlined', ib.iconSize, t.color.navText)}</span>
       <span class="ib-ic" style="left:${(ib.plusX ?? 390) - ib.iconSize / 2}px">${icon('add2-outlined', ib.iconSize, t.color.navText)}</span>
-    </div>`}${scene.newMessages ? newMessagesPill(scene.newMessages, t, dev) : ''}${t.platform === 'android' ? '<div class="gesture"></div>' : ''}${html.includes('class="cp"') ? FIT_PUNCT : ''}`;
+    </div>`}${scene.newMessages ? newMessagesPill(scene.newMessages, t, dev) : ''}${scene.msgMenu ? msgMenu(scene.msgMenu, t) : ''}${t.platform === 'android' ? '<div class="gesture"></div>' : ''}${html.includes('class="cp"') ? FIT_PUNCT : ''}${html.includes('<wbr>') ? FIT_URL : ''}`;
 }
 
 // Service-account custom menu (1–3 items) instead of the input bar: keyboard
@@ -571,6 +594,12 @@ function subMenu(items, parent, count, dev, android, t) {
 // punctuation whose preceding character was pushed to a new line, let it hang
 // (zero-width inline box) and keep that only if the character comes back up
 // and the punctuation stays on the same line.
+// A URL that wrapped at a 「/」 leaves slack at the line end; WeChat sizes the bubble to its longest line
+// (chat-copy-toast.png: a URL split after its last 「/」 into two lines, the bubble 249dp wide), CSS keeps the full width.
+const FIT_URL = `<script>(function(){var R=document.createRange();document.querySelectorAll('.bubble.tx').forEach(function(b){if(!b.querySelector('wbr'))return;
+  var cs=getComputedStyle(b),l=b.getBoundingClientRect().left+parseFloat(cs.paddingLeft),m=0;R.selectNodeContents(b.querySelector('.tx-in'));
+  var rs=R.getClientRects();if(rs.length<2)return;for(var i=0;i<rs.length;i++)m=Math.max(m,rs[i].right);
+  b.style.width=(Math.ceil((m-l)*3)/3+0.4+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight))+'px';b.style.flex='none'})})()</script>`;
 const FIT_PUNCT = `<script>(function(){
   var R=document.createRange();
   function top(n,i){R.setStart(n,i);R.setEnd(n,i+1);var b=R.getClientRects();return b.length?b[b.length-1].top:null}
@@ -663,11 +692,11 @@ function oaFolder(scene, t, dev) {
       <div class="of-body"><div class="of-txt"><div class="of-h">${esc(c.title || '')}</div><div class="of-m">${esc(c.meta || '')}</div></div><div class="of-th">${c.thumb ? avatarInner(c.thumb, c.title, t) : ''}</div></div>
       <div class="of-more"${sim({ simId: c.moreSimId })}><span>${esc(c.more || '查看余下')}</span>${icon('arrow-outlined', 24, '#b2b2b2')}</div></div>` : '';
   return `${innerNav({ title: scene.title || '公众号', right: scene.right || ['search', 'person'], bg: '#ededed', sb: scene.statusBar, personBadge: scene.personBadge }, t, dev)}
-    <div class="of" style="top:${dev.statusBar + t.nav.height}px"><div style="transform:translateY(${-(scene.scrollY || 0)}px)">${notePill(scene.noticePill, t)}${card}
+    ${scene.empty ? `<div class="of-empty" style="top:${dev.statusBar + t.nav.height + 107}px">${esc(scene.empty === true ? '暂无消息' : scene.empty)}</div>` : ''}<div class="of" style="top:${dev.statusBar + t.nav.height}px">${scene.empty ? '' : `<div style="transform:translateY(${-(scene.scrollY || 0)}px)">${notePill(scene.noticePill, t)}${card}
       <div class="of-ms"${sim({ simId: scene.moreSimId })}>${esc(scene.moreLabel || '更多消息')} ${icon('arrow-outlined', 18, '#9a9a9a')}</div>
       <div class="of-feed">${esc(scene.feedTitle || '看一看')}</div>${(scene.feed || []).map((f) => `<div class="of-k"${sim(f)}>
         ${f.title ? `<div class="of-kh">${esc(f.title)}</div>` : ''}<div class="of-ki" style="height:${f.imageHeight || 155}px">${f.image ? avatarInner(f.image, f.title, t) : ''}</div>
-        <div class="of-ks">${esc(f.source || '')}</div></div>`).join('')}${scene.videos ? `<div class="of-vids">${scene.videos.slice(0, 2).map((v) => `<div class="of-v"${sim(v)}>${v.image ? avatarInner(v.image, '', t) : ''}<span class="of-play"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="14" fill="rgba(0,0,0,.3)" stroke="#fff" stroke-width="1.5"/><path d="M12 9.8v10.4l8.4-5.2z" fill="#fff"/></svg></span></div>`).join('')}</div>` : ''}</div></div>`;
+        <div class="of-ks">${esc(f.source || '')}</div></div>`).join('')}${scene.videos ? `<div class="of-vids">${scene.videos.slice(0, 2).map((v) => `<div class="of-v"${sim(v)}>${v.image ? avatarInner(v.image, '', t) : ''}<span class="of-play"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="14" fill="rgba(0,0,0,.3)" stroke="#fff" stroke-width="1.5"/><path d="M12 9.8v10.4l8.4-5.2z" fill="#fff"/></svg></span></div>`).join('')}</div>` : ''}</div>`}</div>`;
 }
 
 // 「N条新通知」 pill on top of 「公众号」 when a followed account sent something that is not an article
@@ -847,6 +876,7 @@ const SCREEN_CSS = {
   `;
   },
   'oa-folder': (t, dev) => `
+  .of-empty{position:absolute;left:0;right:0;text-align:center;font-size:13px;color:#7f7f7f;z-index:1} /* Android, nothing followed (oa-folder-empty.png) */
   body{background:#ededed}
   .back{position:absolute;left:16px;top:0;height:100%;display:flex;align-items:center}
   .nav-right2{position:absolute;right:0;top:0;height:100%;display:flex;align-items:center;padding-right:8px}
@@ -1449,6 +1479,30 @@ function androidCss(t, dev) {
   .ph{display:inline;width:auto} /* Android does not hang a paragraph-final 。！？ past the bubble edge (kf-chat.png) */
   .bubble.tx:not(.named){line-height:${t.chat.plainLine || t.chat.lineHeight}px;padding-top:${(t.chat.plainPadV ?? t.chat.padV) + 0.5}px;padding-bottom:${(t.chat.plainPadV ?? t.chat.padV) - 0.5}px}
   .gesture{position:absolute;left:50%;bottom:7.3px;width:151.6px;height:3.4px;margin-left:-75.8px;border-radius:2px;background:${c.gestureBar}}
+  .mm-x{position:absolute;inset:0;z-index:18}
+  .mm{position:absolute;z-index:19;background:#4c4c4c;border-radius:4px}
+  .mm-i{position:absolute;width:55.9px;height:72px}
+  .mm-g{position:absolute;left:50%;top:14.8px;margin-left:-11px;width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+  .mm-l{position:absolute;left:-6px;right:-6px;top:39.8px;text-align:center;font-size:13px;line-height:18px;color:#fff;white-space:nowrap}
+  .mm-div{position:absolute;left:16px;right:16px;height:1px;transform:scaleY(.34);background:#5e5e5e;transform-origin:top}
+  .mm-ar{position:absolute;top:100%;width:0;height:0;border:6px solid transparent;border-top:5px solid #4c4c4c;border-bottom:0}
+  .mm-ar.up{top:auto;bottom:100%;border-top:0;border-bottom:5px solid #4c4c4c}
+  .tx-hl{background:#89dc75;position:relative}
+  .tx-hd{position:absolute;width:16.7px;height:16.7px;background:#57be6a;border-radius:50%}
+  .tx-hd.l{left:-16.7px;top:${t.chat.plainLine || 24}px;border-top-right-radius:0}
+  .tx-hd.r{right:-16.7px;bottom:-16.7px;border-top-left-radius:0}
+  .m-pressed{position:absolute;inset:0;background:rgba(0,0,0,.48);border-radius:inherit}
+  .bubble.lc{position:relative}
+  .msg.me .bubble.lc::before{border-left-color:#fff} /* a card I sent keeps a white tail */
+  /* Android link card (chat-copy-toast.png, my own cards in 文件传输助手): 249dp wide, height follows the text, title wraps to
+     two lines, desc three lines at 20.65dp beside a 56.7dp thumb, source row 26dp under the last desc line */
+  .lc{width:249px;height:auto;padding:9.3px 9px 8.1px 10.7px}
+  .lc-title{padding-top:0;font-size:17px;line-height:24.7px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;letter-spacing:-0.7px}
+  .lc-mid{margin-top:2.4px;gap:10px;min-height:62px}
+  .lc-desc{font-size:14px;line-height:20.65px;max-height:62px;letter-spacing:-0.3px;white-space:pre-line}
+  .lc-thumb{width:56.7px;height:56.7px;margin-top:4.4px;margin-right:0}
+  .lc-src{position:relative;left:auto;right:auto;bottom:auto;margin-top:4.9px;height:18px;gap:5px;font-size:13px}
+  .lc-src svg{width:13.5px;height:13.5px}
   `;
 }
 
@@ -1655,7 +1709,8 @@ SCREEN_CSS['wecom-group'] = (t, dev) => {
 // (体验版 tag on trial builds), an empty-state line, and the chat list peeking up from the bottom as a
 // rounded sheet with 「微信」 and +, which closes the drawer.
 function recentDrawer(scene, t, dev) {
-  const apps = (scene.apps || []).slice(0, 8).map((a, i) => {
+  if (t.platform === 'android') return recentDrawerAndroid(scene, t, dev);
+  const apps =(scene.apps || []).slice(0, 8).map((a, i) => {
     const x = 16 + Math.round(i % 4 * 98.33), y = 289 + Math.floor(i / 4) * 89;
     return `<div class="rd-app"${a.simId ? ` data-sim="${esc(a.simId)}"` : ''} style="left:${x}px;top:${y}px">
       <div class="rd-ic">${avatarInner(a.icon, a.name, t)}</div>${a.tag ? `<span class="rd-tag">${esc(a.tag === true ? '体验版' : a.tag)}</span>` : ''}
@@ -1671,7 +1726,44 @@ function recentDrawer(scene, t, dev) {
     <div class="rd-peek" data-sim="drawer:close"><span>${esc(scene.peekTitle || '微信')}</span><span class="rd-plus">${icon('add-outlined', 14, 'rgba(255,255,255,.5)')}</span></div>
   </div>`;
 }
-SCREEN_CSS['recent-drawer'] = () => `
+// Android 「最近」 (recent-drawer.png, Android 8.0.79, 2026-12-02): unlike iOS the status bar stays (dark icons),
+// 「最近」 sits in a normal 48dp nav with a small 「搜索」 pill at the right instead of a 搜索小程序 field, there is
+// no 听一听 hint, and the apps come in titled sections (「最近使用的小程序」 with 更多 >, then 「常用的小程序」),
+// 4 per row on a 90.7dp pitch. The chat list peeks up as a #797393 bar at the tab bar's height carrying the
+// chat-list header (WeChat(N), search, +) at 60% white; tapping it closes the drawer.
+function recentDrawerAndroid(scene, t, dev) {
+  const secs = scene.sections || [{ title: scene.sectionTitle || '最近使用的小程序', more: true, apps: scene.apps || [] }];
+  let y = 125.9, html = ''; // section title box; icons 37.1dp below it, rows 86.7dp apart, next title 110.2dp under the last row's icons
+  for (const s of secs) {
+    const apps = (s.apps || []).slice(0, 8);
+    html += `<div class="rda-sec" style="top:${y}px">${esc(s.title || '')}${s.more ? `<span class="rda-more">${esc(s.more === true ? '更多' : s.more)}<svg width="9" height="14" viewBox="0 0 9 14"><path d="M1.5 1.5 7 7l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>` : ''}</div>`;
+    html += apps.map((a, i) => `<div class="rda-app"${a.simId ? ` data-sim="${esc(a.simId)}"` : ''} style="left:${19 + i % 4 * 90.67}px;top:${y + 37.1 + Math.floor(i / 4) * 86.7}px">
+      <div class="rd-ic">${avatarInner(a.icon, a.name, t)}</div>${a.tag ? `<span class="rda-tag">${esc(a.tag === true ? '体验版' : a.tag)}</span>` : ''}
+      <div class="rda-name">${esc(a.name)}</div></div>`).join('');
+    y += 37.1 + (Math.max(1, Math.ceil(apps.length / 4)) - 1) * 86.7 + 110.2;
+  }
+  const nav = `<div class="nav anav"><div class="nav-title" style="color:rgba(255,255,255,.9)">${esc(scene.title || '最近')}</div><span class="rda-search">${icon('search-outlined', 17, 'rgba(255,255,255,.6)')}<span>${esc(scene.searchLabel || '搜索')}</span></span></div>`;
+  const peekCol = 'rgba(255,255,255,.6)';
+  return `<div class="rd">${statusBar(scene.statusBar || {}, dev, t)}${nav}${html}
+    <div class="rda-empty">${esc(scene.emptyText ?? '刚刚看过的直播、视频、文章等将出现在这里。')}</div>
+    <div class="rda-peek" data-sim="drawer:close"><div class="nav anav"><div class="nav-title" style="color:${peekCol}">${esc(scene.peekTitle || '微信')}</div>
+      <div class="anav-right"><span class="anav-ic">${icon('search-outlined', 24, peekCol)}</span><span class="plus" style="border-color:${peekCol}">${icon('add-outlined', 15, peekCol)}</span></div></div><div class="gesture" style="background:#d0ced9"></div></div>
+  </div>`;
+}
+SCREEN_CSS['recent-drawer'] = (t) => t.platform === 'android' ? `
+  body{background:linear-gradient(114deg,rgb(23,23,40),rgb(82,78,105))}
+  .rd{position:absolute;inset:0}
+  .rda-search{position:absolute;left:310px;top:12.7px;width:66px;height:22.7px;border-radius:6px;background:rgba(255,255,255,.055);display:flex;align-items:center;justify-content:center;gap:4px;font-size:14px;color:rgba(255,255,255,.6)}
+  .rda-sec{position:absolute;left:32.7px;right:34px;height:22px;line-height:22px;font-size:15px;color:rgba(255,255,255,.5)}
+  .rda-more{position:absolute;right:0;top:0;display:flex;align-items:center;gap:5px;font-size:15px}
+  .rda-app{position:absolute;width:90px;height:73px}
+  .rda-app .rd-ic{position:absolute;left:21px;top:0;width:48px;height:48px;border-radius:50%;overflow:hidden;background:#fff}
+  .rda-tag{position:absolute;left:43px;top:35.3px;height:12.3px;padding:0 1.5px;border-radius:2px;background:rgba(0,0,0,.6);color:#fff;font-size:9.5px;line-height:12.3px}
+  .rda-name{position:absolute;left:0;right:0;top:53px;text-align:center;font-size:15px;line-height:20px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 13px}
+  .rda-empty{position:absolute;left:0;right:0;top:636px;text-align:center;font-size:12.5px;color:rgba(255,255,255,.4)}
+  .rda-peek{position:absolute;left:0;right:0;top:797.3px;bottom:0;border-radius:8px 8px 0 0;background:#797393}
+  .rda-peek .nav{position:absolute;left:0;right:0;top:8px}
+` : `
   body{background:linear-gradient(129.2deg,rgb(13,13,25),rgb(66,61,84))}
   .rd{position:absolute;inset:0}
   .rd-title{position:absolute;left:0;right:0;top:48px;height:44px;line-height:44px;text-align:center;font-size:17px;font-weight:600;color:rgba(255,255,255,.9)}
@@ -1736,7 +1828,28 @@ SCREEN_CSS['oa-messages'] = (t) => `
   .po{margin-left:-4.2px}.pc{margin-right:-4.2px}.cp.hang{display:inline-block;width:0;white-space:nowrap}.cp.adj{margin-right:-4.2px}.nw{white-space:nowrap}.ph{display:inline-block;width:0;white-space:nowrap}.ph.fit{width:auto}
   .om-end{height:25px;margin-top:40px;display:flex;align-items:center;justify-content:center;gap:7px}
   .om-end i{width:36px;height:1px;background:#e5e5e5}.om-end b{width:4px;height:4px;border-radius:50%;background:#e5e5e5}`;
-const SCREENS = { 'oa-messages': oaMessages, 'recent-drawer': recentDrawer, 'wecom-group': wecomGroup, 'oa-more': oaMore, 'service-profile': serviceProfile, 'service-settings': serviceSettings, 'kf-folder': kfFolder, 'oa-folder': oaFolder, webview, 'share-picker': sharePicker, 'service-notifications': serviceNotifications, 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder, miniprogram: miniProgram };
+// 「公众号」 › person icon: the reader's own 公众号 page (oa-me.png, Android 8.0.79, 2026-12-02). Grey page, back and a
+// 「设置」 text button, then white cards 12dp from the edges (radius 8, 56.7dp rows, 17sp text at 29dp, #b2b2b2
+// chevron, #e5e5e5 lines from 27dp): 我关注的公众号 / 赞、收藏和最近阅读 / 赞赏和付费 / 划线和留言 / 稍后听和播放历史,
+// then 通知. 我关注的公众号 lists subscription accounts only (empty for an account that follows two service accounts).
+function oaMe(scene, t, dev) {
+  const groups = scene.groups || [[{ title: '我关注的公众号', simId: 'oame:following' }, { title: '赞、收藏和最近阅读' }, { title: '赞赏和付费' }, { title: '划线和留言' }, { title: '稍后听和播放历史' }], [{ title: '通知' }]];
+  const chev = `<svg width="9" height="15" viewBox="0 0 9 15" style="display:block"><path d="M1.5 1.5 7.5 7.5l-6 6" fill="none" stroke="#b2b2b2" stroke-width="1.6"/></svg>`;
+  const html = groups.map((g) => `<div class="om2-g">${g.map((r, i) => `<div class="om2-r"${sim(r)}><span>${esc(r.title)}</span>${chev}${i < g.length - 1 ? '<i></i>' : ''}</div>`).join('')}</div>`).join('');
+  return `${innerNav({ title: scene.title || '', right: [], bg: t.color.bg, sb: scene.statusBar }, t, dev).replace('<div class="nav-right2">', `<div class="nav-right2"><span class="om2-set"${sim({ simId: 'oame:settings' })}>${esc(scene.rightText || '设置')}</span>`)}
+    <div class="om2" style="top:${dev.statusBar + t.nav.height}px">${html}</div>${t.platform === 'android' ? '<div class="gesture"></div>' : ''}`;
+}
+SCREEN_CSS['oa-me'] = (t) => `
+  body{background:${t.color.bg}}
+  .back{position:absolute;left:16px;top:0;height:100%;display:flex;align-items:center}
+  .nav-right2{position:absolute;right:0;top:0;height:100%;display:flex;align-items:center}
+  .om2-set{margin-right:15.3px;font-size:17px;color:${t.color.text}}
+  .om2{position:absolute;left:12px;right:12.3px;padding-top:8px}
+  .om2-g{background:#fff;border-radius:8px;overflow:hidden;margin-bottom:8.3px}
+  .om2-r{position:relative;height:56.7px;display:flex;align-items:center;justify-content:space-between;padding:0 18.4px 0 17px;font-size:17px;color:${t.color.text}}
+  .om2-r i{position:absolute;left:15.3px;right:0;bottom:0;height:1px;transform:scaleY(.34);transform-origin:bottom;background:#e5e5e5}
+`;
+const SCREENS = { 'oa-me': oaMe, 'oa-messages': oaMessages, 'recent-drawer': recentDrawer, 'wecom-group': wecomGroup, 'oa-more': oaMore, 'service-profile': serviceProfile, 'service-settings': serviceSettings, 'kf-folder': kfFolder, 'oa-folder': oaFolder, webview, 'share-picker': sharePicker, 'service-notifications': serviceNotifications, 'chat-list': chatList, chat: chatPage, 'service-folder': serviceFolder, miniprogram: miniProgram };
 
 function renderHTML(scene) {
   const t = TOKENS[scene.version || DEFAULT_VERSION];
@@ -1788,9 +1901,12 @@ export const SCREEN_STATUS = {
 };
 SCREEN_STATUS.webview = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（微信内置浏览器外壳：× 、标题和域名、···）', uncalibrated: '网页本身是方案自己的内容；iOS 进度条样式还没和真机对过', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（服务通知「查看详情」打开的浏览器外壳；加载中标题只有域名、导航下 3dp 绿色进度条）', uncalibrated: '网页本身是方案自己的内容' } };
 SCREEN_STATUS['oa-messages'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（「公众号」→「1条新通知」→ 留言/赞/私信 的私信页，订阅号关注后的欢迎语）', uncalibrated: '留言、赞两个标签页没截到；长段中文比真机早一个字换行；安卓未截' };
+SCREEN_STATUS['oa-folder'].android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-02（没关注订阅号时只有「暂无消息」）', uncalibrated: '安卓有文章时的卡片、更多消息、看一看还没截到' };
+SCREEN_STATUS['oa-me'] = { calibrated: false, against: 'iOS 未比对', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-02（「公众号」右上角人像进入的我的页面）', uncalibrated: '点进去的各个列表没有做' } };
+SCREEN_STATUS['recent-drawer'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（「最近」，小程序图标在遮罩区）', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-02（「最近」：状态栏保留、「搜索」小按钮、最近使用 / 常用两段、底部露出会话列表标题栏；图标在遮罩区）', uncalibrated: '背景是壁纸模糊，画成一段渐变' } };
 SCREEN_STATUS['share-picker'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（「选择聊天」+「发送给」半屏）', uncalibrated: '多选模式、搜索结果还没做' };
 SCREEN_STATUS['chat-list'].android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01', uncalibrated: '状态栏图标是简化画法；字体按 MiSans 的位置对齐，Mac 上用苹方显示' };
-SCREEN_STATUS.chat.android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（服务号模板卡片、群聊小程序卡片、输入栏；服务号三项菜单栏、子菜单、键盘模式切换、「1条新消息」；客服会话：标题+「>」+主体名、自己的绿色气泡、发送失败「!」、「已接入智能助手」、蓝色选项行 msgmenu）', uncalibrated: 'iOS 的客服会话样式（副标题、发送失败、选项行）按安卓画，未校准；「N条新消息」：安卓只校准了底部（↓），iOS 只量了顶部（↑，chat-group.png 局部），另外两种未校准' };
+SCREEN_STATUS.chat.android = { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（长按消息的深色菜单、选中文字和「已复制」提示，2026-12-02；服务号模板卡片、群聊小程序卡片、输入栏；服务号三项菜单栏、子菜单、键盘模式切换、「1条新消息」；客服会话：标题+「>」+主体名、自己的绿色气泡、发送失败「!」、「已接入智能助手」、蓝色选项行 msgmenu）', uncalibrated: 'iOS 的客服会话样式（副标题、发送失败、选项行）按安卓画，未校准；「N条新消息」：安卓只校准了底部（↓），iOS 只量了顶部（↑，chat-group.png 局部），另外两种未校准' };
 SCREEN_STATUS['oa-more'] = { calibrated: true, against: 'iPhone 11 · iOS 26.7.3 · 微信 8.0.80 · 2026-12-01（「公众号」里的「更多消息」空状态）', uncalibrated: '有消息时的列表没截到，按会话行画；安卓未截' };
 SCREEN_STATUS['wecom-group'] = { calibrated: true, app: '企业微信 5.0.7', against: '小米 17 Pro Max · Android 16 · 企业微信 5.0.7 · 2026-12-02（群聊里的群机器人 news 图文卡片，单篇）', uncalibrated: '这是企业微信不是微信；iOS 企业微信、多篇图文、markdown/text/template_card 等其它机器人消息、群成员普通消息都没做；封面图在遮罩区' };
 SCREEN_STATUS['kf-folder'] = { calibrated: false, against: 'iOS 未截到真机', android: { calibrated: true, against: '小米 17 Pro Max · Android 16 · 微信 8.0.79 · 2026-12-01（「客服消息」入口内页）' } };

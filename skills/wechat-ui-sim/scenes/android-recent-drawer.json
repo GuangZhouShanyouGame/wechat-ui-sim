@@ -1,0 +1,7 @@
+{"name":"安卓 · 下拉会话列表「最近」（虚构）","screen":"recent-drawer","device":"xiaomi17promax","version":"android-8.0.79",
+ "statusBar":{"time":"20:30","battery":82},
+ "peekTitle":"微信(3)",
+ "sections":[
+  {"title":"最近使用的小程序","more":true,"apps":[
+   {"name":"小林学习","icon":"cartoon-girl"},{"name":"城市书店","icon":"brand-books","tag":true},{"name":"周末咖啡","icon":"latte"},{"name":"山野露营","icon":"starry-tent"}]},
+  {"title":"常用的小程序","apps":[{"name":"小林学习","icon":"cartoon-girl"},{"name":"周末咖啡","icon":"latte"}]}]}

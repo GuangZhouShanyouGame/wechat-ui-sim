@@ -91,6 +91,216 @@
   },
   {
    "platform": "android",
+   "key": "msgmenu-copy",
+   "file": "android/msgmenu-copy.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/chat-msg-menu-text.png",
+   "crop": [
+    274,
+    674,
+    66,
+    66
+   ],
+   "px": [
+    66,
+    66
+   ],
+   "pt": [
+    22.0,
+    22.0
+   ],
+   "note": "message long-press menu glyph (text message)"
+  },
+  {
+   "platform": "android",
+   "key": "msgmenu-delete",
+   "file": "android/msgmenu-delete.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/chat-msg-menu-text.png",
+   "crop": [
+    777,
+    674,
+    66,
+    66
+   ],
+   "px": [
+    66,
+    66
+   ],
+   "pt": [
+    22.0,
+    22.0
+   ],
+   "note": "message long-press menu glyph (text message)"
+  },
+  {
+   "platform": "android",
+   "key": "msgmenu-fav",
+   "file": "android/msgmenu-fav.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/chat-msg-menu-text.png",
+   "crop": [
+    609,
+    674,
+    66,
+    66
+   ],
+   "px": [
+    66,
+    66
+   ],
+   "pt": [
+    22.0,
+    22.0
+   ],
+   "note": "message long-press menu glyph (text message)"
+  },
+  {
+   "platform": "android",
+   "key": "msgmenu-forward",
+   "file": "android/msgmenu-forward.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/chat-msg-menu-text.png",
+   "crop": [
+    441,
+    674,
+    66,
+    66
+   ],
+   "px": [
+    66,
+    66
+   ],
+   "pt": [
+    22.0,
+    22.0
+   ],
+   "note": "message long-press menu glyph (text message)"
+  },
+  {
+   "platform": "android",
+   "key": "msgmenu-multi",
+   "file": "android/msgmenu-multi.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/chat-msg-menu-text.png",
+   "crop": [
+    944,
+    674,
+    66,
+    66
+   ],
+   "px": [
+    66,
+    66
+   ],
+   "pt": [
+    22.0,
+    22.0
+   ],
+   "note": "message long-press menu glyph (text message)"
+  },
+  {
+   "platform": "android",
+   "key": "msgmenu-quote",
+   "file": "android/msgmenu-quote.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/chat-msg-menu-text.png",
+   "crop": [
+    274,
+    892,
+    66,
+    66
+   ],
+   "px": [
+    66,
+    66
+   ],
+   "pt": [
+    22.0,
+    22.0
+   ],
+   "note": "message long-press menu glyph (text message)"
+  },
+  {
+   "platform": "android",
+   "key": "msgmenu-read",
+   "file": "android/msgmenu-read.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/chat-msg-menu-text.png",
+   "crop": [
+    609,
+    892,
+    66,
+    66
+   ],
+   "px": [
+    66,
+    66
+   ],
+   "pt": [
+    22.0,
+    22.0
+   ],
+   "note": "message long-press menu glyph (text message)"
+  },
+  {
+   "platform": "android",
+   "key": "msgmenu-remind",
+   "file": "android/msgmenu-remind.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/chat-msg-menu-text.png",
+   "crop": [
+    441,
+    892,
+    66,
+    66
+   ],
+   "px": [
+    66,
+    66
+   ],
+   "pt": [
+    22.0,
+    22.0
+   ],
+   "note": "message long-press menu glyph (text message)"
+  },
+  {
+   "platform": "android",
+   "key": "msgmenu-search",
+   "file": "android/msgmenu-search.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/chat-msg-menu-text.png",
+   "crop": [
+    944,
+    892,
+    66,
+    66
+   ],
+   "px": [
+    66,
+    66
+   ],
+   "pt": [
+    22.0,
+    22.0
+   ],
+   "note": "message long-press menu glyph (text message)"
+  },
+  {
+   "platform": "android",
+   "key": "msgmenu-translate",
+   "file": "android/msgmenu-translate.png",
+   "source": "android-16_wechat-8.0.79_xiaomi17promax/chat-msg-menu-text.png",
+   "crop": [
+    777,
+    892,
+    66,
+    66
+   ],
+   "px": [
+    66,
+    66
+   ],
+   "pt": [
+    22.0,
+    22.0
+   ],
+   "note": "message long-press menu glyph (text message)"
+  },
+  {
+   "platform": "android",
    "key": "service-folder",
    "px": [
     144,

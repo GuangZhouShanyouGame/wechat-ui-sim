@@ -69,7 +69,7 @@ Rules the renderer applies for you, matching the client:
 | `service-notifications` — the 「服务号通知」 / 「服务通知」 page: time separators and notice cards (app icon + name, title + bell, key/value rows, 查看详情); Android 「通知」 list with a top `banner` row (「二四 活页: [链接]  查看」) and service-account cards (`divider: true, bell: true`) | calibrated: iOS · 8.0.80 (「服务号通知」, one template card); Android · 8.0.79 (WeCom card; service-account list with banner) |
 | `service-folder` with `read: true` — the compact 「通知」 row shown once notices are read | calibrated: iOS · 8.0.80 |
 | `kf-folder` — inside the 「客服消息」 entry: one row per customer-service conversation; the chat itself is `chat` with `subtitle`, `titleArrow`, `failed` and `menu` (msgmenu choice lines) | calibrated: Android · 8.0.79 (folder 0.2%, chat 3.3%); iOS drawn the same, not calibrated |
-| `oa-folder` — inside the 「公众号」 entry: the newest article as a card (source, headline, thumbnail, 查看余下N条), 更多消息, 看一看; `noticePill` (「N条新通知」 after a followed account's 私信) | calibrated: iOS · 8.0.80 (pill 1.7%) |
+| `oa-folder` — inside the 「公众号」 entry: the newest article as a card (source, headline, thumbnail, 查看余下N条), 更多消息, 看一看; `noticePill` (「N条新通知」 after a followed account's 私信); `empty` (Android: only 「暂无消息」) | calibrated: iOS · 8.0.80 (pill 1.7%); Android empty state 0.3% |
 | `oa-messages` — the reader's 留言 / 赞 / 私信 page the pill opens (a subscription account's welcome 私信) | calibrated: iOS · 8.0.80 (1.1% with the body past the first paragraph masked; 3.7% unmasked, CJK wrap) |
 | `webview` — WeChat's in-app browser around your page: × close, title over domain, ···; `loading` draws the green line | calibrated: iOS · 8.0.80; Android · 8.0.79 (0.4%, loading frame titled by the domain 0.2%) (shell only; the page is yours) |
 | `share-picker` — 「选择聊天」 opened by 发给朋友 | calibrated: iOS · 8.0.80; Android · 8.0.79 (⌄ close, 「最近转发」 `recents`, 创建聊天 \| 转到WeCom) |
@@ -80,7 +80,9 @@ Rules the renderer applies for you, matching the client:
 | `hotspots` on any screen — tappable rectangles over your own content images (used by the interactive mode) | — |
 | `oa-more` — 「更多消息」 inside 「公众号」 | calibrated: iOS · 8.0.80 (empty state) |
 | chat-list row actions — iOS left swipe (`swipe`: 标为未读/标为已读 · 不显示 · 删除), Android long-press menu (`pressed` row + list `popup`, 取消置顶 on a pinned chat), rows marked unread, a newly pinned chat | calibrated: iOS · 8.0.80 (1.9%); Android · 8.0.79 (1.8–2.1%) |
-| `recent-drawer` — 「最近」 pulled down from the chat list: 搜索小程序, recently used mini programs, empty state | calibrated: iOS · 8.0.80 (1.0%). Android not built |
+| `recent-drawer` — 「最近」 pulled down from the chat list: 搜索小程序, recently used mini programs, empty state; on Android `sections` (最近使用的 / 常用的小程序) and the chat-list header on the peeking bar | calibrated: iOS · 8.0.80 (1.0%); Android · 8.0.79 (1.5%) |
+| message long-press (`chat` with `msgMenu`) — the dark action panel on a message, the text selected (`selected`) or the card greyed (`pressed`); 复制 → the phone's 「已复制」 toast | calibrated: Android · 8.0.79 (2.3%, toast 2.7%). iOS not built |
+| `oa-me` — the reader's own 公众号 page (the person icon in 「公众号」) | calibrated: Android · 8.0.79 (0.9%) |
 | `wecom-group` — **企业微信 5.0.7**, not WeChat: a WeCom group chat with a 群机器人 (webhook) news card | calibrated: Android 16 · 企业微信 5.0.7 (2.0%, cover masked). iOS WeCom and other robot message types not built |
 | phone-number / user-info authorisation half-screens | not built (no device capture yet) |
 

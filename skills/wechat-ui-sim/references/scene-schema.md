@@ -68,6 +68,8 @@ Customer-service chats (微信客服 / 小程序客服, kf-chat.png on Android) 
 | `right` | `["person"]` | nav icons on the right: `person` (`data-sim="nav:person"`), `search`, `more` (`nav:more`) |
 | `muted` | false | muted bell after the title (an account or chat with 消息免打扰 on) |
 | `backBadge` | | number in the grey pill next to the back arrow |
+| `msgsTop` | | offset of the first message from the top of the message area (points): pins the list there instead of anchoring it to the bottom, to reproduce a chat scrolled into its history |
+| `msgMenu` | | long-press menu on a message (Android 8.0.79): `{at, items, left, top, arrowX, below}`. `at` = the held message's `simId`; without `top` the menu is placed on it (above, or below when there is no room). `items` default to the text-message set 复制 转发 收藏 删除 多选 / 引用 提醒 连续朗读 翻译 搜一搜; a link card has no 复制. Each action is `data-sim="msgact:<copy|forward|fav|delete|multi|quote|remind|read|translate|search>"`; the backdrop is `msgact:close`. On the held message set `selected: true` (text: highlighted with two green handles) or `pressed: true` (link card: greyed) |
 | `navDivider` | false | hairline under the nav bar (WeChat shows it once messages scroll under it) |
 | `input` | | `{"placeholder": "可按住 转文字"}` or `{"text": "…"}` for the input bar |
 | `messages` | [] | top to bottom; when they overflow, the page sticks to the bottom like the phone |
@@ -168,6 +170,11 @@ Calibrated on Android 8.0.79 (0.18%).
 | `feed` | | 看一看 articles below the header, each `{title, image, imageHeight, source, simId}`: white rounded card, title (up to two lines), a 366pt-wide picture (`imageHeight`, default 155), grey source name. Calibrated on iOS 8.0.80. |
 | `videos` | | up to two 看一看 video tiles `{image, simId}` side by side under the feed (260pt tall, play button) |
 | `scrollY` | `0` | scrolls the content up by this many points (to show the feed) |
+| `empty` | | `true` (or a text) = nothing but 「暂无消息」 under the nav: Android 8.0.79, an account that follows no subscription account |
+
+## `oa-me` — the reader's own 公众号 page (the person icon in 「公众号」)
+
+Grey page, back and a 「设置」 text button (`rightText`), then white rounded cards: `groups: [[{title, simId}], …]`, default 我关注的公众号 / 赞、收藏和最近阅读 / 赞赏和付费 / 划线和留言 / 稍后听和播放历史, then 通知. Calibrated on Android 8.0.79 (0.9%).
 
 ## `webview` — WeChat's in-app browser
 
@@ -253,14 +260,16 @@ Calibrated on iOS 8.0.80 (a subscription account's welcome 私信). Long CJK tex
 
 `title` (default `更多消息`), `chats`: ordinary chat rows. With no `chats` it is the empty page WeChat shows (nav bar only). Calibrated on iOS 8.0.80 (empty state).
 
-## `recent-drawer` — 「最近」, pulled down from the chat list (iOS)
+## `recent-drawer` — 「最近」, pulled down from the chat list
 
 | field | | |
 |---|---|---|
 | `apps` | [] | up to 8 recently used mini programs, four per row: `{name, icon (any avatar value), tag (true = 体验版, or text), simId}` |
 | `title`, `searchPlaceholder`, `hint`, `sectionTitle`, `emptyText`, `peekTitle` | 最近, 搜索小程序, 听音乐可前往「发现 > 听一听」, 最近使用的小程序, 刚刚看过的直播、视频、文章等将出现在这里。, 微信 | `hint: false` hides the hint |
 
-No status bar; the bottom 「微信 ⊕」 bar is `data-sim="drawer:close"`. Calibrated on iOS 8.0.80 (1.0%, icons masked). Android not built.
+No status bar; the bottom 「微信 ⊕」 bar is `data-sim="drawer:close"`. Calibrated on iOS 8.0.80 (1.0%, icons masked).
+
+Android (`version: "android-8.0.79"`) keeps the status bar (`statusBar`), puts a small 「搜索」 pill (`searchLabel`) right of the title, has no hint, and takes titled sections instead of one grid: `sections: [{title, more, apps}]` (`more: true` = 「更多 >」; up to 8 apps each, 4 per row). `peekTitle` is the chat-list title with its count (`WeChat(4)` on an English phone); the bar also repeats the search and + icons. `apps` alone still works (one 「最近使用的小程序」 section). Calibrated on Android 8.0.79 (1.5%, icons masked).
 
 ## `wecom-group` — 企业微信 5.0.7 group chat with a group-robot news card
 
