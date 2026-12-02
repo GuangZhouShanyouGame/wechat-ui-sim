@@ -705,7 +705,7 @@ const SCREEN_CSS = {
   .mb-it{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;letter-spacing:-0.4px;color:#191919}
   .mb-div{position:absolute;left:0;top:8px;width:.5px;height:40px;background:#dedede}
   .mb-mk{display:flex;margin-top:1px}
-  .mb-sub{display:flex;margin-left:4px;margin-top:1px}
+  .mb-sub{display:flex;margin-left:-1px;margin-top:-0.5px}
   .sm-shade{position:absolute;inset:0;z-index:8}
   .sm{position:absolute;z-index:9;background:#f7f7f7;border-radius:8px;padding:2.5px 0 3px;box-shadow:0 0 0 .5px rgba(0,0,0,.02)}
   .sm-r{position:relative;height:43.5px;display:flex;align-items:center;padding:0 12px;white-space:nowrap;font-size:15px;letter-spacing:-0.2px;color:#191919}
@@ -731,7 +731,7 @@ const SCREEN_CSS = {
   .sm-a .sm-link{margin-left:3.6px;transform:scale(1.3)}.sm-a .sm-chat{margin-left:7.7px;transform:scale(.89)}
   .msgs-in{padding-top:10px}` : ''}
   .ib-mdiv{position:absolute;left:48px;top:8px;width:.5px;height:40px;background:#dedede}
-  .m-lmk{display:inline-block;vertical-align:${c.linkMark?.shift ?? -2.6}px;margin:0 ${c.linkMark?.mr ?? 1.6}px 0 ${c.linkMark?.ml ?? 4}px}
+  .m-lmk{display:inline-block;vertical-align:${c.linkMark?.shift ?? -2.6}px;margin:0 ${c.linkMark?.mr ?? 1.6}px 0 ${c.linkMark?.ml ?? 6.5}px}
   .ib-ic{position:absolute;top:${ib.fieldTop + ib.fieldHeight / 2 - ib.iconSize / 2}px}
   .ib-mic{position:absolute;right:${ib.micRight ?? 14}px;top:50%;transform:translateY(-50%);display:flex}
   .ib-caret{position:absolute;left:${(ib.caret || {}).x}px;top:50%;width:2px;height:${(ib.caret || {}).h}px;margin-top:${-((ib.caret || {}).h || 0) / 2}px;border-radius:1px;background:${t.color.green}}
