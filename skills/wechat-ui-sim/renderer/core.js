@@ -758,13 +758,14 @@ const SCREEN_CSS = {
   .of-si{width:16px;height:16px;border-radius:50%;overflow:hidden;flex:none}
   .of-sn{font-size:15px;font-weight:600;color:#576b95;letter-spacing:-0.24px}
   .of-x{margin-left:auto}
-  .of-body{position:absolute;left:16px;right:16px;top:53px;display:flex;gap:20px}
+  .of-body{position:absolute;left:16px;right:16px;top:50.5px;display:flex;gap:20px}
   .of-txt{flex:1;min-width:0}
   .of-h{font-size:17px;line-height:25.5px;letter-spacing:-0.41px;color:#1a1a1a;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .of-m{margin-top:2px;font-size:14px;letter-spacing:-0.24px;color:#b2b2b2}
   .of-th{flex:none;width:64px;height:64px;background:#f2f2f2;overflow:hidden;margin-top:-1px}
   .of-more{position:absolute;left:16px;right:16px;top:139px;height:48px;border-top:.5px solid #e5e5e5;display:flex;align-items:center;justify-content:space-between;font-size:14px;letter-spacing:-0.24px;color:#576b95}
-  .of-ms{height:85px;display:flex;align-items:center;justify-content:center;gap:2px;font-size:14px;letter-spacing:-0.24px;color:#9a9a9a}
+  .of-more>svg{margin-right:3.5px}
+  .of-ms{height:82px;display:flex;align-items:center;justify-content:center;gap:2px;font-size:14px;letter-spacing:-0.24px;color:#9a9a9a}
   .of-feed{padding:0 16px;font-size:17px;font-weight:600;letter-spacing:-0.41px;color:#1a1a1a;line-height:24px}
   .of-k{margin:13px 8px 0;background:#fff;border-radius:8px;padding:14px 16px 10.5px}
   .of-kh{font-size:17px;line-height:24.5px;color:#1a1a1a;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
