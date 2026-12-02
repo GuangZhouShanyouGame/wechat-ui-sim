@@ -360,7 +360,7 @@ function message(m, t, prev) {
         ${m.bell === false ? '' : `<span class="tc-ic" style="right:55px">${icon('bellring-on-outlined', 18, tc.iconColor)}</span>`}
         <span class="tc-ic" style="right:19px">${icon('more-outlined', 24, tc.iconColor)}</span></div>
       <div class="tc-rows">${rows}</div>
-      <div class="tc-act"><span>${esc(m.action || '查看详情')}</span><span class="tc-chev">${icon('arrow-outlined', 24, '#b2b2b2')}</span></div>
+      <div class="tc-act"><span>${esc(m.action || '查看详情')}</span><span class="tc-chev">${icon('arrow-outlined', 24, tc.chevColor || '#b2b2b2')}</span></div>
     </div>`;
   }
   const me = m.from === 'me';
@@ -1345,6 +1345,7 @@ function androidCss(t, dev) {
   .sf-tipx{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:20px;color:#b2b2b2}
   .tx{letter-spacing:${t.chat.tracking ?? -0.41}px} /* MiSans sets CJK about 16.1dp apart at 17sp */
   .msg:has(.m-name) .m-av{margin-top:-3px} /* a named sender's avatar sits 3dp above the name line (group-chat-miniprogram-card.png) */
+  .tc-act{margin:0 16px}.tc-chev{margin-right:-3.4px} /* 查看详情 rule inset 16dp both sides, chevron 15.3dp from the card edge */
   .ph{display:inline;width:auto} /* Android does not hang a paragraph-final 。！？ past the bubble edge (kf-chat.png) */
   .bubble.tx:not(.named){line-height:${t.chat.plainLine || t.chat.lineHeight}px;padding-top:${(t.chat.plainPadV ?? t.chat.padV) + 0.5}px;padding-bottom:${(t.chat.plainPadV ?? t.chat.padV) - 0.5}px}
   .gesture{position:absolute;left:50%;bottom:7.3px;width:151.6px;height:3.4px;margin-left:-75.8px;border-radius:2px;background:${c.gestureBar}}
