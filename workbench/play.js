@@ -3,6 +3,7 @@
 // use); every screen is drawn by the shared renderer core.
 import { createRenderer, ICON_NAMES } from '../skills/wechat-ui-sim/renderer/core.js';
 import { createWorld, act, view, targets, RULES } from '../skills/wechat-ui-sim/sim/world.js';
+import { loadOfficial } from './official.js';
 
 const BASE = new URL('../skills/wechat-ui-sim/', import.meta.url);
 const $ = (id) => document.getElementById(id);
@@ -33,7 +34,8 @@ async function boot() {
   const avatars = JSON.parse(await text(new URL('renderer/avatars/index.json', BASE)));
   const uris = {};
   await Promise.all(avatars.map(async (a) => { uris[a.id] = await dataURL(new URL(`renderer/avatars/${a.id}.jpg`, BASE)); }));
-  renderer = createRenderer({ icons, avatars, avatarSrc: (id) => uris[id] || '' });
+  const official = await loadOfficial(BASE, dataURL);
+  renderer = createRenderer({ icons, avatars, avatarSrc: (id) => uris[id] || '', official });
 
   const worlds = JSON.parse(await text(new URL('sim/worlds/index.json', BASE)));
   for (const w of worlds) $('world').append(el('option', { value: w.file, text: w.label }));

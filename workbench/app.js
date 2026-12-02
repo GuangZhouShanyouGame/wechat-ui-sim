@@ -3,6 +3,7 @@
 import {
   createRenderer, ICON_NAMES, DEVICES, SCREEN_STATUS, DEFAULT_DEVICE, DEFAULT_VERSION, TOKENS,
 } from '../skills/wechat-ui-sim/renderer/core.js';
+import { loadOfficial } from './official.js';
 
 const BASE = new URL('../skills/wechat-ui-sim/', import.meta.url);
 const STORE_KEY = 'wechat-ui-sim.scene.v1';
@@ -88,7 +89,8 @@ async function boot() {
   await Promise.all(avatars.map(async (a) => {
     avatarUris[a.id] = await toDataURL(new URL(`renderer/avatars/${a.id}.jpg`, BASE));
   }));
-  renderer = createRenderer({ icons, avatars, avatarSrc: (id) => avatarUris[id] || '' });
+  const official = await loadOfficial(BASE, toDataURL);
+  renderer = createRenderer({ icons, avatars, avatarSrc: (id) => avatarUris[id] || '', official });
 
   for (const [k] of Object.entries(DEVICES)) $('device').append(el('option', { value: k, text: DEVICE_LABEL[k] || k }));
   for (const p of PRESETS) $('preset').append(el('option', { value: p.file ?? '__blank', text: p.label }));
