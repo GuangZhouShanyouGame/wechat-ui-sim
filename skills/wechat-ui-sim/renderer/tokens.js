@@ -118,7 +118,7 @@ TOKENS['android-8.0.79'] = {
   tabbar: { height: 56, homeIndicator: 16, iconSize: 28, labelSize: 12, top: 5.4, labelGap: -0.6, badgeX: 20, badgeY: -0.5, dotStyle: 'right:-3px;top:1px;width:8px;height:8px' },
   // Chat page, measured from service-chat-template-cards.png (Android golden).
   // kf-chat.png: un-named bubbles 12dp apart, 24dp text lines with 8.3dp padding, 9dp after a time stamp.
-  chat: { ...IOS.chat, shortAlign: 'center', meBubble: '#a9ea7a', linkMark: { size: 21.5, ml: 9.7, mr: 9, shift: -2.5 }, beforeTime: 15, afterTime: 14, timeSize: 11.6, timeColor: '#a5a5a5', cardAfterTime: 6, cardGap: 6, afterSystem: 12.5, sysBefore: 13, namedTop: 16, plainGap: 12, plainAfterTime: 10.3, maxBubble: 278, tracking: -0.7, plainLine: 24.5, plainPadV: 8.3, failed: '#e66b66', failedSize: 21.7, failedGap: 8.3, menuColor: '#576b95' },
+  chat: { ...IOS.chat, shortAlign: 'center', meBubble: '#a9ea7a', linkMark: { size: 21.5, ml: 9.7, mr: 9, shift: -2.5 }, beforeTime: 15, afterTime: 14, timeSize: 11.6, timeColor: '#a5a5a5', cardAfterTime: 6, cardGap: 6, afterCard: 14.4, afterSystem: 12.5, sysBefore: 13, namedTop: 16, plainGap: 12, plainAfterTime: 10.3, maxBubble: 278, tracking: -0.7, plainLine: 24.5, plainPadV: 8.3, failed: '#e66b66', failedSize: 21.7, failedGap: 8.3, menuColor: '#576b95' },
   inputBar: { ...IOS.inputBar, height: 56.3, bg: '#f7f7f7', line: '#d2d2d2', fieldTop: 9, fieldHeight: 39, fieldLeft: 48.7, fieldRight: 88.7, iconSize: 32, voiceX: 24, emojiX: 336, plusX: 376, mic: 20, micRight: 12 },
   sheets: { ...IOS.sheets,
     // mp-subscribe-auth-popup.png / mp-privacy-sheet.png (Android): sheets sit higher, 24dp side padding, buttons 117dp / 132dp.
@@ -133,7 +133,7 @@ TOKENS['android-8.0.79'] = {
   mpCard: { ...IOS.mpCard, footer: 33.3, footerPadT: 12.3, footerSize: 10.5, footerIcon: '#7a8bdc', footerIconW: 9.6, footerGap: 3.7, footerPadL: 6.7, footerLine: { inset: 6.3, top: 12 } },
   serviceFolder: { ...IOS.serviceFolder, tile: 187.3, tileGap: 8.3, tileImage: 250, tileHeight: 331 },
   miniProgram: { ...IOS.miniProgram, capX: 294.7, capY: 56, capW: 96, capH: 32, homeX: 14, backX: 16, titleWeight: 500 },
-  templateCard: { ...IOS.templateCard, x: 16, radius: 8, padTop: 15.7, padX: 16.7, titleSize: 16.5, rowSize: 15, rowHeight: 31, valueX: 87.3, tracking: -0.6, chevColor: '#e3e3e3', actionHeight: 44.3, rowsTop: 18.5, rowsBottom: 20.5, actionSize: 15 },
+  templateCard: { ...IOS.templateCard, x: 16, radius: 8, padTop: 15.7, padX: 16.7, titleSize: 16.5, rowSize: 15, rowHeight: 31, valueX: 87.3, tracking: -0.6, wrapLine: 21, chevColor: '#e3e3e3', actionHeight: 44.3, rowsTop: 18.5, rowsBottom: 20.5, actionSize: 15 },
 };
 
 
