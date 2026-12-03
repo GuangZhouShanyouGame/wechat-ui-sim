@@ -53,11 +53,13 @@ const SCENARIOS = [
   {
     // A step with `on` plays on that platform only: iOS rows swipe (no 置顶 there), Android rows long-press.
     id: 'rows', label: '置顶和标为未读', world: 'row-actions.json',
-    prompt: '用户把我们的服务号置顶或标为未读，会话列表会怎么变？iOS 和安卓一样吗？',
+    prompt: '用户把我们的服务号置顶、标为未读，或者让某个会话「不显示」，会话列表会怎么变？iOS 和安卓一样吗？',
     demo: [
       { tap: /^hold:coffee$/ }, { tap: /^rowmenu:unread$/ },
       { tap: /^hold:chen$/, on: 'android' }, { tap: /^rowmenu:pin$/, on: 'android' },
       { tap: /^chat:coffee$/, on: 'ios' }, { type: 'back', on: 'ios' },
+      { tap: /^hold:files$/ }, { tap: /^rowmenu:hide$/ }, { tap: /^rowmenu:hide$/, on: 'ios' },
+      { tap: /^sheet:ok$/, on: 'android' }, { tap: /^rowhide:confirm$/, on: 'android' },
     ],
   },
   {

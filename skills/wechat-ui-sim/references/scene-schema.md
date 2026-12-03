@@ -397,7 +397,7 @@ Opened from the chat-list search (`search:open`). `query` ('' = empty page), `re
 
 - `cover` (image), `me: {name, avatar}`: the top of the feed; first post at 422dp. Or `top` (dp, may be negative): a scrolled feed under a grey 「朋友圈」 nav, the first post's hairline at `top`.
 - `posts: [{name, avatar, text, images, orient, link: {title, thumb}, time, location, likes: [names], comments: [{name, to, text}]}]`: one image is 150×200 (`orient: "landscape"`: 200×150); 2–9 make a 99dp grid (4 → 2×2); `link` is the grey link / music card. A name with an emoji makes its line taller, as on the phone.
-- Targets `nav:back`, `moments:camera`, `moments:more:<i>` (the ·· button; the like / comment menu is not built). Android-calibrated; iOS uses the same layout.
+- Targets `nav:back`, `moments:camera`, `moments:more:<i>` (the ·· button; `menu` below opens its box). Both platforms calibrated; iOS has its own metrics (378pt cover reading 「轻触设置相册封面」 when empty, 43pt avatars, 86pt grid, single image 180pt on its long side). `full: true` on a post adds the blue 「全文」 under a folded text (`moments:full:<i>`).
 
 ## `nicknameStrip` — 「用微信昵称」
 
@@ -424,3 +424,13 @@ Opened from the chat-list search (`search:open`). `query` ('' = empty page), `re
 - iOS 删除 confirm is `sheet: {kind: "actions", title: "是否删除该条消息?", items: [{text: "确定", red: true}]}` (1.0%).
 - `chat-list` `netError: true` (or a text) — the pink 「当前无法连接网络，可检查网络设置是否正常。」 strip with a red ! above the rows (and above `desktopBar`). Android 2.1%; iOS drawn the same, not captured.
 - `moments` `menu: <post index>` — the ·· popup: a #4c4c4c box left of the ··, ♡ 赞 | ▭ 评论 (`moments:like:<i>`, `moments:comment:<i>`; a post with `liked: true` reads 取消), the rest of the page closes it (`moments:menu:close`). Android 1.7%.
+
+## Loop 24 additions
+
+- `chat-list` `netError` on iOS: the title reads 「微信 (未连接)」 and the strip is iOS's own — 48pt, #feeded, 「当前网络不可用，请检查你的网络设置」, a chevron at the right (2.1%). Android unchanged.
+- Chat row `swipe: {confirm: "不显示该聊天"}` (or `{text, bg, simId}`) — iOS: after 不显示 the buttons become one orange 252pt confirm (`rowhide:confirm` by default) (2.0%).
+- Android hide / delete a chat: `sheet: {kind: "tip", title: "不显示聊天后，聊天记录将不会被删除", text: "通过搜索聊天内容，可以找回这个聊天。", button: "我知道了"}` (first time only), then `alert` 「不显示该聊天?」 取消 | 不显示 (#eb5048); 删除该聊天 → `alert` 「删除后，将清空记录同时不显示聊天」 取消 | 删除 (1.3–2.3%).
+- A muted group with several unread shows `preview: "[3条] LLLL: …"` (iOS, space) / `"[3条]X: …"` (Android, no space) — just preview text; the engine writes it (rule mutedCountPrefix).
+- `chat` `noticeBar: {text, simId}` — the white 群公告 bar with an orange horn under the nav (iOS from 100pt, Android 96.3dp with a hairline under it); pair it with `msgsTop` so the first message clears it. Text message `todo: true` adds the blue 「设为群待办」 under the bubble (the owner's own notice, iOS). The notice itself is a text message 「群公告\n<text>」. iOS 1.8%, Android 1.9%.
+- `group-info`: `notice` (text) shows under 「群公告」 in a taller row; `owner: true` adds 「群管理」; `muted: true` adds the indented 「折叠该聊天」 (`folded`) and 「以下消息仍通知」 › 「@我、@所有人和群公告」 rows (Android also a bell after the title); `canRemove: true` the − tile. iOS 2.2%, Android 2.1–2.2%.
+- `discover` on iOS now lists 「朋友圈」 first by default (as with 朋友圈 shown in 发现页管理); a row takes `thumb` + `dot` for the newest poster (1.0%).

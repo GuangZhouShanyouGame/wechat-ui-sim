@@ -99,12 +99,13 @@ Rules the renderer applies for you, matching the client:
 | `moments-compose` — 分享到朋友圈 compose page for a shared link | calibrated: iOS · 8.0.80 (0.7%), Android · 8.0.79 (1.4%) |
 | `search` — 搜索 page from the chat-list search: 最近在搜, or results per kind (联系人 / 群聊) with the query in green, 搜索网络结果 and suggestions | calibrated: iOS · 8.0.80 (0.5–1.3%), Android · 8.0.79 (0.4–0.6%) |
 | `article` — a 公众号 article page with WeChat's bottom bar (account, 赞 / 分享 / 推荐 / 留言 counts) | calibrated: iOS · 8.0.80 (0.5%), Android · 8.0.79 (0.9%) |
-| `moments` — 朋友圈 feed: cover, posts with text, one picture or a grid, link / music card, time + location, ··, likes and comments | calibrated: Android · 8.0.79 (0.5–1.5%); iOS drawn with the Android layout, not calibrated |
+| `moments` — 朋友圈 feed: cover, posts with text, one picture or a grid, link / music card, time + location, ··, likes and comments | calibrated: Android · 8.0.79 (0.5–1.5%), iOS · 8.0.80 (2.0–2.7%; likes / comments boxes still drawn with the Android layout) |
 | `nicknameStrip` — the 「用微信昵称」 strip above the keyboard in a mini program's nickname field | calibrated: iOS · 8.0.80 (0.1%), Android · 8.0.79 (0.2%) |
 | `plusMenu` on Android, `oa-folder` push cards (`groups`) on Android, Android first-拍一拍 tip (`sheet: {kind: "tip"}`) | calibrated: Android · 8.0.79 (0.2–1.8%) |
 | `location` / `card` / `file` / `video` / `channels` / `record` messages, their chat-row previews, the `chat-record` page, 多选 › 转发 sheet, and the article ··· menu (`sheet: {kind: "article-menu"}`) | calibrated: iOS · 8.0.80 (0.6–2.1%; file and video drawn like Android, not captured), Android · 8.0.79 (0.9–2.0%) |
-| mini-program location sheet (`sheet: {kind: "mp-location"}`), 收藏 bar (`favToast`), titled `alert` (iOS first 收藏), 删除 confirm (Android `alert` with two buttons, iOS `actions` sheet), the 朋友圈 ·· menu (`moments` `menu`), the no-network strip (`chat-list` `netError`) | calibrated: iOS · 8.0.80 (0.8–1.1%), Android · 8.0.79 (1.3–2.1%); iOS 朋友圈 menu and iOS no-network strip drawn like Android, not captured |
-| [N条] previews, 逐条转发 | not built |
+| mini-program location sheet (`sheet: {kind: "mp-location"}`), 收藏 bar (`favToast`), titled `alert` (iOS first 收藏), 删除 confirm (Android `alert` with two buttons, iOS `actions` sheet), the 朋友圈 ·· menu (`moments` `menu`), the no-network strip (`chat-list` `netError`) | calibrated: iOS · 8.0.80 (0.8–1.1%), Android · 8.0.79 (1.3–2.1%); iOS 朋友圈 menu and no-network strip captured in loop 24 |
+| iOS 朋友圈 feed (`moments`, own iOS metrics, `full`), iOS no-network title + strip, iOS hide confirm (`swipe.confirm`), Android hide tip / confirm and 删除该聊天 confirm, muted 「[N条]」 rows, 群公告 bar + message (`noticeBar`, `todo`), 聊天信息 with notice / 群管理 / muted sub-rows, iOS 发现 with 朋友圈 | calibrated: iOS · 8.0.80 (1.0–2.7%), Android · 8.0.79 (1.3–2.3%) |
+| 逐条转发, 视频号 feed | not built |
 
 
 For Android, put `"version": "android-8.0.79", "device": "xiaomi17promax"` in the scene; the default stays iOS.

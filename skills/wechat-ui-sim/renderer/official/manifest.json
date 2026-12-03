@@ -2785,6 +2785,27 @@
   },
   {
    "platform": "ios",
+   "key": "disc-moments",
+   "file": "ios/disc-moments.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/discover-moments-on.png",
+   "crop": [
+    32,
+    218,
+    48,
+    48
+   ],
+   "px": [
+    48,
+    48
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "发现 page row icon (20pt glyph on white)"
+  },
+  {
+   "platform": "ios",
    "key": "disc-channels",
    "file": "ios/disc-channels.png",
    "source": "ios-26.7.3_wechat-8.0.80_iphone11/discover-loop21.png",

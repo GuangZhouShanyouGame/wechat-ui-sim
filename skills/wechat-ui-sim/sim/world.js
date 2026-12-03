@@ -37,8 +37,10 @@ export const RULES = {
   markUnread: { source: 'verified', note: '标为未读 puts an unread mark on the row without moving it: a red 「1」 that counts toward 微信 (N) and the tab badge on an unmuted chat, a red dot and no change to 微信 (N) on a muted one; 标为已读 removes it (iOS 8.0.80 文件传输助手, Android 8.0.79 文件传输助手 and the muted 24小助理, 2026-12-01).' },
   markUnreadOpen: { source: 'verified', note: 'Opening a chat marked unread clears the mark: 文件传输助手 marked unread (微信 (2)), opened, back — no badge, 微信 (1) (iOS 8.0.80, 2026-12-01). Inside the chat the back button already counted only the other unread chats. Same on Android 8.0.79 (2026-12-02): a 1:1 chat marked unread, WeChat(5); opened — back badge 4; back — no badge, WeChat(4).' },
   rowPin: { source: { ios: 'verified', android: 'verified' }, note: '置顶该聊天 (Android long-press menu) puts the chat at the very top of the pinned block — above pinned chats with newer messages, so pinned chats are ordered by when they were pinned — with the grey pinned background; the phone shows its own toast 「已置顶」 (WeChat icon + text). On a pinned person chat the menu reads 标为未读 / 取消置顶 / 不显示该聊天 / 删除该聊天, and 取消置顶 puts the row back by time with 「已取消置顶」 (Android 8.0.79, 文件传输助手, 2026-12-01; undone). On iOS pinning is in chat details → 置顶聊天. iOS 8.0.80 (2026-12-01, 文件传输助手): pinning is the 置顶聊天 switch in the chat\'s 聊天详情 (··· in the chat); no toast. The chat goes to the top of the pinned block, above the pinned 二四 活页 with a newer message, as on Android. Switched off, it does not go back by time: it sits at the top of the unpinned rows (above the newer 公众号 row) until a newer message arrives elsewhere, i.e. it sorts as of the unpin.' },
-  rowHide: { source: 'assumed', note: '不显示（该聊天）: the row leaves the list and comes back with the next message; not triggered on a device.' },
-  rowDelete: { source: 'assumed', note: '删除（该聊天）: the row and its messages go; not triggered on a device (it would really delete history).' },
+  rowHide: { source: { ios: 'verified', android: 'verified' }, note: '不显示（该聊天）: the row leaves the list without a toast and comes back with the next message; opening the chat from search does not bring it back. iOS 8.0.80: swipe › 不显示 turns the buttons into one orange 「不显示该聊天」, a second tap hides. Android 8.0.79: long-press › 不显示该聊天 shows, the first time only, a sheet 「不显示聊天后，聊天记录将不会被删除 / 通过搜索聊天内容，可以找回这个聊天。」 [我知道了], then the alert 「不显示该聊天?」 取消 | 不显示 (red). Both on 文件传输助手, 2026-12-02; a 「回来」 sent to it brought the row back.' },
+  rowDelete: { source: { ios: 'assumed', android: 'verified' }, note: '删除（该聊天）: the row and its messages go, no toast. Android 8.0.79 (文件传输助手, 2026-12-02): long-press › 删除该聊天 → alert 「删除后，将清空记录同时不显示聊天」 取消 | 删除 (red). iOS not triggered (assumed: no confirm step is drawn).' },
+  mutedCountPrefix: { source: { ios: 'verified', android: 'verified' }, note: 'A muted group with more than one unread message prefixes its preview with the count: iOS 「[3条] LLLL: 测试 N条 3」 (with a space), Android 「[3条]小叶同学群发助手2: 回测 N条 3」 (no space); red dot and bell, 微信 (N) unchanged (模拟器测试群, 2026-12-02, three messages each way).' },
+  groupNoticePost: { source: { ios: 'verified', android: 'verified' }, note: 'The owner posts a 群公告 from 聊天信息 › 群公告 (编辑 › 完成 › 「发布该公告会通知全部群成员」 发布). It lands in the chat as the owner\'s text 「群公告\\n<text>」 — on the owner\'s side with a blue 「设为群待办」 under it — and a white bar with an orange horn and the text sits under the nav until the notice is read; the chat-row preview is the notice text (「<owner>: <text>」 for members). 聊天信息 then shows the text under 「群公告」. No pop-up on the member\'s side (Android, 2026-12-02 模拟器测试群).' },
   recentDrawer: { source: 'verified', note: 'Pulling the chat list down opens 「最近」. iOS 8.0.80: no status bar, dark blurred backdrop, 搜索小程序, the 「听音乐可前往「发现 > 听一听」」 hint, 「最近使用的小程序」 as round icons four per row (体验版 tag on trial builds), 「刚刚看过的直播、视频、文章等将出现在这里。」, and the chat list peeking up as a 「微信 ⊕」 bar that closes it (2026-12-01); the bar carries the count, 「微信 (3)」, and once a mini program is in 我的小程序 a second section 「常用的小程序」 follows, the empty-state line moving down under it (2026-12-02). Android 8.0.79: the status bar stays, a small 「搜索」 pill sits right of the title instead of the field, no 听一听 hint, two titled sections 「最近使用的小程序」 (更多 >) and 「常用的小程序」, and the peeking bar repeats the chat-list header (WeChat(N), search, +); tapping it closes the drawer (2026-12-02).' },
   oaFolderEmpty: { source: { ios: 'assumed', android: 'verified' }, note: 'Android 8.0.79 (2026-12-02), an account that follows no subscription account: 「公众号」 still has its row (no preview) and opens to 「暂无消息」 alone under the search and person icons — no card, 更多消息 or 看一看. iOS not checked (the iOS test account follows subscription accounts).' },
   oaMe: { source: { ios: 'verified', android: 'verified' }, note: 'The person icon in 「公众号」 opens the reader\'s own page (Android 8.0.79, 2026-12-02): 设置 at the top right, then 我关注的公众号 / 赞、收藏和最近阅读 / 赞赏和付费 / 划线和留言 / 稍后听和播放历史, then 通知. 我关注的公众号 (tabs 最近更新 / 最近关注) said 「暂无关注的公众号」 although the account follows two service accounts: it lists subscription accounts only. iOS 8.0.80 (golden oa-me.png) shows the same list plus a 浏览身份 row on top (and 我的公众号 for an account owner), but the simulator draws the Android layout on iOS, and the subscription-only 我关注的公众号 was not checked there. Checked on iOS 8.0.80 (2026-12-01): the same rows with 浏览身份 (the reader\'s name and avatar) on top, and 我的公众号 with the owned account below 通知 for an account owner; 我关注的公众号 listed only the subscription account 36氪, not the three service accounts the reader follows — subscription accounts only, as on Android.' },
@@ -151,7 +153,7 @@ export const RULES = {
   plusPanel: { source: { ios: 'verified', android: 'verified' }, note: 'The + icon opens a two-page tile panel (group chat). iOS: 照片 拍摄 语音通话 位置 / 红包 礼物 转账 收藏, page 2 群工具 接龙 直播 个人名片 / 文件 音乐. Android: 相册 拍摄 语音通话 位置 / 红包 转账 收藏 群工具, page 2 接龙 直播 个人名片 文件 / 音乐. The simulator never opens 红包 / 礼物 / 转账; the other tiles open pages that are not modelled.' },
   // Loop 19 (2026-12-02, same group and phones; looked at only, nothing toggled or sent)
   groupInfo: { source: { ios: 'verified', android: 'verified' }, note: 'The ··· at the top right of a group chat opens 「聊天信息(N)」: the members 5 a row with names (cut with …), a dashed + tile (the owner also gets −, assumed), then 群聊名称 › (the name) / 群二维码 / 群公告 (iOS 「未设置」) / 备注 · 查找聊天内容 (Android 查找聊天记录) · 消息免打扰 / 置顶聊天 / 保存到通讯录 switches · 我在本群的昵称 (Android 我在群里的昵称) / 显示群成员昵称 · 设置当前聊天背景 · 清空聊天记录 · 投诉 · 退出群聊 in red. iOS 8.0.80 and Android 8.0.79, 2026-12-02; nothing on it was tapped, so what each row opens is not modelled and the simulator never clears or leaves a group.' },
-  groupInfoToggles: { source: 'assumed', note: '消息免打扰 / 置顶聊天 on 聊天信息 act on the chat row as elsewhere: muted → the row shows the bell and a dot instead of a count and drops out of the title count (mutedDot, verified on other chats); pinned → top of the pinned block (rowPin, verified via 聊天详情 and the Android menu). Not toggled on the group itself.' },
+  groupInfoToggles: { source: { ios: 'verified', android: 'verified' }, note: '消息免打扰 / 置顶聊天 on 聊天信息 act on the chat row as elsewhere: muted → the row shows the bell and a dot instead of a count and drops out of the title count (mutedDot); pinned → top of the pinned block (rowPin). Muting a group (2026-12-02, 小叶同学 · 测试班 and 模拟器测试群, both platforms) adds two indented rows under the switch: 「折叠该聊天」 (switch, off) and 「以下消息仍通知」 › 「@我、@所有人和群公告」; Android also puts a bell after the 聊天信息(N) title. Pinning a group not toggled.' },
   draftRow: { source: { ios: 'verified', android: 'verified' }, note: 'Text left in the field when you go back stays as a draft: the chat row previews it as a red 「[草稿]」 plus the text, and the chat opens with it in the field (iOS with the keyboard up). iOS 8.0.80: the row\'s time becomes the draft time and it sorts by it (moved above an 11:13 row at 11:47); after deleting the text the preview goes back to the last message but the time stays the draft time. Android 8.0.79: the time stays the last message\'s (11:12) and the row does not move; clearing brings the old preview back unchanged (2026-12-02, 小叶同学 · 测试班; drafts cleared afterwards).' },
   voiceRecording: { source: { ios: 'verified', android: 'verified' }, note: 'While 按住 说话 is held the whole screen dims (iOS 70%, Android 75% black), a green bubble with a waveform floats in the middle over 「松手 发语音」, and the bottom shows two curved buttons 取消 (left) and 「滑到这里 转文字」 (right) above a light arc. Release sends the voice. Sliding onto 取消 (Android 8.0.79, 2026-12-02) turns the bubble into a smaller red one over 取消, 「松手 取消」, 取消 white; releasing there sends nothing. Onto 转文字 turns it into text (not modelled). iOS cancel not done (assumed the same).' },
   groupNoticeAlert: { source: { ios: 'verified', android: 'verified' }, note: 'On 聊天信息, tapping 群公告 when the group has none and you are not the owner shows an alert instead of a page: iOS 「只有群主 <owner> 或群管理员才能修改群公告。」 / 我知道了, Android 「只有群主及管理员可以编辑群公告」 / 知道了 (2026-12-02, 小叶同学 · 测试班). With a notice set, or as the owner, the 群公告 page opens (not seen, not modelled).' },
@@ -169,8 +171,8 @@ export const RULES = {
   xcardPreviews: { source: { ios: 'assumed', android: 'assumed' }, note: 'Chat-row previews 「[文件] name」, 「[位置] title」, 「[公众号名片] name」 (「[个人名片]」 for a person), 「[视频]」: the same tags are verified inside 聊天记录 summary lines, the rows themselves were not captured (newer messages covered them).' },
   favToast: { source: { ios: 'verified', android: 'verified' }, note: '收藏 in a message\'s long-press menu shows WeChat\'s own dark bar above the input bar for ~2 s: 「✓ 已收藏」 left, grey 「添加标签 >」 right (2026-12-02 loop 23, 文件传输助手, a PDF on Android and a 聊天记录 card on iOS). On iOS the very first 收藏 of the account showed a centred alert 「如何查看收藏」 (收藏的内容将会上传保存，在其他设备上登录微信也可以查看。/ 在「我 > 收藏」中，你可以查看收藏的内容，该内容仅自己可见。, 确定) and no bar; the next 收藏 showed the bar. iOS 名片 messages have no 收藏 item. 添加标签 not tapped.' },
   deleteMessage: { source: { ios: 'verified', android: 'verified' }, note: '删除 in the long-press menu asks first — Android: a centred dialog 「确认删除？」 取消 | 删除 (red); iOS: a bottom sheet 「是否删除该条消息?」 确定 (red) / 取消 — then the message disappears from this phone only, with no toast; the list keeps its bottom edge (2026-12-02 loop 23, 文件传输助手: a video on Android, a 名片 on iOS). Assumed: the chat row falls back to the previous message when the last one is deleted.' },
-  momentsMenu: { source: { ios: 'assumed', android: 'verified' }, note: 'The ·· under a 朋友圈 post opens a small dark box to its left: ♡ 赞 | ▭ 评论; a tap anywhere else closes it (Android 8.0.79, 2026-12-02 loop 23; nothing liked or commented). Assumed, never tapped: 赞 adds your name to the likes box (and the item then reads 取消); 评论 opens the keyboard with a comment field.' },
-  netBanner: { source: { ios: 'assumed', android: 'verified' }, note: 'With no network the chat list shows a pink strip 「当前无法连接网络，可检查网络设置是否正常。」 with a red round ! above the rows (above 已登录Mac); it came within 4 s of airplane mode + Wi-Fi off and went ~6 s after the network was back, the title unchanged (Android 8.0.79, 2026-12-02 loop 23; airplane mode alone left Wi-Fi on and showed nothing). iOS not tried. Engine event {type: "network", online: false|true}.' },
+  momentsMenu: { source: { ios: 'verified', android: 'verified' }, note: 'The ·· under a 朋友圈 post opens a small dark box to its left: ♡ 赞 | ▭ 评论; a tap anywhere else closes it (Android 8.0.79, 2026-12-02 loop 23; iOS 8.0.80 loop 24, a #4b5154 180×39 box 8pt left of the ··; nothing liked or commented). Assumed, never tapped: 赞 adds your name to the likes box (and the item then reads 取消); 评论 opens the keyboard with a comment field.' },
+  netBanner: { source: { ios: 'verified', android: 'verified' }, note: 'With no network the chat list shows a pink strip 「当前无法连接网络，可检查网络设置是否正常。」 with a red round ! above the rows (above 已登录Mac); it came within 4 s of airplane mode + Wi-Fi off and went ~6 s after the network was back, the title unchanged (Android 8.0.79, 2026-12-02 loop 23; airplane mode alone left Wi-Fi on and showed nothing). iOS 8.0.80 (loop 24, airplane mode ~40 s): the title reads 「微信 (未连接)」 instead of the count and a 48pt pink strip 「当前网络不可用，请检查你的网络设置」 with a red ! and a chevron sits above 已登录Mac; both went when the network came back. Engine event {type: "network", online: false|true}.' },
   mpLocationAuth: { source: { ios: 'verified', android: 'verified' }, note: 'A mini program calling wx.getLocation the first time shows a white half sheet: logo, 「<小程序> 申请」, ⓘ, 「获取你的位置信息」, the purpose text the developer declared, 拒绝 (grey, green text) | 允许 (green), and an unticked 「已阅读并接受《…小程序隐私保护指引》」 (2026-12-02 loop 23, 小程序示例 › 接口 › 位置 › 获取位置 on both phones). 拒绝 closes it silently — no toast, the page still shows 未获取. Allow and asking again after a refusal are not tried (assumed: 允许 returns the location; after 拒绝 the call fails silently until changed in 设置).' },
   articleMenu: { source: { ios: 'verified', android: 'verified' }, note: 'The ··· on a 公众号 article opens a sheet: the account logo + name ›, (Android) a 「转发给」 row of recent chats, then two rows of tiles — iOS 转发给朋友 分享到朋友圈 收藏 搜一搜 用电脑打开 用默认浏览器打开 / 听全文 稍后听 不喜欢 投诉 复制链接 赞、收藏和最近阅读; Android … 在浏览器中打开 / 浮窗 听全文 保存为图片 不喜欢 投诉 复制链接 — and 取消. Only 分享到朋友圈 was tapped (compose page, cancelled; loop 20); the other tiles are not modelled.' },
   mpPhoneAuth: { source: { ios: 'verified', android: 'verified' }, note: 'A mini-program button with open-type getPhoneNumber raises WeChat\'s half-screen (iOS 8.0.80 / Android 8.0.79, 接龙管家 个人信息 › 获取手机号, 2026-12-02): app icon + name and ⓘ, bold 「申请获取并验证你的手机号」, the developer\'s reason in grey, a white card with the masked WeChat-bound number over 「微信绑定号码」, a white 「不允许」 card and a 「使用其它号码」 link; the page behind dims 30%. 不允许 closes it with nothing else on screen (both). Tapping the number (allow) was not done: assumed to close and hand the number to the mini program. No 用户隐私保护提示 came first there (the mini program had not asked for one).' },
@@ -278,6 +280,7 @@ function previewOf(m, c) {
   }[m.kind || 'text'] ?? m.text ?? '';
   if (m.kind === 'recall') return m.from === 'me' ? '你撤回了一条消息' : `"${m.from}" 撤回了一条消息`; // rules recallOwn / recallOther
   if (m.kind === 'pat') return m.text; // rule patNotice
+  if (m.notice) return who + m.notice; // rule groupNoticePost
   return who + body;
 }
 
@@ -313,7 +316,7 @@ export function listScene(w) {
       id: c.id, at: Math.max(last?.at || 0, c.unpinnedAt ?? 0, ios ? c.draftAt || 0 : 0), pinned: c.pinned, pinnedAt: c.pinnedAt, // iOS: an unpinned chat sorts as of the unpin (rule rowPin), and as of a draft (rule draftRow)
       row: {
         simId: `chat:${c.id}`, name: c.name, avatar: c.avatar || (c.kind === 'group' ? { group: groupMembers(c) } : undefined), tag: c.tag, pinned: c.pinned, muted: c.muted,
-        preview: c.draft ? c.draft : last ? previewOf(last, c) : '', draft: c.draft ? true : undefined, time: fmtTime(w, Math.max(last?.at || 0, ios ? c.draftAt || 0 : 0) || undefined),
+        preview: c.draft ? c.draft : last ? (c.muted && c.kind === 'group' && unread > 1 ? `[${unread}条]${ios ? ' ' : ''}` : '') + previewOf(last, c) : '', draft: c.draft ? true : undefined, time: fmtTime(w, Math.max(last?.at || 0, ios ? c.draftAt || 0 : 0) || undefined),
         unread: c.muted ? undefined : unread || undefined, dot: c.muted && unread > 0,
         mention: unread > 0 && c.messages.some((m) => m.mention && m.from !== 'me' && m.at > c.readAt) ? true : undefined, // rule mentionRow
       },
@@ -404,7 +407,7 @@ export function listScene(w) {
   if (held) {
     const items = rowMenuItems(w, chat(w, held.id), held.row);
     if (String(w.version).startsWith('android')) { held.row.pressed = true; scene.popup = { items, closeSimId: 'rowmenu:close' }; }
-    else held.row.swipe = { items };
+    else held.row.swipe = top(w).rowConfirm ? { confirm: { text: '不显示该聊天', simId: 'rowmenu:hide' } } : { items }; // rule rowHide
   }
   return scene;
 }
@@ -530,6 +533,7 @@ export function chatScene(w, id) {
     ...(c.kind === 'service' && c.muted === true ? { muted: true } : {}), // seeded or turned on in 设置
     ...(c.kind === 'kf' ? { subtitle: c.company, titleArrow: true, right: ['more'], inputFlush: String(w.version).startsWith('android') } : {}),
     messages: out,
+    ...(() => { const nm = [...c.messages].reverse().find((m) => m.notice); return nm && nm.at > (c.noticeSeenAt || 0) ? { noticeBar: { text: nm.notice } } : {}; })(), // rule groupNoticePost
     ...(top(w).msgMenu ? msgMenuScene(w, c, out, top(w).msgMenu) : {}),
   };
 }
@@ -562,6 +566,7 @@ function toRendered(w, c, m) {
   if (m.kind === 'voice') return { ...base, type: 'voice', seconds: m.seconds || 3, played: m.played ? true : undefined }; // rule voiceMessage
   if (m.kind === 'sticker') return { ...base, type: 'sticker', sticker: m.sticker || 'dice-5', src: m.src }; // rule stickerMessage
   if (m.quote) base.quote = m.quote; // rule quoteReply
+  if (m.notice) return { ...base, type: 'text', text: m.text || `群公告\n${m.notice}`, todo: mine && String(w.version).startsWith('ios') ? true : undefined }; // rule groupNoticePost
   return { ...base, type: 'text', text: m.text || '', failed: mine && m.failed ? true : undefined,
     menu: m.menu && m.menu.length ? m.menu.map((o) => ({ id: o.id, text: o.text, prefix: o.prefix, simId: `msgmenu:${m.id}.${o.id}` })) : undefined };
 }
@@ -834,7 +839,7 @@ export function act(w0, a) {
       if (t.screen === 'miniprogram' && t.nicknameStrip) { t.nicknameStrip = false; log('收起键盘', 'mpNicknameStrip'); break; }
       if (t.screen === 'chat' && t.recording) { t.recording = false; log('松开前滑到「取消」：这段语音不发', 'voiceRecording'); break; }
       if (w.stack.length > 1) {
-        if (t.screen === 'chat') saveDraft(w, t, log);
+        if (t.screen === 'chat') { saveDraft(w, t, log); const c = chat(w, t.chat); if (c) c.noticeSeenAt = w.now; } // rule groupNoticePost: the bar goes once read
         w.stack.pop(); log('返回');
       }
       break;
@@ -852,6 +857,13 @@ export function act(w0, a) {
         const del = w.alert.del; w.alert = null;
         if (kind === 'msgdel' && id === 'confirm') { deleteMessage(w, t.chat, del); log('点「删除」：消息从这台手机上删掉，没有提示', 'deleteMessage'); }
         else log('取消删除', 'deleteMessage');
+        break;
+      }
+      if (w.alert?.rowHide != null || w.alert?.rowDelete != null) { // rules rowHide / rowDelete (Android confirm)
+        const al = w.alert; w.alert = null; const c = chat(w, al.rowHide ?? al.rowDelete);
+        if (kind === 'rowhide' && id === 'confirm') { c.hiddenAt = w.now; log(`点「不显示」：「${c.name}」从列表里拿掉，没有提示`, 'rowHide'); }
+        else if (kind === 'rowdel' && id === 'confirm') { c.hiddenAt = w.now; c.messages = []; log(`点「删除」：「${c.name}」和聊天记录一起删掉，没有提示`, 'rowDelete'); }
+        else log('取消', al.rowHide != null ? 'rowHide' : 'rowDelete');
         break;
       }
       if (w.alert?.fav) { w.alert = null; log('点「确定」：关掉「如何查看收藏」', 'favToast'); break; }
@@ -1421,6 +1433,7 @@ function doHotspot(w, t, h, log) {
 }
 function rowMenuTap(w, t, id, log) {
   const c = chat(w, t.rowMenu); t.rowMenu = null;
+  const confirming = t.rowConfirm; t.rowConfirm = null;
   const muted = c.kind === 'service' ? svcMuted(c) : c.muted;
   if (id === 'unread') { c.markedUnread = true; log(`标为未读：「${c.name}」${muted ? '显示红点，微信 (N) 不变' : '显示红色「1」，计入微信 (N) 和底部角标'}，位置不变`, 'markUnread'); return; }
   if (id === 'read') { c.markedUnread = false; c.readAt = w.now; for (const n of w.notices.filter((x) => x.account === c.id)) n.pinSeen = true; log(`标为已读：「${c.name}」的未读标记清除`, 'markUnread'); return; }
@@ -1429,7 +1442,13 @@ function rowMenuTap(w, t, id, log) {
     if (String(w.version).startsWith('android')) { w.toast = c.pinned ? '已置顶' : '已取消置顶'; w.toastApp = 'wechat'; }
     log(`${c.pinned ? '置顶：「' + c.name + '」排到置顶区最上面（按置顶先后，不按消息时间）' : '取消置顶：「' + c.name + '」回到按时间的位置'}${String(w.version).startsWith('android') ? `，系统提示「${w.toast}」` : ''}`, 'rowPin'); return;
   }
-  if (id === 'hide') { c.hiddenAt = w.now; log(`不显示该聊天：「${c.name}」从列表里拿掉，有新消息时再出现`, 'rowHide'); return; }
+  if (id === 'hide' && !String(w.version).startsWith('android') && !confirming) { t.rowMenu = c.id; t.rowConfirm = 'hide'; log('点「不显示」：按钮变成一个橙色的「不显示该聊天」', 'rowHide'); return; }
+  if (id === 'hide' && String(w.version).startsWith('android')) {
+    if (!w.hideTipSeen) { w.hideTipSeen = true; w.sheet = { kind: 'tip', title: '不显示聊天后，聊天记录将不会被删除', text: '通过搜索聊天内容，可以找回这个聊天。', button: '我知道了', simId: 'sheet:ok', then: { hide: c.id } }; log('点「不显示该聊天」：第一次，底部先弹出说明「不显示聊天后，聊天记录将不会被删除」', 'rowHide'); return; }
+    w.alert = { rowHide: c.id, text: '不显示该聊天?', buttons: [{ text: '取消', color: '#191919', simId: 'alert:cancel' }, { text: '不显示', color: '#eb5048', simId: 'rowhide:confirm' }] }; log('点「不显示该聊天」：弹出「不显示该聊天?」', 'rowHide'); return;
+  }
+  if (id === 'hide') { c.hiddenAt = w.now; log(`不显示该聊天：「${c.name}」从列表里拿掉，没有提示，有新消息时再出现`, 'rowHide'); return; }
+  if (id === 'delete' && String(w.version).startsWith('android')) { w.alert = { rowDelete: c.id, text: '删除后，将清空记录同时不显示聊天', buttons: [{ text: '取消', color: '#191919', simId: 'alert:cancel' }, { text: '删除', color: '#eb5048', simId: 'rowdel:confirm' }] }; log('点「删除该聊天」：弹出「删除后，将清空记录同时不显示聊天」', 'rowDelete'); return; }
   if (id === 'delete') { c.hiddenAt = w.now; c.messages = []; log(`删除该聊天：「${c.name}」和它的聊天记录一起删掉`, 'rowDelete'); return; }
   if (id === 'unfollow') { log('「不再关注」：未建模（会真的取消关注）'); return; }
   log(String(w.version).startsWith('android') ? '点菜单外：收起菜单' : '点别处：行滑回原位');
@@ -1437,6 +1456,7 @@ function rowMenuTap(w, t, id, log) {
 
 function sheetTap(w, t, kind, id, log) {
   const sh = w.sheet;
+  if (sh.kind === 'tip' && sh.then?.hide) { w.sheet = null; w.alert = { rowHide: sh.then.hide, text: '不显示该聊天?', buttons: [{ text: '取消', color: '#191919', simId: 'alert:cancel' }, { text: '不显示', color: '#eb5048', simId: 'rowhide:confirm' }] }; log('点「我知道了」：接着弹出「不显示该聊天?」', 'rowHide'); return; }
   if (sh.kind === 'tip') { w.sheet = null; log(`点「${sh.button || '我知道了'}」：提示收起`, 'patNotice'); return; }
   if (sh.kind === 'phone-auth') { // rule mpPhoneAuth
     w.sheet = null;
@@ -1696,7 +1716,7 @@ function targetsNoBanner(w, s, hot) {
   if (s.screen === 'chat-list') {
     const held = s.chats.find((c) => c.pressed || c.swipe);
     if (s.plusMenu) return [['group', '发起群聊'], ['add', '添加朋友'], ['scan', '扫一扫'], ['pay', '收付款']].map(([k, l]) => ({ id: `plus:${k}`, label: l })).concat([{ id: 'plus:close', label: '收起' }]);
-    if (held) return [...(s.popup?.items || held.swipe?.items || []).map((x) => ({ id: x.simId, label: x.text })), { id: 'rowmenu:close', label: '收起' }];
+    if (held) return [...(s.popup?.items || held.swipe?.items || (held.swipe?.confirm ? [held.swipe.confirm] : [])).map((x) => ({ id: x.simId, label: x.text })), { id: 'rowmenu:close', label: '收起' }];
     const holdable = new Set(w.chats.filter((c) => !['service', 'subscription', 'kf'].includes(c.kind) || c.pinned).map((c) => `chat:${c.id}`));
     return [...s.chats.map((c) => ({ id: c.simId, label: c.name })),
       ...s.chats.filter((c) => holdable.has(c.simId)).map((c) => ({ id: `hold:${c.simId.slice(5)}`, label: `${String(w.version).startsWith('android') ? '长按' : '左滑'}「${c.name}」` })),

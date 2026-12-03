@@ -199,3 +199,17 @@ From the accessibility tree and pixels of the golden screenshots: status bar 48p
 | 删除 a message: Android asks 「确认删除？」 取消 / 删除 (red) in a centred dialog; iOS asks 「是否删除该条消息?」 确定 (red) / 取消 in a bottom sheet. No toast afterwards; the message is gone from that phone. | Verified, iOS and Android |
 | Offline: the chat list shows a pink 「当前无法连接网络，可检查网络设置是否正常。」 strip with a red ! above the rows within ~4 s; it goes ~6 s after the network returns; the title is unchanged. Airplane mode alone kept Wi-Fi on and showed nothing. | Verified, Android (iOS not tried) |
 | 朋友圈 ·· on a post: a dark box 「♡ 赞 \| ▭ 评论」 to its left; tapping elsewhere closes it. | Verified, Android (赞 / 评论 not tapped) |
+
+## Added in loop 24 (2026-12-02; Ron on iOS 8.0.80, LLLL on Android 8.0.79; an internal two-person test group)
+
+| Fact | Status |
+|---|---|
+| iOS 朋友圈 is turned off per account in 我 › 设置 › 发现页管理 › 朋友圈 (「在发现页中显示该功能」); turned on, 发现 lists 朋友圈 first with the newest poster's avatar and a red dot. The empty cover reads 「轻触设置相册封面」. | Verified, iOS |
+| iOS 朋友圈 ·· opens a dark #4b5154 box to its left, ♡ 赞 \| ▭ 评论, closed by a tap elsewhere. Long-pressing the camera first shows a one-time tip, then 发表文字. | Verified, iOS (nothing posted, liked or commented) |
+| 不显示 a chat: iOS swipe › 不显示 → one orange 「不显示该聊天」 → hidden; Android long-press › 不显示该聊天 → first-time sheet 「不显示聊天后，聊天记录将不会被删除 / 通过搜索聊天内容，可以找回这个聊天。」 → 「不显示该聊天?」 取消 \| 不显示. No toast. Opening the chat from search does not bring the row back; the next message does. | Verified, iOS and Android (文件传输助手) |
+| 删除该聊天 on Android: 「删除后，将清空记录同时不显示聊天」 取消 \| 删除 → the row and its history are gone, no toast. | Verified, Android (iOS not tried) |
+| iOS offline: the title becomes 「微信 (未连接)」 and a pink strip 「当前网络不可用，请检查你的网络设置」 › shows above 已登录Mac; both go when the network returns. | Verified, iOS |
+| Muting a group adds 「折叠该聊天」 (switch) and 「以下消息仍通知 › @我、@所有人和群公告」 under 消息免打扰; Android also shows a bell after 聊天信息(N). Unread messages in a muted group show 「[N条] 」 (iOS) / 「[N条]」 (Android) before the preview, with a red dot and the bell; 微信 (N) is unchanged. | Verified, iOS and Android |
+| 面对面建群: both phones enter the same 4 digits; each sees the other join; the group starts with 「你发起了聊天，身边朋友可通过数字XXXX加入」-style system lines. The creator is the owner (聊天信息 shows 群管理 and a − tile). | Verified, iOS and Android |
+| 群公告 from the owner: 群聊信息 › 群公告 › 编辑 › 完成 → 「发布该公告会通知全部群成员」 发布. It posts the owner's message 「群公告\n<text>」 (owner's iOS copy has 「设为群待办」), a notice bar with an orange horn under the nav until read, the row preview is the text, and 聊天信息 shows it under 群公告. The Android member saw no pop-up. | Verified, iOS owner and Android member |
+| 视频号 (look only): iOS and Android open a full-screen video feed; Android's tabs were 关注 / 朋友♡ only on this account. | Seen, not built |

@@ -102,3 +102,10 @@ Chat → person icon (`nav:person`) → profile → ··· (`nav:more`) → 置�
 - 朋友圈: `moments:more:<i>` opens the 赞 | 评论 box (rule momentsMenu, Android verified); `moments:like:<i>` adds or removes your name in the likes (assumed, never tapped on a device), `moments:comment:<i>` only logs, `moments:menu:close` closes.
 - Event `{type: "network", online: false}` puts the 「当前无法连接网络…」 strip on the chat list until `{type: "network", online: true}` (rule netBanner, Android verified).
 - A mini-program page hotspot with `do: {location: {reason}}` stands for a wx.getLocation call: the first time it opens the 「获取你的位置信息」 sheet; `sheet:deny` closes it with no toast (verified both), `sheet:allow` is assumed; after either choice the sheet does not come back (assumed).
+
+## Loop 24 additions
+
+- iOS `rowmenu:hide` first turns the row's buttons into one orange 「不显示该聊天」; tapping it again hides the row. Android `rowmenu:hide` shows a one-time tip sheet (`sheet:ok`), then 「不显示该聊天?」 (`rowhide:confirm` / `alert:cancel`); Android `rowmenu:delete` asks 「删除后，将清空记录同时不显示聊天」 (`rowdel:confirm`). Hidden rows return with the next message (rules rowHide, rowDelete; verified on 文件传输助手 — iOS delete not tried, so it still deletes at once).
+- A muted group with more than one unread message gets 「[N条]」 before its preview (rule mutedCountPrefix, verified both).
+- A message with `notice: "<text>"` is a 群公告: it shows as 「群公告\n<text>」 (the sender's own iOS copy with 「设为群待办」), the chat shows the notice bar until you leave the chat once, and the row preview is the notice text (rule groupNoticePost, verified both).
+- Rules now verified on iOS too: netBanner (「微信 (未连接)」 + iOS strip), momentsMenu, groupInfoToggles (the muted sub-rows).
