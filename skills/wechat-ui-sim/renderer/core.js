@@ -689,7 +689,18 @@ function message(m, t, prev) {
     body = `<div class="m-stk${name ? ' named' : ''}"${sim(m)} style="width:${sz}px;height:${sz}px">${art || avatarInner(m.src ?? 'auto:cartoon', m.title || 'sticker', t)}</div>`;
   } else if (m.type === 'image') {
     // Picture messages have no bubble: the image itself, rounded, at its own aspect.
-    const w = m.w || 128, h = m.h || Math.round(w * 1.6);
+    // `pw`/`ph` (the picture's own pixel size) size it like WeChat does (iOS 8.0.80, service-chat-oa-media-unplayed.png,
+    // 2026-12-02: 200×200 → 155pt square, 1920×1080 → 207×115, 1080×1920 → 114×207): about the same area whatever the
+    // shape (≈155pt square), the long side at most chat.image.maxLong. Extreme shapes (panoramas, long screenshots) not seen.
+    const ci = t.chat.image || {};
+    let w = m.w, h = m.h;
+    if ((!w || !h) && m.pw && m.ph && ci.side) {
+      const r = m.pw / m.ph;
+      w = ci.side * Math.sqrt(r); h = ci.side / Math.sqrt(r);
+      const k = Math.min(1, ci.maxLong / Math.max(w, h));
+      w = Math.round(w * k * 2) / 2; h = Math.round(h * k * 2) / 2;
+    }
+    w = w || 128; h = h || Math.round(w * 1.6);
     body = `<div class="m-img${name ? ' named' : ''}"${sim(m)} style="width:${w}px;height:${h}px">${avatarInner(m.src ?? 'auto:scenery', m.title || 'img', t)}</div>`;
   } else if (XCARD_TYPES.has(m.type)) {
     body = xcard(m, t, name, me);
