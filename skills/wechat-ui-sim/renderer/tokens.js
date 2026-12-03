@@ -59,7 +59,9 @@ export const TOKENS = {
       // Latin letters and digits carry no tracking (service-chat-me-bubbles.png, 2026-12-02)
       latinTracking: 0,
       // voice / sticker / 引用 / 撤回 (loop 18, group-chat-*-loop18 goldens, 2026-12-02). Voice: 3 s = 92.5pt wide, 10 s = 155.5pt (group-chat-voice-10s.png, loop 19) → 9pt per second up to 10 s; beyond 10 s assumed.
-      voice: { w3: 92.5, perSec: 9, perTen: 1.6, maxW: 222, h: 41, pad: 18, gap: 9, size: 15.5, dot: 9, dotGap: 8, transcribe: false, pillGap: 8, pillH: 20, pillPad: 8, pillSize: 12 },
+      // image messages sized from their pixel size (pw/ph): ~155pt-square area, long side ≤ 207 (OA images, 2026-12-02)
+      image: { side: 155, maxLong: 207 },
+      voice: { w3: 92.5, perSec: 9, perTen: 1.1, maxW: 222, h: 41, pad: 18, gap: 9, size: 15.5, dot: 8, dotGap: 12, transcribe: false, pillGap: 8, pillH: 20, pillPad: 8, pillSize: 12 },
       sticker: { size: 50, namedTop: 13 },
       quote: { gap: 4, h: 33, padX: 12, size: 14, bg: '#e1e1e1', color: '#666666', radius: 4 },
       recall: { linkGap: 6, before: 10, gap: 11 },
