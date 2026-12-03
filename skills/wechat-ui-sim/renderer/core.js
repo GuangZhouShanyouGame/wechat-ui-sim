@@ -93,7 +93,9 @@ function avatarInner(a, name, t) {
   if (typeof a === 'string') {
     if (BUILTIN_AVATARS[a]) return builtinAvatar(a, t);
     const id = resolveLib(a, name);
-    if (id) return img(libUri(id));
+    if (id && libUri(id)) return img(libUri(id));
+    // A host without the photo library (renderer/browser.js with no avatarBase) draws a lettered tile instead.
+    if (id || /^(auto|lib:)/.test(a)) return avatarInner({}, name, t);
     return img(a); // URL or data URI
   }
   if (a.builtin && BUILTIN_AVATARS[a.builtin]) return builtinAvatar(a.builtin, t);
@@ -817,6 +819,19 @@ function chatPage(scene, t, dev) {
     const cb = `<span class="ms-cb" data-sim="ms:toggle:${i}">${offArt(msSel.has(i) ? 'ms-on' : 'ms-off', t) || ''}</span>`;
     return h.replace(/^(<div class="msg[^>]*>)/, `$1${cb}`);
   }).join('');
+  // Transcript mode (`transcript: true` or `{top, bottom}`): the message column alone, no status bar, nav, input bar or home
+  // bar, for embedding a conversation in a page. Same markup and spacing as the full chat, so it matches the calibrated
+  // screens pixel for pixel; the canvas is the device's width and as tall as the messages. Default margins: a time stamp
+  // first sits flush at the top like it does under the nav (Android keeps its 10dp), anything else gets beforeTime above
+  // it; the bottom keeps the gap WeChat leaves above the input bar (bottomPad).
+  if (scene.transcript) {
+    const o = typeof scene.transcript === 'object' ? scene.transcript : {};
+    const c = t.chat, first = msgs[0];
+    const base = t.platform === 'android' ? 10 : 0;
+    const top = o.top ?? base + (!first || first.type === 'time' || first.type === 'divider' ? 0 : c.beforeTime);
+    const bottom = o.bottom ?? c.bottomPad;
+    return `<div class="msgs tr"><div class="msgs-in" style="padding-top:${top}px;padding-bottom:${bottom}px">${html}</div></div>${html.includes('class="cp"') ? FIT_PUNCT : ''}${html.includes('<wbr>') || html.includes('m-url') ? FIT_URL : ''}`;
+  }
   if (ms) return multiSelectPage(scene, t, dev, html, msSel.size);
   const panel = scene.panel === 'emoji' || scene.panel === 'plus' ? scene.panel : null;
   const panelArt = panel && official(panel === 'emoji' ? 'panel-emoji' : 'panel-plus-1', t.platform === 'android' ? 'android' : 'ios');
@@ -3549,11 +3564,26 @@ function renderHTML(scene) {
   const screen = SCREENS[scene.screen || 'chat-list'];
   if (!screen) throw new Error(`unknown screen ${scene.screen}; known: ${Object.keys(SCREENS).join(', ')}`);
   const wm = scene.watermark === false ? '' : `<div class="wm">${esc(scene.watermark || '效果图 · mockup')}</div>`;
+  if (scene.transcript && (scene.screen || 'chat-list') === 'chat') return transcriptHTML(scene, t, dev, wm);
   const homeInd = dev.homeIndicator && scene.homeIndicator ? '<div class="home-ind"></div>' : '';
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=${dev.width}">
 <title>${esc(scene.name || 'WeChat mockup')}</title><style>${css(t, dev)}${SCREEN_CSS[scene.screen] ? SCREEN_CSS[scene.screen](t, dev, scene) : ''}${scene.screen === 'service-notifications' && t.platform !== 'android' ? SCREEN_CSS['service-notifications-ios'](t, dev) : ''}${scene.halfChat && scene.screen !== 'chat' ? SCREEN_CSS.chat(t, dev) : ''}${scene.sheet ? SHEET_CSS(t) : ''}${scene.hotspots ? '.hot{position:absolute;z-index:5}' : ''}${scene.msgBanner ? BANNER_CSS : ''}${scene.plusMenu ? (t.platform === 'android' ? PLUS_CSS_ANDROID : PLUS_CSS) : ''}${scene.toast ? `.toast{position:absolute;z-index:20;left:50%;transform:translateX(-50%);max-width:${t.toast.maxW}px;padding:${t.toast.padV}px ${t.toast.padH}px;border-radius:8px;background:#4c4c4c;color:#fff;font-size:${t.toast.size}px;line-height:${t.toast.line}px;text-align:center;letter-spacing:-0.2px}` : ''}${t.platform === 'android' ? androidCss(t, dev) : ''}</style></head>
 <body>${screen(scene, t, dev)}${(scene.hotspots || []).map((h) => `<div class="hot" data-sim="${esc(h.target)}" title="${esc(h.label || '')}" style="left:${h.x}px;top:${h.y}px;width:${h.w}px;height:${h.h}px"></div>`).join('')}${wm}${homeInd}${scene.msgBanner ? msgBanner(scene.msgBanner, t, dev) : ''}${scene.plusMenu ? (t.platform === 'android' ? plusMenuAndroid(t, dev) : plusMenu(t, dev)) : ''}${scene.nicknameStrip ? nicknameStrip(scene.nicknameStrip, t, dev) : ''}${scene.sheet ? sheetHTML(scene.sheet, t, dev) : ''}${scene.favToast ? favToast(scene.favToast, t, dev) : ''}${scene.alert ? alertHTML(scene.alert, t, dev) : ''}${scene.dim ? `<div style="position:absolute;inset:0;z-index:19;background:rgba(0,0,0,${scene.dim === true ? 0.5 : scene.dim})"></div>` : ''}${scene.spinnerToast ? spinnerToast(scene.spinnerToast, t, dev) : ''}${scene.halfChat ? halfChat(scene.halfChat, t, dev) : ''}${t.platform === 'android' && (['subscribe-auth', 'privacy', 'share-image'].includes(scene.sheet?.kind) || scene.screen === 'service-notifications') ? ANDROID_NAV_BAND : ''}${scene.toast ? (scene.toastApp ? systemToast(scene, t) : `<div class="toast" style="top:${scene.toastTop ?? 420}px">${esc(scene.toast).replace(/\n/g, '<br>')}</div>`) : ''}</body></html>`;
+}
+
+// `chat` with `transcript`: only the message column (chatPage draws it), on a page as wide as the device and as tall as
+// its content; overlays (sheets, toasts, banners, hotspots) are not drawn. The page reports its height to a parent frame
+// (`postMessage({type: 'wechat-ui-sim:height', height})`) so an <iframe srcdoc> can size itself; nothing else is scripted.
+function transcriptHTML(scene, t, dev, wm) {
+  const fit = `<script>(function(){function s(){var h=Math.ceil(document.documentElement.getBoundingClientRect().height);document.documentElement.setAttribute('data-height',h);try{parent!==window&&parent.postMessage({type:'wechat-ui-sim:height',height:h},'*')}catch(e){}}s();addEventListener('load',s)})()</script>`;
+  return `<!doctype html><html lang="zh-CN" class="transcript"><head><meta charset="utf-8">
+<meta name="viewport" content="width=${dev.width}">
+<title>${esc(scene.name || 'WeChat transcript')}</title><style>${css(t, dev)}${SCREEN_CSS.chat(t, dev, scene)}${t.platform === 'android' ? androidCss(t, dev) : ''}
+html.transcript,html.transcript body{height:auto;min-height:0;overflow:visible}
+html.transcript .msgs.tr{position:relative;display:block;overflow:visible}html.transcript .msgs.tr>.msgs-in{margin:0}
+html.transcript .wm{bottom:6px}</style></head>
+<body>${chatPage(scene, t, dev)}${wm}${fit}</body></html>`;
 }
 
 // One avatar's inner markup (48pt box), for editor thumbnails.

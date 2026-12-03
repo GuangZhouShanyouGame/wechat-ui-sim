@@ -39,6 +39,11 @@ if (pngOut) {
     deviceScaleFactor: Number(opt('--scale')) || dev.scale,
   });
   await page.setContent(html, { waitUntil: 'load' });
+  if (scene.transcript) {
+    // transcript: as tall as the messages (the page measures itself)
+    const h = await page.evaluate(() => Math.ceil(document.documentElement.getBoundingClientRect().height));
+    await page.setViewportSize({ width: dev.width, height: h });
+  }
   await page.screenshot({ path: pngOut });
   await browser.close();
   console.log(resolve(pngOut));

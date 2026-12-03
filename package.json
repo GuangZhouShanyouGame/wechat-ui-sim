@@ -4,10 +4,14 @@
   "description": "WeChat native UI simulator for mockups and UX flows, calibrated against real iOS/Android WeChat screenshots.",
   "type": "module",
   "license": "MIT",
-  "bin": { "wechat-ui-sim": "skills/wechat-ui-sim/scripts/render.mjs" },
+  "bin": {
+    "wechat-ui-sim": "skills/wechat-ui-sim/scripts/render.mjs"
+  },
   "scripts": {
     "render": "node skills/wechat-ui-sim/scripts/render.mjs",
-    "compare": "node calibration/compare.mjs"
+    "compare": "node calibration/compare.mjs",
+    "test": "node calibration/transcript-test.mjs",
+    "build:assets": "node skills/wechat-ui-sim/scripts/build-assets.mjs"
   },
   "dependencies": {
     "playwright": "^1.65.1"

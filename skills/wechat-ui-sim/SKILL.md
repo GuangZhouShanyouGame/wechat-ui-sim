@@ -26,6 +26,31 @@ node skills/wechat-ui-sim/scripts/render.mjs scene.json --html out.html   # self
 
 PNG is rendered at the device's real scale (iPhone 11 → 828×1792). The HTML has inline CSS and SVG and no external requests, so it can be embedded in a page or deck.
 
+## Transcript: a conversation without the phone
+
+To show a conversation inside a page (a support console, a report), render `chat` with `"transcript": true`: only the message column, as wide as the device and as tall as the messages, with the same spacing as the calibrated chat screen (no status bar, nav, input bar or home bar).
+
+```sh
+node skills/wechat-ui-sim/scripts/render.mjs transcript.json -o out.png   # PNG height follows the messages
+```
+
+In a Node server or a browser, with no file system or Playwright, use `renderer/browser.js`:
+
+```js
+import { renderTranscript } from './skills/wechat-ui-sim/renderer/browser.js';
+const html = renderTranscript({
+  watermark: false,                                   // internal tools only; keep the mark on anything shared
+  messages: [
+    { type: 'time', text: '09:30' },
+    { type: 'text', from: 'me', avatar: 'https://cdn.example.com/u.jpg', text: '我的关注' },
+    { type: 'text', from: 'them', avatar: 'data:image/png;base64,…', sender: '小叶同学', aiLabel: true, text: '你在订 1 页' },
+  ],
+});
+iframe.srcdoc = html;   // the page posts {type: 'wechat-ui-sim:height', height} to its parent
+```
+
+Pictures (avatars, card thumbs, image messages) are the URLs or data URIs you put in the scene. Library avatar ids (`photographer`, `auto`) need `renderTranscript(scene, {avatarBase: '<where renderer/avatars/ is served>/'})`; without it they become lettered tiles. WeChat's own artwork comes from an `official(key, platform)` hook (same contract as `workbench/official.js`); without it our own drawings are used. Android: `version: "android-8.0.79", device: "xiaomi17promax"`. The canvas is the device width (414pt iPhone 11, 400dp Xiaomi); scale the iframe with CSS to fit a narrower column. `renderHTML(scene)` from the same module renders any full screen.
+
 ## Try-it page for people
 
 https://guangzhoushanyougame.github.io/wechat-ui-sim/workbench/ runs the same engine and renderer in a browser: a person taps the phone and sees the matching `wechat_*` calls and rule sources. It loads a world with `?world=<url>` (and `&platform=android`), so to let a person click through a world you wrote, host the JSON and send that link. Its 「复制回放脚本」 and 「复制场景 JSON」 give you back exactly what they did or saw.
@@ -115,7 +140,7 @@ A typical mini-program path: `chat` (a `miniprogram` card in a group) → `minip
 
 A typical reach path takes three screens: `chat-list` (the 「服务号」 entry lifts with `[1条通知]`), `service-folder` (the notice card), `chat` (the full template card in the account's chat). `references/wechat-facts.md` says which of these transitions are verified.
 
-The renderer core is `renderer/core.js` (no file system; the Node host is `renderer/components.js`, the browser host is `workbench/sim.js`).
+The renderer core is `renderer/core.js` (no file system; the Node host is `renderer/components.js`, the file-system-free entry is `renderer/browser.js` with icons in the generated `renderer/assets.js` (`scripts/build-assets.mjs`), the try-it page's host is `workbench/sim.js`). `npm test` runs `calibration/transcript-test.mjs`.
 
 If asked for a screen that is not built yet, say so and offer the closest built one rather than improvising a lookalike.
 
