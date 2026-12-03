@@ -105,7 +105,8 @@ Rules the renderer applies for you, matching the client:
 | `location` / `card` / `file` / `video` / `channels` / `record` messages, their chat-row previews, the `chat-record` page, 多选 › 转发 sheet, and the article ··· menu (`sheet: {kind: "article-menu"}`) | calibrated: iOS · 8.0.80 (0.6–2.1%; file and video drawn like Android, not captured), Android · 8.0.79 (0.9–2.0%) |
 | mini-program location sheet (`sheet: {kind: "mp-location"}`), 收藏 bar (`favToast`), titled `alert` (iOS first 收藏), 删除 confirm (Android `alert` with two buttons, iOS `actions` sheet), the 朋友圈 ·· menu (`moments` `menu`), the no-network strip (`chat-list` `netError`) | calibrated: iOS · 8.0.80 (0.8–1.1%), Android · 8.0.79 (1.3–2.1%); iOS 朋友圈 menu and no-network strip captured in loop 24 |
 | iOS 朋友圈 feed (`moments`, own iOS metrics, `full`), iOS no-network title + strip, iOS hide confirm (`swipe.confirm`), Android hide tip / confirm and 删除该聊天 confirm, muted 「[N条]」 rows, 群公告 bar + message (`noticeBar`, `todo`), 聊天信息 with notice / 群管理 / muted sub-rows, iOS 发现 with 朋友圈 | calibrated: iOS · 8.0.80 (1.0–2.7%), Android · 8.0.79 (1.3–2.3%) |
-| 逐条转发, 视频号 feed | not built |
+| `group-create` (+ › 发起群聊), `f2f` (面对面建群 keypad / matched), the new group's first notices (`chat` system lines), `group-notice-edit` (the owner's 群公告 editor + publish confirm, iOS), `channels` (视频号 feed), `folded-chats` and the 「折叠的聊天」 row, `group-info` `folded`, iOS 「发表文字」 (`moments-compose` without `link`), iOS 「删除并清空记录」 swipe confirm | calibrated: iOS · 8.0.80 (0.1–2.1%), Android · 8.0.79 (0.7–2.2%); folding seen on iOS only |
+| 逐条转发 | not built |
 
 
 For Android, put `"version": "android-8.0.79", "device": "xiaomi17promax"` in the scene; the default stays iOS.

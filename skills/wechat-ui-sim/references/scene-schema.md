@@ -434,3 +434,14 @@ Opened from the chat-list search (`search:open`). `query` ('' = empty page), `re
 - `chat` `noticeBar: {text, simId}` — the white 群公告 bar with an orange horn under the nav (iOS from 100pt, Android 96.3dp with a hairline under it); pair it with `msgsTop` so the first message clears it. Text message `todo: true` adds the blue 「设为群待办」 under the bubble (the owner's own notice, iOS). The notice itself is a text message 「群公告\n<text>」. iOS 1.8%, Android 1.9%.
 - `group-info`: `notice` (text) shows under 「群公告」 in a taller row; `owner: true` adds 「群管理」; `muted: true` adds the indented 「折叠该聊天」 (`folded`) and 「以下消息仍通知」 › 「@我、@所有人和群公告」 rows (Android also a bell after the title); `canRemove: true` the − tile. iOS 2.2%, Android 2.1–2.2%.
 - `discover` on iOS now lists 「朋友圈」 first by default (as with 朋友圈 shown in 发现页管理); a row takes `thumb` + `dot` for the newest poster (1.0%).
+
+## Loop 25 additions
+
+- `group-create` — + › 发起群聊: `contacts: [{letter, rows: [{name, avatar, checked}]}]`; 完成 turns green 「完成(N)」 once a row is `checked`. iOS 0.8%, Android 1.3%.
+- `f2f` — 面对面建群: `stage: "keypad"` (`digits`: what is typed so far, each replacing a dot — assumed look) or `stage: "matched"` (`code`, `members: [{name, avatar}]`, 「进入该群」). iOS 0.5–0.6%, Android 0.7–0.9%.
+- `group-notice-edit` — the owner's 群公告 editor (iOS): `text`, `keyboard: false`; add `alert: {text: "发布该公告会通知全部群成员", top: 368, bodyH: 104, buttons: [{text: "取消"}, {text: "发布", color: "#576b95"}]}` for the confirm. `alert.bodyH` sets the text area height of any alert. 0.3–0.7%.
+- `channels` — 视频号 feed: `tabs`, `active`, `video` (image) or `text` (centred lines on black), `caption` (lines), `duration` (iOS), `friendLike: {thumb, text}` (Android), `progress`, `author: {name, avatar, verified, sub}`, `counts: {like, share, fav, comment}`. iOS 0.3% (photo masked), Android 0.7%.
+- `folded-chats` — the 「折叠的聊天」 page: `chats` (rows as in `chat-list`, muted by default), `backBadge`; with no chats it shows 「暂无聊天」. 0.1–0.2%. In `chat-list` the entry itself is a row `{name: "折叠的聊天", avatar: "folded-chats", preview: "<chat>: <text>"}` with no `time`, placed last (2.1%).
+- `group-info` `folded: true` (with `muted`) replaces 「以下消息仍通知」 by 「关注的群成员 >」 (2.1%).
+- `moments-compose` without `link` is the iOS 「发表文字」 page (`title: "发表文字"`): no card, rows 61pt higher, 发表 grey until `text`, keyboard block (0.5%).
+- iOS swipe `confirm: "delete"` (or `{kind: "delete"}`) draws the red 「删除并清空记录」 strip; `confirm: "hide"` the orange 「不显示该聊天」 (2.0%). The swipe buttons are now sRGB #1485ee / #fa9d3b / #fa5151.

@@ -1,0 +1,26 @@
+{
+ "screen": "channels",
+ "active": 2,
+ "statusBar": {
+  "time": "10:20",
+  "battery": 80
+ },
+ "caption": [
+  "周末去山里露营，记录一下清晨的雾",
+  "#露营 #山野 #周末"
+ ],
+ "duration": "01:12",
+ "progress": 0.2,
+ "author": {
+  "name": "山野小记",
+  "avatar": "auto:scenery",
+  "verified": true,
+  "sub": "1个朋友关注"
+ },
+ "counts": {
+  "like": 128,
+  "share": 36,
+  "fav": 52,
+  "comment": 9
+ }
+}

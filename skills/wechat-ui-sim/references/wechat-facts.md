@@ -212,4 +212,13 @@ From the accessibility tree and pixels of the golden screenshots: status bar 48p
 | Muting a group adds 「折叠该聊天」 (switch) and 「以下消息仍通知 › @我、@所有人和群公告」 under 消息免打扰; Android also shows a bell after 聊天信息(N). Unread messages in a muted group show 「[N条] 」 (iOS) / 「[N条]」 (Android) before the preview, with a red dot and the bell; 微信 (N) is unchanged. | Verified, iOS and Android |
 | 面对面建群: both phones enter the same 4 digits; each sees the other join; the group starts with 「你发起了聊天，身边朋友可通过数字XXXX加入」-style system lines. The creator is the owner (聊天信息 shows 群管理 and a − tile). | Verified, iOS and Android |
 | 群公告 from the owner: 群聊信息 › 群公告 › 编辑 › 完成 → 「发布该公告会通知全部群成员」 发布. It posts the owner's message 「群公告\n<text>」 (owner's iOS copy has 「设为群待办」), a notice bar with an orange horn under the nav until read, the row preview is the text, and 聊天信息 shows it under 群公告. The Android member saw no pop-up. | Verified, iOS owner and Android member |
-| 视频号 (look only): iOS and Android open a full-screen video feed; Android's tabs were 关注 / 朋友♡ only on this account. | Seen, not built |
+| 视频号 (look only): iOS and Android open a full-screen video feed; Android's tabs were 关注 / 朋友♡ only on this account. | Seen; built in loop 25 (`channels`) |
+
+## Added in loop 25 (2026-12-02 16:12–16:17; Ron on iOS 8.0.80, LLLL on Android 8.0.79; the internal two-person test group and 文件传输助手 only)
+
+| Fact | Status |
+|---|---|
+| 置顶聊天 switched on in a group's 聊天信息: no toast; the group goes to the top of the pinned block. Switched off: Android puts it back by message time; iOS keeps it at the top of the unpinned rows (as for one-to-one chats). | Verified, iOS and Android |
+| 折叠该聊天 (offered only with 消息免打扰 on): the group leaves the chat list; a 「折叠的聊天」 row — orange bubble with a minus on a light grey tile — sits at the very bottom, under older rows, with no time, previewing 「<group>: <last message>」. In 聊天信息 the next row becomes 「关注的群成员 >」. The entry opens 「折叠的聊天」: a plain white list of the folded chats (time, bell). Switching folding off brings the group back; the emptied page reads 「暂无聊天」. | Verified, iOS. Android not switched |
+| iOS 删除 on a swiped chat row turns the buttons into one red 「删除并清空记录」; a second tap removes the row and its history with no toast; opened from search the chat is empty, and the next message brings the row back. | Verified, iOS |
+| The swipe buttons are sRGB #1485ee (标为未读), #fa9d3b (不显示), #fa5151 (删除); the #3d83e6 / #eda150 / #e75d58 read from two early captures are the same colours in that capture's Display P3 numbers. | Verified, iOS (raw pixels) |

@@ -1,0 +1,19 @@
+{
+ "screen": "f2f",
+ "stage": "matched",
+ "code": "8264",
+ "members": [
+  {
+   "name": "我",
+   "avatar": "auto:cartoon"
+  },
+  {
+   "name": "小周",
+   "avatar": "auto:pet"
+  }
+ ],
+ "statusBar": {
+  "time": "10:20",
+  "battery": 80
+ }
+}

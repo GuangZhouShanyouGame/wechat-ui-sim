@@ -1,0 +1,9 @@
+{
+ "screen": "f2f",
+ "stage": "keypad",
+ "digits": "82",
+ "statusBar": {
+  "time": "10:20",
+  "battery": 80
+ }
+}

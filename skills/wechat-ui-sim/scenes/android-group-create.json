@@ -1,0 +1,31 @@
+{
+ "screen": "group-create",
+ "version": "android-8.0.79",
+ "device": "xiaomi17promax",
+ "statusBar": {
+  "time": "10:20",
+  "battery": 80
+ },
+ "contacts": [
+  {
+   "letter": "L",
+   "rows": [
+    {
+     "name": "林晓"
+    },
+    {
+     "name": "刘一鸣",
+     "checked": true
+    }
+   ]
+  },
+  {
+   "letter": "Z",
+   "rows": [
+    {
+     "name": "周可"
+    }
+   ]
+  }
+ ]
+}

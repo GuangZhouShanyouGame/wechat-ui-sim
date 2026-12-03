@@ -2785,27 +2785,6 @@
   },
   {
    "platform": "ios",
-   "key": "disc-moments",
-   "file": "ios/disc-moments.png",
-   "source": "ios-26.7.3_wechat-8.0.80_iphone11/discover-moments-on.png",
-   "crop": [
-    32,
-    218,
-    48,
-    48
-   ],
-   "px": [
-    48,
-    48
-   ],
-   "pt": [
-    24.0,
-    24.0
-   ],
-   "note": "发现 page row icon (20pt glyph on white)"
-  },
-  {
-   "platform": "ios",
    "key": "disc-channels",
    "file": "ios/disc-channels.png",
    "source": "ios-26.7.3_wechat-8.0.80_iphone11/discover-loop21.png",
@@ -2917,6 +2896,27 @@
    "crop": [
     32,
     1194,
+    48,
+    48
+   ],
+   "px": [
+    48,
+    48
+   ],
+   "pt": [
+    24.0,
+    24.0
+   ],
+   "note": "发现 page row icon (20pt glyph on white)"
+  },
+  {
+   "platform": "ios",
+   "key": "disc-moments",
+   "file": "ios/disc-moments.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/discover-moments-on.png",
+   "crop": [
+    32,
+    218,
     48,
     48
    ],
@@ -3058,6 +3058,27 @@
     48.0,
     48.0
    ]
+  },
+  {
+   "platform": "ios",
+   "key": "folded-chats",
+   "file": "ios/folded-chats.png",
+   "source": "ios-26.7.3_wechat-8.0.80_iphone11/chatlist-folded-entry.png",
+   "crop": [
+    32,
+    1492,
+    96,
+    96
+   ],
+   "px": [
+    96,
+    96
+   ],
+   "pt": [
+    48.0,
+    48.0
+   ],
+   "note": "「折叠的聊天」 chat-list entry icon (loop 25)"
   },
   {
    "platform": "ios",

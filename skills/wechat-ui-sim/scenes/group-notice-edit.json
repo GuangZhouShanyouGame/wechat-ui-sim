@@ -1,0 +1,8 @@
+{
+ "screen": "group-notice-edit",
+ "text": "本周五下午 3 点在三楼会议室开会，请准时参加。",
+ "statusBar": {
+  "time": "10:20",
+  "battery": 80
+ }
+}

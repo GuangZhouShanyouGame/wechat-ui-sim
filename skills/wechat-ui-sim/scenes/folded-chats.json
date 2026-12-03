@@ -1,0 +1,25 @@
+{
+ "screen": "folded-chats",
+ "backBadge": 3,
+ "statusBar": {
+  "time": "10:20",
+  "battery": 80
+ },
+ "chats": [
+  {
+   "name": "小区业主群",
+   "avatar": {
+    "group": [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e"
+    ]
+   },
+   "preview": "[12条] 物业: 明早停水两小时",
+   "time": "09:58",
+   "dot": true
+  }
+ ]
+}

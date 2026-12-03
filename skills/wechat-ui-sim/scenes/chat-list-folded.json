@@ -1,0 +1,33 @@
+{
+ "screen": "chat-list",
+ "statusBar": {
+  "time": "10:20",
+  "battery": 80
+ },
+ "chats": [
+  {
+   "name": "项目群",
+   "avatar": {
+    "group": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ]
+   },
+   "preview": "王总: 收到",
+   "time": "10:02"
+  },
+  {
+   "name": "文件传输助手",
+   "avatar": "file-helper",
+   "preview": "[图片]",
+   "time": "09:40"
+  },
+  {
+   "name": "折叠的聊天",
+   "avatar": "folded-chats",
+   "preview": "小区业主群: 物业: 明早停水两小时"
+  }
+ ]
+}

@@ -105,7 +105,14 @@ Chat → person icon (`nav:person`) → profile → ··· (`nav:more`) → 置�
 
 ## Loop 24 additions
 
-- iOS `rowmenu:hide` first turns the row's buttons into one orange 「不显示该聊天」; tapping it again hides the row. Android `rowmenu:hide` shows a one-time tip sheet (`sheet:ok`), then 「不显示该聊天?」 (`rowhide:confirm` / `alert:cancel`); Android `rowmenu:delete` asks 「删除后，将清空记录同时不显示聊天」 (`rowdel:confirm`). Hidden rows return with the next message (rules rowHide, rowDelete; verified on 文件传输助手 — iOS delete not tried, so it still deletes at once).
+- iOS `rowmenu:hide` first turns the row's buttons into one orange 「不显示该聊天」; tapping it again hides the row. Android `rowmenu:hide` shows a one-time tip sheet (`sheet:ok`), then 「不显示该聊天?」 (`rowhide:confirm` / `alert:cancel`); Android `rowmenu:delete` asks 「删除后，将清空记录同时不显示聊天」 (`rowdel:confirm`). Hidden rows return with the next message (rules rowHide, rowDelete; verified on 文件传输助手). Since loop 25 iOS `rowmenu:delete` also asks first: the buttons become one red 「删除并清空记录」, a second `rowmenu:delete` deletes.
 - A muted group with more than one unread message gets 「[N条]」 before its preview (rule mutedCountPrefix, verified both).
 - A message with `notice: "<text>"` is a 群公告: it shows as 「群公告\n<text>」 (the sender's own iOS copy with 「设为群待办」), the chat shows the notice bar until you leave the chat once, and the row preview is the notice text (rule groupNoticePost, verified both).
 - Rules now verified on iOS too: netBanner (「微信 (未连接)」 + iOS strip), momentsMenu, groupInfoToggles (the muted sub-rows).
+
+## Loop 25 additions
+
+- `plus:group` opens 发起群聊 (`group-create`); `gcreate:f2f` opens 面对面建群 (`f2f`). Tap `f2f:0`…`f2f:9` (and `f2f:del`); after four digits the page shows the code, you and the world's `f2fPeers` (`[{name, avatar}]`), and `f2f:enter` creates and opens the group 「群聊(N)」 with its first system notices; you are its owner (rule f2fGroup, verified both).
+- In 聊天信息 of a group you own (`ownerIsMe`, or one made by 面对面建群), `gi:notice` opens the 群公告 editor: `{type: "type", text}` writes, `notice:done` asks 「发布该公告会通知全部群成员」, `notice:publish` posts it as your 群公告 message and returns to 聊天信息 (rules groupNoticeEdit, groupNoticePost; the return is assumed).
+- With 消息免打扰 on, `gi:fold` folds the group (rule chatFold, iOS verified): it leaves the list for the 「折叠的聊天」 row at the bottom (`folder:folded` opens its page); `gi:fold` again unfolds. A chat seeded with `folded: true` (and `muted: true`) starts folded.
+- 发现 › `discover:channels` opens the 视频号 feed (`channels`, look only; the world's `channels` object or a built-in fictional video).

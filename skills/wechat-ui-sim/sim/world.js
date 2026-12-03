@@ -38,7 +38,7 @@ export const RULES = {
   markUnreadOpen: { source: 'verified', note: 'Opening a chat marked unread clears the mark: 文件传输助手 marked unread (微信 (2)), opened, back — no badge, 微信 (1) (iOS 8.0.80, 2026-12-01). Inside the chat the back button already counted only the other unread chats. Same on Android 8.0.79 (2026-12-02): a 1:1 chat marked unread, WeChat(5); opened — back badge 4; back — no badge, WeChat(4).' },
   rowPin: { source: { ios: 'verified', android: 'verified' }, note: '置顶该聊天 (Android long-press menu) puts the chat at the very top of the pinned block — above pinned chats with newer messages, so pinned chats are ordered by when they were pinned — with the grey pinned background; the phone shows its own toast 「已置顶」 (WeChat icon + text). On a pinned person chat the menu reads 标为未读 / 取消置顶 / 不显示该聊天 / 删除该聊天, and 取消置顶 puts the row back by time with 「已取消置顶」 (Android 8.0.79, 文件传输助手, 2026-12-01; undone). On iOS pinning is in chat details → 置顶聊天. iOS 8.0.80 (2026-12-01, 文件传输助手): pinning is the 置顶聊天 switch in the chat\'s 聊天详情 (··· in the chat); no toast. The chat goes to the top of the pinned block, above the pinned 二四 活页 with a newer message, as on Android. Switched off, it does not go back by time: it sits at the top of the unpinned rows (above the newer 公众号 row) until a newer message arrives elsewhere, i.e. it sorts as of the unpin.' },
   rowHide: { source: { ios: 'verified', android: 'verified' }, note: '不显示（该聊天）: the row leaves the list without a toast and comes back with the next message; opening the chat from search does not bring it back. iOS 8.0.80: swipe › 不显示 turns the buttons into one orange 「不显示该聊天」, a second tap hides. Android 8.0.79: long-press › 不显示该聊天 shows, the first time only, a sheet 「不显示聊天后，聊天记录将不会被删除 / 通过搜索聊天内容，可以找回这个聊天。」 [我知道了], then the alert 「不显示该聊天?」 取消 | 不显示 (red). Both on 文件传输助手, 2026-12-02; a 「回来」 sent to it brought the row back.' },
-  rowDelete: { source: { ios: 'assumed', android: 'verified' }, note: '删除（该聊天）: the row and its messages go, no toast. Android 8.0.79 (文件传输助手, 2026-12-02): long-press › 删除该聊天 → alert 「删除后，将清空记录同时不显示聊天」 取消 | 删除 (red). iOS not triggered (assumed: no confirm step is drawn).' },
+  rowDelete: { source: { ios: 'verified', android: 'verified' }, note: '删除（该聊天）: the row and its messages go, no toast; the next message brings the row back with an empty history. Android 8.0.79 (文件传输助手, 2026-12-02): long-press › 删除该聊天 → alert 「删除后，将清空记录同时不显示聊天」 取消 | 删除 (red). iOS 8.0.80 (文件传输助手, loop 25): swipe › 删除 turns the buttons into one red 「删除并清空记录」, a second tap deletes; opening it from search showed an empty chat.' },
   mutedCountPrefix: { source: { ios: 'verified', android: 'verified' }, note: 'A muted group with more than one unread message prefixes its preview with the count: iOS 「[3条] LLLL: 测试 N条 3」 (with a space), Android 「[3条]小叶同学群发助手2: 回测 N条 3」 (no space); red dot and bell, 微信 (N) unchanged (模拟器测试群, 2026-12-02, three messages each way).' },
   groupNoticePost: { source: { ios: 'verified', android: 'verified' }, note: 'The owner posts a 群公告 from 聊天信息 › 群公告 (编辑 › 完成 › 「发布该公告会通知全部群成员」 发布). It lands in the chat as the owner\'s text 「群公告\\n<text>」 — on the owner\'s side with a blue 「设为群待办」 under it — and a white bar with an orange horn and the text sits under the nav until the notice is read; the chat-row preview is the notice text (「<owner>: <text>」 for members). 聊天信息 then shows the text under 「群公告」. No pop-up on the member\'s side (Android, 2026-12-02 模拟器测试群).' },
   recentDrawer: { source: 'verified', note: 'Pulling the chat list down opens 「最近」. iOS 8.0.80: no status bar, dark blurred backdrop, 搜索小程序, the 「听音乐可前往「发现 > 听一听」」 hint, 「最近使用的小程序」 as round icons four per row (体验版 tag on trial builds), 「刚刚看过的直播、视频、文章等将出现在这里。」, and the chat list peeking up as a 「微信 ⊕」 bar that closes it (2026-12-01); the bar carries the count, 「微信 (3)」, and once a mini program is in 我的小程序 a second section 「常用的小程序」 follows, the empty-state line moving down under it (2026-12-02). Android 8.0.79: the status bar stays, a small 「搜索」 pill sits right of the title instead of the field, no 听一听 hint, two titled sections 「最近使用的小程序」 (更多 >) and 「常用的小程序」, and the peeking bar repeats the chat-list header (WeChat(N), search, +); tapping it closes the drawer (2026-12-02).' },
@@ -153,7 +153,11 @@ export const RULES = {
   plusPanel: { source: { ios: 'verified', android: 'verified' }, note: 'The + icon opens a two-page tile panel (group chat). iOS: 照片 拍摄 语音通话 位置 / 红包 礼物 转账 收藏, page 2 群工具 接龙 直播 个人名片 / 文件 音乐. Android: 相册 拍摄 语音通话 位置 / 红包 转账 收藏 群工具, page 2 接龙 直播 个人名片 文件 / 音乐. The simulator never opens 红包 / 礼物 / 转账; the other tiles open pages that are not modelled.' },
   // Loop 19 (2026-12-02, same group and phones; looked at only, nothing toggled or sent)
   groupInfo: { source: { ios: 'verified', android: 'verified' }, note: 'The ··· at the top right of a group chat opens 「聊天信息(N)」: the members 5 a row with names (cut with …), a dashed + tile (the owner also gets −, assumed), then 群聊名称 › (the name) / 群二维码 / 群公告 (iOS 「未设置」) / 备注 · 查找聊天内容 (Android 查找聊天记录) · 消息免打扰 / 置顶聊天 / 保存到通讯录 switches · 我在本群的昵称 (Android 我在群里的昵称) / 显示群成员昵称 · 设置当前聊天背景 · 清空聊天记录 · 投诉 · 退出群聊 in red. iOS 8.0.80 and Android 8.0.79, 2026-12-02; nothing on it was tapped, so what each row opens is not modelled and the simulator never clears or leaves a group.' },
-  groupInfoToggles: { source: { ios: 'verified', android: 'verified' }, note: '消息免打扰 / 置顶聊天 on 聊天信息 act on the chat row as elsewhere: muted → the row shows the bell and a dot instead of a count and drops out of the title count (mutedDot); pinned → top of the pinned block (rowPin). Muting a group (2026-12-02, 小叶同学 · 测试班 and 模拟器测试群, both platforms) adds two indented rows under the switch: 「折叠该聊天」 (switch, off) and 「以下消息仍通知」 › 「@我、@所有人和群公告」; Android also puts a bell after the 聊天信息(N) title. Pinning a group not toggled.' },
+  groupInfoToggles: { source: { ios: 'verified', android: 'verified' }, note: '消息免打扰 / 置顶聊天 on 聊天信息 act on the chat row as elsewhere: muted → the row shows the bell and a dot instead of a count and drops out of the title count (mutedDot); pinned → top of the pinned block (rowPin). Muting a group (2026-12-02, 小叶同学 · 测试班 and 模拟器测试群, both platforms) adds two indented rows under the switch: 「折叠该聊天」 (switch, off) and 「以下消息仍通知」 › 「@我、@所有人和群公告」; Android also puts a bell after the 聊天信息(N) title. Pinning a group from 聊天信息 (模拟器测试群, both, loop 25): no toast, the row goes to the top of the pinned block; unpinned, Android puts it back by time and iOS at the top of the unpinned rows (as rowPin).' },
+  chatFold: { source: { ios: 'verified', android: 'assumed' }, note: '折叠该聊天 (only offered while 消息免打扰 is on): the chat leaves the list and a 「折叠的聊天」 row (orange bubble with a minus) appears at the very bottom, below older rows, with no time, previewing 「<chat>: <last message>」; the switch row 「以下消息仍通知」 becomes 「关注的群成员 >」. The entry opens 「折叠的聊天」, a plain list of the folded chats (time, bell); once nothing is folded it reads 「暂无聊天」. Switching folding off puts the chat back in the list (iOS 8.0.80, 模拟器测试群, loop 25). Assumed: a dot on the entry when a folded chat has unread, and that turning 免打扰 off also unfolds. Android not switched on.' },
+  f2fGroup: { source: { ios: 'verified', android: 'verified' }, note: '+ › 发起群聊 opens the picker (取消 · 发起群聊 · grey 完成; 选择一个已有的群, 创建新群聊: 面对面建群 / 选择群聊中的朋友 (Android + 选择WeCom联系人), then contacts with rings). 面对面建群: a dark page with a four-digit keypad; with the same four digits entered nearby the page shows the code in green, 「这些朋友也将进入群聊」, the members and 「进入该群」. The new group opens titled 「群聊(N)」 with the notices 「你发起了聊天，身边朋友可通过数字XXXX加入」 and 「"X"加入了群聊」 (the joiner sees 「你加入了群聊，群聊参与人还有：…」) (both, code 8264, loop 24). Assumed: how an entered digit is drawn, and that a lone person waits on the keypad page.' },
+  groupNoticeEdit: { source: { ios: 'verified', android: 'assumed' }, note: 'The owner\'s 群公告 editor: 取消, undo / redo, 完成 (grey until there is text); a formatting bar over the keyboard. 完成 asks 「发布该公告会通知全部群成员」 取消 | 发布 (iOS 8.0.80, loop 24). Assumed: after 发布 the editor closes back to 聊天信息, and an existing notice opens straight in the editor (WeChat shows it first with 编辑).' },
+  channelsFeed: { source: { ios: 'verified', android: 'verified' }, note: '发现 › 视频号 opens a full-screen video feed: transparent top bar (‹, float, tabs iOS 关注 / 朋友♡ / 推荐, Android 关注 / 朋友♡, search (iOS), person), caption over the video foot, a progress line, and a black bar with the author and 赞 / 转发 / 喜欢 / 评论 counts (look only, loop 24; nothing tapped).' },
   draftRow: { source: { ios: 'verified', android: 'verified' }, note: 'Text left in the field when you go back stays as a draft: the chat row previews it as a red 「[草稿]」 plus the text, and the chat opens with it in the field (iOS with the keyboard up). iOS 8.0.80: the row\'s time becomes the draft time and it sorts by it (moved above an 11:13 row at 11:47); after deleting the text the preview goes back to the last message but the time stays the draft time. Android 8.0.79: the time stays the last message\'s (11:12) and the row does not move; clearing brings the old preview back unchanged (2026-12-02, 小叶同学 · 测试班; drafts cleared afterwards).' },
   voiceRecording: { source: { ios: 'verified', android: 'verified' }, note: 'While 按住 说话 is held the whole screen dims (iOS 70%, Android 75% black), a green bubble with a waveform floats in the middle over 「松手 发语音」, and the bottom shows two curved buttons 取消 (left) and 「滑到这里 转文字」 (right) above a light arc. Release sends the voice. Sliding onto 取消 (Android 8.0.79, 2026-12-02) turns the bubble into a smaller red one over 取消, 「松手 取消」, 取消 white; releasing there sends nothing. Onto 转文字 turns it into text (not modelled). iOS cancel not done (assumed the same).' },
   groupNoticeAlert: { source: { ios: 'verified', android: 'verified' }, note: 'On 聊天信息, tapping 群公告 when the group has none and you are not the owner shows an alert instead of a page: iOS 「只有群主 <owner> 或群管理员才能修改群公告。」 / 我知道了, Android 「只有群主及管理员可以编辑群公告」 / 知道了 (2026-12-02, 小叶同学 · 测试班). With a notice set, or as the owner, the 群公告 page opens (not seen, not modelled).' },
@@ -201,7 +205,7 @@ export function createWorld(seed = {}) {
       name: c.name,
       avatar: c.avatar,
       pinned: !!c.pinned,
-      muted: !!c.muted,
+      muted: !!c.muted, folded: !!c.folded,
       tag: c.tag,
       members: c.members, memberList: c.memberList, notice: c.notice, owner: c.owner, ownerIsMe: c.ownerIsMe, myNick: c.myNick, // group-info fields (rule groupInfo)
       company: c.company,
@@ -213,6 +217,7 @@ export function createWorld(seed = {}) {
     })),
     notices: (seed.notices || []).map((n, i) => ({ id: n.id || `n${i}`, read: false, ...n, at: Date.parse(n.at || seed.now) })),
     moments: seed.moments || [], momentsCover: seed.momentsCover,
+    f2fPeers: seed.f2fPeers, channels: seed.channels, // rules f2fGroup / channelsFeed
     oaItems: (seed.oaItems || []).map((n, i) => ({ id: n.id || `oa${i}`, read: false, ...n, at: Date.parse(n.at || seed.now) })),
     oaDms: (seed.oaDms || []).map((n, i) => ({ id: n.id || `dm${i}`, read: false, ...n, at: Date.parse(n.at || seed.now) })), // 私信 from subscription accounts (rule oaWelcomeDm)
     serviceFeedPreview: seed.serviceFeedPreview || '',
@@ -310,6 +315,7 @@ export function listScene(w) {
     if (c.kind === 'service' || c.kind === 'subscription' || c.kind === 'kf') continue; // folded (rules serviceFolder / oaFolder / kfFolder)
     const last = c.messages[c.messages.length - 1];
     if (c.hiddenAt != null && !(last && last.at > c.hiddenAt)) continue; // rules rowHide / rowDelete (assumed)
+    if (c.folded && c.muted) continue; // rule chatFold: shown under 「折叠的聊天」
     const unread = unreadOf(w, c) || (c.markedUnread ? 1 : 0); // rule markUnread
     if (!c.muted) total += unread;
     rows.push({
@@ -394,6 +400,11 @@ export function listScene(w) {
   }
   // Pinned rows: the most recently pinned first (rule rowPin); rows pinned in the seed keep message-time order below them.
   rows.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (a.pinned ? (b.pinnedAt ?? -Infinity) - (a.pinnedAt ?? -Infinity) : 0) || b.at - a.at);
+  const fold = foldedRows(w); // rule chatFold: one entry at the very bottom, no time
+  if (fold.length) {
+    const f = fold[0];
+    rows.push({ id: 'folded', row: { simId: 'folder:folded', name: '折叠的聊天', avatar: 'folded-chats', preview: f.preview ? `${f.name}: ${f.preview}` : f.name, dot: fold.some((r) => r.dot) || undefined } });
+  }
   const scene = {
     screen: 'chat-list', version: w.version, device: w.device,
     statusBar: { time: fmtTime(w, w.now) },
@@ -407,9 +418,29 @@ export function listScene(w) {
   if (held) {
     const items = rowMenuItems(w, chat(w, held.id), held.row);
     if (String(w.version).startsWith('android')) { held.row.pressed = true; scene.popup = { items, closeSimId: 'rowmenu:close' }; }
-    else held.row.swipe = top(w).rowConfirm ? { confirm: { text: '不显示该聊天', simId: 'rowmenu:hide' } } : { items }; // rule rowHide
+    else held.row.swipe = top(w).rowConfirm ? { confirm: top(w).rowConfirm === 'delete' ? { kind: 'delete', simId: 'rowmenu:delete' } : { kind: 'hide', simId: 'rowmenu:hide' } } : { items }; // rules rowHide / rowDelete
   }
   return scene;
+}
+// 发起群聊 contacts: the one-to-one chats by initial (rule f2fGroup), like 通讯录.
+function contactGroups(w) {
+  const people = w.chats.filter((c) => c.kind === 'person').map((c) => ({ name: c.name, avatar: c.avatar }));
+  const by = {};
+  for (const p of people) { const k = /^[A-Za-z]/.test(p.name) ? p.name[0].toUpperCase() : (p.initial || '#'); (by[k] = by[k] || []).push(p); }
+  return Object.keys(by).sort().map((letter) => ({ letter, rows: by[letter] }));
+}
+// Who shows up on the 面对面建群 page once four digits are in: me, then the world's f2fPeers (rule f2fGroup).
+function f2fMembers(w) {
+  return [{ name: w.me?.name || '我', avatar: w.myAvatar, me: true }, ...(w.f2fPeers || [])];
+}
+const DEFAULT_CHANNEL = { caption: ['周末去山里露营，记录一下清晨的雾', '#露营 #山野 #周末'], duration: '01:12', progress: 0.2, author: { name: '山野小记', avatar: 'auto:scenery', sub: '1个朋友关注' }, counts: { like: 128, share: 36, fav: 52, comment: 9 } };
+// The folded chats (rule chatFold), newest first, as rows of the 「折叠的聊天」 page.
+function foldedRows(w) {
+  return w.chats.filter((c) => c.folded && c.muted && c.kind !== 'service').map((c) => {
+    const last = c.messages[c.messages.length - 1], unread = unreadOf(w, c);
+    return { at: last?.at || 0, simId: `chat:${c.id}`, name: c.name, avatar: c.avatar || (c.kind === 'group' ? { group: groupMembers(c) } : undefined), muted: true,
+      preview: last ? previewOf(last, c) : '', time: fmtTime(w, last?.at), dot: unread > 0 || undefined };
+  }).sort((a, b) => b.at - a.at).map(({ at, ...r }) => r);
 }
 
 function chatInfoScene(w, t) {
@@ -426,10 +457,14 @@ function groupMemberList(w, c) {
 function groupInfoScene(w, t) {
   const c = chat(w, t.chat);
   const members = groupMemberList(w, c).map((m) => ({ name: m.name, avatar: m.avatar || 'auto' }));
-  return { screen: 'group-info', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) }, members, name: c.name, notice: c.notice, myNick: c.myNick || w.me?.name || '', muted: !!c.muted, pinned: !!c.pinned, saved: !!c.saved, showNames: c.showNames !== false, canRemove: !!c.owner };
+  return { screen: 'group-info', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) }, members, name: c.name, notice: c.notice, myNick: c.myNick || w.me?.name || '', muted: !!c.muted, folded: !!c.folded, pinned: !!c.pinned, saved: !!c.saved, showNames: c.showNames !== false, canRemove: !!(c.owner || c.ownerIsMe), owner: !!c.ownerIsMe };
 }
 function groupInfoTap(w, t, id, log) {
   const c = chat(w, t.chat);
+  if (id === 'fold' && c.muted) { c.folded = !c.folded; log(c.folded ? `折叠该聊天：打开，「${c.name}」从会话列表移到最下面的「折叠的聊天」里；下一行变成「关注的群成员」` : `折叠该聊天：关闭，「${c.name}」回到会话列表`, 'chatFold'); return; }
+  if (id === 'watch') { log('点「关注的群成员」（之后的页面没有建模）', 'chatFold'); return; }
+  if (id === 'notice' && c.ownerIsMe) { w.stack.push({ screen: 'group-notice-edit', chat: c.id, text: c.notice || '' }); log(`群主点「群公告」：打开编辑页${c.notice ? '（已有公告时真机先显示公告和「编辑」，这里直接进编辑，未验证）' : ''}`, 'groupNoticeEdit'); return; }
+  if (id === 'mute' && c.muted && c.folded) { c.folded = false; log('关掉免打扰时一并取消折叠（未验证）', 'chatFold'); }
   if (id === 'mute') { c.muted = !c.muted; log(c.muted ? `消息免打扰：打开，「${c.name}」的未读改成红点，标题旁的总数不再算它（群上未在真机上切过）` : '消息免打扰：关闭，又显示未读数', 'groupInfoToggles'); return; }
   if (id === 'pin') { c.pinned = !c.pinned; c.pinnedAt = c.pinned ? w.now : undefined; c.unpinnedAt = c.pinned ? undefined : w.now; log(c.pinned ? `置顶聊天：打开，「${c.name}」排到置顶区最上面` : '置顶聊天：关闭', 'groupInfoToggles'); return; }
   if (id === 'save') { c.saved = !c.saved; log(`保存到通讯录：${c.saved ? '打开（通讯录 › 群聊 里能找到，没有建模）' : '关闭'}`, 'groupInfo'); return; }
@@ -602,6 +637,11 @@ export function view(w) {
     : t.screen === 'moments' ? momentsScene(w, t)
     : t.screen === 'chat-info' ? chatInfoScene(w, t)
     : t.screen === 'group-info' ? groupInfoScene(w, t)
+    : t.screen === 'folded-chats' ? { screen: 'folded-chats', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) }, chats: foldedRows(w) }
+    : t.screen === 'group-create' ? { screen: 'group-create', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) }, contacts: contactGroups(w) }
+    : t.screen === 'f2f' ? { screen: 'f2f', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) }, stage: t.code ? 'matched' : 'keypad', digits: t.digits || '', code: t.code, members: t.code ? f2fMembers(w) : undefined }
+    : t.screen === 'group-notice-edit' ? { screen: 'group-notice-edit', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) }, text: t.text || '' }
+    : t.screen === 'channels' ? { screen: 'channels', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) }, ...(w.channels || DEFAULT_CHANNEL) }
     : ['discover', 'contacts', 'me'].includes(t.screen) ? tabPageScene(w, t)
     : t.screen === 'image-viewer' ? { screen: 'image-viewer', version: w.version, device: w.device, statusBar: { time: fmtTime(w, w.now) }, image: t.image,
       ...(t.scanning ? { spinnerToast: { text: t.scanning === 1 ? '已扫描，正在处理...' : '正在加载' } } : {}) }
@@ -867,6 +907,15 @@ export function act(w0, a) {
         break;
       }
       if (w.alert?.fav) { w.alert = null; log('点「确定」：关掉「如何查看收藏」', 'favToast'); break; }
+      if (w.alert?.noticePublish) { // rule groupNoticePost
+        w.alert = null;
+        if (kind === 'notice' && id === 'publish') {
+          const c = chat(w, t.chat); c.notice = t.text;
+          c.messages.push({ id: `gn${c.messages.length}`, from: 'me', notice: t.text, at: w.now }); c.readAt = w.now;
+          w.stack.pop(); log(`点「发布」：群里出现「群公告」消息，聊天信息里显示公告内容（回到聊天信息，未验证）`, 'groupNoticePost');
+        } else log('取消发布', 'groupNoticeEdit');
+        break;
+      }
       if (w.alert) { w.alert = null; log('点「知道了」：关掉提示', 'groupNoticeAlert'); break; }
       if (w.sheet) { sheetTap(w, t, kind, id, log); break; }
       if (t.screen === 'webview' && t.halfChat) { // rule halfScreenChat
@@ -922,6 +971,7 @@ export function act(w0, a) {
       if (t.screen === 'chat-list' && t.plusMenu) { // rule plusMenu: an item or anywhere else closes the menu
         t.plusMenu = false;
         const item = { group: '发起群聊', add: '添加朋友', scan: '扫一扫', pay: '收付款' }[kind === 'plus' ? id : ''];
+        if (kind === 'plus' && id === 'group') { w.stack.push({ screen: 'group-create' }); log('点「发起群聊」：选择一个已有的群 / 面对面建群 / 选择群聊中的朋友，下面是通讯录', 'f2fGroup'); break; }
         log(item ? `点「${item}」（之后的页面未建模）` : '收起 + 菜单', 'plusMenu'); break;
       }
       if (kind === 'plus' && id === 'open' && t.screen === 'chat-list') {
@@ -978,6 +1028,35 @@ export function act(w0, a) {
         w.stack.push({ screen: 'group-info', chat: t.chat }); log('群聊右上角「···」：聊天信息（成员、群名称、群公告、免打扰、置顶……）', 'groupInfo'); break;
       }
       if (kind === 'gi' && t.screen === 'group-info') { groupInfoTap(w, t, id, log); break; }
+      if (kind === 'gcreate' && t.screen === 'group-create') { // rule f2fGroup
+        if (id === 'f2f') { w.stack.push({ screen: 'f2f', digits: '' }); log('点「面对面建群」：和身边的朋友输入同样的四个数字', 'f2fGroup'); break; }
+        log('（这一项之后的页面没有建模）', 'f2fGroup'); break;
+      }
+      if (kind === 'f2f' && t.screen === 'f2f') { // rule f2fGroup
+        if (id === 'enter' && t.code) {
+          const peers = f2fMembers(w).filter((m) => !m.me);
+          const c = { id: `f2f${w.chats.length}`, kind: 'group', name: '群聊', ownerIsMe: true, memberList: peers.map((m) => ({ name: m.name, avatar: m.avatar })), readAt: w.now, lastUserActionAt: w.now,
+            messages: [{ id: 'f0', type: 'system', text: `你发起了聊天，身边朋友可通过数字${t.code}加入`, at: w.now }, ...peers.map((m, i) => ({ id: `f${i + 1}`, type: 'system', text: `"${m.name}"加入了群聊`, at: w.now }))] };
+          w.chats.push(c); w.stack = [w.stack[0], { screen: 'chat', chat: c.id }];
+          log(`点「进入该群」：新群「群聊(${peers.length + 1})」打开，灰字「你发起了聊天，身边朋友可通过数字${t.code}加入」和入群提示`, 'f2fGroup'); break;
+        }
+        if (t.code) break;
+        if (id === 'del') { t.digits = (t.digits || '').slice(0, -1); log('删掉一位', 'f2fGroup'); break; }
+        if (/^\d$/.test(id)) {
+          t.digits = `${t.digits || ''}${id}`.slice(0, 4);
+          if (t.digits.length === 4) { t.code = t.digits; log(`输入 ${t.code}：身边用同样数字的朋友出现在下面，按钮「进入该群」（world 的 f2fPeers；没有就只有自己）`, 'f2fGroup'); }
+          else log(`输入一位：${t.digits}`, 'f2fGroup');
+          break;
+        }
+      }
+      if (kind === 'notice' && t.screen === 'group-notice-edit') { // rules groupNoticeEdit / groupNoticePost
+        if (id === 'cancel') { w.stack.pop(); log('取消：不发布', 'groupNoticeEdit'); break; }
+        if (id === 'done') { if (!t.text) { log('还没有内容：「完成」是灰的', 'groupNoticeEdit'); break; } w.alert = { noticePublish: true, text: '发布该公告会通知全部群成员', top: 368, bodyH: 104, buttons: [{ text: '取消', color: '#191919', simId: 'alert:cancel' }, { text: '发布', color: '#576b95', simId: 'notice:publish' }] }; log('点「完成」：弹出「发布该公告会通知全部群成员」', 'groupNoticeEdit'); break; }
+        if (id === 'text' || id === 'undo') break;
+      }
+      if (kind === 'folder' && id === 'folded' && t.screen === 'chat-list') { w.stack.push({ screen: 'folded-chats' }); log('打开「折叠的聊天」：列出折叠的会话', 'chatFold'); break; }
+      if (t.screen === 'discover' && kind === 'discover' && id === 'channels') { w.stack.push({ screen: 'channels' }); log('打开「视频号」：全屏视频，上面 关注 / 朋友 / 推荐，下面作者和 赞 / 转发 / 喜欢 / 评论', 'channelsFeed'); break; }
+      if (t.screen === 'channels' && kind === 'channels') { log('视频号里的点击没有建模（只看）', 'channelsFeed'); break; }
       if (kind === 'chatinfo' && id === 'pin' && t.screen === 'chat-info') {
         const c = chat(w, t.chat); c.pinned = !c.pinned; c.pinnedAt = c.pinned ? w.now : undefined; c.unpinnedAt = c.pinned ? undefined : w.now;
         log(c.pinned ? `置顶聊天：打开，「${c.name}」排到置顶区最上面（没有提示）` : `置顶聊天：关闭，「${c.name}」排到非置顶的最上面，直到有更新的消息（没有提示）`, 'rowPin'); break;
@@ -1251,6 +1330,7 @@ export function act(w0, a) {
 
     case 'type': { // the user types into the open chat's field (rules draftRow, atPicker)
       if (t.screen === 'search') { t.query = a.replace ? a.text : `${t.query || ''}${a.text}`; log(`在搜索框里输入：「${t.query}」`, 'searchPage'); break; }
+      if (t.screen === 'group-notice-edit') { t.text = a.replace ? a.text : `${t.text || ''}${a.text}`; log(`输入群公告：「${t.text}」，「完成」变绿`, 'groupNoticeEdit'); break; }
       if (t.screen !== 'chat' || (a.chat && a.chat !== t.chat)) throw new Error('先打开会话，再在输入框里打字');
       const c = chat(w, t.chat);
       t.draft = { ...(t.draft || {}), text: a.replace ? a.text : `${t.draft?.text || ''}${a.text}` }; t.panel = null; t.inputMode = null;
@@ -1442,14 +1522,15 @@ function rowMenuTap(w, t, id, log) {
     if (String(w.version).startsWith('android')) { w.toast = c.pinned ? '已置顶' : '已取消置顶'; w.toastApp = 'wechat'; }
     log(`${c.pinned ? '置顶：「' + c.name + '」排到置顶区最上面（按置顶先后，不按消息时间）' : '取消置顶：「' + c.name + '」回到按时间的位置'}${String(w.version).startsWith('android') ? `，系统提示「${w.toast}」` : ''}`, 'rowPin'); return;
   }
-  if (id === 'hide' && !String(w.version).startsWith('android') && !confirming) { t.rowMenu = c.id; t.rowConfirm = 'hide'; log('点「不显示」：按钮变成一个橙色的「不显示该聊天」', 'rowHide'); return; }
+  if (id === 'hide' && !String(w.version).startsWith('android') && confirming !== 'hide') { t.rowMenu = c.id; t.rowConfirm = 'hide'; log('点「不显示」：按钮变成一个橙色的「不显示该聊天」', 'rowHide'); return; }
   if (id === 'hide' && String(w.version).startsWith('android')) {
     if (!w.hideTipSeen) { w.hideTipSeen = true; w.sheet = { kind: 'tip', title: '不显示聊天后，聊天记录将不会被删除', text: '通过搜索聊天内容，可以找回这个聊天。', button: '我知道了', simId: 'sheet:ok', then: { hide: c.id } }; log('点「不显示该聊天」：第一次，底部先弹出说明「不显示聊天后，聊天记录将不会被删除」', 'rowHide'); return; }
     w.alert = { rowHide: c.id, text: '不显示该聊天?', buttons: [{ text: '取消', color: '#191919', simId: 'alert:cancel' }, { text: '不显示', color: '#eb5048', simId: 'rowhide:confirm' }] }; log('点「不显示该聊天」：弹出「不显示该聊天?」', 'rowHide'); return;
   }
   if (id === 'hide') { c.hiddenAt = w.now; log(`不显示该聊天：「${c.name}」从列表里拿掉，没有提示，有新消息时再出现`, 'rowHide'); return; }
   if (id === 'delete' && String(w.version).startsWith('android')) { w.alert = { rowDelete: c.id, text: '删除后，将清空记录同时不显示聊天', buttons: [{ text: '取消', color: '#191919', simId: 'alert:cancel' }, { text: '删除', color: '#eb5048', simId: 'rowdel:confirm' }] }; log('点「删除该聊天」：弹出「删除后，将清空记录同时不显示聊天」', 'rowDelete'); return; }
-  if (id === 'delete') { c.hiddenAt = w.now; c.messages = []; log(`删除该聊天：「${c.name}」和它的聊天记录一起删掉`, 'rowDelete'); return; }
+  if (id === 'delete' && !confirming) { t.rowMenu = c.id; t.rowConfirm = 'delete'; log('点「删除」：按钮变成一个红色的「删除并清空记录」', 'rowDelete'); return; }
+  if (id === 'delete') { c.hiddenAt = w.now; c.messages = []; log(`删除并清空记录：「${c.name}」和它的聊天记录一起删掉，没有提示`, 'rowDelete'); return; }
   if (id === 'unfollow') { log('「不再关注」：未建模（会真的取消关注）'); return; }
   log(String(w.version).startsWith('android') ? '点菜单外：收起菜单' : '点别处：行滑回原位');
 }
@@ -1705,7 +1786,12 @@ function targetsNoBanner(w, s, hot) {
   if (s.screen === 'service-profile') return [{ id: 'nav:back', label: '返回' }, { id: 'nav:more', label: '···' }, ...(s.followed ? [] : [{ id: 'profile:follow', label: s.accountType === 'subscription' ? '关注公众号' : '关注服务号' }]),
     ...(s.followed || s.accountType === 'subscription' ? [{ id: 'profile:chat', label: '私信' }] : []), ...(s.shop ? [{ id: 'profile:shop', label: `${s.shop.name || '小店'} 进店` }] : []), ...(s.channel ? [{ id: 'profile:channel', label: `视频号: ${s.channel}` }] : []), ...(s.pinned ? [{ id: 'profile:pinned', label: '置顶' }] : [])];
   if (s.screen === 'service-settings') return [{ id: 'nav:back', label: '返回' }, ...s.groups.flatMap((g) => g.rows.filter((r) => r.simId).map((r) => ({ id: r.simId, label: `${r.switch ? '关闭' : '打开'}「${r.title}」` })))];
-  if (s.screen === 'group-info') return [{ id: 'nav:back', label: '返回' }, { id: 'gi:mute', label: `${s.muted ? '关闭' : '打开'}「消息免打扰」` }, { id: 'gi:pin', label: `${s.pinned ? '关闭' : '打开'}「置顶聊天」` }, { id: 'gi:save', label: `${s.saved ? '关闭' : '打开'}「保存到通讯录」` }, { id: 'gi:shownames', label: `${s.showNames === false ? '打开' : '关闭'}「显示群成员昵称」` }, { id: 'gi:name', label: '群聊名称' }, { id: 'gi:notice', label: '群公告' }, { id: 'gi:add', label: '+ 添加成员' }];
+  if (s.screen === 'folded-chats') return [{ id: 'nav:back', label: '返回' }, ...s.chats.map((c) => ({ id: c.simId, label: c.name }))];
+  if (s.screen === 'group-create') return [{ id: 'nav:back', label: '取消' }, { id: 'gcreate:f2f', label: '面对面建群' }, { id: 'gcreate:existing', label: '选择一个已有的群' }];
+  if (s.screen === 'f2f') return s.stage === 'matched' ? [{ id: 'nav:back', label: '关闭' }, { id: 'f2f:enter', label: '进入该群' }] : [{ id: 'nav:back', label: '关闭' }, ...'1234567890'.split('').map((d) => ({ id: `f2f:${d}`, label: d })), { id: 'f2f:del', label: '删除' }];
+  if (s.screen === 'group-notice-edit') return [{ id: 'notice:cancel', label: '取消' }, { id: 'notice:done', label: '完成' }];
+  if (s.screen === 'channels') return [{ id: 'nav:back', label: '返回' }];
+  if (s.screen === 'group-info') return [{ id: 'nav:back', label: '返回' }, { id: 'gi:mute', label: `${s.muted ? '关闭' : '打开'}「消息免打扰」` }, ...(s.muted ? [{ id: 'gi:fold', label: `${s.folded ? '关闭' : '打开'}「折叠该聊天」` }] : []), { id: 'gi:pin', label: `${s.pinned ? '关闭' : '打开'}「置顶聊天」` }, { id: 'gi:save', label: `${s.saved ? '关闭' : '打开'}「保存到通讯录」` }, { id: 'gi:shownames', label: `${s.showNames === false ? '打开' : '关闭'}「显示群成员昵称」` }, { id: 'gi:name', label: '群聊名称' }, { id: 'gi:notice', label: '群公告' }, { id: 'gi:add', label: '+ 添加成员' }];
   if (s.screen === 'article') return [{ id: 'nav:back', label: '返回' }, { id: 'nav:more', label: '···' }, ...[['like', '赞'], ['share', '分享'], ['heart', '推荐'], ['comment', '留言']].map(([k, l]) => ({ id: `article:${k}`, label: l }))];
   if (s.screen === 'moments' && s.menu != null) return [{ id: `moments:like:${s.menu}`, label: s.posts[s.menu]?.liked ? '取消' : '赞' }, { id: `moments:comment:${s.menu}`, label: '评论' }, { id: 'moments:menu:close', label: '点别处收起' }];
   if (s.screen === 'moments') return [{ id: 'nav:back', label: '返回' }, { id: 'moments:camera', label: '相机' }, ...s.posts.map((p, i) => ({ id: `moments:more:${i}`, label: `「${p.name}」的 ··` }))];
@@ -1722,7 +1808,7 @@ function targetsNoBanner(w, s, hot) {
       ...s.chats.filter((c) => holdable.has(c.simId)).map((c) => ({ id: `hold:${c.simId.slice(5)}`, label: `${String(w.version).startsWith('android') ? '长按' : '左滑'}「${c.name}」` })),
       { id: 'drawer:open', label: '下拉：「最近」' }, { id: 'search:open', label: '搜索' }, { id: 'plus:open', label: '右上角 +' }, ...[['chats', '微信'], ['contacts', '通讯录'], ['discover', '发现'], ['me', '我']].filter(([k]) => (k === 'chats' ? 'chat-list' : k) !== s.screen).map(([k, l]) => ({ id: `tab:${k}`, label: `底部「${l}」` }))];
   }
-  if (['discover', 'contacts', 'me'].includes(s.screen)) return [...(s.screen === 'contacts' ? [] : [{ id: `${s.screen}:moments`, label: '朋友圈' }]), ...[['chats', '微信'], ['contacts', '通讯录'], ['discover', '发现'], ['me', '我']].filter(([k]) => (k === 'chats' ? 'chat-list' : k) !== s.screen).map(([k, l]) => ({ id: `tab:${k}`, label: `底部「${l}」` }))]; // rule tabSwitch
+  if (['discover', 'contacts', 'me'].includes(s.screen)) return [...(s.screen === 'contacts' ? [] : [{ id: `${s.screen}:moments`, label: '朋友圈' }]), ...(s.screen === 'discover' ? [{ id: 'discover:channels', label: '视频号' }] : []), ...[['chats', '微信'], ['contacts', '通讯录'], ['discover', '发现'], ['me', '我']].filter(([k]) => (k === 'chats' ? 'chat-list' : k) !== s.screen).map(([k, l]) => ({ id: `tab:${k}`, label: `底部「${l}」` }))]; // rule tabSwitch
   if (s.screen === 'recent-drawer') {
     const all = s.apps || (s.sections || []).flatMap((x) => x.apps || []);
     const held = all.find((a) => a.held);

@@ -1,0 +1,24 @@
+{
+ "screen": "group-notice-edit",
+ "text": "本周五下午 3 点在三楼会议室开会，请准时参加。",
+ "keyboard": false,
+ "statusBar": {
+  "time": "10:20",
+  "battery": 80
+ },
+ "alert": {
+  "text": "发布该公告会通知全部群成员",
+  "top": 368,
+  "bodyH": 104,
+  "buttons": [
+   {
+    "text": "取消",
+    "color": "#191919"
+   },
+   {
+    "text": "发布",
+    "color": "#576b95"
+   }
+  ]
+ }
+}
