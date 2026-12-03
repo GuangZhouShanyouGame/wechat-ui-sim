@@ -89,7 +89,7 @@ export const TOKENS = {
       panels: { emoji: 386, plus: 274 },
       quoteBox: { extra: 31, gap: 4, h: 29, padX: 12, size: 14, bg: '#eaeaea', color: '#6a6a6a', close: 12.5, closeRight: 15, closeColor: '#a3a3a3' } },
     // Full-width template-message card inside a service chat.
-    templateCard: { x: 14, radius: 5, padTop: 22, padX: 19, titleSize: 17, rowSize: 15, rowHeight: 30, valueX: 99.5, labelColor: '#888888', iconColor: '#b2b2b2', actionHeight: 44, actionSize: 14 },
+    templateCard: { x: 14, radius: 5, padTop: 22, padX: 19, titleSize: 17, rowSize: 15, rowHeight: 30, valueX: 99.5, valueGap: 24.5, valueTracking: -0.55, valueLatinTracking: 0.5, labelColor: '#888888', iconColor: '#b2b2b2', actionHeight: 44, actionSize: 14 },
     // Link card (article / page) in a chat bubble.
     linkCard: { width: 258, height: 122, padX: 10, titleSize: 17, descSize: 14, descColor: '#737373', thumb: 56, sourceSize: 12 },
     // 「服务通知」 card (Android service-notifications.png; iOS not compared yet).
@@ -170,7 +170,7 @@ TOKENS['android-8.0.79'] = {
   miniProgram: { ...IOS.miniProgram, capX: 294.7, capY: 56, capW: 96, capH: 32, homeX: 14, backX: 16, titleWeight: 500 },
   // webview-notice-detail.png / webview-loading-domain.png (Android): × 13.3dp glyph centred at x20, 16.7sp title, 11.5sp domain; loading line 3dp #58be6a.
   webview: { ...IOS.webview, xLeft: 9.1, xSize: 21.8, titleSize: 16.7, titleTop: 5, titleOnlyTop: 13, domTop: 26, domSize: 11.5, domColor: '#6b6b6b', barH: 3, barColor: '#58be6a' },
-  templateCard: { ...IOS.templateCard, x: 16, radius: 8, padTop: 15.7, padX: 16.7, titleSize: 16.5, rowSize: 15, rowHeight: 31, valueX: 87.3, tracking: -0.6, wrapLine: 21, moreRight: 16.5, chevColor: '#e3e3e3', actionHeight: 44.3, rowsTop: 18.5, rowsBottom: 20.5, actionSize: 15 },
+  templateCard: { ...IOS.templateCard, valueGap: null, valueTracking: null, valueLatinTracking: null, x: 16, radius: 8, padTop: 15.7, padX: 16.7, titleSize: 16.5, rowSize: 15, rowHeight: 31, valueX: 87.3, tracking: -0.6, wrapLine: 21, moreRight: 16.5, chevColor: '#e3e3e3', actionHeight: 44.3, rowsTop: 18.5, rowsBottom: 20.5, actionSize: 15 },
 };
 
 

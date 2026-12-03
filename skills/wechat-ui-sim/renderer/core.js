@@ -639,8 +639,12 @@ function message(m, t, prev) {
   }
   if (m.type === 'template') {
     const tc = t.templateCard;
+    // iOS sizes the label column to the longest label: values start valueGap after it (99.5pt with 5-character
+    // labels, 84.5pt with 4; service-chat-template-card / service-chat-bizsend-card, 8.0.80).
+    const longest = Math.max(0, ...(m.rows || []).map(([k]) => [...String(k)].length));
+    const vx = m.valueX ?? (tc.valueGap != null && longest ? longest * tc.rowSize + tc.valueGap : null);
     const rows = (m.rows || [])
-      .map(([k, v]) => `<div class="tc-row${m.wrap ? ' wrap' : ''}"><span class="tc-k"${m.valueX != null ? ` style="width:${m.valueX}px"` : ''}>${esc(k)}</span><span class="tc-v">${esc(v)}</span></div>`)
+      .map(([k, v]) => `<div class="tc-row${m.wrap ? ' wrap' : ''}"><span class="tc-k"${vx != null ? ` style="width:${vx}px"` : ''}>${esc(k)}</span><span class="tc-v">${latin(esc(v), t)}</span></div>`)
       .join('');
     const top = prev ? (prev.type === 'time' ? (c.cardAfterTime ?? c.afterTime) : c.cardGap) : 0;
     return `<div class="tc"${sim(m)} style="margin-top:${top}px">
@@ -1250,10 +1254,11 @@ const SCREEN_CSS = {
   .tc-rows{padding:${tc.rowsTop ?? 17.5}px ${tc.padX}px ${tc.rowsBottom ?? 17.5}px}
   .tc-row{display:flex;height:${tc.rowHeight}px;align-items:center;font-size:${tc.rowSize}px;letter-spacing:${tc.tracking ?? -0.24}px}
   .tc-k{flex:none;width:${tc.valueX}px;color:${tc.labelColor}}
-  .tc-v{flex:1;min-width:0;color:#000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tc-v{flex:1;min-width:0;color:#000;${tc.valueTracking != null ? `letter-spacing:${tc.valueTracking}px;` : ''}white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tc-act{position:relative;margin:0 19px;height:${tc.actionHeight}px;border-top:.5px solid #e5e5e5;display:flex;align-items:center;justify-content:space-between;padding-left:0;padding-bottom:1px;font-size:${tc.actionSize}px;letter-spacing:-0.15px;color:#000}
   .tc-chev{margin-right:0}
   .tc-row.wrap{height:auto;min-height:${tc.rowHeight}px;align-items:flex-start;padding:${(tc.rowHeight - (tc.wrapLine || 24)) / 2}px 0}
+  ${tc.valueLatinTracking != null ? `.tc-v .lt{letter-spacing:${tc.valueLatinTracking}px}` : ''}
   .tc-row.wrap .tc-v{white-space:normal;line-height:${tc.wrapLine || 24}px}
   .tc-row.wrap .tc-k{line-height:${tc.wrapLine || 24}px}
   .kb{position:absolute;left:0;right:0;bottom:0;background:#d1d4d9}
