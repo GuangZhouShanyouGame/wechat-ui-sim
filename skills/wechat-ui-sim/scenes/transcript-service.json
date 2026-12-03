@@ -1,0 +1,15 @@
+{
+  "name": "transcript-service",
+  "screen": "chat",
+  "transcript": true,
+  "device": "iphone11",
+  "messages": [
+    { "type": "time", "text": "昨天 20:15" },
+    { "type": "template", "title": "页面更新提醒", "rows": [["页面", "水果英语小练习"], ["更新时间", "12月1日 20:15"], ["更新内容", "第 3 单元练习题"]] },
+    { "type": "time", "text": "09:30" },
+    { "type": "text", "from": "me", "avatar": "photographer", "text": "我的关注" },
+    { "type": "text", "from": "them", "avatar": "brand-books", "text": "你在订 1 页：\n1. 水果英语小练习 (12-01 更新)\n回「退订 1」停掉第 1 页" },
+    { "type": "text", "from": "them", "avatar": "cartoon-girl", "sender": "小林助手", "aiLabel": true, "text": "已把「水果英语小练习」的卡片发给你，点开就能看。" },
+    { "type": "link", "from": "them", "avatar": "cartoon-girl", "sender": "小林助手", "title": "水果英语小练习", "desc": "第 3 单元：水果单词连连看，做完自动出成绩。", "thumb": "auto:scenery", "source": "小林学习" }
+  ]
+}
