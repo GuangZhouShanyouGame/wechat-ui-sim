@@ -53,9 +53,11 @@ export const TOKENS = {
       timeBlock: 44, msgGap: 18, switchGap: 17, afterTime: 5, beforeTime: 12, cardGap: 12, bottomPad: 12,
       sysSize: 14, sysLine: 23, sysColor: '#a5a5a5', sysLink: '#576b95', sysPadX: 32, sysGap: 9.5, sysAfterTime: -1,
       // 「内容由第三方 AI 生成」: 11.3pt, 2.5pt more room below it (service-chat-kw-resub.png).
-      aiGap: 5, aiSize: 11.3, aiAfter: 2.5, aiColor: '#a5a5a5', minBubble: 45, shortAlign: 'flex-start',
+      aiGap: 5, aiSize: 11.3, aiAfter: 2.5, aiBeforeMsg: 1, aiColor: '#a5a5a5', minBubble: 45, shortAlign: 'flex-start',
       // two of my own bubbles in a row sit 17pt apart, not 18 (group-chat-mine-loop18.png, 2026-12-02)
       meGap: 17,
+      // Latin letters and digits carry no tracking (service-chat-me-bubbles.png, 2026-12-02)
+      latinTracking: 0,
       // voice / sticker / 引用 / 撤回 (loop 18, group-chat-*-loop18 goldens, 2026-12-02). Voice: 3 s = 92.5pt wide, 10 s = 155.5pt (group-chat-voice-10s.png, loop 19) → 9pt per second up to 10 s; beyond 10 s assumed.
       voice: { w3: 92.5, perSec: 9, perTen: 1.6, maxW: 222, h: 41, pad: 18, gap: 9, size: 15.5, dot: 9, dotGap: 8, transcribe: false, pillGap: 8, pillH: 20, pillPad: 8, pillSize: 12 },
       sticker: { size: 50, namedTop: 13 },
@@ -138,7 +140,7 @@ TOKENS['android-8.0.79'] = {
   // service-chat-ai-label-history.png: a one-character bubble is 31dp wide (minBubble; iOS 45), and a switch next to a named
   // bubble is 13.7dp (AI label → my bubble 34dp bubble-to-bubble, my bubble → named reply 30dp; iOS keeps 17).
   // A time stamp sits 2.3dp further below a template card and 2dp closer above one (service-chat-template-cards.png, service-chat-scan-subscribed.png).
-  chat: { ...IOS.chat, pat: { afterTime: 16.7, after: 5.3 }, shortAlign: 'center', meBubble: '#a9ea7a', wxEmojiShift: -0.3, linkMark: { size: 21.5, ml: 9.7, mr: 9, shift: -2.5 }, beforeTime: 15, afterTime: 14, timeSize: 11.6, timeColor: '#a5a5a5', cardAfterTime: 4, cardGap: 6, beforeTimeAfterCard: 17.33, afterCard: 14.4, afterSystem: 12.5, sysBefore: 13, namedTop: 16, plainGap: 12, plainAfterTime: 10.3, gap: 11, maxBubble: 275, tracking: -0.7, wordSpacing: -1, plainLine: 24.5, plainPadV: 8.3, bookMarkLine: 0.25, aiSize: 12, aiAfter: 0, minBubble: 31, switchGap: 13.7, namedGap: 15.3, meGap: null,
+  chat: { ...IOS.chat, latinTracking: null, aiBeforeMsg: null, pat: { afterTime: 16.7, after: 5.3 }, shortAlign: 'center', meBubble: '#a9ea7a', wxEmojiShift: -0.3, linkMark: { size: 21.5, ml: 9.7, mr: 9, shift: -2.5 }, beforeTime: 15, afterTime: 14, timeSize: 11.6, timeColor: '#a5a5a5', cardAfterTime: 4, cardGap: 6, beforeTimeAfterCard: 17.33, afterCard: 14.4, afterSystem: 12.5, sysBefore: 13, namedTop: 16, plainGap: 12, plainAfterTime: 10.3, gap: 11, maxBubble: 275, tracking: -0.7, wordSpacing: -1, plainLine: 24.5, plainPadV: 8.3, bookMarkLine: 0.25, aiSize: 12, aiAfter: 0, minBubble: 31, switchGap: 13.7, namedGap: 15.3, meGap: null,
     // 3 s = 83.7dp, 10 s = 146.7dp (group-chat-voice-10s.png, loop 19): 9dp per second up to 10 s; beyond 10 s assumed.
     voice: { w3: 83.7, perSec: 9, perTen: 1.5, maxW: 210, h: 40, pad: 8.7, gap: 8.5, size: 14.3, dot: 10, dotGap: 8, transcribe: true, pillGap: 8, pillH: 20, pillPad: 9.7, pillSize: 12 },
     sticker: { size: 65, namedTop: 15 },

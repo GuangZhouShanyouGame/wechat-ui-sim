@@ -428,11 +428,18 @@ function wxEmoji(html, t) {
     return art ? `<span class="wxe" title="[${name}]">${art}</span>` : `<span class="emo" title="[${name}]">${e[1]}</span>`;
   });
 }
+// iOS sets Latin letters and digits in a bubble without the CJK text's -0.41pt tracking (service-chat-me-bubbles.png,
+// 2026-12-02: 「OK，明天 9:30 再看 v2 版本」 is 6pt wider than with uniform tracking). Runs of Latin / digits (with the
+// spaces and : . / + - inside them) get their own span when the version sets chat.latinTracking.
+function latin(h, t) {
+  if (t.chat?.latinTracking == null) return h;
+  return h.replace(/(?<![&\u0001\w])[A-Za-z0-9]+(?:[ :.\/+\-]+[A-Za-z0-9]+)*/g, (w) => `<span class="lt">${w}</span>`);
+}
 function cjkText(raw, t) {
   return raw
     .split('\n')
     .map((para) =>
-      esc(para)
+      latin(esc(para), t)
         .replace(/^ +/, (sp) => '&nbsp;'.repeat(sp.length))
         .replace(/[「『（【]/g, (ch) => `<span class="po">${ch}</span>`)
         .replace(/[」』）】]/g, (ch) => `<span class="pc">${ch}</span>`)
@@ -711,7 +718,10 @@ function message(m, t, prev) {
   // A message that could not be sent: red round「!」 left of my bubble (kf-chat.png).
   const failed = m.failed && me ? `<span class="m-fail" data-sim="${esc(m.simId ? m.simId.replace(/^msg:/, 'resend:') : 'resend')}"><svg viewBox="0 0 22 22" width="${c.failedSize || 21}" height="${c.failedSize || 21}" style="display:block"><circle cx="11" cy="11" r="11" fill="${c.failed || '#fa5151'}"/><rect x="9.9" y="5" width="2.2" height="8.5" rx="1.1" fill="#fff"/><circle cx="11" cy="16.4" r="1.3" fill="#fff"/></svg></span>` : '';
   if (failed) body = `<div class="m-row">${failed}${body}</div>`;
-  return `<div class="msg${me ? ' me' : ''}" style="margin-top:${top}px">
+  // After a 「内容由第三方 AI 生成」 label the next message sits 1pt closer than aiAfter leaves before a time stamp
+  // (service-chat-me-bubbles.png, iOS 8.0.80, 2026-12-02: kf → kf and kf → my bubble).
+  const topAdj = prev && prev.aiLabel && c.aiBeforeMsg ? -c.aiBeforeMsg : 0;
+  return `<div class="msg${me ? ' me' : ''}" style="margin-top:${top + topAdj}px">
     <div class="m-av">${avatarInner(m.avatar, m.sender || m.from || 'them', t)}</div>
     <div class="m-body${quote ? ' has-qt' : ''}">${name}${body}${quote}${ai}${todo}</div></div>`;
 }
@@ -1190,6 +1200,7 @@ const SCREEN_CSS = {
   .nt2{display:flex;flex-direction:column;align-items:center;margin-top:-3px}.nt2-t{display:flex;align-items:center;line-height:22px}.nt2-a{display:flex;margin-left:1px;margin-right:-6px}.nt2-s{font-size:14px;line-height:18px;color:#6b6b6b;font-weight:400}
   .m-row{display:flex;align-items:center;gap:${c.failedGap || 8}px}.msg.me .m-row{flex-direction:row}.m-fail{flex:none}
   .tx-menu{display:block}.tx-opt{display:block;color:${c.menuColor || '#576b95'}}
+    ${c.latinTracking != null ? `.lt{letter-spacing:${c.latinTracking}px}` : ''}
     .m-ai{margin-top:${c.aiGap}px;margin-bottom:${c.aiAfter ?? 0}px;padding-left:1px;font-size:${c.aiSize}px;line-height:16px;color:${c.aiColor};white-space:nowrap}
   .mpc{width:${mp.width}px;padding:${mp.headTop}px ${mp.padX}px 0}
   .mpc-h{display:flex;align-items:center;gap:4px;height:${mp.icon}px;padding:0 ${mp.headPadX - mp.padX}px}
